@@ -1,0 +1,8 @@
+{
+  "name": "eum-cad-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "이음 CAD 웹판·exe 업데이트 서버",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

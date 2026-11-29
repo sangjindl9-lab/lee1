@@ -1,0 +1,45 @@
+{
+  "name": "eumcad",
+  "productName": "EumCAD",
+  "version": "1.0.0",
+  "description": "이음 CAD 2D 제도",
+  "author": "이음소프트웨어",
+  "main": "main.js",
+  "build": {
+    "appId": "kr.eumsoft.eumcad",
+    "productName": "EumCAD",
+    "files": [
+      "main.js",
+      "web/**",
+      "update.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "이음 CAD",
+      "artifactName": "EumCAD-Setup-${version}.exe",
+      "language": "1042"
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
