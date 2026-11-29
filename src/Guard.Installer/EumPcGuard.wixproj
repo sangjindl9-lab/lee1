@@ -1,5 +1,6 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
   <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <OutputName>EumPcGuard-$(InstallerPlatform)</OutputName>
     <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion);DocsDir=$(MSBuildThisFileDirectory)..\..\docs</DefineConstants>
     <SuppressValidation>true</SuppressValidation>
