@@ -99,7 +99,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist -Force | Out-Null
-          Copy-Item (Get-ChildItem out\bundle -Filter *.exe | Select-Object -First 1).FullName dist\EumPcGuard-Setup-${{ env.PRODUCT_VERSION }}.exe
+          Copy-Item (Get-ChildItem out\bundle -Filter *.exe | Select-Object -First 1).FullName dist\EumPcGuard-Installer-${{ env.PRODUCT_VERSION }}.exe
           Copy-Item (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-x64.msi
           Copy-Item (Get-ChildItem out\arm64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-arm64.msi
           Copy-Item test-results.txt, service-check.txt, msi-check.txt dist\
@@ -125,7 +125,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           body: |
             이음 PC가드 (EUM PC GUARD) ${{ env.PRODUCT_VERSION }}
-            - EumPcGuard-Setup-*.exe : 설치 프로그램 (x64·ARM64 자동 선택)
+            - EumPcGuard-Installer-*.exe : 설치 프로그램(Setup) (x64·ARM64 자동 선택)
             - *-x64.msi / *-arm64.msi : 회사 배포용 MSI
             - test-results.txt : 자동 테스트 결과
             최초 관리자: admin (비밀번호는 관리자 사용 설명서 참고)

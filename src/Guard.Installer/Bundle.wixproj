@@ -2,7 +2,7 @@
   <PropertyGroup>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <OutputType>Bundle</OutputType>
-    <OutputName>Setup</OutputName>
+    <OutputName>EumPcGuard-Installer</OutputName>
     <DefineConstants>MsiX64=$(MsiX64);MsiArm64=$(MsiArm64);ProductVersion=$(ProductVersion);LicenseRtf=$(MSBuildThisFileDirectory)License.rtf</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
