@@ -1,0 +1,241 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using Guard.Core;
+using Guard.Database;
+using Guard.Encryption;
+
+namespace Guard.Authentication;
+
+public sealed class AuthSession
+{
+    public string Token { get; init; } = "";
+    public string UserName { get; init; } = "";
+    public int ClientSessionId { get; init; }
+    public DateTime LastUse { get; set; }
+    public byte[]? MasterKey { get; set; }
+}
+
+public sealed class LoginResult
+{
+    public bool Ok { get; set; }
+    public string? Token { get; set; }
+    public string? Error { get; set; }
+    public int RemainingAttempts { get; set; }
+    public DateTime? LockedUntil { get; set; }
+    /// <summary>최초 설치 직후 1회만 내려주는 복구키 (사용자가 기록해야 함).</summary>
+    public string? RecoveryKeyToShow { get; set; }
+}
+
+/// <summary>
+/// 관리자 인증: Argon2id 해시 저장(평문 저장 안 함), 실패 횟수 제한·잠금, 세션 자동 만료, 비상 복구키.
+/// </summary>
+public sealed class AuthService
+{
+    /// <summary>최초 설치 기본 관리자 계정 (설정 관리자에서 변경 가능).</summary>
+    public const string DefaultUser = "admin";
+    public const string DefaultPassword = "ddr3rdmix6014!";
+
+    readonly GuardStore _store;
+    readonly Func<AuthSettings> _settings;
+    readonly ConcurrentDictionary<string, AuthSession> _sessions = new();
+    readonly object _lock = new();
+    int _recoveryFailures;
+
+    public event Action<string, string, string?>? Audit; // result, detail, user
+
+    public AuthService(GuardStore store, Func<AuthSettings> settings)
+    {
+        _store = store; _settings = settings;
+    }
+
+    public bool IsInitialized => _store.GetCredential() != null;
+
+    /// <summary>최초 실행 시 기본 계정·마스터키·복구키 생성.</summary>
+    public string? EnsureInitialized()
+    {
+        lock (_lock)
+        {
+            if (_store.GetCredential() != null) return null;
+            var mk = RandomNumberGenerator.GetBytes(32);
+            var rk = Hashing.NewRecoveryKey();
+            var rkNorm = Hashing.NormalizeRecoveryKey(rk);
+            _store.SaveCredential(new CredentialRecord
+            {
+                UserName = DefaultUser,
+                PasswordHash = PasswordHasher.Hash(DefaultPassword),
+                RecoveryHash = PasswordHasher.Hash(rkNorm),
+                MasterKeyByPassword = KeyWrap.Wrap(mk, DefaultPassword),
+                MasterKeyByRecovery = KeyWrap.Wrap(mk, rkNorm),
+                ChangedAt = DateTime.Now,
+                MustShowRecovery = true,
+            });
+            // 복구키는 첫 관리자 로그인 때 1회 표시하기 위해 DPAPI(머신)로 임시 보관
+            if (OperatingSystem.IsWindows())
+                _store.SetValue("pending_rk", Convert.ToBase64String(Dpapi.Protect(System.Text.Encoding.UTF8.GetBytes(rk))));
+            else _store.SetValue("pending_rk_plain_test", rk);
+            CryptographicOperations.ZeroMemory(mk);
+            return rk;
+        }
+    }
+
+    public DateTime? LockedUntil => _store.GetCredential()?.LockedUntil is { } d && d > DateTime.Now ? d : null;
+
+    public LoginResult Login(string user, string password, int clientSessionId)
+    {
+        lock (_lock)
+        {
+            var s = _settings();
+            var c = _store.GetCredential();
+            if (c == null) return new LoginResult { Error = "초기화되지 않았습니다." };
+            if (c.LockedUntil is { } lu && lu > DateTime.Now)
+                return new LoginResult { Error = $"인증 실패가 {s.MaxFailures}회를 넘어 {lu:HH:mm:ss}까지 재시도가 제한됩니다.", LockedUntil = lu };
+
+            bool ok = string.Equals(user?.Trim(), c.UserName, StringComparison.OrdinalIgnoreCase) && PasswordHasher.Verify(password, c.PasswordHash);
+            if (!ok)
+            {
+                c.Failed++;
+                string msg;
+                if (c.Failed >= s.MaxFailures)
+                {
+                    c.LockedUntil = DateTime.Now.AddMinutes(s.LockoutMinutes);
+                    c.Failed = 0;
+                    msg = $"인증 {s.MaxFailures}회 실패 — {s.LockoutMinutes}분간 재시도가 제한됩니다.";
+                }
+                else msg = $"아이디 또는 비밀번호가 올바르지 않습니다. (남은 시도 {s.MaxFailures - c.Failed}회)";
+                _store.SaveCredential(c);
+                Audit?.Invoke("실패", "관리자 인증 실패", user);
+                return new LoginResult { Error = msg, RemainingAttempts = Math.Max(0, s.MaxFailures - c.Failed), LockedUntil = c.LockedUntil };
+            }
+
+            c.Failed = 0; c.LockedUntil = null;
+            var mk = c.MasterKeyByPassword == null ? null : KeyWrap.Unwrap(c.MasterKeyByPassword, password);
+            string? showRk = null;
+            if (c.MustShowRecovery)
+            {
+                showRk = ReadPendingRecoveryKey();
+                c.MustShowRecovery = false;
+                _store.SetValue("pending_rk", "");
+                _store.SetValue("pending_rk_plain_test", "");
+            }
+            _store.SaveCredential(c);
+            var token = NewToken();
+            _sessions[token] = new AuthSession { Token = token, UserName = c.UserName, ClientSessionId = clientSessionId, LastUse = DateTime.Now, MasterKey = mk };
+            Audit?.Invoke("성공", "관리자 인증 성공", c.UserName);
+            return new LoginResult { Ok = true, Token = token, RecoveryKeyToShow = showRk };
+        }
+    }
+
+    string? ReadPendingRecoveryKey()
+    {
+        try
+        {
+            var enc = _store.GetValue("pending_rk");
+            if (!string.IsNullOrEmpty(enc) && OperatingSystem.IsWindows())
+                return System.Text.Encoding.UTF8.GetString(Dpapi.Unprotect(Convert.FromBase64String(enc)));
+            var plain = _store.GetValue("pending_rk_plain_test");
+            return string.IsNullOrEmpty(plain) ? null : plain;
+        }
+        catch { return null; }
+    }
+
+    public AuthSession? Validate(string? token, int clientSessionId)
+    {
+        if (string.IsNullOrEmpty(token) || !_sessions.TryGetValue(token, out var s)) return null;
+        var timeout = TimeSpan.FromMinutes(Math.Max(1, _settings().SessionMinutes));
+        if (DateTime.Now - s.LastUse > timeout || s.ClientSessionId != clientSessionId)
+        {
+            Logout(token);
+            return null;
+        }
+        s.LastUse = DateTime.Now;
+        return s;
+    }
+
+    public void Logout(string? token)
+    {
+        if (token != null && _sessions.TryRemove(token, out var s) && s.MasterKey != null) CryptographicOperations.ZeroMemory(s.MasterKey);
+    }
+
+    public void LogoutAll()
+    {
+        foreach (var k in _sessions.Keys.ToList()) Logout(k);
+    }
+
+    public string? ChangePassword(AuthSession session, string currentPassword, string newUser, string newPassword)
+    {
+        lock (_lock)
+        {
+            var err = PasswordPolicy(newPassword);
+            if (err != null) return err;
+            if (string.IsNullOrWhiteSpace(newUser) || newUser.Trim().Length < 3) return "아이디는 3자 이상이어야 합니다.";
+            var c = _store.GetCredential()!;
+            if (!PasswordHasher.Verify(currentPassword, c.PasswordHash)) { Audit?.Invoke("실패", "비밀번호 변경 — 현재 비밀번호 불일치", session.UserName); return "현재 비밀번호가 올바르지 않습니다."; }
+            var mk = session.MasterKey ?? (c.MasterKeyByPassword == null ? null : KeyWrap.Unwrap(c.MasterKeyByPassword, currentPassword));
+            if (mk == null) return "암호화 키를 확인할 수 없습니다.";
+            c.UserName = newUser.Trim();
+            c.PasswordHash = PasswordHasher.Hash(newPassword);
+            c.MasterKeyByPassword = KeyWrap.Wrap(mk, newPassword);
+            c.ChangedAt = DateTime.Now;
+            _store.SaveCredential(c);
+            Audit?.Invoke("성공", "관리자 아이디·비밀번호 변경", c.UserName);
+            return null;
+        }
+    }
+
+    public (string? key, string? error) RegenerateRecoveryKey(AuthSession session)
+    {
+        lock (_lock)
+        {
+            if (session.MasterKey == null) return (null, "암호화 키가 없습니다. 다시 로그인하세요.");
+            var c = _store.GetCredential()!;
+            var rk = Hashing.NewRecoveryKey(); var norm = Hashing.NormalizeRecoveryKey(rk);
+            c.RecoveryHash = PasswordHasher.Hash(norm);
+            c.MasterKeyByRecovery = KeyWrap.Wrap(session.MasterKey, norm);
+            _store.SaveCredential(c);
+            Audit?.Invoke("성공", "비상 복구키 재발급", session.UserName);
+            return (rk, null);
+        }
+    }
+
+    /// <summary>비밀번호 분실 시: 복구키로 새 비밀번호 설정 (저장소 데이터 유지).</summary>
+    public string? RecoverWithKey(string recoveryKey, string newPassword)
+    {
+        lock (_lock)
+        {
+            var c = _store.GetCredential();
+            if (c == null) return "초기화되지 않았습니다.";
+            // 복구키(150비트)는 무차별 대입이 불가능하므로 비밀번호 잠금 중에도 사용 가능. 단, 복구키 자체의 연속 실패는 따로 제한.
+            if (c.LockedUntil is { } lu && lu > DateTime.Now && _recoveryFailures >= 10) return $"{lu:HH:mm:ss}까지 재시도가 제한됩니다.";
+            var norm = Hashing.NormalizeRecoveryKey(recoveryKey);
+            if (!PasswordHasher.Verify(norm, c.RecoveryHash))
+            {
+                c.Failed++; _recoveryFailures++;
+                var s = _settings();
+                if (c.Failed >= s.MaxFailures) { c.LockedUntil = DateTime.Now.AddMinutes(s.LockoutMinutes); c.Failed = 0; }
+                _store.SaveCredential(c);
+                Audit?.Invoke("실패", "복구키 인증 실패", null);
+                return "복구키가 올바르지 않습니다.";
+            }
+            var err = PasswordPolicy(newPassword);
+            if (err != null) return err;
+            var mk = c.MasterKeyByRecovery == null ? null : KeyWrap.Unwrap(c.MasterKeyByRecovery, norm);
+            c.PasswordHash = PasswordHasher.Hash(newPassword);
+            if (mk != null) c.MasterKeyByPassword = KeyWrap.Wrap(mk, newPassword);
+            c.Failed = 0; c.LockedUntil = null; c.ChangedAt = DateTime.Now; _recoveryFailures = 0;
+            _store.SaveCredential(c);
+            LogoutAll();
+            Audit?.Invoke("성공", "복구키로 비밀번호 재설정", c.UserName);
+            return null;
+        }
+    }
+
+    public static string? PasswordPolicy(string pw)
+    {
+        if (string.IsNullOrEmpty(pw) || pw.Length < 8) return "비밀번호는 8자 이상이어야 합니다.";
+        int kinds = (pw.Any(char.IsLetter) ? 1 : 0) + (pw.Any(char.IsDigit) ? 1 : 0) + (pw.Any(ch => !char.IsLetterOrDigit(ch)) ? 1 : 0);
+        if (kinds < 2) return "비밀번호는 영문·숫자·특수문자 중 2종류 이상을 섞어야 합니다.";
+        return null;
+    }
+
+    static string NewToken() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+}

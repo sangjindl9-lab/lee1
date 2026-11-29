@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Guard.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Guard.Core\Guard.Core.csproj" />
+    <ProjectReference Include="..\..\src\Guard.Database\Guard.Database.csproj" />
+    <ProjectReference Include="..\..\src\Guard.Encryption\Guard.Encryption.csproj" />
+    <ProjectReference Include="..\..\src\Guard.Authentication\Guard.Authentication.csproj" />
+    <ProjectReference Include="..\..\src\Guard.Audit\Guard.Audit.csproj" />
+    <ProjectReference Include="..\..\src\Guard.FileProtection\Guard.FileProtection.csproj" />
+    <ProjectReference Include="..\..\src\Guard.Recovery\Guard.Recovery.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Guard.DocumentProtection</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Guard.Core\Guard.Core.csproj" />
+    <ProjectReference Include="..\Guard.FileProtection\Guard.FileProtection.csproj" />
+  </ItemGroup>
+</Project>
