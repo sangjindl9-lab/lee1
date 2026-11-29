@@ -99,6 +99,12 @@ jobs:
           $new = (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName
           $p1 = Start-Process msiexec.exe -ArgumentList '/i', $new, '/qn', '/l*v', 'upgrade.log' -Wait -PassThru
           "새 버전 덮어 설치: $($p1.ExitCode) ($([int]$sw.Elapsed.TotalSeconds)초)" | Tee-Object $log -Append
+          if ($p1.ExitCode -ne 0) {
+            $lines = Get-Content upgrade.log -Encoding Unicode
+            $idx = ($lines | Select-String -Pattern 'Return value 3' | Select-Object -First 1).LineNumber
+            if ($idx) { $lines[([math]::Max(0,$idx-25))..($idx)] | Where-Object { $_ -match 'Error|error|Action|CustomAction|Note' } | ForEach-Object { Write-Output ("::error title=업그레이드 로그::" + $_.Substring(0, [math]::Min(300, $_.Length))) } }
+            $lines | Select-String -Pattern 'Error \d{4}|error code' | Select-Object -First 8 | ForEach-Object { Write-Output ("::error title=MSI 오류::" + $_.Line.Substring(0, [math]::Min(300, $_.Line.Length))) }
+          }
           Start-Sleep -Seconds 5
           $svc = Get-CimInstance Win32_Service -Filter "Name='EumPcGuard'"
           "서비스: $($svc.State) / 시작 유형: $($svc.StartMode)" | Tee-Object $log -Append
