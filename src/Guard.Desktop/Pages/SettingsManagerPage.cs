@@ -242,7 +242,7 @@ public sealed class SettingsManagerPage : PageBase
         var hk = U.Input(s.Auth.Hotkey, 240);
         var capture = U.Input("", 240);
         capture.IsReadOnly = true; capture.Text = "여기를 누르고 새 단축키를 입력";
-        capture.PreviewKeyDown += (_, e) =>
+        capture.PreviewKeyDown += (sender, e) =>
         {
             e.Handled = true;
             var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
