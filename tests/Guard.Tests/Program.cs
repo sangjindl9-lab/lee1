@@ -27,9 +27,15 @@ bool Outsider(string script)
 {
     var psi = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -Command \"$ErrorActionPreference='Stop'; try { " + script.Replace("\"", "\\\"") + "; exit 0 } catch { exit 5 }\"")
     { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-    using var p = System.Diagnostics.Process.Start(psi)!;
-    p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit(60000);
-    return p.ExitCode == 0; // true = 시도 성공(차단 안 됨)
+    string[] privs = { "SeBackupPrivilege", "SeRestorePrivilege", "SeTakeOwnershipPrivilege", "SeSecurityPrivilege" };
+    Win32.SetPrivileges(false, privs); // 실제 사용자 프로세스처럼 특권이 꺼진 상태로 실행
+    try
+    {
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit(60000);
+        return p.ExitCode == 0; // true = 시도 성공(차단 안 됨)
+    }
+    finally { Win32.SetPrivileges(true, privs); }
 }
 string Norm(string sddl) => sddl.Replace("D:AI(", "D:(").Replace("D:PAI(", "D:P(");
 

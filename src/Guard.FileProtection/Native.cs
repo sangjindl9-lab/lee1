@@ -74,7 +74,10 @@ public static class Win32
     [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h);
 
     /// <summary>프로세스 토큰의 특권 활성화. 서비스(LocalSystem)는 백업·복원·보안·소유권 특권을 갖고 있지만 기본 비활성 상태다.</summary>
-    public static List<string> EnablePrivileges(params string[] names)
+    public static List<string> EnablePrivileges(params string[] names) => SetPrivileges(true, names);
+
+    /// <summary>특권 켜기/끄기. 켜진 특권은 자식 프로세스에도 상속되므로, 외부 프로그램을 실행하기 전에는 꺼야 한다.</summary>
+    public static List<string> SetPrivileges(bool enable, params string[] names)
     {
         var failed = new List<string>();
         if (!OpenProcessToken(GetCurrentProcess(), 0x20 | 0x8, out var tok)) { failed.AddRange(names); return failed; }
@@ -83,7 +86,7 @@ public static class Win32
             foreach (var n in names)
             {
                 if (!LookupPrivilegeValueW(null, n, out var luid)) { failed.Add(n); continue; }
-                var tp = new TOKEN_PRIVILEGES { Count = 1, Luid = luid, Attr = 0x2 };
+                var tp = new TOKEN_PRIVILEGES { Count = 1, Luid = luid, Attr = enable ? 0x2 : 0 };
                 if (!AdjustTokenPrivileges(tok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero) || Marshal.GetLastWin32Error() == 1300) failed.Add(n);
             }
         }
