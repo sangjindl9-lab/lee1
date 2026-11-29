@@ -60,24 +60,37 @@ jobs:
       - name: MSI 설치 패키지 (x64, ARM64)
         shell: pwsh
         run: |
-          dotnet build src/Guard.Installer/EumPcGuard.wixproj -c Release -p:InstallerPlatform=x64 -p:PublishDir="$PWD\publish\win-x64" -p:ProductVersion=${{ env.PRODUCT_VERSION }} -o out\x64
-          dotnet build src/Guard.Installer/EumPcGuard.wixproj -c Release -p:InstallerPlatform=arm64 -p:PublishDir="$PWD\publish\win-arm64" -p:ProductVersion=${{ env.PRODUCT_VERSION }} -o out\arm64
+          function Build-Wix($argsList) {
+            $out = & dotnet build @argsList 2>&1
+            $out | ForEach-Object { $_ }
+            if ($LASTEXITCODE -ne 0) {
+              $out | Where-Object { $_ -match 'error' } | Select-Object -First 15 | ForEach-Object { Write-Output ("::error title=WiX::" + ($_ -replace '\r|\n',' ')) }
+              throw "WiX 빌드 실패"
+            }
+          }
+          Build-Wix @('src/Guard.Installer/EumPcGuard.wixproj','-c','Release','-p:InstallerPlatform=x64',"-p:PublishDir=$PWD\publish\win-x64",'-p:ProductVersion=${{ env.PRODUCT_VERSION }}','-o','out\x64')
+          Build-Wix @('src/Guard.Installer/EumPcGuard.wixproj','-c','Release','-p:InstallerPlatform=arm64',"-p:PublishDir=$PWD\publish\win-arm64",'-p:ProductVersion=${{ env.PRODUCT_VERSION }}','-o','out\arm64')
+          Get-ChildItem out -Recurse -Filter *.msi | ForEach-Object { Write-Output ("::notice title=MSI::" + $_.FullName + " " + [math]::Round($_.Length/1MB,1) + "MB") }
 
       - name: Setup.exe (기기에 맞는 MSI 자동 선택)
         shell: pwsh
         run: |
-          dotnet build src/Guard.Installer/Bundle.wixproj -c Release -p:MsiX64="$PWD\out\x64\EumPcGuard-x64.msi" -p:MsiArm64="$PWD\out\arm64\EumPcGuard-arm64.msi" -p:ProductVersion=${{ env.PRODUCT_VERSION }} -o out\bundle
+          $x64 = (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName
+          $arm = (Get-ChildItem out\arm64 -Filter *.msi | Select-Object -First 1).FullName
+          $out = & dotnet build src/Guard.Installer/Bundle.wixproj -c Release "-p:MsiX64=$x64" "-p:MsiArm64=$arm" -p:ProductVersion=${{ env.PRODUCT_VERSION }} -o out\bundle 2>&1
+          $out | ForEach-Object { $_ }
+          if ($LASTEXITCODE -ne 0) { $out | Where-Object { $_ -match 'error' } | Select-Object -First 15 | ForEach-Object { Write-Output ("::error title=Bundle::" + $_) }; throw "Setup.exe 빌드 실패" }
 
       - name: MSI 설치·제거 점검 (권한 복원 확인)
         shell: pwsh
         run: |
           $log = "msi-check.txt"
-          $p = Start-Process msiexec.exe -ArgumentList '/i', "$PWD\out\x64\EumPcGuard-x64.msi", '/qn', '/l*v', 'install.log' -Wait -PassThru
+          $p = Start-Process msiexec.exe -ArgumentList '/i', (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName, '/qn', '/l*v', 'install.log' -Wait -PassThru
           "설치 종료 코드: $($p.ExitCode)" | Tee-Object $log
           Start-Sleep -Seconds 6
           "서비스: $((Get-Service EumPcGuard -ErrorAction SilentlyContinue).Status)" | Tee-Object $log -Append
           "설치 파일 수: $((Get-ChildItem 'C:\Program Files\EumPcGuard' -Recurse -File).Count)" | Tee-Object $log -Append
-          $p2 = Start-Process msiexec.exe -ArgumentList '/x', "$PWD\out\x64\EumPcGuard-x64.msi", '/qn', '/l*v', 'uninstall.log' -Wait -PassThru
+          $p2 = Start-Process msiexec.exe -ArgumentList '/x', (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName, '/qn', '/l*v', 'uninstall.log' -Wait -PassThru
           "제거 종료 코드: $($p2.ExitCode)" | Tee-Object $log -Append
           "제거 후 서비스 존재: $([bool](Get-Service EumPcGuard -ErrorAction SilentlyContinue))" | Tee-Object $log -Append
           if ($p.ExitCode -ne 0 -or $p2.ExitCode -ne 0) { throw "MSI 설치/제거 실패" }
@@ -86,9 +99,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist -Force | Out-Null
-          Copy-Item out\bundle\Setup.exe dist\EumPcGuard-Setup-${{ env.PRODUCT_VERSION }}.exe
-          Copy-Item out\x64\EumPcGuard-x64.msi dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-x64.msi
-          Copy-Item out\arm64\EumPcGuard-arm64.msi dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-arm64.msi
+          Copy-Item (Get-ChildItem out\bundle -Filter *.exe | Select-Object -First 1).FullName dist\EumPcGuard-Setup-${{ env.PRODUCT_VERSION }}.exe
+          Copy-Item (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-x64.msi
+          Copy-Item (Get-ChildItem out\arm64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-arm64.msi
           Copy-Item test-results.txt, service-check.txt, msi-check.txt dist\
           Compress-Archive -Path docs\* -DestinationPath dist\EumPcGuard-문서.zip
 
