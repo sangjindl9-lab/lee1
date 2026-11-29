@@ -67,6 +67,8 @@ public sealed class GuardEngine
         try
         {
             var di = new DirectoryInfo(GuardPaths.DataDir);
+            // 이미 잠겨 있으면 건너뜀 (하위 파일이 많을 때 시작이 느려지지 않도록)
+            if (System.IO.FileSystemAclExtensions.GetAccessControl(di).AreAccessRulesProtected) return;
             var sec = new System.Security.AccessControl.DirectorySecurity();
             sec.SetAccessRuleProtection(true, false);
             var inh = System.Security.AccessControl.InheritanceFlags.ContainerInherit | System.Security.AccessControl.InheritanceFlags.ObjectInherit;
@@ -81,30 +83,49 @@ public sealed class GuardEngine
     {
         Log.Info($"{GuardInfo.ProductName} {GuardInfo.Version} 서비스 시작");
         if (AclProtector.MissingPrivileges.Count > 0) Log.Error("특권 활성화 실패: " + string.Join(",", AclProtector.MissingPrivileges));
-        var rk = Auth.EnsureInitialized();
-        if (rk != null) Audit.Info("system", "최초 설치 — 기본 관리자 계정과 비상 복구키를 만들었습니다.");
         Audit.Info("system", "보호 서비스 시작 (Windows 부팅 또는 서비스 재시작)");
 
-        if (_settings.Audit.UseOsObjectAudit && OperatingSystem.IsWindows() && !AuditPolicy.IsFileSystemFailureAuditEnabled())
-        {
-            var (ok, _) = AuditPolicy.EnableFileSystemFailureAudit();
-            Log.Info("파일 시스템 실패 감사 사용: " + ok);
-        }
-
-        // 재부팅 후 실제 디스크 상태와 DB 동기화
-        foreach (var it in Store.Items().Where(i => i.Kind != ItemKind.ExtensionScope))
-        {
-            bool real = Acl.IsApplied(it);
-            if (real != it.Applied) { it.Applied = real; Store.UpdateItem(it); }
-        }
-
-        if (_settings.IsOn(GuardSettings.FeatAuto) && _settings.AutoProtect.OnBoot) Activate("Windows 부팅 시 자동 보호", log: true);
-        else _ = ApplyAsync("서비스 시작 — 마지막 보호 정책 복원");
-
+        // 서비스는 즉시 "실행 중"을 알리고(설치 프로그램·SCM 대기 방지), 무거운 초기화는 백그라운드에서 수행
         _pipe = new PipeServer(this);
         _pipe.Start(_cts.Token);
-        RefreshWatchers();
-        _ = Task.Run(() => Loop(_cts.Token));
+        _ = Task.Run(() => BackgroundInit(_cts.Token));
+    }
+
+    void BackgroundInit(CancellationToken ct)
+    {
+        try
+        {
+            var rk = Auth.EnsureInitialized();
+            if (rk != null) Audit.Info("system", "최초 설치 — 기본 관리자 계정과 비상 복구키를 만들었습니다.");
+
+            if (_settings.Audit.UseOsObjectAudit && OperatingSystem.IsWindows() && !AuditPolicy.IsFileSystemFailureAuditEnabled())
+            {
+                var (ok, _) = AuditPolicy.EnableFileSystemFailureAudit();
+                Log.Info("파일 시스템 실패 감사 사용: " + ok);
+            }
+
+            // 재부팅·업그레이드 후 실제 디스크 상태와 DB 동기화 (정책 적용과 겹치지 않게 잠금)
+            _applyLock.Wait(ct);
+            try
+            {
+                foreach (var it in Store.Items().Where(i => i.Kind != ItemKind.ExtensionScope))
+                {
+                    if (ct.IsCancellationRequested) return;
+                    bool real = Acl.IsApplied(it);
+                    if (real != it.Applied) { it.Applied = real; Store.UpdateItem(it); }
+                }
+            }
+            finally { _applyLock.Release(); }
+
+            if (_settings.IsOn(GuardSettings.FeatAuto) && _settings.AutoProtect.OnBoot) Activate("Windows 부팅 시 자동 보호", log: true);
+            else _ = ApplyAsync("서비스 시작 — 마지막 보호 정책 복원");
+
+            RefreshWatchers();
+            _ = Task.Run(() => Loop(ct));
+            Log.Info("초기화 완료");
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { Log.Error("백그라운드 초기화 오류", ex); }
     }
 
     public void Stop(bool shutdown)

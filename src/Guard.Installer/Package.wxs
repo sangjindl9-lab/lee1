@@ -7,6 +7,9 @@
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Property Id="ARPCONTACT" Value="pm999@naver.com" />
     <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- 설치·업그레이드 때 '파일 사용 중' 대화상자로 멈추지 않도록 Restart Manager 대화상자 끄고, 에이전트는 아래에서 직접 종료 -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+    <util:CloseApplication Id="CloseAgent" Target="EumPcGuard.exe" CloseMessage="no" TerminateProcess="1" RebootPrompt="no" Timeout="3" />
     <Launch Condition="Installed OR VersionNT64 &gt;= 603" Message="이음 PC가드는 64비트 Windows 10/11 이상에서 설치할 수 있습니다." />
 
     <StandardDirectory Id="ProgramFiles64Folder">
