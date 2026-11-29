@@ -49,7 +49,7 @@ public static class Win32
     [StructLayout(LayoutKind.Sequential)]
     public struct BY_HANDLE_FILE_INFORMATION
     {
-        public uint FileAttributes; public long CreationTime, LastAccessTime, LastWriteTime;
+        public uint FileAttributes; public uint CreationLow, CreationHigh, AccessLow, AccessHigh, WriteLow, WriteHigh; // FILETIME = DWORD 2개 (4바이트 정렬)
         public uint VolumeSerialNumber, FileSizeHigh, FileSizeLow, NumberOfLinks, FileIndexHigh, FileIndexLow;
     }
     [DllImport("kernel32.dll", SetLastError = true)]

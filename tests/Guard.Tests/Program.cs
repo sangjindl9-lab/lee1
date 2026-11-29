@@ -24,7 +24,10 @@ void True(bool c, string m) { if (!c) throw new Exception(m); }
 // Windows 는 DACL 을 다시 쓸 때 '자동 상속됨(AI)' 표시를 붙인다 — ACE 구성은 동일하므로 비교에서 제외
 string Norm(string sddl) => sddl.Replace("D:AI(", "D:(").Replace("D:PAI(", "D:P(");
 
-var work = Path.Combine(Path.GetTempPath(), "eumguard-test-" + Guid.NewGuid().ToString("N")[..8]);
+// Windows: AppData 아래는 보호 제외 경로라 상위 폴더 차단이 적용되지 않으므로 드라이브 루트 아래 테스트 폴더 사용
+var work = OperatingSystem.IsWindows()
+    ? Path.Combine(Path.GetPathRoot(Environment.SystemDirectory)!, "EumGuardTest-" + Guid.NewGuid().ToString("N")[..8])
+    : Path.Combine(Path.GetTempPath(), "eumguard-test-" + Guid.NewGuid().ToString("N")[..8]);
 Directory.CreateDirectory(work);
 Environment.SetEnvironmentVariable("EUMGUARD_DATA", Path.Combine(work, "data"));
 Console.WriteLine("이음 PC가드 자동 테스트 — " + (OperatingSystem.IsWindows() ? "Windows" : "Linux(공통 로직만)"));
