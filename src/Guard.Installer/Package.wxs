@@ -17,6 +17,7 @@
         <Directory Id="DOCSFOLDER" Name="설명서" />
       </Directory>
     </StandardDirectory>
+    <StandardDirectory Id="WindowsFolder" />
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="MenuFolder" Name="이음 PC가드" />
     </StandardDirectory>
@@ -31,9 +32,14 @@
 
     <!-- 프로그램 제거 시: 서비스가 멈춘 뒤 모든 파일 권한·USB·MSI 정책을 원래대로 복원 (업그레이드 때는 실행 안 함) -->
     <CustomAction Id="RestorePermissions" FileRef="ServiceExe" ExeCommand="--uninstall" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- 업그레이드·제거 전: 이전 버전 서비스가 '시작 중'에 걸려 중지 요청을 받지 못하는 경우를 대비해
+         자동 재시작을 막고(사용 안 함) 중지 요청 후 남아 있으면 강제 종료한다. 파일 권한은 디스크에 그대로 유지된다. -->
+    <CustomAction Id="ForceStopOldService" Directory="WindowsFolder" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c sc.exe config EumPcGuard start= disabled &amp; sc.exe stop EumPcGuard &amp; ping -n 6 127.0.0.1 &gt;nul &amp; taskkill.exe /f /im EumPcGuard.Service.exe &amp; taskkill.exe /f /im EumPcGuard.exe &amp; exit 0" />
     <!-- 설치 직후 현재 사용자 세션에 에이전트(단축키 감지) 실행 -->
     <CustomAction Id="LaunchAgent" FileRef="AgentExe" ExeCommand="--agent" Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
     <InstallExecuteSequence>
+      <Custom Action="ForceStopOldService" Before="RemoveExistingProducts" Condition="WIX_UPGRADE_DETECTED OR Installed" />
       <Custom Action="RestorePermissions" After="StopServices" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="LaunchAgent" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt;= 2" />
     </InstallExecuteSequence>

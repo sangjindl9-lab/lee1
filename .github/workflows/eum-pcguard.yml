@@ -81,6 +81,34 @@ jobs:
           $out | ForEach-Object { $_ }
           if ($LASTEXITCODE -ne 0) { $out | Where-Object { $_ -match 'error' } | Select-Object -First 15 | ForEach-Object { Write-Output ("::error title=Bundle::" + $_) }; throw "Setup.exe 빌드 실패" }
 
+      - name: 이전 버전 위 덮어 설치(업그레이드) 점검
+        shell: pwsh
+        run: |
+          $log = "upgrade-check.txt"
+          $prev = gh release list -R ${{ github.repository }} --limit 30 --json tagName -q '.[].tagName' | Where-Object { $_ -like 'pcguard-v*' } | Select-Object -First 1
+          "이전 버전: $prev" | Tee-Object $log
+          gh release download $prev -R ${{ github.repository }} -p '*-x64.msi' -D prev
+          $old = (Get-ChildItem prev -Filter *.msi | Select-Object -First 1).FullName
+          $p0 = Start-Process msiexec.exe -ArgumentList '/i', $old, '/qn' -Wait -PassThru
+          "이전 버전 설치: $($p0.ExitCode)" | Tee-Object $log -Append
+          # 테스트용 엑셀 파일 2000개 (보호 등록은 하지 않음)
+          New-Item -ItemType Directory C:\UpgradeTest -Force | Out-Null
+          1..2000 | ForEach-Object { Set-Content "C:\UpgradeTest\f$_.xlsx" "x" }
+          Start-Sleep -Seconds 5
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $new = (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName
+          $p1 = Start-Process msiexec.exe -ArgumentList '/i', $new, '/qn', '/l*v', 'upgrade.log' -Wait -PassThru
+          "새 버전 덮어 설치: $($p1.ExitCode) ($([int]$sw.Elapsed.TotalSeconds)초)" | Tee-Object $log -Append
+          Start-Sleep -Seconds 5
+          $svc = Get-CimInstance Win32_Service -Filter "Name='EumPcGuard'"
+          "서비스: $($svc.State) / 시작 유형: $($svc.StartMode)" | Tee-Object $log -Append
+          $p2 = Start-Process msiexec.exe -ArgumentList '/x', $new, '/qn' -Wait -PassThru
+          "제거: $($p2.ExitCode)" | Tee-Object $log -Append
+          Write-Output ("::notice title=업그레이드::" + ((Get-Content $log) -join ' | '))
+          if ($p1.ExitCode -ne 0 -or $svc.State -ne 'Running' -or $svc.StartMode -ne 'Auto') { throw "업그레이드 실패" }
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: MSI 설치·제거 점검 (권한 복원 확인)
         shell: pwsh
         run: |
@@ -102,7 +130,7 @@ jobs:
           Copy-Item (Get-ChildItem out\bundle -Filter *.exe | Select-Object -First 1).FullName dist\EumPcGuard-Installer-${{ env.PRODUCT_VERSION }}.exe
           Copy-Item (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-x64.msi
           Copy-Item (Get-ChildItem out\arm64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-arm64.msi
-          Copy-Item test-results.txt, service-check.txt, msi-check.txt dist\
+          Copy-Item test-results.txt, service-check.txt, msi-check.txt, upgrade-check.txt dist\
           Compress-Archive -Path docs\* -DestinationPath dist\EumPcGuard-docs.zip
 
       - uses: actions/upload-artifact@v4
