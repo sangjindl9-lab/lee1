@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="이음 PC가드" Manufacturer="이음소프트" Version="$(var.ProductVersion)"
+           UpgradeCode="{474DA61B-2738-45A7-B318-D124DB70869B}" Scope="perMachine" Language="1042" Codepage="949">
+    <SummaryInformation Description="이음 PC가드 — Windows 무단 사용 방지 및 문서 접근 보호" />
+    <MajorUpgrade DowngradeErrorMessage="더 새로운 버전의 이음 PC가드가 이미 설치되어 있습니다." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Property Id="ARPCONTACT" Value="pm999@naver.com" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Launch Condition="Installed OR VersionNT64 &gt;= 603" Message="이음 PC가드는 64비트 Windows 10/11 이상에서 설치할 수 있습니다." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="EumPcGuard">
+        <Directory Id="DOCSFOLDER" Name="설명서" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="MenuFolder" Name="이음 PC가드" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="이음 PC가드" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="DocFiles" />
+      <ComponentRef Id="ServiceComponent" />
+      <ComponentRef Id="AgentAutoStart" />
+      <ComponentRef Id="MenuShortcuts" />
+    </Feature>
+
+    <!-- 프로그램 제거 시: 서비스가 멈춘 뒤 모든 파일 권한·USB·MSI 정책을 원래대로 복원 (업그레이드 때는 실행 안 함) -->
+    <CustomAction Id="RestorePermissions" FileRef="ServiceExe" ExeCommand="--uninstall" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- 설치 직후 현재 사용자 세션에 에이전트(단축키 감지) 실행 -->
+    <CustomAction Id="LaunchAgent" FileRef="AgentExe" ExeCommand="--agent" Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="RestorePermissions" After="StopServices" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="LaunchAgent" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt;= 2" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**">
+        <Exclude Files="$(var.PublishDir)\EumPcGuard.Service.exe" />
+        <Exclude Files="$(var.PublishDir)\EumPcGuard.exe" />
+        <Exclude Files="$(var.PublishDir)\**\*.pdb" />
+      </Files>
+      <Component Id="AgentExeComponent">
+        <File Id="AgentExe" Source="$(var.PublishDir)\EumPcGuard.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="DocFiles" Directory="DOCSFOLDER">
+      <Files Include="$(var.DocsDir)\*.md" />
+    </ComponentGroup>
+
+    <Component Id="ServiceComponent" Directory="INSTALLFOLDER">
+      <File Id="ServiceExe" Source="$(var.PublishDir)\EumPcGuard.Service.exe" KeyPath="yes" />
+      <ServiceInstall Id="GuardService" Name="EumPcGuard" DisplayName="이음 PC가드 보호 서비스"
+                      Description="등록된 문서·폴더·프로그램·USB 보호 정책을 유지합니다. (중지해도 이미 적용된 파일 권한은 유지됩니다)"
+                      Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" Vital="yes">
+        <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart" ThirdFailureActionType="restart" RestartServiceDelayInSeconds="5" ResetPeriodInDays="1" />
+      </ServiceInstall>
+      <ServiceControl Id="GuardServiceControl" Name="EumPcGuard" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+    </Component>
+
+    <Component Id="AgentAutoStart" Directory="INSTALLFOLDER">
+      <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="EumPcGuard" Type="string" Value="&quot;[INSTALLFOLDER]EumPcGuard.exe&quot; --agent" KeyPath="yes" />
+    </Component>
+
+    <Component Id="MenuShortcuts" Directory="MenuFolder">
+      <Shortcut Id="AdminShortcut" Name="이음 PC가드 관리자" Target="[INSTALLFOLDER]EumPcGuard.exe" WorkingDirectory="INSTALLFOLDER" Description="관리자 화면 (단축키 Ctrl+Alt+Shift+F12)" />
+      <Shortcut Id="ManualShortcut" Name="관리자 사용 설명서" Target="[DOCSFOLDER]관리자사용설명서.md" />
+      <Shortcut Id="RecoveryShortcut" Name="비상 복구 설명서" Target="[DOCSFOLDER]비상복구설명서.md" />
+      <RemoveFolder Id="RemoveMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\EumPcGuard" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>

@@ -1,0 +1,119 @@
+name: 이음 PC가드 빌드·테스트·설치파일
+
+on:
+  push:
+    branches: [ eum-pcguard ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PRODUCT_VERSION: 2.0.${{ github.run_number }}
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: 전체 솔루션 빌드 (Release)
+        run: dotnet build EumPcGuard.sln -c Release -p:Version=${{ env.PRODUCT_VERSION }}
+
+      - name: 자동 테스트 (Windows 실제 파일 권한 테스트 포함, 관리자 권한)
+        shell: pwsh
+        run: |
+          $env:EUMGUARD_TEST_REPORT = "$PWD\test-results.txt"
+          dotnet run --project tests/Guard.Tests -c Release --no-build
+          if ($LASTEXITCODE -ne 0) { throw "테스트 실패" }
+
+      - name: 서비스 설치·시작·중지 통합 점검
+        shell: pwsh
+        run: |
+          dotnet publish src/Guard.Service -c Release -r win-x64 --self-contained -o svc-test -p:Version=${{ env.PRODUCT_VERSION }}
+          sc.exe create EumPcGuardTest binPath= "$PWD\svc-test\EumPcGuard.Service.exe" start= demand
+          sc.exe start EumPcGuardTest
+          Start-Sleep -Seconds 8
+          $s = (Get-Service EumPcGuardTest).Status
+          "서비스 상태: $s" | Tee-Object -FilePath service-check.txt
+          Get-ChildItem "$env:ProgramData\EumPcGuard\Logs" -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName } | Tee-Object -FilePath service-check.txt -Append
+          sc.exe stop EumPcGuardTest
+          Start-Sleep -Seconds 4
+          sc.exe delete EumPcGuardTest
+          if ($s -ne 'Running') { throw "서비스가 시작되지 않았습니다" }
+
+      - name: 게시 (x64, ARM64 — 자체 포함 런타임)
+        shell: pwsh
+        run: |
+          foreach ($rid in 'win-x64','win-arm64') {
+            $out = "publish\$rid"
+            dotnet publish src/Guard.Service -c Release -r $rid --self-contained -o $out -p:Version=${{ env.PRODUCT_VERSION }} -p:DebugType=none
+            dotnet publish src/Guard.Desktop -c Release -r $rid --self-contained -o $out -p:Version=${{ env.PRODUCT_VERSION }} -p:DebugType=none
+          }
+
+      - name: MSI 설치 패키지 (x64, ARM64)
+        shell: pwsh
+        run: |
+          dotnet build src/Guard.Installer/EumPcGuard.wixproj -c Release -p:InstallerPlatform=x64 -p:PublishDir="$PWD\publish\win-x64" -p:ProductVersion=${{ env.PRODUCT_VERSION }} -o out\x64
+          dotnet build src/Guard.Installer/EumPcGuard.wixproj -c Release -p:InstallerPlatform=arm64 -p:PublishDir="$PWD\publish\win-arm64" -p:ProductVersion=${{ env.PRODUCT_VERSION }} -o out\arm64
+
+      - name: Setup.exe (기기에 맞는 MSI 자동 선택)
+        shell: pwsh
+        run: |
+          dotnet build src/Guard.Installer/Bundle.wixproj -c Release -p:MsiX64="$PWD\out\x64\EumPcGuard-x64.msi" -p:MsiArm64="$PWD\out\arm64\EumPcGuard-arm64.msi" -p:ProductVersion=${{ env.PRODUCT_VERSION }} -o out\bundle
+
+      - name: MSI 설치·제거 점검 (권한 복원 확인)
+        shell: pwsh
+        run: |
+          $log = "msi-check.txt"
+          $p = Start-Process msiexec.exe -ArgumentList '/i', "$PWD\out\x64\EumPcGuard-x64.msi", '/qn', '/l*v', 'install.log' -Wait -PassThru
+          "설치 종료 코드: $($p.ExitCode)" | Tee-Object $log
+          Start-Sleep -Seconds 6
+          "서비스: $((Get-Service EumPcGuard -ErrorAction SilentlyContinue).Status)" | Tee-Object $log -Append
+          "설치 파일 수: $((Get-ChildItem 'C:\Program Files\EumPcGuard' -Recurse -File).Count)" | Tee-Object $log -Append
+          $p2 = Start-Process msiexec.exe -ArgumentList '/x', "$PWD\out\x64\EumPcGuard-x64.msi", '/qn', '/l*v', 'uninstall.log' -Wait -PassThru
+          "제거 종료 코드: $($p2.ExitCode)" | Tee-Object $log -Append
+          "제거 후 서비스 존재: $([bool](Get-Service EumPcGuard -ErrorAction SilentlyContinue))" | Tee-Object $log -Append
+          if ($p.ExitCode -ne 0 -or $p2.ExitCode -ne 0) { throw "MSI 설치/제거 실패" }
+
+      - name: 산출물 정리
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist -Force | Out-Null
+          Copy-Item out\bundle\Setup.exe dist\EumPcGuard-Setup-${{ env.PRODUCT_VERSION }}.exe
+          Copy-Item out\x64\EumPcGuard-x64.msi dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-x64.msi
+          Copy-Item out\arm64\EumPcGuard-arm64.msi dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-arm64.msi
+          Copy-Item test-results.txt, service-check.txt, msi-check.txt dist\
+          Compress-Archive -Path docs\* -DestinationPath dist\EumPcGuard-문서.zip
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EumPcGuard-${{ env.PRODUCT_VERSION }}
+          path: |
+            dist/
+            test-results.txt
+            service-check.txt
+            msi-check.txt
+            install.log
+            uninstall.log
+
+      - name: GitHub 릴리스 게시
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pcguard-v${{ env.PRODUCT_VERSION }}
+          name: 이음 PC가드 ${{ env.PRODUCT_VERSION }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            이음 PC가드 (EUM PC GUARD) ${{ env.PRODUCT_VERSION }}
+            - EumPcGuard-Setup-*.exe : 설치 프로그램 (x64·ARM64 자동 선택)
+            - *-x64.msi / *-arm64.msi : 회사 배포용 MSI
+            - test-results.txt : 자동 테스트 결과
+            최초 관리자: admin (비밀번호는 관리자 사용 설명서 참고)
+          files: dist/*

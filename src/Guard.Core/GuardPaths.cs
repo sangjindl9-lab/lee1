@@ -98,3 +98,14 @@ public static class SystemPathGuard
         return null;
     }
 }
+
+public static class PasswordRules
+{
+    public static string? Check(string pw)
+    {
+        if (string.IsNullOrEmpty(pw) || pw.Length < 8) return "비밀번호는 8자 이상이어야 합니다.";
+        int kinds = (pw.Any(char.IsLetter) ? 1 : 0) + (pw.Any(char.IsDigit) ? 1 : 0) + (pw.Any(ch => !char.IsLetterOrDigit(ch)) ? 1 : 0);
+        if (kinds < 2) return "비밀번호는 영문·숫자·특수문자 중 2종류 이상을 섞어야 합니다.";
+        return null;
+    }
+}

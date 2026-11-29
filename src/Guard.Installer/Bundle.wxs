@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="이음 PC가드" Version="$(var.ProductVersion)" Manufacturer="이음소프트"
+          UpgradeCode="{6A4651FA-A2AB-4E79-8591-4BC6F5B32C2C}" AboutUrl="mailto:pm999@naver.com">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense" LicenseFile="$(var.LicenseRtf)" ShowVersion="yes" SuppressOptionsUI="yes" />
+    </BootstrapperApplication>
+    <Chain>
+      <!-- 기기 아키텍처에 맞는 MSI 하나만 설치 (AMD64=34404, ARM64=43620) -->
+      <MsiPackage Id="GuardX64" SourceFile="$(var.MsiX64)" InstallCondition="NativeMachine = 34404 OR NOT NativeMachine" Visible="no" />
+      <MsiPackage Id="GuardArm64" SourceFile="$(var.MsiArm64)" InstallCondition="NativeMachine = 43620" Visible="no" />
+    </Chain>
+  </Bundle>
+</Wix>
