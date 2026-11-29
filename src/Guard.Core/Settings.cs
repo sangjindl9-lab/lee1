@@ -90,7 +90,7 @@ public sealed class GuardSettings
     {
         var d = new Dictionary<string, bool>();
         foreach (var c in Categories.All) d[c] = true;
-        d[FeatUsb] = false; d[FeatCopy] = true; d[FeatDelete] = false; d[FeatAuto] = true;
+        d[FeatUsb] = false; d[FeatCopy] = true; d[FeatDelete] = true; d[FeatAuto] = true;
         return d;
     }
 

@@ -21,6 +21,8 @@ void T(string name, Action body, bool windowsOnly = false)
 }
 void Eq<TV>(TV a, TV b, string m = "") { if (!EqualityComparer<TV>.Default.Equals(a, b)) throw new Exception($"{m} 기대={b} 실제={a}"); }
 void True(bool c, string m) { if (!c) throw new Exception(m); }
+// Windows 는 DACL 을 다시 쓸 때 '자동 상속됨(AI)' 표시를 붙인다 — ACE 구성은 동일하므로 비교에서 제외
+string Norm(string sddl) => sddl.Replace("D:AI(", "D:(").Replace("D:PAI(", "D:P(");
 
 var work = Path.Combine(Path.GetTempPath(), "eumguard-test-" + Guid.NewGuid().ToString("N")[..8]);
 Directory.CreateDirectory(work);
@@ -202,15 +204,31 @@ T("[Windows] ACL 보호 적용 → 원본 해시 동일 → 해제 후 원래 �
     True(denied, "보호 중 읽기가 차단되지 않음");
     Eq(AclProtector.Sha256(f), hash, "보호 중 내용 변경됨");
     Eq(acl.Unprotect(item), null, "해제");
-    Eq(SecurityIo.ReadSddl(f), before, "원래 권한과 다름");
+    Eq(Norm(SecurityIo.ReadSddl(f)), Norm(before), "원래 권한과 다름");
     Eq(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f))).ToLowerInvariant(), hash, "해제 후 내용 다름");
+}, windowsOnly: true);
+T("[Windows] 모든 접근 차단 — 복사·확장자 변경 우회 불가", () =>
+{
+    var f = Path.Combine(work, "우회.xlsx"); File.WriteAllText(f, "secret");
+    var acl = new AclProtector(store!);
+    var item = new ProtectedItem { Path = f, Kind = ItemKind.File, Category = Categories.Excel, FileId = SecurityIo.GetFileId(f) };
+    item.Id = store!.AddItem(item);
+    Eq(acl.Protect(item, new ProtectOptions { StrongParent = true }), null);
+    bool copy = false; try { File.Copy(f, f + ".copy.xlsx"); } catch (UnauthorizedAccessException) { copy = true; }
+    bool ren = false; try { File.Move(f, Path.ChangeExtension(f, ".txt")); } catch (UnauthorizedAccessException) { ren = true; } catch (IOException) { ren = true; }
+    bool rd = false; try { using var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); } catch (UnauthorizedAccessException) { rd = true; }
+    True(copy, "복사 차단 안 됨"); True(ren, "확장자 변경 차단 안 됨"); True(rd, "공유 모드 읽기 차단 안 됨");
+    Eq(acl.Unprotect(item), null);
+    acl.RemoveParentDeny(work);
+    Eq(File.ReadAllText(f), "secret", "해제 후 내용");
 }, windowsOnly: true);
 T("[Windows] 이름·확장자 변경 후에도 파일 식별자로 추적", () =>
 {
     var f = Path.Combine(work, "추적.xlsx"); File.WriteAllText(f, "x");
     var id = SecurityIo.GetFileId(f)!;
     var g = Path.Combine(work, "추적-바뀜.txt"); File.Move(f, g);
-    Eq(SecurityIo.FindPathById(id, g)?.ToLowerInvariant(), g.ToLowerInvariant(), "추적 실패");
+    var (found, err) = SecurityIo.FindPathByIdDetailed(id, g);
+    Eq(found?.ToLowerInvariant(), Path.GetFullPath(g).ToLowerInvariant(), "추적 실패 (" + err + ", id=" + id + ")");
 }, windowsOnly: true);
 T("[Windows] 폴더 보호 → 하위 파일 상속 차단 → 해제 후 복원", () =>
 {
@@ -231,12 +249,15 @@ T("[Windows] 열람만 허용 — 읽기 가능, 쓰기·삭제 차단", () =>
     var acl = new AclProtector(store!);
     var item = new ProtectedItem { Path = f, Kind = ItemKind.File, Category = Categories.Excel, Policy = AccessPolicy.ReadOnly };
     item.Id = store!.AddItem(item);
-    Eq(acl.Protect(item, new ProtectOptions { Policy = AccessPolicy.ReadOnly }), null);
+    Eq(acl.Protect(item, new ProtectOptions { Policy = AccessPolicy.ReadOnly, StrongParent = true }), null);
     Eq(File.ReadAllText(f), "ro", "읽기 허용 안 됨");
     bool w = false; try { File.AppendAllText(f, "x"); } catch (UnauthorizedAccessException) { w = true; }
     bool del = false; try { File.Delete(f); } catch (UnauthorizedAccessException) { del = true; } catch (IOException) { del = true; }
-    True(w && del && File.Exists(f), "쓰기/삭제 차단 안 됨");
+    bool ren = false; try { File.Move(f, f + ".bak"); } catch (UnauthorizedAccessException) { ren = true; } catch (IOException) { ren = true; }
+    True(w, "쓰기 차단 안 됨"); True(del && File.Exists(f), "삭제 차단 안 됨"); True(ren, "이름 변경 차단 안 됨");
     Eq(acl.Unprotect(item), null);
+    acl.RemoveParentDeny(Path.GetDirectoryName(f)!);
+    File.Move(f, f + ".bak"); File.Delete(f + ".bak"); // 해제 후 정상 이름변경·삭제
 }, windowsOnly: true);
 T("[Windows] 비상 복구 — 등록 목록이 사라져도 JSON 백업으로 복원", () =>
 {
@@ -248,7 +269,7 @@ T("[Windows] 비상 복구 — 등록 목록이 사라져도 JSON 백업으로 �
     Eq(acl.Protect(item, new ProtectOptions()), null);
     store.DeleteItem(item.Id); store.DeleteBackup(f); // DB 손실 모의
     var rep = new Guard.Recovery.RecoveryManager(store, acl).RestoreAll();
-    Eq(SecurityIo.ReadSddl(f), before, "JSON 백업 복원 실패");
+    Eq(Norm(SecurityIo.ReadSddl(f)), Norm(before), "JSON 백업 복원 실패");
 }, windowsOnly: true);
 
 store?.Dispose();

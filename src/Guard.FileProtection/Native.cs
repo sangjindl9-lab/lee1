@@ -196,28 +196,31 @@ public static class SecurityIo
     }
 
     /// <summary>파일 식별자로 현재 경로 찾기 (보호 중 이름이 바뀐 경우 추적).</summary>
-    public static string? FindPathById(string fileId, string hintPath)
+    public static string? FindPathById(string fileId, string hintPath) => FindPathByIdDetailed(fileId, hintPath).path;
+
+    public static (string? path, string? error) FindPathByIdDetailed(string fileId, string hintPath)
     {
         try
         {
             var parts = fileId.Split(':');
-            if (parts.Length != 2) return null;
-            var root = Path.GetPathRoot(hintPath);
-            if (string.IsNullOrEmpty(root)) return null;
-            using var vol = Win32.CreateFileW(root, 0, Win32.FILE_SHARE_ALL, IntPtr.Zero, Win32.OPEN_EXISTING, Win32.FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
-            if (vol.IsInvalid) return null;
-            var desc = new Win32.FILE_ID_DESCRIPTOR { dwSize = 24, Type = 0, FileId = (long)Convert.ToUInt64(parts[1], 16) };
+            if (parts.Length != 2) return (null, "식별자 형식");
+            var root = Path.GetPathRoot(Path.GetFullPath(hintPath));
+            if (string.IsNullOrEmpty(root)) return (null, "루트 없음");
+            if (!root.EndsWith('\\')) root += "\\";
+            using var vol = Win32.CreateFileW(root, Win32.FILE_READ_ATTRIBUTES, Win32.FILE_SHARE_ALL, IntPtr.Zero, Win32.OPEN_EXISTING, Win32.FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+            if (vol.IsInvalid) return (null, $"볼륨 열기 실패 {Marshal.GetLastWin32Error()} ({root})");
+            var desc = new Win32.FILE_ID_DESCRIPTOR { dwSize = (uint)Marshal.SizeOf<Win32.FILE_ID_DESCRIPTOR>(), Type = 0, FileId = unchecked((long)Convert.ToUInt64(parts[1], 16)) };
             using var h = Win32.OpenFileById(vol, ref desc, Win32.FILE_READ_ATTRIBUTES, Win32.FILE_SHARE_ALL, IntPtr.Zero, Win32.FILE_FLAG_BACKUP_SEMANTICS);
-            if (h.IsInvalid) return null;
+            if (h.IsInvalid) return (null, $"OpenFileById 실패 {Marshal.GetLastWin32Error()}");
             var sb = new StringBuilder(1024);
             uint n = Win32.GetFinalPathNameByHandleW(h, sb, 1024, 0);
-            if (n == 0 || n > 1024) return null;
+            if (n == 0 || n > 1024) return (null, $"경로 조회 실패 {Marshal.GetLastWin32Error()}");
             var p = sb.ToString();
-            if (p.StartsWith(@"\\?\UNC\")) return @"\\" + p[8..];
-            if (p.StartsWith(@"\\?\")) return p[4..];
-            return p;
+            if (p.StartsWith(@"\\?\UNC\")) return (@"\\" + p[8..], null);
+            if (p.StartsWith(@"\\?\")) return (p[4..], null);
+            return (p, null);
         }
-        catch { return null; }
+        catch (Exception ex) { return (null, ex.Message); }
     }
 
     public static string? FileSystemName(string path)
