@@ -13,7 +13,11 @@ void T(string name, Action body, bool windowsOnly = false)
 {
     if (windowsOnly && !OperatingSystem.IsWindows()) { skip++; report.Add($"SKIP | {name} | Windows 전용"); return; }
     try { body(); pass++; report.Add($"PASS | {name}"); Console.WriteLine("  ✔ " + name); }
-    catch (Exception ex) { fail++; report.Add($"FAIL | {name} | {ex.Message}"); Console.WriteLine("  ✘ " + name + " — " + ex.Message); }
+    catch (Exception ex)
+    {
+        fail++; report.Add($"FAIL | {name} | {ex.Message}"); Console.WriteLine("  ✘ " + name + " — " + ex.Message);
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true") Console.WriteLine($"::error title=테스트 실패::{name} — {ex.GetType().Name}: {ex.Message.Replace('\n', ' ')} @ {ex.StackTrace?.Split('\n').FirstOrDefault()?.Trim()}");
+    }
 }
 void Eq<TV>(TV a, TV b, string m = "") { if (!EqualityComparer<TV>.Default.Equals(a, b)) throw new Exception($"{m} 기대={b} 실제={a}"); }
 void True(bool c, string m) { if (!c) throw new Exception(m); }
@@ -250,6 +254,7 @@ T("[Windows] 비상 복구 — 등록 목록이 사라져도 JSON 백업으로 �
 store?.Dispose();
 try { Directory.Delete(work, true); } catch { }
 Console.WriteLine($"\n결과: 통과 {pass} / 실패 {fail} / 건너뜀 {skip}");
+if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true") Console.WriteLine($"::notice title=테스트 결과::통과 {pass} / 실패 {fail} / 건너뜀 {skip}");
 var outFile = Environment.GetEnvironmentVariable("EUMGUARD_TEST_REPORT");
 if (!string.IsNullOrEmpty(outFile)) File.WriteAllLines(outFile, report);
 return fail == 0 ? 0 : 1;
