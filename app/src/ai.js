@@ -43,12 +43,26 @@ export async function askCaddy(sample, request, ents, layers, history, opt = {})
   for (const h of history.slice(-6)) if (h.content) msgs.push({ role: h.role, content: h.content });
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
   msgs.push({ role: 'user', content: `${SCHEMA}\n\n${ctx}${photo}\n\n요청: ${request || '첨부 사진을 도면으로 그려줘'}` });
-  const res = await sample(msgs, { modelTier: 'complex', cache: false, ...(opt.images && opt.images.length ? { images: opt.images } : {}) });
-  return parseReply(res.text);
+  const res = await sample(msgs, { ...mopts(opt.model), cache: false, ...(opt.images && opt.images.length ? { images: opt.images } : {}) });
+  const r = parseReply(res.text);
+  r.applied = appliedName(res);
+  return r;
 }
 
 // 범례표 사진 → 기호 정의
-export async function askLegend(sample, images, note) {
+function mopts(m) {
+  if (!m) return { modelTier: 'complex' };
+  const o = { modelTier: m.modelTier || 'complex' };
+  if (m.model) o.model = m.model;
+  if (m.effort) o.effort = m.effort;
+  return o;
+}
+function appliedName(res) {
+  const a = res && res.modelApplied; if (!a) return '';
+  if (typeof a === 'string') return a;
+  return [a.model || a.tier || a.modelTier, a.effort].filter(Boolean).join(' · ');
+}
+export async function askLegend(sample, images, note, model) {
   const prompt = `너는 전기·통신 CAD 도면의 범례표를 읽는 AI다. 첨부 사진은 범례표(기호와 명칭이 나란히 적힌 표)다.
 표의 각 줄마다 기호 모양을 CAD 엔티티로 정확히 다시 그리고, 명칭과 설명(규격 등)을 읽어라.
 기호 좌표: 기호의 중심이 (0,0), 기호 전체가 대략 가로·세로 10 단위 안에 들어가게 그려라. Y는 위쪽+.
@@ -62,7 +76,7 @@ export async function askLegend(sample, images, note) {
 명칭이 같은 줄이 두 번 나오지 않게 하고, 표 제목·머리글 줄은 기호로 만들지 마라.${note ? `
 사용자 메모: ${note}` : ''}
 반드시 JSON 하나만 출력: {"project":"표에 프로젝트·공사명이 보이면 그 이름, 없으면 빈 문자열","symbols":[{"name":"명칭","desc":"설명·규격(없으면 빈 문자열)","ents":[...]}]}`;
-  const o = await sample.json(prompt, { modelTier: 'complex', cache: false, images });
+  const o = await sample.json(prompt, { ...mopts(model), cache: false, images });
   if (!o || !Array.isArray(o.symbols)) throw new Error('범례를 읽지 못했습니다.');
   return o;
 }

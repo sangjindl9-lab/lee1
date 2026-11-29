@@ -6,6 +6,14 @@ import { toDXF, parseDXF, decodeDXF } from './dxf.js';
 import { toPDF } from './pdf.js';
 import { toSVG, toPNG, drawPrimsTo, styleOf, getBatches, drawBatches } from './export.js';
 import { askCaddy, localCaddy, askLegend } from './ai.js';
+const AI_MODELS = [
+  { id: 'auto', label: '자동 (복잡한 작업용 기본)', short: '자동', tier: 'complex' },
+  { id: 'opus', label: 'Claude Opus 5.5 — 고성능', short: 'Opus 5.5', tier: 'complex', model: 'claude-opus-5-5' },
+  { id: 'sonnet', label: 'Claude Sonnet 5.5 — 균형', short: 'Sonnet 5.5', tier: 'default', model: 'claude-sonnet-5-5' },
+  { id: 'haiku', label: 'Claude Haiku 5.5 — 빠름', short: 'Haiku 5.5', tier: 'quick', model: 'claude-haiku-5-5' },
+  { id: 'fable', label: 'Claude Fable 5.2 — 최상위', short: 'Fable 5.2', tier: 'complex', model: 'claude-fable-5-2' },
+  { id: 'quick', label: '빠른 등급 (자동 선택)', short: '빠름', tier: 'quick' },
+];
 import { LegendPanel, Thumb, loadLegendLib, saveLegendLib, newLegend, normDef, itemSize } from './legend.jsx';
 import { CMD, ALIAS, RIBBON, VIEW_LABEL, ICON, SNAPNAME } from './commands.js';
 
@@ -91,7 +99,8 @@ export default function App() {
   const [dark, setDark] = useState(true);
   const [dlg, setDlg] = useState(null);
   const [toast, setToast] = useState('');
-  const [ai, setAi] = useState({ sample: null, down: null, img: null, busy: false, chat: [], engine: 'claude' });
+  const [ai, setAi] = useState(() => { let m = {}; try { m = JSON.parse(localStorage.getItem('eumcad.aimodel') || '{}') || {}; } catch { m = {}; } return { sample: null, down: null, img: null, busy: false, chat: [], engine: 'claude', model: m.model || 'auto', effort: m.effort || 'auto', applied: '' }; });
+  useEffect(() => { try { localStorage.setItem('eumcad.aimodel', JSON.stringify({ model: ai.model, effort: ai.effort })); } catch { /* 저장 안 됨 */ } }, [ai.model, ai.effort]);
   const aiRef = useRef(ai); aiRef.current = ai;
   const [aiText, setAiText] = useState('');
   const [lgLib, setLgLib] = useState(loadLegendLib);
@@ -432,7 +441,7 @@ export default function App() {
     const chat = [...a.chat, { role: 'user', content: '범례표 사진으로 프로젝트 범례 만들기', imgs: files.map((f) => URL.createObjectURL(f)) }];
     setAi((x) => ({ ...x, busy: true, chat }));
     try {
-      const o = await askLegend(a.sample, files, '');
+      const o = await askLegend(a.sample, files, '', modelOpts());
       const items = o.symbols.map((sym) => { const ents = (sym.ents || []).map((e) => G.sanitize(e, null)).filter(Boolean); return ents.length ? { name: String(sym.name || '').trim().slice(0, 60), desc: String(sym.desc || '').slice(0, 120), sc: 10, def: normDef(ents) } : null; }).filter((x) => x && x.name);
       if (!S.current.legend) legendSave(newLegend(String(o.project || '').trim() || S.current.name));
       legendAdd(items, '범례표 사진');
@@ -1200,6 +1209,10 @@ export default function App() {
     s.replay = { ops, i: 0, idmap, speed: 4, playing: false };
     playReplay();
   };
+  function modelOpts() {
+    const a = aiRef.current, m = AI_MODELS.find((x) => x.id === a.model) || AI_MODELS[0];
+    return { model: m.model, modelTier: m.tier, effort: a.effort === 'auto' ? undefined : a.effort };
+  }
   async function sendAI(text) {
     const files = text == null ? atts.map((x) => x.file) : [];
     const q = (text ?? aiText).trim(); if ((!q && !files.length) || aiRef.current.busy) return;
@@ -1211,8 +1224,8 @@ export default function App() {
     try {
       const s = S.current, useAI = aiRef.current.sample && aiRef.current.engine === 'claude';
       const libNames = Object.values(SY.SYMBOLS).flatMap((c) => Object.keys(c));
-      const r = useAI ? await askCaddy(aiRef.current.sample, q, syncDims(s.ents), s.layers, aiRef.current.chat.map((m) => ({ role: m.role, content: m.content })), { images: files, legend: legendForAI(), symbols: libNames }) : localCaddy(q, s.ents);
-      setAi((a) => ({ ...a, busy: false, chat: [...chat, { role: 'assistant', content: r.message, steps: r.steps.map((x) => ({ title: x.title, cmd: x.cmd, n: x.ops.length })) }] }));
+      const r = useAI ? await askCaddy(aiRef.current.sample, q, syncDims(s.ents), s.layers, aiRef.current.chat.map((m) => ({ role: m.role, content: m.content })), { images: files, legend: legendForAI(), symbols: libNames, model: modelOpts() }) : localCaddy(q, s.ents);
+      setAi((a) => ({ ...a, busy: false, applied: r.applied || a.applied, chat: [...chat, { role: 'assistant', model: r.applied, content: r.message, steps: r.steps.map((x) => ({ title: x.title, cmd: x.cmd, n: x.ops.length })) }] }));
       if (r.steps.some((x) => x.ops.length)) startReplay(r.steps);
       say(`캐디: ${r.message}`, 'ok');
     } catch (err) {
@@ -1362,7 +1375,7 @@ export default function App() {
             <div className={'caddy' + (cad.big ? ' big' : '')} style={cadStyle}>
               <div className="ch" onPointerDown={dragCad} title="끌어서 옮기기">
                 <span className="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#e0f2fe" /><circle cx="9" cy="11" r="1.6" fill="#0b4a6f" /><circle cx="15" cy="11" r="1.6" fill="#0b4a6f" /><path d="M8.5 15.2c2 1.6 5 1.6 7 0" stroke="#0b4a6f" strokeWidth="1.5" fill="none" strokeLinecap="round" /></svg></span>
-                <div className="ct"><b>캐디</b><small><i className={aiOn ? 'dot ok' : 'dot'} />{aiOn ? 'Claude 연결됨' : '규칙 기반 (AI 끄기)'}</small></div>
+                <div className="ct"><b>캐디</b><small><i className={aiOn ? 'dot ok' : 'dot'} />{aiOn ? `Claude · ${(AI_MODELS.find((x) => x.id === ai.model) || AI_MODELS[0]).short}` : '규칙 기반 (AI 끄기)'}</small></div>
                 <span className="sp" />
                 <button className="ib" title="설정 — AI 엔진" aria-label="설정" onClick={() => setCad((v) => ({ ...v, set: !v.set }))}><Icon d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4" s={15} /></button>
                 <button className="ib" title="창 크게 / 작게" aria-label="창 크기" onClick={() => setCad((v) => ({ ...v, big: !v.big }))}><Icon d={cad.big ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'} s={15} /></button>
@@ -1377,6 +1390,20 @@ export default function App() {
                       <option value="rule">AI 연결 끄기 (규칙 기반)</option>
                     </select>
                   </label>
+                  <label className="fld"><span>AI 모델</span>
+                    <select value={ai.model} disabled={!aiOn} onChange={(e) => setAi((a) => ({ ...a, model: e.target.value }))}>
+                      {AI_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                    </select>
+                  </label>
+                  <label className="fld"><span>생각 깊이</span>
+                    <select value={ai.effort} disabled={!aiOn} onChange={(e) => setAi((a) => ({ ...a, effort: e.target.value }))}>
+                      <option value="auto">자동</option>
+                      <option value="low">낮음 — 빠름</option>
+                      <option value="medium">보통</option>
+                      <option value="high">높음 — 정확, 느림</option>
+                    </select>
+                  </label>
+                  {ai.applied && <p className="note">마지막 응답 모델: <b>{ai.applied}</b></p>}
                   <p className="note">요청과 도면 정보가 Claude로 전송됩니다. 규칙 기반은 "300x200 사각형 치수", "반지름 50 원" 같은 정해진 형식만 이해합니다.</p>
                 </div>
               )}
@@ -1386,6 +1413,7 @@ export default function App() {
                   <div key={i} className={'msg ' + m.role}>
                     {m.imgs && <div className="msgimgs">{m.imgs.map((u) => <img key={u} src={u} alt="첨부 사진" />)}</div>}
                     {m.content}
+                    {m.model && <small className="mdl">{m.model}</small>}
                     {m.steps && m.steps.length > 0 && <ol className="steps">{m.steps.map((x, j) => <li key={j}><b>{x.title || `단계 ${j + 1}`}</b> <small>객체 {x.n}개</small>{x.cmd && <code>{x.cmd}</code>}</li>)}</ol>}
                   </div>
                 ))}
