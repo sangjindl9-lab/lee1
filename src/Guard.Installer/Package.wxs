@@ -2,7 +2,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package Name="이음 PC가드" Manufacturer="이음소프트" Version="$(var.ProductVersion)"
            UpgradeCode="{474DA61B-2738-45A7-B318-D124DB70869B}" Scope="perMachine" Language="1042" Codepage="949">
-    <SummaryInformation Description="이음 PC가드 — Windows 무단 사용 방지 및 문서 접근 보호" />
+    <SummaryInformation Description="이음 PC가드 - Windows 무단 사용 방지 및 문서 접근 보호" />
     <MajorUpgrade DowngradeErrorMessage="더 새로운 버전의 이음 PC가드가 이미 설치되어 있습니다." Schedule="afterInstallInitialize" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Property Id="ARPCONTACT" Value="pm999@naver.com" />
