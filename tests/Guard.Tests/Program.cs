@@ -22,6 +22,15 @@ void T(string name, Action body, bool windowsOnly = false)
 void Eq<TV>(TV a, TV b, string m = "") { if (!EqualityComparer<TV>.Default.Equals(a, b)) throw new Exception($"{m} 기대={b} 실제={a}"); }
 void True(bool c, string m) { if (!c) throw new Exception(m); }
 // Windows 는 DACL 을 다시 쓸 때 '자동 상속됨(AI)' 표시를 붙인다 — ACE 구성은 동일하므로 비교에서 제외
+// 침입자 시뮬레이션: 특권이 꺼진 별도 PowerShell 프로세스에서 시도 (테스트 프로세스는 복원 특권이 켜져 있음)
+bool Outsider(string script)
+{
+    var psi = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -Command \"$ErrorActionPreference='Stop'; try { " + script.Replace("\"", "\\\"") + "; exit 0 } catch { exit 5 }\"")
+    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+    using var p = System.Diagnostics.Process.Start(psi)!;
+    p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit(60000);
+    return p.ExitCode == 0; // true = 시도 성공(차단 안 됨)
+}
 string Norm(string sddl) => sddl.Replace("D:AI(", "D:(").Replace("D:PAI(", "D:P(");
 
 // Windows: AppData 아래는 보호 제외 경로라 상위 폴더 차단이 적용되지 않으므로 드라이브 루트 아래 테스트 폴더 사용
@@ -217,10 +226,10 @@ T("[Windows] 모든 접근 차단 — 복사·확장자 변경 우회 불가", (
     var item = new ProtectedItem { Path = f, Kind = ItemKind.File, Category = Categories.Excel, FileId = SecurityIo.GetFileId(f) };
     item.Id = store!.AddItem(item);
     Eq(acl.Protect(item, new ProtectOptions { StrongParent = true }), null);
-    bool copy = false; try { File.Copy(f, f + ".copy.xlsx"); } catch (UnauthorizedAccessException) { copy = true; }
-    bool ren = false; try { File.Move(f, Path.ChangeExtension(f, ".txt")); } catch (UnauthorizedAccessException) { ren = true; } catch (IOException) { ren = true; }
-    bool rd = false; try { using var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); } catch (UnauthorizedAccessException) { rd = true; }
-    True(copy, "복사 차단 안 됨"); True(ren, "확장자 변경 차단 안 됨"); True(rd, "공유 모드 읽기 차단 안 됨");
+    True(!Outsider($"Copy-Item -LiteralPath '{f}' -Destination '{f}.copy.xlsx'"), "복사 차단 안 됨");
+    True(!Outsider($"Rename-Item -LiteralPath '{f}' -NewName '우회.txt'") && File.Exists(f), "확장자 변경 차단 안 됨");
+    True(!Outsider($"[IO.File]::ReadAllBytes('{f}') | Out-Null"), "읽기 차단 안 됨");
+    True(!Outsider($"Remove-Item -LiteralPath '{f}' -Force") && File.Exists(f), "삭제 차단 안 됨");
     Eq(acl.Unprotect(item), null);
     acl.RemoveParentDeny(work);
     Eq(File.ReadAllText(f), "secret", "해제 후 내용");
@@ -254,10 +263,10 @@ T("[Windows] 열람만 허용 — 읽기 가능, 쓰기·삭제 차단", () =>
     item.Id = store!.AddItem(item);
     Eq(acl.Protect(item, new ProtectOptions { Policy = AccessPolicy.ReadOnly, StrongParent = true }), null);
     Eq(File.ReadAllText(f), "ro", "읽기 허용 안 됨");
-    bool w = false; try { File.AppendAllText(f, "x"); } catch (UnauthorizedAccessException) { w = true; }
-    bool del = false; try { File.Delete(f); } catch (UnauthorizedAccessException) { del = true; } catch (IOException) { del = true; }
-    bool ren = false; try { File.Move(f, f + ".bak"); } catch (UnauthorizedAccessException) { ren = true; } catch (IOException) { ren = true; }
-    True(w, "쓰기 차단 안 됨"); True(del && File.Exists(f), "삭제 차단 안 됨"); True(ren, "이름 변경 차단 안 됨");
+    True(!Outsider($"Add-Content -LiteralPath '{f}' -Value x"), "쓰기 차단 안 됨");
+    True(!Outsider($"Remove-Item -LiteralPath '{f}' -Force") && File.Exists(f), "삭제 차단 안 됨 — 상위 폴더: " + SecurityIo.ReadSddl(Path.GetDirectoryName(f)!));
+    True(!Outsider($"Rename-Item -LiteralPath '{f}' -NewName '열람.bak'") && File.Exists(f), "이름 변경 차단 안 됨");
+    True(Outsider($"Get-Content -LiteralPath '{f}' | Out-Null"), "다른 프로세스에서 열람 불가");
     Eq(acl.Unprotect(item), null);
     acl.RemoveParentDeny(Path.GetDirectoryName(f)!);
     File.Move(f, f + ".bak"); File.Delete(f + ".bak"); // 해제 후 정상 이름변경·삭제
