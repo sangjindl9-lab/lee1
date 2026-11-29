@@ -103,7 +103,7 @@ jobs:
           Copy-Item (Get-ChildItem out\x64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-x64.msi
           Copy-Item (Get-ChildItem out\arm64 -Filter *.msi | Select-Object -First 1).FullName dist\EumPcGuard-${{ env.PRODUCT_VERSION }}-arm64.msi
           Copy-Item test-results.txt, service-check.txt, msi-check.txt dist\
-          Compress-Archive -Path docs\* -DestinationPath dist\EumPcGuard-문서.zip
+          Compress-Archive -Path docs\* -DestinationPath dist\EumPcGuard-docs.zip
 
       - uses: actions/upload-artifact@v4
         if: always()
