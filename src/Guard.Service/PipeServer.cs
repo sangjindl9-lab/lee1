@@ -227,6 +227,7 @@ public sealed class PipeServer
                 return IpcResponse.Success(res);
             }
             case "excelExe": return IpcResponse.Success(ExcelLocator.FindExcelExe());
+            case "autoRegisterExcel": return IpcResponse.Success(_e.AutoRegisterExcel(user));
 
             case "changePassword":
             {

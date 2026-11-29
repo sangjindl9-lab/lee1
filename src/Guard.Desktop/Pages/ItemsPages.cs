@@ -144,7 +144,8 @@ public sealed class ExcelPage : ItemsPageBase
     const string ExcelFilter = "엑셀 문서|*.xls;*.xlsx;*.xlsm;*.xlsb;*.xlt;*.xltx;*.xltm;*.xla;*.xlam;*.csv;*.tsv;*.ods|모든 파일|*.*";
     protected override IEnumerable<UIElement> AddButtons() => new UIElement[]
     {
-        U.Btn("특정 엑셀 문서 선택", () => PickFiles(ItemKind.File, Categories.Excel, ExcelFilter), primary: true),
+        U.Btn("PC 전체 엑셀 자동 등록", async () => { await AutoRegister(); await LoadAsync(); }, primary: true),
+        U.Btn("특정 엑셀 문서 선택", () => PickFiles(ItemKind.File, Categories.Excel, ExcelFilter)),
         U.Btn("폴더 안 엑셀 전체", () => PickFolder(ItemKind.ExtensionScope, Categories.Excel, "이 폴더(하위 포함)의 엑셀 문서를 모두 보호")),
         U.Btn("드라이브 안 엑셀 전체", async () =>
         {
@@ -154,6 +155,15 @@ public sealed class ExcelPage : ItemsPageBase
             await AddPaths(new[] { d + "\\" }, ItemKind.ExtensionScope, Categories.Excel);
         }),
     };
+
+    /// <summary>모든 사용자의 바탕화면·문서·다운로드·OneDrive + 데이터 드라이브(D: 등)의 엑셀 문서를 한 번에 등록.</summary>
+    public static async Task AutoRegister()
+    {
+        if (!Dialogs.Confirm("이 PC 모든 사용자의 바탕화면·문서·다운로드·OneDrive 폴더와 D: 같은 데이터 드라이브 전체에서 엑셀 문서를 찾아 보호 대상으로 등록합니다.\n(Windows·Program Files 폴더는 제외, 파일이 많으면 1~2분 걸릴 수 있습니다)\n\n진행할까요?")) return;
+        var res = await Api.Get<List<AddResultDto>>("autoRegisterExcel");
+        if (res == null) return;
+        Dialogs.Info(string.Join("\n", res.Select(r => (r.Ok ? "✔ " : "• ") + r.Path + " — " + r.Message)) + "\n\n보호 모드가 켜져 있으면 바로 적용됩니다. 지금 열려 있는 엑셀 문서는 저장 후 닫으면 자동으로 보호됩니다.");
+    }
 
     protected override async Task LoadExtra()
     {

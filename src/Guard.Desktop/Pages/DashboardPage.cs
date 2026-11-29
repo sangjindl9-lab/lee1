@@ -81,14 +81,19 @@ public sealed class DashboardPage : PageBase
         _status.Children.Clear();
         if (s == null) { _status.Children.Add(U.P("보호 서비스에 연결할 수 없습니다.", Theme.Bad)); return; }
         bool temp = s.TempUnlockManual || s.TempUnlockUntil > DateTime.Now;
-        var (label, brush) = !s.Active ? (Loc.T("정상 모드"), Theme.Sub) : temp ? (Loc.T("임시 해제 중"), Theme.Warn) : s.Complete ? (Loc.T("보호 중"), Theme.Ok) : (Loc.T("보호 미완료"), Theme.Warn);
+        var (label, brush) = s.ItemCount == 0 ? ("보호 대상 없음", Theme.Bad) : !s.Active ? (Loc.T("정상 모드"), Theme.Sub) : temp ? (Loc.T("임시 해제 중"), Theme.Warn) : s.Complete ? (Loc.T("보호 중"), Theme.Ok) : (Loc.T("보호 미완료"), Theme.Warn);
         _status.Children.Add(U.Row(U.Badge(label, brush), new TextBlock { Text = $"보호 대상 {s.AppliedCount}/{s.ItemCount}개 적용", Foreground = Theme.Text, FontSize = 15, VerticalAlignment = VerticalAlignment.Center }));
         if (temp)
         {
             var scope = string.Join(", ", s.TempUnlockScope.Select(x => x switch { "all" => "전체", "excel" => "엑셀", "docs" => "업무 문서", "programs" => "프로그램", "usb" => "USB", _ => x }));
             _status.Children.Add(U.P(s.TempUnlockManual ? $"임시 해제({scope}) — 수동으로 다시 켤 때까지" : $"임시 해제({scope}) — {(s.TempUnlockUntil!.Value - DateTime.Now):mm\\:ss} 후 자동 복원", Theme.Warn));
         }
-        if (s.Active && !s.Complete && !temp) _status.Children.Add(U.P("열려 있는 문서나 적용 오류가 있어 '보호 완료' 상태가 아닙니다. 아래 목록을 확인하세요.", Theme.Warn));
+        if (s.ItemCount == 0)
+        {
+            _status.Children.Add(U.P("⚠ 등록된 보호 대상이 없어 보호를 켜도 아무 파일도 막히지 않습니다. 아래 버튼으로 PC 전체 엑셀 문서를 등록하거나, '엑셀 문서 보호' 화면에서 파일·폴더를 등록하세요.", Theme.Bad));
+            _status.Children.Add(U.Btn("PC 전체 엑셀 문서 자동 등록", async () => { await ExcelPage.AutoRegister(); await Refresh(); }, primary: true));
+        }
+        if (s.Active && !s.Complete && !temp && s.ItemCount > 0) _status.Children.Add(U.P("열려 있는 문서나 적용 오류가 있어 '보호 완료' 상태가 아닙니다. 아래 목록을 확인하세요.", Theme.Warn));
         _status.Children.Add(U.P($"마지막 변경: {s.LastChange:yyyy-MM-dd HH:mm:ss} · {s.LastReason}"));
         _status.Children.Add(U.P($"관리자 단축키: {s.Hotkey}  ·  미사용 자동 보호: {(s.IdleMinutes > 0 ? s.IdleMinutes + "분" : "사용 안 함")}"));
 

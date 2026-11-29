@@ -175,7 +175,7 @@ public sealed class GuardEngine
             try
             {
                 if (kind is ItemKind.Drive && path.Length == 2 && path[1] == ':') path += "\\";
-                if (kind != ItemKind.Drive) path = Path.GetFullPath(path).TrimEnd('\\');
+                if (kind != ItemKind.Drive) { path = Path.GetFullPath(path); if (path.Length > 3) path = path.TrimEnd('\\'); }
                 var err = AclProtector.Precheck(path, kind);
                 if (err != null) { results.Add(new(path, false, err, 0)); continue; }
                 if (Store.ItemByPath(path, kind) != null) { results.Add(new(path, false, "이미 등록된 항목입니다.", 0)); continue; }
@@ -554,6 +554,45 @@ public sealed class GuardEngine
         }
     }
 
+    /// <summary>
+    /// PC 전체 엑셀 자동 등록: 모든 사용자의 바탕화면·문서·다운로드·OneDrive 폴더와
+    /// 시스템 드라이브가 아닌 NTFS 고정 드라이브 전체를 '엑셀 확장자 범위'로 등록한다.
+    /// </summary>
+    public List<AddResult> AutoRegisterExcel(string user)
+    {
+        var roots = new List<string>();
+        var sysRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+        var usersDir = Path.Combine(sysRoot, "Users");
+        if (Directory.Exists(usersDir))
+            foreach (var prof in Directory.GetDirectories(usersDir))
+            {
+                var name = Path.GetFileName(prof);
+                if (name is "Default" or "Default User" or "All Users" || name.StartsWith("defaultuser", StringComparison.OrdinalIgnoreCase)) continue;
+                foreach (var sub in new[] { "Desktop", "Documents", "Downloads", "OneDrive", @"OneDrive\Desktop", @"OneDrive\Documents", "바탕 화면" })
+                {
+                    var d = Path.Combine(prof, sub);
+                    if (Directory.Exists(d)) roots.Add(d);
+                }
+                foreach (var od in Directory.EnumerateDirectories(prof, "OneDrive - *")) roots.Add(od);
+            }
+        foreach (var di in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if (!di.IsReady || di.DriveType != DriveType.Fixed) continue;
+                if (di.Name.Equals(sysRoot, StringComparison.OrdinalIgnoreCase)) continue;
+                if (di.DriveFormat is "NTFS" or "ReFS") roots.Add(di.Name);
+            }
+            catch { }
+        }
+        // 이미 등록된 범위의 하위 폴더는 제외 (OneDrive\Desktop 등 중복 방지)
+        roots = roots.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        roots = roots.Where(r => !roots.Any(o => o != r && r.StartsWith(o.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))).ToList();
+        roots = roots.Where(r => Store.ItemByPath(r.Length <= 3 ? r : Path.GetFullPath(r).TrimEnd('\\'), ItemKind.ExtensionScope) == null).ToList();
+        if (roots.Count == 0) return new List<AddResult> { new("(없음)", false, "새로 등록할 폴더가 없습니다 — 이미 모두 등록되어 있습니다.", 0) };
+        return AddItems(roots, ItemKind.ExtensionScope, Categories.Excel, _settings.Excel.DefaultPolicy, user);
+    }
+
     // ---------------- 상태 정보 ----------------
 
     public StatusInfo Status(bool sessionValid)
@@ -563,7 +602,8 @@ public sealed class GuardEngine
         {
             Version = GuardInfo.Version,
             Active = _state.Active,
-            Complete = LastReport.Complete && items.All(i => !i.Applied || i.LastError == null),
+            // 보호 대상이 하나도 없으면 '보호 완료'로 표시하지 않음
+            Complete = items.Count > 0 && LastReport.Complete && items.All(i => !i.Applied || i.LastError == null),
             TempUnlockUntil = _state.TempUnlockUntil,
             TempUnlockManual = _state.TempUnlockManual,
             TempUnlockScope = _state.TempUnlockScope,
