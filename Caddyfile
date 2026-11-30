@@ -3,7 +3,7 @@
 	encode gzip
 	@apk path *.apk
 	header @apk Content-Type application/vnd.android.package-archive
-	header @apk Content-Disposition "attachment; filename=\"eum-security-pro-full-1.0.0.apk\""
+	header @apk Content-Disposition "attachment; filename=\"eum-security-pro-full-1.0.2.apk\""
 	header X-Content-Type-Options nosniff
 	file_server
 }
