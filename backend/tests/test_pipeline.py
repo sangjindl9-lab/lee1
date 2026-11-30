@@ -313,7 +313,7 @@ def test_higgsfield_out_of_credits_switches_to_openai(client, world):
     world.balance_empty = True
     pid = make(client)
     assert run(pid) == "FAILED"  # 기본: 사진으로 몰래 바꾸지 않고 멈춘다
-    assert "영상을 만들 수 있는 공급자가 없습니다" in client.get(f"/api/projects/{pid}").json()["error"]
+    assert "Higgsfield API 잔액이 부족해" in client.get(f"/api/projects/{pid}").json()["error"]
     pid = make(client, options={"allow_photo_fallback": True})  # 사진 대체를 허용한 경우
     assert run(pid) == "COMPLETED"
     d = client.get(f"/api/projects/{pid}").json()

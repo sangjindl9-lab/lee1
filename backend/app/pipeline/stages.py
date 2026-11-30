@@ -938,11 +938,13 @@ def _video_scene(c: Ctx, s: Scene, pool: list, blocked: set, allow_photo: bool, 
         if not ok:
             if not allow_photo:
                 # 사용자는 실제 영상을 원한다: 사진으로 몰래 바꾸지 않고 멈춘다. 이미 만든 영상은 다시 시도할 때 재사용된다.
-                why = ", ".join(sorted(blocked)) or "모든 영상 모델 생성 실패"
-                raise ProviderError("video", "balance" if blocked else "invalid",
-                                    f"장면 {s.idx + 1}의 영상을 만들 수 있는 공급자가 없습니다(막힌 공급자: {why}). "
-                                    f"영상 공급자(Topview·Higgsfield) 잔액을 충전하거나 키를 확인한 뒤 '다시 시도'를 누르세요. "
-                                    f"이미 만든 영상은 재사용됩니다.")
+                names = {"topview": "Topview", "higgsfield": "Higgsfield"}
+                empty = [names[x] for x in sorted(blocked) if x in names]
+                head = (f"{'·'.join(empty)} API 잔액이 부족해 장면 {s.idx + 1}부터 영상을 만들지 못했습니다. "
+                        f"{'·'.join(empty)} 사이트에서 API 잔액을 충전한 뒤 '실패한 단계부터 다시'를 누르세요."
+                        if empty else f"장면 {s.idx + 1}의 영상을 모든 영상 모델에서 만들지 못했습니다. '실패한 단계부터 다시'를 누르세요.")
+                raise ProviderError("video", "balance" if empty else "invalid",
+                                    head + " 이미 만든 영상은 다시 만들지 않고 그대로 씁니다(추가 비용 없음).")
             s.kind, s.video_model = "image", None
             c.db.commit()
             with lock:
