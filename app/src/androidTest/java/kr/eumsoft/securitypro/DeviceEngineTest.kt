@@ -91,6 +91,20 @@ class DeviceEngineTest {
         db.close()
     }
 
+    /** 원스토어 반려(2026-11-30): 큰 리소스가 든 게임 앱에서 정밀 검사가 메모리 부족으로 전체 실패하던 문제 */
+    @Test fun bigResourceEntryIsSkippedNotFatal() = runBlocking {
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(ctx, AppDb::class.java).build()
+        val f = File(ctx.cacheDir, "big-resource.apk")
+        java.util.zip.ZipOutputStream(f.outputStream()).use { z ->
+            z.putNextEntry(java.util.zip.ZipEntry("assets/data.bin")); val chunk = ByteArray(1024 * 1024) { (it * 31).toByte() }
+            repeat(100) { z.write(chunk) }; z.closeEntry()   // 100MB 항목
+        }
+        val r = ApkAnalyzer(ThreatIntel(db)).analyze(f, ctx.packageManager)
+        log("큰 항목: notScanned=${r.notScanned}")
+        assertTrue(r.notScanned.any { it.contains("용량 한도") && it.contains("data.bin") })
+        f.delete(); db.close()
+    }
+
     @get:Rule val helper = MigrationTestHelper(inst, AppDb::class.java)
 
     @Test fun databaseSchemaV1() {
