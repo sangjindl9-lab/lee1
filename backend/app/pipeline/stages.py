@@ -660,18 +660,69 @@ def _openai_image_endpoint(c: Ctx, m, cache: dict) -> str:
     return m.endpoint
 
 
+def _parallel(c: Ctx, scenes: list, fn, label: str, total: int | None = None, done0: int = 0):
+    """장면마다 fn(작업자 Ctx, 장면)을 동시에 실행한다. 외부 생성 API는 한 건에 1~5분씩 걸리므로
+    한 장면씩 기다리면 장면 수만큼 시간이 늘어난다. 작업자마다 DB 세션을 따로 쓴다."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from ..db import SessionLocal
+    from ..models import Project
+    total = total or len(scenes)
+    n = max(1, min(int(os.environ.get("GEN_CONCURRENCY", "5") or 5), len(scenes) or 1))
+    lock, done = threading.Lock(), [done0]
+
+    def finish(w: Ctx):
+        with lock:
+            done[0] += 1
+            k = done[0]
+        w.step(k, total, label)
+
+    if n == 1:
+        for s in scenes:
+            fn(c, s)
+            finish(c)
+        return
+
+    def work(sid: str):
+        db = SessionLocal()
+        try:
+            w = Ctx(db, db.get(Project, c.p.id), c.worker_id)
+            w.stage_count, w.shared = c.stage_count, c.shared
+            fn(w, db.get(Scene, sid))
+            finish(w)
+        finally:
+            db.close()
+
+    errors: list[BaseException] = []
+    with ThreadPoolExecutor(n, thread_name_prefix=f"gen-{c.p.id[:6]}") as ex:
+        for f in [ex.submit(work, s.id) for s in scenes]:
+            try:
+                f.result()
+            except BaseException as e:  # noqa: BLE001
+                errors.append(e)
+    c.db.expire_all()  # 작업자들이 바꾼 장면·비용을 다시 읽는다
+    if errors:
+        from .context import Cancelled
+        for kind in (Cancelled, BudgetExceeded):
+            for e in errors:
+                if isinstance(e, kind):
+                    raise e
+        raise errors[0]
+
+
 def images(c: Ctx):
-    board, seed = latest_board(c), c.data("storyboard").get("seed")
+    seed = c.data("storyboard").get("seed")
     fixed = c.db.get(Character, c.cfg.character_id) if c.cfg.character_id else None
     ref_id = (fixed.provider_ref or {}).get("higgsfield_soul_id") if fixed else None
     blocked: set[str] = set(c.data("images").get("blocked_providers") or [])
     oa_cache: dict = {}
     all_scenes = c.scenes()
-    for n, s in enumerate(all_scenes):
+    todo = [s for s in all_scenes if not s.image_asset_id or s.status == "redo"]
+
+    def one(c: Ctx, s: Scene):
         c.heartbeat()
-        if s.image_asset_id and s.status != "redo":
-            c.step(n + 1, len(all_scenes))
-            continue
+        board = latest_board(c)
         tried, last, step = set(), None, 0
         m = c.model(s.image_model)
         if m and m.provider in blocked:
@@ -720,7 +771,6 @@ def images(c: Ctx):
                         raise
                     why = "잔액 부족" if e.kind == "balance" else "인증 오류"
                     c.log(f"{m.provider} {why} → {alt.display_name}(으)로 전환해 이미지를 만듭니다.", "warn")
-                    c.save_data("images", {**c.data("images"), "blocked_providers": sorted(blocked)})
                     m = alt
                     continue
                 c.log(f"장면 {s.idx + 1} 이미지 생성 실패({e.kind}): {e.message}", "warn")
@@ -730,7 +780,9 @@ def images(c: Ctx):
                 step += 1
         if last:
             raise last
-        c.step(n + 1, len(all_scenes), "이미지 생성")
+
+    # 실패했을 때는 막힌 공급자를 저장하지 않는다: 충전 후 '다시 시도'하면 원래 공급자부터 다시 쓴다
+    _parallel(c, todo, one, "이미지 생성", total=len(all_scenes), done0=len(all_scenes) - len(todo))
     c.save_data("images", {"count": len(c.scenes()), "blocked_providers": sorted(blocked)})
 
 
@@ -791,15 +843,30 @@ def videos(c: Ctx):
     blocked: set[str] = set(c.data("images").get("blocked_providers") or [])
     pool = [k for k in (c.cfg.extra or {}).get("video_models") or []]
     allow_photo = bool((c.cfg.extra or {}).get("allow_photo_fallback"))
-    clients: dict = {}
-    made = degraded = 0
+    import threading
+    lock = threading.Lock()
+    count = {"made": 0, "degraded": 0}
 
-    def client_for(provider: str):
-        if provider not in clients:
-            cred = c.cred(provider)
-            clients[provider] = hf.Higgsfield(**cred) if provider == "higgsfield" else tv.Topview(cred["api_key"])
-        return clients[provider]
+    def one(c: Ctx, s: Scene):
+        clients: dict = {}
 
+        def client_for(provider: str):
+            if provider not in clients:
+                cred = c.cred(provider)
+                clients[provider] = hf.Higgsfield(**cred) if provider == "higgsfield" else tv.Topview(cred["api_key"])
+            return clients[provider]
+
+        _video_scene(c, s, pool, blocked, allow_photo, client_for, lock, count)
+
+    _parallel(c, todo, one, "영상 생성")
+    c.save_data("videos", {"generated": count["made"], "degraded_to_image": count["degraded"],
+                           "blocked_providers": sorted(blocked)})
+    for s in c.scenes():
+        s.status, s.redo_reason = "ready", None
+    c.db.commit()
+
+
+def _video_scene(c: Ctx, s: Scene, pool: list, blocked: set, allow_photo: bool, client_for, lock, count: dict):
     def next_model(tier: str, tried: set[str]):
         for k in pool:  # 사용자가 고른 모델 안에서 먼저 대체
             m = c.model(k)
@@ -809,9 +876,8 @@ def videos(c: Ctx):
         skip = tried | {x.model_key for x in c.db.query(ProviderModel).filter(ProviderModel.provider.in_(blocked))}
         return c.pick("i2v", tier, exclude=skip, prefer_priced=False)
 
-    for n, s in enumerate(todo):
+    if True:
         c.heartbeat()
-        c.step(n, len(todo), "영상 생성" if n else None)
         img = c.asset(s.image_asset_id)
         tried: set[str] = set()
         m, ok, retried = c.model(s.video_model), False, False
@@ -857,7 +923,9 @@ def videos(c: Ctx):
                         continue
                     except BudgetExceeded:
                         c.log(f"장면 {s.idx + 1}: 움직임이 적지만(측정 {score}) 예산 때문에 그대로 씁니다.", "warn")
-                ok, made = True, made + 1
+                ok = True
+                with lock:
+                    count["made"] += 1
             except ProviderError as e:
                 if e.kind in ("auth", "balance", "config"):
                     blocked.add(m.provider)  # 잔액 부족·키 문제: 이 공급자는 건너뛰고 다른 공급자로
@@ -874,15 +942,12 @@ def videos(c: Ctx):
                 raise ProviderError("video", "balance" if blocked else "invalid",
                                     f"장면 {s.idx + 1}의 영상을 만들 수 있는 공급자가 없습니다(막힌 공급자: {why}). "
                                     f"영상 공급자(Topview·Higgsfield) 잔액을 충전하거나 키를 확인한 뒤 '다시 시도'를 누르세요. "
-                                    f"이미 만든 영상 {made}개는 재사용됩니다.")
+                                    f"이미 만든 영상은 재사용됩니다.")
             s.kind, s.video_model = "image", None
             c.db.commit()
-            degraded += 1
+            with lock:
+                count["degraded"] += 1
             c.log(f"장면 {s.idx + 1}: 사용할 수 있는 영상 모델이 없어 사진 움직임으로 대체했습니다(사진 대체 허용 설정).", "warn")
-    for s in c.scenes():
-        s.status, s.redo_reason = "ready", None
-    c.db.commit()
-    c.save_data("videos", {"generated": made, "degraded_to_image": degraded, "blocked_providers": sorted(blocked)})
 
 
 # 16. 사운드 디자인: 배경음악 + 효과음 (음향 감독) -----------------------

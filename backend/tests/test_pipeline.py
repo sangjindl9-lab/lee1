@@ -181,9 +181,9 @@ def test_crash_after_submit_resumes_same_external_request(client, world, monkeyp
         return real_wait(self, request_id, *a, **k)
     monkeypatch.setattr(higgsfield.Higgsfield, "wait", wait)
     assert run(pid) == "FAILED"
-    assert world.calls["hf_image"] == 1
+    assert world.calls["hf_image"] >= 1  # 장면을 동시에 만들므로 다른 장면은 끝났을 수 있다
     with SessionLocal() as db:
-        row = db.query(ProviderRequest).filter_by(project_id=pid, kind="image").one()
+        row = db.query(ProviderRequest).filter_by(project_id=pid, kind="image", status="submitted").one()
         assert row.status == "submitted" and row.external_id
         ext = row.external_id
     client.post(f"/api/projects/{pid}/retry")
@@ -386,7 +386,8 @@ def test_sound_design_titles_punch_and_static_clip_retry(client, world):
     d = client.get(f"/api/projects/{pid}").json()
     assert world.calls["music"] == 1 and world.calls["sfx"] == 3  # hit·whoosh·riser 각 1회
     assert world.calls["hf_video"] == 5  # 첫 장면이 정지 화면 → 한 번 재생성
-    assert d["scenes"][0]["edit"]["motion"] > 4 and d["scenes"][0]["attempts"] == 1
+    redo = [x for x in d["scenes"] if x["attempts"] == 1]  # 동시 생성이라 어느 장면이 정지 화면이었는지는 순서에 따라 다르다
+    assert len(redo) == 1 and redo[0]["edit"]["motion"] > 4
     assert d["package"]["music"]["title"] == "AI 생성 배경음악"
     with SessionLocal() as db:
         from app.models import RenderJob

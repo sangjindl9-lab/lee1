@@ -2,11 +2,12 @@
 import hashlib
 import json
 import os
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func
-from sqlalchemy.orm.attributes import flag_modified
+from sqlalchemy import func, update
+from sqlalchemy.orm.attributes import flag_modified, set_committed_value
 
 from ..config import get_settings
 from ..models import (ApiUsageLog, AuditLog, CostRecord, GeneratedAsset, Project, ProjectSettings, ProviderModel,
@@ -44,6 +45,8 @@ class Ctx:
         self.stage_count = 17  # 오케스트레이터가 실제 단계 수로 덮어쓴다
         self.work = os.path.abspath(os.path.join(self.s.work_dir, project.id))
         os.makedirs(self.work, exist_ok=True)
+        # 장면을 동시에 만들 때 같은 프로젝트의 작업자들이 공유한다: 진행 중인 유료 호출의 예정 금액
+        self.shared = {"lock": threading.Lock(), "reserved": 0.0}
 
     # -- 기록 ----------------------------------------------------------
     def log(self, message: str, level: str = "info", action: str = "pipeline", **data):
@@ -96,19 +99,29 @@ class Ctx:
             CostRecord.user_id == self.p.user_id, CostRecord.created_at >= since).scalar()
         return float(v or 0)
 
-    def ensure_budget(self, est: float):
-        """유료 호출 직전에 프로젝트·일·월 한도를 확인한다. 초과 시 과금하지 않고 승인 대기로 넘긴다."""
+    def ensure_budget(self, est: float, reserve: bool = False):
+        """유료 호출 직전에 프로젝트·일·월 한도를 확인한다. 초과 시 과금하지 않고 승인 대기로 넘긴다.
+        여러 장면을 동시에 만들 때는 아직 끝나지 않은 호출의 예정 금액도 더해서 본다(reserve=True면 예약)."""
         est = est or 0.0
-        if self.p.actual_cost_usd + est > self.p.max_cost_usd + 1e-9:
-            raise BudgetExceeded(f"프로젝트 최대 비용 ${self.p.max_cost_usd:.2f} 초과 예상 "
-                                 f"(사용 ${self.p.actual_cost_usd:.3f} + 예정 ${est:.3f})")
-        now = datetime.now(timezone.utc)
-        day = self.spent_since(now.replace(hour=0, minute=0, second=0, microsecond=0))
-        if day + est > self.user.daily_cost_limit_usd + 1e-9:
-            raise BudgetExceeded(f"일일 비용 한도 ${self.user.daily_cost_limit_usd:.2f} 초과 예상")
-        month = self.spent_since(now.replace(day=1, hour=0, minute=0, second=0, microsecond=0))
-        if month + est > self.user.monthly_cost_limit_usd + 1e-9:
-            raise BudgetExceeded(f"월간 비용 한도 ${self.user.monthly_cost_limit_usd:.2f} 초과 예상")
+        with self.shared["lock"]:
+            pending = self.shared["reserved"]
+            cur = self.db.query(func.coalesce(Project.actual_cost_usd, 0.0)).filter(Project.id == self.p.id).scalar() or 0.0
+            if cur + pending + est > self.p.max_cost_usd + 1e-9:
+                raise BudgetExceeded(f"프로젝트 최대 비용 ${self.p.max_cost_usd:.2f} 초과 예상 "
+                                     f"(사용 ${cur:.3f} + 진행 중 ${pending:.3f} + 예정 ${est:.3f})")
+            now = datetime.now(timezone.utc)
+            day = self.spent_since(now.replace(hour=0, minute=0, second=0, microsecond=0))
+            if day + pending + est > self.user.daily_cost_limit_usd + 1e-9:
+                raise BudgetExceeded(f"일일 비용 한도 ${self.user.daily_cost_limit_usd:.2f} 초과 예상")
+            month = self.spent_since(now.replace(day=1, hour=0, minute=0, second=0, microsecond=0))
+            if month + pending + est > self.user.monthly_cost_limit_usd + 1e-9:
+                raise BudgetExceeded(f"월간 비용 한도 ${self.user.monthly_cost_limit_usd:.2f} 초과 예상")
+            if reserve:
+                self.shared["reserved"] = pending + est
+
+    def release(self, est: float):
+        with self.shared["lock"]:
+            self.shared["reserved"] = max(0.0, self.shared["reserved"] - (est or 0.0))
 
     def spend(self, provider: str, model_key: str | None, kind: str, amount: float | None, request_id=None,
               note: str | None = None, estimated: bool = True):
@@ -116,8 +129,12 @@ class Ctx:
             amount, note = 0.0, (note or "") + " [단가 미등록: 금액 미집계]"
         self.db.add(CostRecord(user_id=self.p.user_id, project_id=self.p.id, provider=provider, model_key=model_key,
                                kind=kind, amount_usd=amount, estimated=estimated, request_id=request_id, note=note))
-        self.p.actual_cost_usd = round((self.p.actual_cost_usd or 0) + amount, 6)
+        # 여러 작업자가 동시에 더하므로 DB에서 바로 더한다(각자 가진 값으로 덮어쓰면 비용이 빠진다)
+        self.db.execute(update(Project).where(Project.id == self.p.id)
+                        .values(actual_cost_usd=func.coalesce(Project.actual_cost_usd, 0.0) + amount))
         self.db.commit()
+        set_committed_value(self.p, "actual_cost_usd",
+                            self.db.query(Project.actual_cost_usd).filter(Project.id == self.p.id).scalar())
 
     # -- 모델·공급자 ---------------------------------------------------
     def model(self, key: str | None) -> ProviderModel | None:
@@ -177,8 +194,10 @@ class Ctx:
             self.log(f"기존 생성 결과 재사용({kind})", "info", "reuse", request=row.id)
             return row.response
         resume_id = row.external_id if row and row.status == "submitted" else None
+        reserved = 0.0
         if not resume_id:
-            self.ensure_budget(est_cost or 0)
+            self.ensure_budget(est_cost or 0, reserve=True)
+            reserved = est_cost or 0.0
         if not row:
             row = ProviderRequest(user_id=self.p.user_id, project_id=self.p.id, scene_id=scene.id if scene else None,
                                   provider=provider, model_key=mk, kind=kind, idempotency_key=key, request=payload)
@@ -195,12 +214,16 @@ class Ctx:
         try:
             result = run(key, resume_id, on_submitted)
         except ProviderError as e:
+            self.release(reserved)
             row.status, row.error, row.error_kind = "failed", e.message, e.kind
             row.duration_ms = int((time.time() - t0) * 1000)
             # 실패 요청의 과금 여부: Higgsfield 는 failed/nsfw 미과금(공식 문서). 그 외는 확인 불가로 남긴다.
             row.billed = False if provider == "higgsfield" else None
             self.db.commit()
             self.usage(provider, f"{kind}:{mk}", 0, kind, ok=False, ms=row.duration_ms)
+            raise
+        except BaseException:
+            self.release(reserved)
             raise
         # 공급자가 실제 청구액을 알려 주면(예: Topview charged_usd) 단가표 계산값 대신 그 금액을 기록한다.
         charged = result.get("charged_usd") if isinstance(result, dict) else None
@@ -215,6 +238,7 @@ class Ctx:
         self.usage(provider, f"{kind}:{mk}", 1, kind, ms=row.duration_ms)
         self.spend(provider, mk, kind, cost, request_id=row.id, estimated=charged is None,
                    note="공급자 청구액" if charged is not None else "단가표 기준 계산")
+        self.release(reserved)
         return result
 
     # -- 산출물 --------------------------------------------------------
