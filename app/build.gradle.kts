@@ -18,8 +18,8 @@ android {
         applicationId = "kr.eumsoft.securitypro"
         minSdk = 29          // Android 10
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         // 위협 DB 업데이트 주소 (서명 검증 후에만 적용)
