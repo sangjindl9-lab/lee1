@@ -1,4 +1,5 @@
 "use client";
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { STATUS, tc, usd, when } from "@/lib/api";
 import { cx, Empty, Status } from "./ui";
@@ -29,13 +30,13 @@ export function StageStrip({ stages, compact = false }: { stages: any[]; compact
   );
 }
 
-export function ProjectRows({ items, empty = "아직 제작한 영상이 없습니다" }: { items: any[] | null; empty?: string }) {
+export function ProjectRows({ items, empty = "아직 제작한 영상이 없습니다", onDelete }: { items: any[] | null; empty?: string; onDelete?: (p: any) => void }) {
   if (!items) return <Empty>불러오는 중</Empty>;
   if (!items.length) return <Empty>{empty}</Empty>;
   return (
     <div className="overflow-x-auto -mx-5">
       <table className="min-w-[640px]">
-        <thead><tr><th className="!pl-5">주제</th><th>상태</th><th>진행</th><th className="text-right">비용</th><th className="text-right !pr-5">시작</th></tr></thead>
+        <thead><tr><th className="!pl-5">주제</th><th>상태</th><th>진행</th><th className="text-right">비용</th><th className={cx("text-right", !onDelete && "!pr-5")}>시작</th>{onDelete && <th className="!pr-5" />}</tr></thead>
         <tbody>
           {items.map((p) => (
             <tr key={p.id} className="hover:bg-raised/40 transition-colors duration-150">
@@ -43,7 +44,9 @@ export function ProjectRows({ items, empty = "아직 제작한 영상이 없습�
               <td><Status s={p.status} /></td>
               <td className="num text-[13px]">{p.status === "COMPLETED" ? "100%" : `${p.progress}%`}</td>
               <td className="num text-right text-[13px]">{usd(p.actual_cost_usd, 3)}</td>
-              <td className="num text-right text-[13px] !pr-5">{when(p.created_at)}</td>
+              <td className={cx("num text-right text-[13px]", !onDelete && "!pr-5")}>{when(p.created_at)}</td>
+              {onDelete && <td className="!pr-5 text-right w-12">{!["RESEARCHING", "SCRIPTING", "STORYBOARDING", "GENERATING", "EDITING", "REVIEWING", "RENDERING"].includes(p.status) &&
+                <button aria-label="삭제" onClick={() => onDelete(p)} className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-mute hover:text-bad hover:bg-raised transition-colors duration-150"><Trash2 size={16} strokeWidth={1.5} /></button>}</td>}
             </tr>
           ))}
         </tbody>

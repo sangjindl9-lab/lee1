@@ -1,5 +1,6 @@
 """인증 · 프로젝트(제작) · 일괄/예약 제작 · 비용 · 환경설정 API."""
 import asyncio
+import os
 import io
 import json
 import re
@@ -280,22 +281,48 @@ def cancel(pid: str, user: User = Depends(current_user), db: Session = Depends(g
     return summary(p)
 
 
+def _remove_project(db: Session, p: Project) -> None:
+    """영상·장면 소재·자막·작업 파일과 제작 기록을 모두 지운다. 비용 기록과 API 호출 기록은 사용량 집계를 위해 남긴다."""
+    import shutil
+
+    from ..config import get_settings
+    from ..models import RenderJob, YoutubeReference
+    pid = p.id
+    get_storage().delete_prefix(pid)
+    shutil.rmtree(os.path.join(get_settings().work_dir, pid), ignore_errors=True)
+    for model in (Scene, Script, Storyboard, Subtitle, ResearchSource, QualityReport, GeneratedAsset, ProjectSettings,
+                  RenderJob, YoutubeReference):
+        db.query(model).filter_by(project_id=pid).delete()
+    db.delete(p)
+    db.commit()
+
+
 @router.delete("/projects/{pid}")
 def delete_project(pid: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = own(db, user, pid)
     if p.status in ACTIVE and p.locked_by:
-        raise HTTPException(409, "진행 중인 작업은 먼저 중지하세요.")
-    st = get_storage()
-    for a in db.query(GeneratedAsset).filter_by(project_id=pid):
-        try:
-            st.delete(a.storage_key)
-        except Exception:  # noqa: BLE001
-            pass
-    for model in (Scene, Script, Storyboard, Subtitle, ResearchSource, QualityReport, GeneratedAsset, ProjectSettings):
-        db.query(model).filter_by(project_id=pid).delete()
-    db.delete(p)
-    db.commit()
+        raise HTTPException(409, "제작 중인 영상은 먼저 '중지'한 뒤 삭제하세요.")
+    _remove_project(db, p)
     return {"ok": True}
+
+
+class BulkDeleteIn(BaseModel):
+    ids: list[str]
+
+
+@router.post("/projects/delete")
+def delete_projects(body: BulkDeleteIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    deleted, skipped = [], []
+    for pid in body.ids[:200]:
+        p = db.get(Project, pid)
+        if not p or (p.user_id != user.id and user.role != "admin"):
+            continue
+        if p.status in ACTIVE and p.locked_by:
+            skipped.append({"id": pid, "title": p.title or p.topic, "reason": "제작 중"})
+            continue
+        _remove_project(db, p)
+        deleted.append(pid)
+    return {"deleted": deleted, "skipped": skipped}
 
 
 # -- AI 영상 편집기: 장면 수정 후 필요한 단계만 다시 실행 -------------------

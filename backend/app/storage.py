@@ -42,6 +42,11 @@ class LocalStorage:
         if os.path.exists(p):
             os.remove(p)
 
+    def delete_prefix(self, prefix: str) -> None:
+        p = os.path.abspath(os.path.join(self.root, prefix))
+        if p.startswith(self.root + os.sep) and os.path.isdir(p):
+            shutil.rmtree(p, ignore_errors=True)
+
 
 class S3Storage:
     def __init__(self):
@@ -79,6 +84,14 @@ class S3Storage:
 
     def delete(self, key: str) -> None:
         self.client.delete_object(Bucket=self.bucket, Key=key)
+
+    def delete_prefix(self, prefix: str) -> None:
+        pages = self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix.rstrip("/") + "/")
+        for page in pages:
+            keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+            if keys:
+                self.client.delete_objects(Bucket=self.bucket, Delete={"Objects": keys})
+        shutil.rmtree(os.path.join(self.cache, prefix), ignore_errors=True)
 
 
 _storage = None

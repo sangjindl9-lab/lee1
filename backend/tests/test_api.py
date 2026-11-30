@@ -195,3 +195,33 @@ def test_pick_native_voice():
           {"id": "ml", "name": "Multi", "labels": {}, "verified_languages": [{"language": "ko", "accent": "standard"}]}]
     assert speech.pick_voice(vs, "ko")["id"] == "ko1"
     assert speech.pick_voice(vs[:1], "ko") is None
+
+
+def test_delete_removes_files_and_records(client, world):
+    import os
+    from app.config import get_settings
+    from app.models import Project, Scene
+    from app.storage import get_storage
+    st = get_storage()
+    ids = []
+    for i in range(3):
+        pid = client.post("/api/projects", json={"topic": f"삭제 테스트 {i}"}).json()["id"]
+        st.put_bytes(f"{pid}/final/x.mp4", b"video")
+        os.makedirs(os.path.join(get_settings().work_dir, pid), exist_ok=True)
+        with SessionLocal() as db:
+            db.add(Scene(project_id=pid, idx=0, narration="n"))
+            db.commit()
+        ids.append(pid)
+    assert client.delete(f"/api/projects/{ids[0]}").json()["ok"]
+    assert not st.exists(f"{ids[0]}/final/x.mp4") and not os.path.exists(os.path.join(get_settings().work_dir, ids[0]))
+    with SessionLocal() as db:  # 제작 중인 영상은 건너뛴다
+        p = db.get(Project, ids[2])
+        p.status, p.locked_by = "GENERATING", "w"
+        db.commit()
+    r = client.post("/api/projects/delete", json={"ids": ids[1:] + ["없는id"]}).json()
+    assert r["deleted"] == [ids[1]] and r["skipped"][0]["id"] == ids[2]
+    assert client.delete(f"/api/projects/{ids[2]}").status_code == 409
+    with SessionLocal() as db:
+        assert db.query(Scene).filter(Scene.project_id.in_(ids[:2])).count() == 0
+    other = {"Authorization": "Bearer " + client.post("/api/auth/register", json={"username": "u2x", "password": "password123"}).json()["token"]}
+    assert client.post("/api/projects/delete", json={"ids": [ids[2]]}, headers=other).json()["deleted"] == []
