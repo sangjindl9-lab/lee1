@@ -71,9 +71,8 @@ const HOME = {
 };
 const PAGE_LIST = [HOME, ...PAGES.map((pg) => ({ ...pg, body: read(`pages/${pg.file}`) }))];
 const RENDERED = new Map(PAGE_LIST.map((pg) => { const html = render(pg); return [pg.path, { html, gz: zlib.gzipSync(html) }]; }));
-const TODAY = new Date().toISOString().slice(0, 10);
 const ROBOTS = `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`;
-const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${PAGE_LIST.map((pg) => `<url><loc>${SITE}${pg.path}</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>${pg.path === '/' ? '1.0' : '0.8'}</priority></url>`).join('')}</urlset>\n`;
+const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${PAGE_LIST.map((pg) => `<url><loc>${SITE}${pg.path}</loc></url>`).join('')}</urlset>\n`;
 const STATIC_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const CSS_GZ = zlib.gzipSync(CSS);
 const NOT_FOUND = render({ path: '/404', title: '없는 페이지입니다 | 이음ERP', desc: '찾는 페이지가 없습니다.', body: '<section class="sec"><div class="wrap"><h1 style="font-size:32px">찾는 페이지가 없습니다</h1><p style="margin-top:16px"><a class="btn n" href="/">첫 페이지로</a></p></div></section>' }).replace('<head>', '<head><meta name="robots" content="noindex">');
@@ -161,6 +160,15 @@ http.createServer((req, res) => {
   if ((req.method === 'GET' || req.method === 'HEAD') && host !== canon && (host.startsWith('www.') || host === canon.replace(/^www\./, '') || host.endsWith('.onrender.com') || host.endsWith('.up.railway.app')) && SITE.startsWith('https://')) {
     res.writeHead(301, { location: SITE + url.pathname + url.search }); return res.end();
   }
+  // Normalize only known public HTML aliases, never private routes.
+  const normalized = url.pathname === '/index.html' ? '/' : (url.pathname.replace(/\/$/, '') || '/');
+  if (['GET', 'HEAD'].includes(req.method) && normalized !== url.pathname && RENDERED.has(normalized)) {
+    res.writeHead(301, { location: SITE + normalized + url.search }); return res.end();
+  }
+  if (url.pathname === '/app' || url.pathname === '/app/' || url.pathname === '/health' || /^\/(admin|api)(\/|$)/.test(url.pathname)) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+  }
   if (url.pathname === '/robots.txt') { res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }); return res.end(ROBOTS); }
   if (url.pathname === '/sitemap.xml') { res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8' }); return res.end(SITEMAP); }
   if (url.pathname === '/site.css') {
@@ -194,7 +202,7 @@ http.createServer((req, res) => {
     }
   }
   // 직원 화면 웹 입구 — 앱을 못 까는 직원이 사업자등록번호로 회사를 찾아 ERP 직원 화면(/m)으로
-  if (url.pathname === '/app' || url.pathname === '/app/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(APP_HTML); }
+  if (url.pathname === '/app' || url.pathname === '/app/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(APP_HTML); }
   if (url.pathname === '/app.webmanifest') { res.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'public, max-age=86400' }); return res.end(APP_MANIFEST); }
   if (url.pathname === '/health') return json(res, 200, { ok: true, smtp: !!transporter, to: TO });
   if (url.pathname === '/admin/inquiries') {
@@ -209,7 +217,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', vary: 'accept-encoding', ...(gz ? { 'content-encoding': 'gzip' } : {}) });
     return res.end(gz ? pg.gz : pg.html);
   }
-  res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }); res.end(NOT_FOUND);
+  res.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' }); res.end(NOT_FOUND);
 }).listen(PORT, async () => {
   console.log(`이음ERP 소개 사이트 :${PORT} (문의 → ${TO}, SMTP ${transporter ? '설정됨' : '미설정 — 파일 보관만'})`);
   // SEND_TEST_MAIL=1 로 띄우면 시작할 때 테스트 메일을 한 통 보낸다
