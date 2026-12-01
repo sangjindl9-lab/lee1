@@ -138,8 +138,13 @@ app.post('/api/auth/login', limit(20, 600e3), wrap(async (req, res) => {
   if (u.suspended_at) return res.status(403).json({ error: 'suspended', message: '이용이 정지된 계정입니다. 고객센터(pm999@naver.com)로 문의해 주세요' });
   if (!u.email_verified) return res.status(403).json({ error: 'not_verified', message: '이메일 인증이 필요합니다' });
   const d = device || {};
-  const kind = d.kind === 'pc' ? 'pc' : d.kind === 'android' ? 'android' : null;
-  if (!kind || !d.installId) return res.status(400).json({ error: 'bad_device', message: '기기 정보가 없습니다' });
+  if (!(d.kind === 'pc' || d.kind === 'android') || !d.installId) return res.status(400).json({ error: 'bad_device', message: '기기 정보가 없습니다' });
+  res.json(await issueSession(req, u, d, 'login'));
+}));
+
+// 로그인 성공 처리(비밀번호·Google 공통): 기기 등록 + 세션 토큰 발급
+async function issueSession(req, u, d, action) {
+  const kind = d.kind === 'pc' ? 'pc' : 'android';
   const dev = await one(`
     INSERT INTO devices(user_id, kind, name, model, platform, app_version, install_id, last_seen, last_ip)
     VALUES ($1,$2,$3,$4,$5,$6,$7, now(), $8)
@@ -153,11 +158,12 @@ app.post('/api/auth/login', limit(20, 600e3), wrap(async (req, res) => {
     [dev.id, sha(token), String(SESSION_DAYS), ipOf(req)]);
   await q('UPDATE users SET failed_logins=0, locked_until=NULL WHERE id=$1', [u.id]);
   // 새 위치(IP) 로그인 감지
-  const seen = await one(`SELECT 1 FROM access_logs WHERE user_id=$1 AND action='login' AND ip=$2 LIMIT 1`, [u.id, ipOf(req)]);
-  await log(u.id, dev.id, 'login', `${kind} ${dev.name}${seen ? '' : ' (새 위치)'}`, ipOf(req));
+  const seen = await one(`SELECT 1 FROM access_logs WHERE user_id=$1 AND action IN ('login','login_google') AND ip=$2 LIMIT 1`, [u.id, ipOf(req)]);
+  await log(u.id, dev.id, action, `${kind} ${dev.name}${seen ? '' : ' (새 위치)'}`, ipOf(req));
   if (!seen) notifyUser(u.id, { t: 'security', message: `새 위치에서 로그인: ${dev.name}` }, dev.id);
-  res.json({ token, user: { id: u.id, email: u.email, name: u.name }, device: dev });
-}));
+  return { token, user: { id: u.id, email: u.email, name: u.name, passwordSet: u.password_set !== false }, device: dev };
+}
+
 
 app.post('/api/auth/forgot', limit(5, 3600e3), wrap(async (req, res) => {
   if (!mailConfigured()) return res.status(503).json({ error: 'mail_not_configured', message: '메일 발송이 아직 설정되지 않아 비밀번호 재설정을 할 수 없습니다. 고객지원으로 문의해 주세요' });
@@ -177,7 +183,7 @@ app.post('/api/auth/reset', limit(10, 3600e3), wrap(async (req, res) => {
   if (!u || !u.reset_code || u.reset_code !== sha(String(code || '')) || new Date(u.reset_expires) < new Date())
     return res.status(400).json({ error: 'bad_code', message: '코드가 올바르지 않거나 만료되었습니다' });
   if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'weak_password', message: '비밀번호는 8자 이상이어야 합니다' });
-  await q('UPDATE users SET pw_hash=$1, reset_code=NULL WHERE id=$2', [await bcrypt.hash(password, 11), u.id]);
+  await q('UPDATE users SET pw_hash=$1, reset_code=NULL, password_set=TRUE WHERE id=$2', [await bcrypt.hash(password, 11), u.id]);
   // 비밀번호 변경 시 모든 기기 로그아웃
   await q('UPDATE device_sessions SET revoked=TRUE WHERE device_id IN (SELECT id FROM devices WHERE user_id=$1)', [u.id]);
   await log(u.id, null, 'password_reset', '', ipOf(req));
@@ -191,15 +197,111 @@ app.post('/api/auth/logout', auth, wrap(async (req, res) => {
 
 app.get('/api/me', auth, wrap(async (req, res) => {
   const c = req.ctx;
-  res.json({ user: { id: c.user_id, email: c.email, name: c.name }, device: { id: c.device_id, kind: c.kind, name: c.device_name } });
+  const pu = await one('SELECT password_set, google_sub IS NOT NULL AS google FROM users WHERE id=$1', [c.user_id]);
+  res.json({ user: { id: c.user_id, email: c.email, name: c.name, passwordSet: pu?.password_set !== false, google: !!pu?.google }, device: { id: c.device_id, kind: c.kind, name: c.device_name } });
 }));
 
 app.delete('/api/account', auth, wrap(async (req, res) => {
-  const u = await one('SELECT pw_hash FROM users WHERE id=$1', [req.ctx.user_id]);
-  if (!u || !(await bcrypt.compare(String(req.body?.password || ''), u.pw_hash)))
+  const u = await one('SELECT pw_hash, password_set FROM users WHERE id=$1', [req.ctx.user_id]);
+  const pw = String(req.body?.password || '');
+  const ok = u && ((u.password_set === false && (pw === '삭제' || req.body?.confirm === 'DELETE')) || (await bcrypt.compare(pw, u.pw_hash)));
+  if (!ok)
     return res.status(401).json({ error: 'bad_password', message: '비밀번호가 올바르지 않습니다' });
   await deleteUser(req.ctx.user_id);
   res.json({ ok: true });
+}));
+
+// ---------------- Google 로그인 ----------------
+// 앱·PC: start(기기정보) → 브라우저에서 Google 로그인 → callback 이 세션 발급 → 앱이 poll 로 받아감
+// 웹 계정 삭제: /api/auth/google/web?purpose=delete → callback 에서 삭제 확인 화면
+const G_REDIRECT = () => PUBLIC_URL + '/api/auth/google/callback';
+const b64u = (b) => Buffer.from(b).toString('base64url');
+const gReady = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+async function newGoogleState(purpose, device) {
+  const state = b64u(crypto.randomBytes(24)), verifier = b64u(crypto.randomBytes(48)), poll = b64u(crypto.randomBytes(32));
+  await q(`INSERT INTO login_states(state_hash, poll_hash, verifier, purpose, device, expires_at) VALUES ($1,$2,$3,$4,$5, now()+interval '10 minutes')`,
+    [sha(state), sha(poll), verifier, purpose, device ? JSON.stringify(device) : null]);
+  q(`DELETE FROM login_states WHERE expires_at < now() - interval '1 hour'`).catch(() => {});
+  const challenge = b64u(crypto.createHash('sha256').update(verifier).digest());
+  const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: G_REDIRECT(), response_type: 'code', scope: 'openid email profile',
+    state, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account' });
+  return { url, poll };
+}
+app.post('/api/auth/google/start', limit(30, 600e3), wrap(async (req, res) => {
+  if (!gReady()) return res.status(503).json({ error: 'not_configured', message: 'Google 로그인이 아직 설정되지 않았습니다' });
+  const d = req.body?.device || {};
+  if (!(d.kind === 'pc' || d.kind === 'android') || !d.installId) return res.status(400).json({ error: 'bad_device', message: '기기 정보가 없습니다' });
+  res.json(await newGoogleState('login', d));
+}));
+app.post('/api/auth/google/poll', limit(400, 600e3), wrap(async (req, res) => {
+  const row = await one('SELECT state_hash, result, expires_at FROM login_states WHERE poll_hash=$1', [sha(String(req.body?.poll || ''))]);
+  if (!row || new Date(row.expires_at) < new Date()) return res.status(410).json({ error: 'expired', message: 'Google 로그인 시간이 지났습니다. 다시 시도해 주세요' });
+  if (!row.result) return res.json({ pending: true });
+  await q('DELETE FROM login_states WHERE state_hash=$1', [row.state_hash]);
+  if (row.result.error) return res.status(403).json(row.result);
+  res.json(row.result);
+}));
+app.get('/api/auth/google/web', limit(20, 600e3), wrap(async (req, res) => {
+  if (!gReady()) return res.status(503).send('Google 로그인이 아직 설정되지 않았습니다');
+  const { url } = await newGoogleState(req.query.purpose === 'delete' ? 'delete' : 'login', null);
+  res.redirect(302, url);
+}));
+function gPage(title, body) {
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — 파일 관리자 2</title><link rel="stylesheet" href="/site.css"></head><body><main class="wrap"><section class="hero"><h1>${title}</h1></section><div class="card">${body}</div></main></body></html>`;
+}
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+app.get('/api/auth/google/callback', limit(30, 600e3), wrap(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const st = await one(`SELECT * FROM login_states WHERE state_hash=$1 AND expires_at > now() AND result IS NULL`, [sha(String(req.query.state || ''))]);
+  if (!st) return res.status(400).send(gPage('로그인 실패', '<p>로그인 요청이 만료되었거나 이미 사용되었습니다. 앱에서 다시 시도해 주세요.</p>'));
+  const done = async (result) => q('UPDATE login_states SET result=$1 WHERE state_hash=$2', [JSON.stringify(result), st.state_hash]);
+  if (req.query.error || !req.query.code) {
+    await done({ error: 'canceled', message: 'Google 로그인을 취소했습니다' });
+    return res.send(gPage('로그인 취소', '<p>Google 로그인을 취소했습니다. 앱으로 돌아가 주세요.</p>'));
+  }
+  // 코드 → 토큰 → ID 토큰 검증(Google tokeninfo: 서명·만료 확인)
+  const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({
+    code: String(req.query.code), client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET,
+    redirect_uri: G_REDIRECT(), grant_type: 'authorization_code', code_verifier: st.verifier }) });
+  const tj = await tr.json().catch(() => ({}));
+  const info = tj.id_token ? await (await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(tj.id_token))).json().catch(() => ({})) : {};
+  if (!tr.ok || info.aud !== process.env.GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(info.iss) || String(info.email_verified) !== 'true' || !info.sub || !info.email) {
+    await done({ error: 'google_failed', message: 'Google 계정을 확인하지 못했습니다' });
+    return res.status(400).send(gPage('로그인 실패', '<p>Google 계정을 확인하지 못했습니다. 앱에서 다시 시도해 주세요.</p>'));
+  }
+  const email = String(info.email).toLowerCase();
+  let u = await one('SELECT * FROM users WHERE google_sub=$1 AND deleted_at IS NULL', [info.sub])
+       || await one('SELECT * FROM users WHERE email=$1 AND deleted_at IS NULL', [email]);
+  if (st.purpose === 'delete') {
+    if (!u) { await done({ error: 'no_account' }); return res.send(gPage('계정 삭제', `<p>${escHtml(email)} 로 가입된 계정이 없습니다.</p>`)); }
+    const dt = b64u(crypto.randomBytes(32));
+    await done({ deleteToken: sha(dt), userId: u.id });
+    return res.send(gPage('계정 삭제 확인', `<p><b>${escHtml(u.email)}</b> 계정과 등록된 기기·연결·클라우드 연결 정보가 모두 삭제되며 되돌릴 수 없습니다.</p>
+      <form method="post" action="/api/account/delete-google"><input type="hidden" name="t" value="${dt}"><input type="hidden" name="s" value="${escHtml(String(req.query.state))}">
+      <button class="btn pri" type="submit">계정 삭제</button></form>`));
+  }
+  if (u && !u.google_sub) await q('UPDATE users SET google_sub=$1, email_verified=TRUE WHERE id=$2', [info.sub, u.id]);
+  if (!u) {
+    u = await one(`INSERT INTO users(email, pw_hash, name, email_verified, google_sub, password_set) VALUES ($1,$2,$3,TRUE,$4,FALSE) RETURNING *`,
+      [email, await bcrypt.hash(b64u(crypto.randomBytes(32)), 11), String(info.name || '').slice(0, 50), info.sub]);
+    await log(u.id, null, 'register', 'google', ipOf(req));
+  }
+  if (u.suspended_at) {
+    await done({ error: 'suspended', message: '이용이 정지된 계정입니다. 고객센터(pm999@naver.com)로 문의해 주세요' });
+    return res.send(gPage('로그인 불가', '<p>이용이 정지된 계정입니다. 고객센터(pm999@naver.com)로 문의해 주세요.</p>'));
+  }
+  const fresh = await one('SELECT * FROM users WHERE id=$1', [u.id]);
+  await done(await issueSession(req, fresh, st.device || {}, 'login_google'));
+  res.send(gPage('로그인되었습니다', `<p><b>${escHtml(fresh.email)}</b> 계정으로 로그인했습니다. 이 창을 닫고 파일 관리자 2 앱(또는 PC 프로그램)으로 돌아가 주세요.</p>`));
+}));
+app.post('/api/account/delete-google', express.urlencoded({ extended: false }), limit(10, 3600e3), wrap(async (req, res) => {
+  const st = await one(`SELECT * FROM login_states WHERE state_hash=$1 AND purpose='delete' AND expires_at > now()`, [sha(String(req.body?.s || ''))]);
+  if (!st?.result?.deleteToken || !crypto.timingSafeEqual(Buffer.from(st.result.deleteToken), Buffer.from(sha(String(req.body?.t || '')))))
+    return res.status(400).send(gPage('계정 삭제 실패', '<p>확인 시간이 지났습니다. 다시 시도해 주세요.</p>'));
+  await q('DELETE FROM login_states WHERE state_hash=$1', [st.state_hash]);
+  await deleteUser(st.result.userId);
+  res.send(gPage('계정이 삭제되었습니다', '<p>계정과 관련 정보를 모두 삭제했습니다. 이용해 주셔서 감사합니다.</p>'));
 }));
 
 // 웹에서 계정 삭제 (Google Play 계정 삭제 링크용)

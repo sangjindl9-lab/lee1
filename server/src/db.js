@@ -189,6 +189,20 @@ export async function migrate() {
     expires_at TIMESTAMPTZ NOT NULL
   );
   ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMPTZ;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS password_set BOOLEAN NOT NULL DEFAULT TRUE;
+  CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
+  CREATE TABLE IF NOT EXISTS login_states (
+    state_hash TEXT PRIMARY KEY,
+    poll_hash TEXT,
+    verifier TEXT NOT NULL,
+    purpose TEXT NOT NULL DEFAULT 'login',
+    device JSONB,
+    result JSONB,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS login_states_poll ON login_states(poll_hash);
   ALTER TABLE cloud_connections ADD COLUMN IF NOT EXISTS account_id TEXT NOT NULL DEFAULT '';
   ALTER TABLE cloud_connections ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
   CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_account ON cloud_connections(user_id, provider, account_id);

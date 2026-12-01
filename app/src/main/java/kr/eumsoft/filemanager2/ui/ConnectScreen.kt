@@ -7,6 +7,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -168,6 +169,22 @@ private fun AuthPanel(vm: AppVM) {
                     }
                 }, enabled = !busy && email.isNotBlank() && pw.length >= 8, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) { Text("가입하기") }
             }
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(onClick = {
+                run {
+                    val (url, poll) = ConnectApi.googleStart(ctx)
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    var ok = false
+                    for (i in 0 until 200) {           // 브라우저에서 로그인할 시간 (약 6분)
+                        delay(1800)
+                        if (ConnectApi.googlePoll(ctx, poll)) { ok = true; break }
+                    }
+                    if (!ok) throw ApiException("timeout", "Google 로그인 시간이 지났습니다. 다시 눌러 주세요")
+                }
+            }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
+                Text("G", fontWeight = FontWeight.Black, color = Color(0xFF4285F4)); Spacer(Modifier.width(10.dp)); Text("Google 계정으로 ${if (tab == 1) "가입" else "로그인"}")
+            }
+            if (busy) Text("브라우저에서 Google 로그인을 마치면 자동으로 돌아옵니다.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             if (tab == 0 && resetStep == 0) TextButton(onClick = {
                 if (email.isBlank()) err = "이메일을 먼저 입력하세요" else run { ConnectApi.forgot(ctx, email); resetStep = 1; vm.toast("재설정 코드를 메일로 보냈습니다") }
             }) { Text("비밀번호를 잊으셨나요?") }
@@ -496,6 +513,7 @@ private fun DeleteAccountDialog(onDismiss: () -> Unit, onConfirm: (String) -> Un
                 Text("계정과 등록된 기기, 연결·기록 정보가 모두 즉시 삭제됩니다. 휴대폰과 PC의 파일은 지워지지 않습니다.")
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(pw, { pw = it }, label = { Text("비밀번호 확인") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+                Text("Google 계정으로만 가입했다면 비밀번호 대신 '삭제'라고 입력하세요.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(pw) }, enabled = pw.isNotBlank()) { Text("삭제", color = MaterialTheme.colorScheme.error) } },

@@ -136,6 +136,18 @@ object ConnectApi {
         val r = call(ctx, "POST", "/api/auth/login", JSONObject().put("email", email).put("password", pw).put("device", deviceJson(ctx)), auth = false) as JSONObject
         ConnectState.saveLogin(ctx, r.getString("token"), r.getJSONObject("user").getString("email"), r.getJSONObject("device").getString("id"))
     }
+    /** Google 로그인: 서버가 만든 Google 로그인 주소와, 결과를 받아갈 1회용 키를 돌려줍니다 */
+    suspend fun googleStart(ctx: Context): Pair<String, String> {
+        val r = call(ctx, "POST", "/api/auth/google/start", JSONObject().put("device", deviceJson(ctx)), auth = false) as JSONObject
+        return r.getString("url") to r.getString("poll")
+    }
+    /** 브라우저에서 로그인이 끝났는지 확인. 끝났으면 로그인 정보를 저장하고 true */
+    suspend fun googlePoll(ctx: Context, poll: String): Boolean {
+        val r = call(ctx, "POST", "/api/auth/google/poll", JSONObject().put("poll", poll), auth = false) as JSONObject
+        if (r.optBoolean("pending")) return false
+        ConnectState.saveLogin(ctx, r.getString("token"), r.getJSONObject("user").getString("email"), r.getJSONObject("device").getString("id"))
+        return true
+    }
     suspend fun forgot(ctx: Context, email: String) { call(ctx, "POST", "/api/auth/forgot", JSONObject().put("email", email), auth = false) }
     suspend fun reset(ctx: Context, email: String, code: String, pw: String) {
         call(ctx, "POST", "/api/auth/reset", JSONObject().put("email", email).put("code", code).put("password", pw), auth = false)

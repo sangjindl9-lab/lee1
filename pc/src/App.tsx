@@ -5,7 +5,7 @@ import { check, type Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { invoke } from '@tauri-apps/api/core';
-import { api, ApiError, APP_VERSION, Device, fmtSize, fmtTime, joinLocal, login, logout, Perm, RItem, SERVER, session, setUnauthorizedHandler, sysInfo } from './api';
+import { api, ApiError, APP_VERSION, Device, fmtSize, fmtTime, joinLocal, googleLogin, login, logout, Perm, RItem, SERVER, session, setUnauthorizedHandler, sysInfo } from './api';
 import { relay } from './relay';
 import { queue, Transfer } from './transfers';
 import { CloudAddDialog, CloudExplorer, NasDialog, NasExplorer, NasProfile, nasStore, PROVIDER_ICON, ShareDialog, SharesDialog, ShareTarget, useClouds } from './sources';
@@ -56,6 +56,7 @@ function Login({ onDone }: { onDone: () => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const gCancel = useRef(false);
   const run = async (f: () => Promise<void>) => { setBusy(true); setErr(''); try { await f(); } catch (e: any) { setErr(e.message); } setBusy(false); };
   return (
     <div className="login-wrap">
@@ -67,6 +68,12 @@ function Login({ onDone }: { onDone: () => void }) {
         {mode !== 'forgot' && <label>{mode === 'reset' ? '새 비밀번호 (8자 이상)' : '비밀번호'}
           <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && mode === 'login' && run(async () => { await login(email, pw); onDone(); })} /></label>}
         {mode === 'login' && <button className="btn wide" disabled={busy || !email || !pw} onClick={() => run(async () => { await login(email, pw); onDone(); })}>로그인</button>}
+        {mode === 'login' && <>
+          <div className="small muted" style={{ textAlign: 'center', margin: '6px 0' }}>또는</div>
+          <button className="btn wide ghost" disabled={busy} onClick={() => { gCancel.current = false; run(async () => { await googleLogin(openUrl, () => gCancel.current); onDone(); }); }}>
+            <b style={{ color: '#4285F4', marginRight: 8 }}>G</b>Google 계정으로 로그인</button>
+          {busy && <p className="small muted">브라우저에서 Google 로그인을 마치면 자동으로 로그인됩니다. <a onClick={() => { gCancel.current = true; }}>취소</a></p>}
+        </>}
         {mode === 'forgot' && <button className="btn wide" disabled={busy || !email} onClick={() => run(async () => { await api('POST', '/api/auth/forgot', { email }); setMode('reset'); })}>재설정 코드 받기</button>}
         {mode === 'reset' && <button className="btn wide" disabled={busy} onClick={() => run(async () => { await api('POST', '/api/auth/reset', { email, code: code.trim(), password: pw }); await login(email, pw); onDone(); })}>비밀번호 바꾸고 로그인</button>}
         {err && <div className="err">{err}</div>}
@@ -74,7 +81,7 @@ function Login({ onDone }: { onDone: () => void }) {
           {mode === 'login' ? <a onClick={() => { setMode('forgot'); setErr(''); }}>비밀번호를 잊으셨나요?</a> : <a onClick={() => { setMode('login'); setErr(''); }}>로그인으로 돌아가기</a>}
           <a onClick={() => openUrl(SERVER + '/guide')}>사용 방법</a>
         </div>
-        <p className="muted small">계정이 없으면 휴대폰 앱의 PC 연결 메뉴에서 가입하세요. 파일 내용은 서버에 저장되지 않습니다.</p>
+        <p className="muted small">계정이 없으면 휴대폰 앱의 PC 연결 메뉴에서 가입하거나 Google 계정으로 바로 로그인하세요. 파일 내용은 서버에 저장되지 않습니다.</p>
       </div>
     </div>
   );

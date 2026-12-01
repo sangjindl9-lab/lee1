@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 
 export const SERVER = 'https://fm2.ieumerp.kr';
 export const WS_URL = SERVER.replace('https://', 'wss://') + '/ws';
-export const APP_VERSION = '0.4.2';
+export const APP_VERSION = '0.4.3';
 
 // 실행 중인 운영체제 (경로 구분자·문구에 사용). Windows는 WebView2, macOS는 WKWebView, 리눅스는 WebKitGTK.
 export const IS_WINDOWS = /Windows/i.test(navigator.userAgent);
@@ -77,6 +77,21 @@ export async function login(email: string, password: string) {
   });
   LS.token = j.token; LS.email = j.user.email;
   return j;
+}
+/** Google 로그인: 브라우저에서 로그인 → 서버가 세션을 만들면 여기서 받아감 */
+export async function googleLogin(open: (url: string) => Promise<void>, isCanceled: () => boolean) {
+  const si = await sysInfo();
+  const st = await api<{ url: string; poll: string }>('POST', '/api/auth/google/start', {
+    device: { kind: 'pc', name: si.name, model: si.model || 'PC', platform: si.os, appVersion: APP_VERSION, installId: LS.installId },
+  });
+  await open(st.url);
+  for (let i = 0; i < 200; i++) {            // 약 6분
+    await new Promise((r) => setTimeout(r, 1800));
+    if (isCanceled()) throw new ApiError('canceled', 'Google 로그인을 취소했습니다', 0);
+    const j = await api<{ pending?: boolean; token?: string; user?: { email: string } }>('POST', '/api/auth/google/poll', { poll: st.poll });
+    if (!j.pending && j.token) { LS.token = j.token; LS.email = j.user!.email; return j; }
+  }
+  throw new ApiError('timeout', 'Google 로그인 시간이 지났습니다. 다시 시도해 주세요', 0);
 }
 export async function logout() {
   try { await api('POST', '/api/auth/logout'); } catch { /* */ }
