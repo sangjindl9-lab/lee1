@@ -39,10 +39,6 @@ export default async function LoginPage({
             </Link>
           </p>
         </form>
-        <div className="mt-4 rounded-lg border border-dashed border-[var(--color-line)] p-3 text-[0.6875rem] leading-relaxed text-[#7c8aa0]">
-          데모 계정 — 구매자 buyer@devvault.kr / 판매자 seller@devvault.kr / 운영자 admin@devvault.kr, 비밀번호
-          모두 <code className="font-mono">devvault1234</code>
-        </div>
       </div>
     </div>
   );

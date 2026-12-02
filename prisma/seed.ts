@@ -11,7 +11,8 @@ async function hash(password: string) {
   return `scrypt$${salt.toString("base64url")}$${key.toString("base64url")}`;
 }
 
-const PASSWORD = "devvault1234";
+// 공용 고정 비밀번호를 소스에 두지 않음: SEED_PASSWORD 환경변수가 없으면 실행할 때마다 무작위로 만들고 한 번만 출력
+const PASSWORD = process.env.SEED_PASSWORD || crypto.randomBytes(12).toString("base64url");
 
 async function main() {
   const existing = await prisma.user.findUnique({ where: { email: "buyer@devvault.kr" } });
@@ -538,7 +539,11 @@ async function main() {
     products: created.length,
     order: order.orderNo,
   });
-  console.log(`모든 데모 계정 비밀번호: ${PASSWORD}`);
+  console.log(
+    process.env.SEED_PASSWORD
+      ? "모든 데모 계정 비밀번호: SEED_PASSWORD 환경변수 값"
+      : `모든 데모 계정 비밀번호(이번에 무작위 생성, 다시 표시되지 않음): ${PASSWORD}`,
+  );
 }
 
 main()

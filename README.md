@@ -39,14 +39,18 @@ npm run build && npm run start
 
 ## 2. 데모 계정
 
-| 역할 | 이메일 | 비밀번호 |
-| --- | --- | --- |
-| 구매자(기업 구매 담당) | `buyer@devvault.kr` | `devvault1234` |
-| 판매자(사업자) | `seller@devvault.kr` | `devvault1234` |
-| 판매자(개인) | `seller2@devvault.kr` | `devvault1234` |
-| 심사·고객지원 운영자 | `reviewer@devvault.kr` | `devvault1234` |
-| 정산 운영자 | `settlement@devvault.kr` | `devvault1234` |
-| 최고관리자 | `admin@devvault.kr` | `devvault1234` |
+비밀번호는 소스에 없습니다. `SEED_PASSWORD` 환경변수로 정하거나, 비워 두면 시드 실행 때 무작위로 만들어 터미널에 **한 번만** 출력합니다.
+
+| 역할 | 이메일 |
+| --- | --- |
+| 구매자(기업 구매 담당) | `buyer@devvault.kr` |
+| 판매자(사업자) | `seller@devvault.kr` |
+| 판매자(개인) | `seller2@devvault.kr` |
+| 심사·고객지원 운영자 | `reviewer@devvault.kr` |
+| 정산 운영자 | `settlement@devvault.kr` |
+| 최고관리자 | `admin@devvault.kr` |
+
+> 운영 서버에서는 시드 계정을 쓰지 말고, 쓰더라도 로그인 후 바로 비밀번호를 바꾸세요.
 
 시드에는 판매 중 상품 4건, 결제·납품·검수 진행 중인 데모 거래 1건, 지식재산권 자산 1건이 포함됩니다.
 
