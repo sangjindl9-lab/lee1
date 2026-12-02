@@ -18,6 +18,7 @@ if TMP.exists():
 TMP.mkdir(parents=True)
 os.environ["DATABASE_URL"] = f"sqlite:///{TMP / 'test.db'}"
 os.environ["STORAGE_DIR"] = str(TMP / "files")
+os.environ["ADMIN_PASSWORD"] = TEST_ADMIN_PASSWORD = "Test#Admin-Only-2026"
 sys.path.insert(0, str(ROOT))
 from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402
@@ -28,7 +29,7 @@ CHILGOK = ROOT.parent / "samples" / "착공내역서_칠곡종합운동장_실�
 @pytest.fixture(scope="module")
 def client():
     with TestClient(app) as c:
-        r = c.post("/api/auth/login", data={"username": "admin", "password": "admin1234"})
+        r = c.post("/api/auth/login", data={"username": "admin", "password": TEST_ADMIN_PASSWORD})
         c.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
         yield c
 

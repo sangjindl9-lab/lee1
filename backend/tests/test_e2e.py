@@ -14,6 +14,7 @@ TMP = ROOT / "data" / "test"
 TMP.mkdir(parents=True, exist_ok=True)
 os.environ["DATABASE_URL"] = f"sqlite:///{TMP / 'test.db'}"
 os.environ["STORAGE_DIR"] = str(TMP / "files")
+os.environ["ADMIN_PASSWORD"] = TEST_ADMIN_PASSWORD = "Test#Admin-Only-2026"
 for f in (TMP / "test.db",):
     if f.exists():
         f.unlink()
@@ -31,7 +32,7 @@ CHILGOK = SAMPLES / "착공내역서_칠곡종합운동장_실내테니스장_�
 @pytest.fixture(scope="module")
 def client():
     with TestClient(app) as c:
-        r = c.post("/api/auth/login", data={"username": "admin", "password": "admin1234"})
+        r = c.post("/api/auth/login", data={"username": "admin", "password": TEST_ADMIN_PASSWORD})
         assert r.status_code == 200, r.text
         c.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
         yield c

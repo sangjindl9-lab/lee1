@@ -34,7 +34,7 @@ npm install
 npm run dev                     # http://localhost:5173  (/api 는 8000 으로 프록시)
 ```
 
-최초 관리자: `admin / admin1234` (환경변수 `ADMIN_USERNAME`, `ADMIN_PASSWORD` 로 변경).
+최초 관리자 아이디는 `admin`, 비밀번호는 `ADMIN_PASSWORD` 환경변수로 정합니다. 비워 두면 첫 실행 때 무작위 비밀번호를 만들어 서버 로그에 한 번만 출력합니다.
 
 ## 운영 배포
 
@@ -59,9 +59,9 @@ docker run -d -p 8000:8000 -v naeyeok-data:/data \
 | 변수 | 설명 | 기본값 |
 |---|---|---|
 | `DATABASE_URL` | SQLAlchemy URL (`postgresql://…`, `postgres://` 자동 보정) | `sqlite:///backend/data/app.db` |
-| `SECRET_KEY` | JWT 서명 키 | change-me… (반드시 변경) |
+| `SECRET_KEY` | JWT 서명 키 | 비우면 무작위 생성 후 `data/.secret_key` 에 보관 |
 | `STORAGE_DIR` | 업로드 원본·출력 파일 저장 경로 | `backend/data/files` |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 첫 실행 시 생성되는 관리자 | admin / admin1234 |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 첫 실행 시 생성되는 관리자 | admin / (비우면 무작위, 로그에 1회 출력) |
 | `ACCESS_TOKEN_MINUTES` | 로그인 유지 시간 | 720 |
 | `MAX_UPLOAD_MB` | 업로드 용량 제한 | 100 |
 

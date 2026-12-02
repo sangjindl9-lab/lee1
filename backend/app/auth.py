@@ -74,6 +74,13 @@ def audit(db: Session, user: User | None, action: str, project_id: int | None = 
 
 def ensure_admin_user(db: Session):
     if not db.query(User).filter_by(username=settings.admin_username).first():
-        db.add(User(username=settings.admin_username, password_hash=hash_password(settings.admin_password),
+        password = settings.admin_password
+        if not password:
+            import secrets
+
+            password = secrets.token_urlsafe(12)
+            print(f"[최초 관리자] 아이디 {settings.admin_username} / 비밀번호 {password} "
+                  "— 이번 한 번만 표시됩니다. 로그인 후 바로 바꾸거나 ADMIN_PASSWORD 환경변수로 지정하세요.", flush=True)
+        db.add(User(username=settings.admin_username, password_hash=hash_password(password),
                     display_name="관리자", role="admin"))
         db.commit()

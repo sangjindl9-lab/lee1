@@ -1,4 +1,4 @@
-import asyncio, sys, time
+import asyncio, os, sys, time
 NAME = f"칠곡 실내테니스장 소방공사 {int(time.time())%10000}"
 from playwright.async_api import async_playwright
 
@@ -14,7 +14,7 @@ async def main():
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         await pg.goto("http://localhost:8000/login")
-        await pg.fill("input >> nth=0", "admin"); await pg.fill("input[type=password]", "admin1234")
+        await pg.fill("input >> nth=0", "admin"); await pg.fill("input[type=password]", os.environ["ADMIN_PASSWORD"])
         await pg.click("button[type=submit]")
         await pg.wait_for_url("http://localhost:8000/")
         await pg.click("text=+ 공사 등록")
