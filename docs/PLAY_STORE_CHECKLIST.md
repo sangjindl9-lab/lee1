@@ -82,3 +82,7 @@
 - 에뮬레이터는 R8 빌드(qa, 디버그 키)로 테스트: phone26 67·tablet34 69 통과, phone34 짧은 실행 33 통과 (전체 실행은 75분 제한)
 - AAB 14.4MB → 10.8MB. 서명 AAB·mapping.txt: store/eum-kids-coloring-1.3.2.aab, store/eum-kids-coloring-1.3.2-mapping.txt
 - 1.3.1 프로덕션 심사가 끝난 뒤 업데이트로 올리고, 가독화 파일(mapping.txt)도 함께 업로드할 것
+
+## 프로덕션 출시 완료 — 2026-12-02
+- 프로덕션 트랙 활성: 1.3.1(6), 178개 국가/지역 (11-27 제출 → 12-02 게시, 약 5일)
+- 다음: 1.3.2(R8) 업데이트 + mapping.txt 업로드
