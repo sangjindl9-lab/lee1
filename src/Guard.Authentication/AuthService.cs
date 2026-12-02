@@ -24,6 +24,8 @@ public sealed class LoginResult
     public DateTime? LockedUntil { get; set; }
     /// <summary>최초 설치 직후 1회만 내려주는 복구키 (사용자가 기록해야 함).</summary>
     public string? RecoveryKeyToShow { get; set; }
+    /// <summary>예전 버전의 공용 초기 비밀번호를 그대로 쓰는 경우 — 즉시 변경해야 함.</summary>
+    public bool MustChangePassword { get; set; }
 }
 
 /// <summary>
@@ -31,9 +33,14 @@ public sealed class LoginResult
 /// </summary>
 public sealed class AuthService
 {
-    /// <summary>최초 설치 기본 관리자 계정 (설정 관리자에서 변경 가능).</summary>
+    /// <summary>최초 설정 화면에 미리 채워 두는 관리자 아이디 (설정 시 바꿀 수 있음).</summary>
     public const string DefaultUser = "admin";
-    public const string DefaultPassword = "ddr3rdmix6014!";
+
+    /// <summary>
+    /// 이전 버전이 모든 설치에 똑같이 넣던 초기 비밀번호의 SHA-256 (평문은 소스에 두지 않음).
+    /// 이 비밀번호로 로그인하면 바로 변경하도록 강제한다.
+    /// </summary>
+    const string LegacySharedPasswordSha256 = "8E64233259E9C2D2FB9ACB94BF99405AC514CA4601FE87571F7DE45CCC7CBE40";
 
     readonly GuardStore _store;
     readonly Func<AuthSettings> _settings;
@@ -50,33 +57,45 @@ public sealed class AuthService
 
     public bool IsInitialized => _store.GetCredential() != null;
 
-    /// <summary>최초 실행 시 기본 계정·마스터키·복구키 생성.</summary>
-    public string? EnsureInitialized()
+    /// <summary>관리자 계정이 아직 없어 최초 설정이 필요한 상태.</summary>
+    public bool NeedsSetup => !IsInitialized;
+
+    /// <summary>
+    /// 최초 설정: 설치한 사람이 직접 정한 아이디·비밀번호로 관리자 계정·마스터키·복구키를 만든다.
+    /// 공용 기본 비밀번호는 더 이상 없다. 이미 설정된 PC에서는 거부한다.
+    /// </summary>
+    public LoginResult Setup(string user, string password, int clientSessionId)
     {
         lock (_lock)
         {
-            if (_store.GetCredential() != null) return null;
+            if (_store.GetCredential() != null) return new LoginResult { Error = "이미 관리자 계정이 설정되어 있습니다." };
+            var name = (user ?? "").Trim();
+            if (name.Length < 3) return new LoginResult { Error = "아이디는 3자 이상이어야 합니다." };
+            var err = PasswordPolicy(password);
+            if (err != null) return new LoginResult { Error = err };
+
             var mk = RandomNumberGenerator.GetBytes(32);
             var rk = Hashing.NewRecoveryKey();
             var rkNorm = Hashing.NormalizeRecoveryKey(rk);
             _store.SaveCredential(new CredentialRecord
             {
-                UserName = DefaultUser,
-                PasswordHash = PasswordHasher.Hash(DefaultPassword),
+                UserName = name,
+                PasswordHash = PasswordHasher.Hash(password),
                 RecoveryHash = PasswordHasher.Hash(rkNorm),
-                MasterKeyByPassword = KeyWrap.Wrap(mk, DefaultPassword),
+                MasterKeyByPassword = KeyWrap.Wrap(mk, password),
                 MasterKeyByRecovery = KeyWrap.Wrap(mk, rkNorm),
                 ChangedAt = DateTime.Now,
-                MustShowRecovery = true,
+                MustShowRecovery = false,
             });
-            // 복구키는 첫 관리자 로그인 때 1회 표시하기 위해 DPAPI(머신)로 임시 보관
-            if (OperatingSystem.IsWindows())
-                _store.SetValue("pending_rk", Convert.ToBase64String(Dpapi.Protect(System.Text.Encoding.UTF8.GetBytes(rk))));
-            else _store.SetValue("pending_rk_plain_test", rk);
-            CryptographicOperations.ZeroMemory(mk);
-            return rk;
+            var token = NewToken();
+            _sessions[token] = new AuthSession { Token = token, UserName = name, ClientSessionId = clientSessionId, LastUse = DateTime.Now, MasterKey = mk };
+            Audit?.Invoke("성공", "최초 설정 — 관리자 계정과 비상 복구키 생성", name);
+            return new LoginResult { Ok = true, Token = token, RecoveryKeyToShow = rk };
         }
     }
+
+    static bool IsLegacySharedPassword(string password) =>
+        string.Equals(Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(password ?? ""))), LegacySharedPasswordSha256, StringComparison.OrdinalIgnoreCase);
 
     public DateTime? LockedUntil => _store.GetCredential()?.LockedUntil is { } d && d > DateTime.Now ? d : null;
 
@@ -121,7 +140,7 @@ public sealed class AuthService
             var token = NewToken();
             _sessions[token] = new AuthSession { Token = token, UserName = c.UserName, ClientSessionId = clientSessionId, LastUse = DateTime.Now, MasterKey = mk };
             Audit?.Invoke("성공", "관리자 인증 성공", c.UserName);
-            return new LoginResult { Ok = true, Token = token, RecoveryKeyToShow = showRk };
+            return new LoginResult { Ok = true, Token = token, RecoveryKeyToShow = showRk, MustChangePassword = IsLegacySharedPassword(password) };
         }
     }
 
@@ -167,6 +186,7 @@ public sealed class AuthService
         {
             var err = PasswordPolicy(newPassword);
             if (err != null) return err;
+            if (IsLegacySharedPassword(newPassword)) return "예전 공용 초기 비밀번호는 쓸 수 없습니다. 다른 비밀번호를 정하세요.";
             if (string.IsNullOrWhiteSpace(newUser) || newUser.Trim().Length < 3) return "아이디는 3자 이상이어야 합니다.";
             var c = _store.GetCredential()!;
             if (!PasswordHasher.Verify(currentPassword, c.PasswordHash)) { Audit?.Invoke("실패", "비밀번호 변경 — 현재 비밀번호 불일치", session.UserName); return "현재 비밀번호가 올바르지 않습니다."; }
@@ -218,6 +238,7 @@ public sealed class AuthService
             }
             var err = PasswordPolicy(newPassword);
             if (err != null) return err;
+            if (IsLegacySharedPassword(newPassword)) return "예전 공용 초기 비밀번호는 쓸 수 없습니다. 다른 비밀번호를 정하세요.";
             var mk = c.MasterKeyByRecovery == null ? null : KeyWrap.Unwrap(c.MasterKeyByRecovery, norm);
             c.PasswordHash = PasswordHasher.Hash(newPassword);
             if (mk != null) c.MasterKeyByPassword = KeyWrap.Wrap(mk, newPassword);

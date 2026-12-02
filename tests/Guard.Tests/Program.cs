@@ -60,10 +60,10 @@ T("BLAKE2b-512 'abc' 테스트 벡터", () =>
 });
 T("비밀번호 해시 — 평문 미저장·검증·오답 거부", () =>
 {
-    var h = PasswordHasher.Hash("ddr3rdmix6014!", 8192, 2, 2);
-    True(!h.Contains("ddr3rdmix6014"), "해시에 평문 포함");
-    True(PasswordHasher.Verify("ddr3rdmix6014!", h), "정답 검증 실패");
-    True(!PasswordHasher.Verify("ddr3rdmix6014", h), "오답 통과");
+    var h = PasswordHasher.Hash("Sample#Pass2026", 8192, 2, 2);
+    True(!h.Contains("Sample#Pass"), "해시에 평문 포함");
+    True(PasswordHasher.Verify("Sample#Pass2026", h), "정답 검증 실패");
+    True(!PasswordHasher.Verify("Sample#Pass202", h), "오답 통과");
 });
 T("마스터키 감싸기/풀기 — 틀린 비밀번호는 실패", () =>
 {
@@ -128,21 +128,27 @@ T("보호 항목·권한 백업·접근 기록 CRUD", () =>
     Eq(store.QueryAudit(new AuditQuery { Category = Categories.Excel }).Count, 1);
     Eq(store.QueryAudit(new AuditQuery { Text = "EXCEL" }).Count, 1);
 });
-T("관리자 인증 — 기본 계정, 5회 실패 시 잠금, 복구키 재설정", () =>
+T("관리자 인증 — 최초 설정(공용 기본 비밀번호 없음), 5회 실패 시 잠금, 복구키 재설정", () =>
 {
     var settings = new AuthSettings { MaxFailures = 5, LockoutMinutes = 5 };
     var auth = new AuthService(store!, () => settings);
-    auth.EnsureInitialized();
-    var ok = auth.Login("admin", AuthService.DefaultPassword, 1);
-    True(ok.Ok, "기본 계정 로그인 실패: " + ok.Error);
-    True(ok.RecoveryKeyToShow != null, "최초 로그인 때 복구키가 표시되어야 함");
+    True(auth.NeedsSetup, "설정 전에는 최초 설정이 필요해야 함");
+    True(!auth.Login("admin", "anything#1", 1).Ok, "설정 전 로그인 통과");
+    True(!auth.Setup("admin", "short", 1).Ok, "약한 비밀번호로 최초 설정 허용");
+    var ok = auth.Setup("admin", "Setup#Pass2026", 1);
+    True(ok.Ok, "최초 설정 실패: " + ok.Error);
+    True(ok.RecoveryKeyToShow != null, "최초 설정 때 복구키가 표시되어야 함");
+    True(!auth.NeedsSetup, "설정 후에도 최초 설정 상태");
+    True(!auth.Setup("admin", "Other#Pass2026", 1).Ok, "이미 설정된 PC에서 다시 설정 허용");
     var rk = ok.RecoveryKeyToShow!;
-    True(auth.Login("admin", AuthService.DefaultPassword, 1).RecoveryKeyToShow == null, "복구키는 1회만 표시");
+    var again = auth.Login("admin", "Setup#Pass2026", 1);
+    True(again.Ok && again.RecoveryKeyToShow == null, "복구키는 1회만 표시");
+    True(!again.MustChangePassword, "직접 정한 비밀번호인데 변경 강제");
     True(auth.Validate(ok.Token, 2) == null, "다른 Windows 세션에서 토큰 사용 불가여야 함");
     for (int i = 0; i < 4; i++) True(!auth.Login("admin", "x", 1).Ok, "오답 통과");
     var fifth = auth.Login("admin", "x", 1);
     True(fifth.LockedUntil != null, "5회 실패 후 잠금되어야 함");
-    True(!auth.Login("admin", AuthService.DefaultPassword, 1).Ok, "잠금 중 정답도 거부되어야 함");
+    True(!auth.Login("admin", "Setup#Pass2026", 1).Ok, "잠금 중 정답도 거부되어야 함");
     var err = auth.RecoverWithKey(rk, "NewPass#2026");
     Eq(err, null, "복구키 재설정");
     True(auth.Login("admin", "NewPass#2026", 1).Ok, "새 비밀번호 로그인");
@@ -161,15 +167,15 @@ T("비밀번호 변경 후 저장소 키 유지", () =>
     var auth = new AuthService(store!, () => settings);
     var r = auth.Login("admin", "NewPass#2026", 1); var sess = auth.Validate(r.Token, 1)!;
     var mk = sess.MasterKey!.ToArray();
-    Eq(auth.ChangePassword(sess, "NewPass#2026", "owner", "ddr3rdmix6014!"), null);
-    var r2 = auth.Login("owner", "ddr3rdmix6014!", 1);
+    Eq(auth.ChangePassword(sess, "NewPass#2026", "owner", "Owner#Pass2026"), null);
+    var r2 = auth.Login("owner", "Owner#Pass2026", 1);
     True(auth.Validate(r2.Token, 1)!.MasterKey!.SequenceEqual(mk), "비밀번호 변경 후 마스터키가 달라짐 (저장소 접근 불가)");
 });
 T("비밀번호 정책", () =>
 {
     True(AuthService.PasswordPolicy("short1!") != null, "짧은 비밀번호 허용");
     True(AuthService.PasswordPolicy("abcdefgh") != null, "한 종류 문자 허용");
-    True(AuthService.PasswordPolicy("ddr3rdmix6014!") == null, "기본 비밀번호 거부");
+    True(AuthService.PasswordPolicy("Owner#Pass2026") == null, "정상 비밀번호 거부");
 });
 T("시간대 자동 보호 (자정 넘김 포함)", () =>
 {

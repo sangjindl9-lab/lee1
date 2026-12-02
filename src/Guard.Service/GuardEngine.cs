@@ -95,8 +95,7 @@ public sealed class GuardEngine
     {
         try
         {
-            var rk = Auth.EnsureInitialized();
-            if (rk != null) Audit.Info("system", "최초 설치 — 기본 관리자 계정과 비상 복구키를 만들었습니다.");
+            if (Auth.NeedsSetup) Audit.Info("system", "최초 설치 — 관리자 계정이 아직 없습니다. 관리자 화면에서 아이디·비밀번호를 직접 정해 주세요.");
 
             if (_settings.Audit.UseOsObjectAudit && OperatingSystem.IsWindows() && !AuditPolicy.IsFileSystemFailureAuditEnabled())
             {
@@ -635,6 +634,7 @@ public sealed class GuardEngine
             LastChange = _state.LastChange,
             SessionValid = sessionValid,
             LockedUntil = Auth.LockedUntil,
+            NeedsSetup = Auth.NeedsSetup,
             Hotkey = _settings.Auth.Hotkey,
             ShowTray = _settings.Ui.ShowTrayIcon,
             Theme = _settings.Ui.Theme,

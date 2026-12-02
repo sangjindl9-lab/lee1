@@ -101,6 +101,8 @@ public sealed class StatusInfo
     public bool SessionValid { get; set; }
     public DateTime? LockedUntil { get; set; }
     public bool FirstRun { get; set; }
+    /// <summary>관리자 계정이 없어 최초 설정(아이디·비밀번호 직접 지정)이 필요함.</summary>
+    public bool NeedsSetup { get; set; }
     public string Hotkey { get; set; } = "";
     public bool ShowTray { get; set; } = true;
     public string Theme { get; set; } = "Light";

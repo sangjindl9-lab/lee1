@@ -108,6 +108,7 @@ public sealed class LoginResponse
     public string? Error { get; set; }
     public DateTime? LockedUntil { get; set; }
     public string? RecoveryKeyToShow { get; set; }
+    public bool MustChangePassword { get; set; }
 }
 
 public sealed class AddResultDto

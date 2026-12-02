@@ -129,6 +129,13 @@ public sealed class PipeServer
                 if (r.Ok) _e.Audit.Write(new AuditEntry { Type = "auth", User = caller.User, Result = "정보", Detail = $"관리자 화면 접속 ({a.Str("user")})" });
                 return r.Ok ? IpcResponse.Success(r) : new IpcResponse { Ok = false, Error = r.Error, Data = JsonNodeOf(r) };
             }
+            case "setup":
+            {
+                // 관리자 계정이 하나도 없을 때만 허용 (이미 설정된 PC에서는 AuthService 가 거부)
+                var r = _e.Auth.Setup(a.Str("user") ?? "", a.Str("password") ?? "", caller.SessionId);
+                if (r.Ok) _e.Audit.Write(new AuditEntry { Type = "auth", User = caller.User, Result = "정보", Detail = $"최초 관리자 계정 설정 ({a.Str("user")})" });
+                return r.Ok ? IpcResponse.Success(r) : new IpcResponse { Ok = false, Error = r.Error, Data = JsonNodeOf(r) };
+            }
             case "recover":
             {
                 var err = _e.Auth.RecoverWithKey(a.Str("key") ?? "", a.Str("newPassword") ?? "");
