@@ -703,7 +703,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       stats: {
         users: real.filter((u) => !u.gone).length, online: socks.size, banned: real.filter((u) => u.banned).length,
         virtual: Object.values(db.users).filter((u) => u.seed && !u.gone).length,
-        joinedToday: real.filter((u) => isToday(u.at)).length, talksToday: db.talks.filter((t) => isToday(t.at)).length,
+        joinedToday: real.filter((u) => !u.gone && isToday(u.at)).length, talksToday: db.talks.filter((t) => isToday(t.at)).length,
         paidToday: paid.filter((o) => isToday(o.doneAt)).length, reportsOpen: db.reports.filter((r) => !r.done).length,
         salesTotal: paid.reduce((n, o) => n + o.price, 0), salesToday: paid.filter((o) => isToday(o.doneAt)).reduce((n, o) => n + o.price, 0),
         pointsHeld: real.reduce((n, u) => n + u.points, 0),

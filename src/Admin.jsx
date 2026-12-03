@@ -209,6 +209,7 @@ export default function Admin({ adm, send, onExit, demo }) {
               <Stat label="회원" value={`${s.users}명`} /><Stat label="현재 접속" value={`${s.online}명`} />
               <Stat label="오늘 가입" value={`${s.joinedToday}명`} /><Stat label="오늘 토크" value={`${s.talksToday}개`} />
               <Stat label="회원 보유 포인트 합계" value={`${s.pointsHeld.toLocaleString()}P`} /><Stat label="이용 정지" value={`${s.banned}명`} />
+              <Stat label="가상 회원 (주변 사람)" value={`${s.virtual ?? 0}명`} />
               {d.revenue && <><Stat label="VIP 구독 중" value={`${d.revenue.vip}명`} /><Stat label="오늘 부스트" value={`${d.revenue.boostsToday}회`} />
               <Stat label="오늘 선물" value={`${d.revenue.giftsToday.toLocaleString()}P`} /><Stat label="방문자 보기 구매" value={`${d.revenue.visitOpens}회`} /><Stat label="오늘 전체 쪽지" value={`${d.revenue.massToday}회`} /></>}
             </div>
