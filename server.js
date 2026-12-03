@@ -51,6 +51,7 @@ function render({ path: p, title, desc, ogTitle, body, ld = [], faq }) {
     process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" content="${attr(process.env.NAVER_SITE_VERIFICATION)}">` : '',
     process.env.GOOGLE_SITE_VERIFICATION ? `<meta name="google-site-verification" content="${attr(process.env.GOOGLE_SITE_VERIFICATION)}">` : '',
     '<link rel="icon" href="/favicon.png">',
+    '<script async src="https://eum-visitors-production.up.railway.app/t.js"></script>', // 방문자 카운터
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">',
     `<link rel="stylesheet" href="/site.css?v=${CSS_V}">`,
