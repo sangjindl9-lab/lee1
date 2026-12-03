@@ -38,10 +38,49 @@ if (VAPID_PUBLIC && VAPID_PRIVATE) {
   webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:pm999@naver.com', VAPID_PUBLIC, VAPID_PRIVATE);
   sendPush = (sub, payload) => webpush.sendNotification(sub, JSON.stringify(payload), { TTL: 6 * 3600, urgency: 'high' });
 } else console.log('VAPID 키가 없어 휴대폰 알림이 꺼져 있습니다.');
-const core = createCore({ data, save, adminPassword: ADMIN_PASSWORD, verifyPurchase: googleReady ? verifyPurchase : null, verifySubscription: googleReady ? verifySubscription : null, sendPush, pushKey: VAPID_PUBLIC });
+let core = null;
+// 가상 회원(주변 사람)이 대화 신청을 받으면 잠시 뒤 수락하고, 인사를 받으면 답한다.
+// 실제 회원끼리의 대화에는 전혀 관여하지 않는다.
+const BOT_GREETS = [
+  '안녕하세요! 신청 주셔서 반가워요.', '안녕하세요~ 잘 부탁드려요!', '반가워요. 오늘 하루 어떠셨어요?',
+  '안녕하세요! 동네 이야기 많이 나눠요.', '와 주셨네요. 편하게 말 걸어 주세요.',
+];
+const BOT_REPLIES = [
+  '반가워요! 오늘 하루 어떠셨어요?', '오 그렇군요. 저도 비슷해요.', '재밌네요, 조금 더 얘기해 주세요.',
+  '저는 요즘 날씨가 좋아서 자주 걸어요.', '그건 처음 들어봐요. 어떤 건가요?', '맞아요, 공감합니다.',
+  '주말에는 보통 뭐 하세요?', '좋은 생각이네요!', '동네에 그런 곳이 있었네요.',
+  '저도 한번 가 보고 싶어요.', '오늘은 좀 어땠어요?', '얘기 들으니 저도 기분이 좋아지네요.',
+  '그럼 다음에 같이 가요.', '혹시 근처에 조용한 카페 아세요?', '고마워요, 좋은 하루 보내세요!',
+];
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+const later = (fn, ms) => { const t = setTimeout(() => { try { fn(); } catch { /* 무시 */ } }, ms); if (t.unref) t.unref(); };
+const isBot = (id) => !!core?.db.users[id]?.bot;
+const hook = (e) => {
+  if (!core || !e?.conv) return;
+  const c = e.conv;
+  if (e.type === 'conv.request' && isBot(c.b)) {
+    later(() => core.act(c.b, { t: 'conv.accept', id: c.id }), 6000 + Math.random() * 12000);
+    later(() => core.act(c.b, { t: 'conv.send', id: c.id, text: pickOne(BOT_GREETS) }), 12000 + Math.random() * 12000);
+  } else if (e.type === 'conv.msg' && e.msg && !isBot(e.msg.uid)) {
+    const bot = c.a === e.msg.uid ? c.b : c.a;
+    if (!isBot(bot)) return;
+    later(() => core.act(bot, { t: 'conv.read', id: c.id }), 1500 + Math.random() * 2500);
+    later(() => core.act(bot, { t: 'conv.send', id: c.id, text: pickOne(BOT_REPLIES) }), 4000 + Math.random() * 5000);
+  }
+};
+core = createCore({ data, save, adminPassword: ADMIN_PASSWORD, verifyPurchase: googleReady ? verifyPurchase : null, verifySubscription: googleReady ? verifySubscription : null, sendPush, pushKey: VAPID_PUBLIC, hook });
+// 지역마다 30~60명의 주변 사람을 채운다(이미 있으면 부족한 만큼만).
+try {
+  const seed = core.ensureNearby();
+  const total = Object.values(seed.targets).reduce((n, v) => n + v, 0);
+  console.log(`주변 사람 시드: 지역 ${Object.keys(seed.targets).length}곳 · 목표 ${total}명 · 추가 ${seed.added}명`);
+} catch (e) { console.log('주변 사람 시드 실패:', e.message); }
 
 const app = express();
-app.get('/health', (_q, r) => r.json({ ok: true, users: Object.keys(core.db.users).length }));
+app.get('/health', (_q, r) => r.json({
+  ok: true, users: Object.keys(core.db.users).length,
+  virtual: Object.values(core.db.users).filter((u) => u.seed && !u.gone).length,
+}));
 // 안드로이드 앱(TWA)이 이 사이트의 주인임을 증명하는 파일
 app.get('/.well-known/assetlinks.json', (_q, r) => r.json(process.env.ANDROID_PACKAGE && process.env.ANDROID_SHA256 ? [{
   relation: ['delegate_permission/common.handle_all_urls'],
@@ -74,6 +113,8 @@ wss.on('connection', (ws, req) => {
 
 setInterval(() => core.tick(), 5 * 60e3);
 setTimeout(() => core.tick(), 20e3);
+// 실제 회원이 늘면 그만큼 가상 회원을 다시 맞춘다(부족한 만큼만 채우므로 인원은 목표치를 넘지 않는다).
+setInterval(() => { try { core.ensureNearby(); } catch { /* 무시 */ } }, 30 * 60e3).unref?.();
 setInterval(() => {
   wss.clients.forEach((ws) => { if (!ws.alive) return ws.terminate(); ws.alive = false; ws.ping(); });
 }, 30e3);

@@ -80,7 +80,8 @@ function Avatar({ u, size = 42 }) {
 }
 const isBoost = (u) => (u.boostUntil || 0) > Date.now();
 const Badges = ({ u }) => <>{u.vip && <em className="tag vip">VIP</em>}{isBoost(u) && <em className="tag boost">부스트</em>}</>;
-const Meta = ({ u }) => <span className="meta">{u.gender === 'F' ? '여' : '남'} · {u.age} · {u.region}</span>;
+const distText = (m) => (!m ? '' : m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)}m` : `${(m / 1000).toFixed(1)}km`);
+const Meta = ({ u }) => <span className="meta">{u.gender === 'F' ? '여' : '남'} · {u.age} · {u.region}{u.dist ? ` · ${distText(u.dist)}` : ''}</span>;
 
 function Sheet({ title, onClose, children }) {
   return (
@@ -186,7 +187,7 @@ function TalkTab() {
   return (
     <>
       <div className="filters">
-        <Chips items={[['talk', '토크'], ['editorial', '운영팀 토크'], ['people', '주변 사람']]} value={mode} onChange={setMode} />
+        <Chips items={[['talk', '토크'], ['editorial', '운영팀 토크'], ['people', '주변 사람']]} value={mode} onChange={(v) => { setMode(v); if (v === 'people') setNear(true); }} />
         {mode !== 'editorial' && <>
           <span className="sep" />
           <Chips items={[['all', '전체'], ['F', '여자'], ['M', '남자']]} value={g} onChange={setG} />

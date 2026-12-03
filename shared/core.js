@@ -1,4 +1,5 @@
 // 이음챗 공용 로직 — 서버(Node)와 체험판(브라우저)이 같은 코드를 쓴다.
+import { REGION_MIN, REGION_MAX, randomTarget, makeNickPool, makePerson, pickTalk } from './seed.js';
 export const REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
 export const AGES = ['20대', '30대', '40대', '50대 이상'];
 export const CATS = ['자유', '고민', '유머', '동네'];
@@ -61,10 +62,12 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   const multi = (s, n) => String(s ?? '').trim().slice(0, n);
   const fail = (msg) => { throw new Error(msg); };
 
+  // 가상 회원은 시간표(onlineUntil)에 따라 접속 중으로 보인다. 실제 접속 중인 회원은 sockets 로 판단한다.
+  const online = (u) => !!u && !u.gone && (socks.has(u.id) || (!!u.bot && (u.onlineUntil === undefined || (u.onlineUntil || 0) > Date.now())));
   const pub = (u) => ({
     id: u.id, nick: u.gone ? '(탈퇴한 회원)' : u.nick, gender: u.gender, age: u.age, region: u.region,
-    intro: u.gone ? '' : u.intro, online: !u.gone && (socks.has(u.id) || !!u.bot), lastSeen: u.lastSeen, gone: !!u.gone,
-    vip: isVip(u), boostUntil: u.boostUntil || 0,
+    intro: u.gone ? '' : u.intro, online: online(u), lastSeen: u.lastSeen, gone: !!u.gone,
+    vip: isVip(u), boostUntil: u.boostUntil || 0, dist: u.dist || 0,
   });
   const isVip = (u) => !!u && (u.vip?.until || 0) > Date.now();
   const sendTo = (uid, m) => { const s = socks.get(uid); if (s) for (const f of s) f(m); };
@@ -208,6 +211,15 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
           busy.add(u.vip.token); const t = u.vip.token;
           checkVip(u, t).catch(() => { u.vip.checkedAt = Date.now(); }).finally(() => busy.delete(t));
         }
+      }
+    }
+    // 가상 회원의 접속 상태를 이어 간다: 접속 시간이 끝나면 마지막 접속 시각을 남기고, 일부는 다시 접속한다.
+    for (const u of Object.values(db.users)) {
+      if (!u.bot || u.gone) continue;
+      const end = u.onlineUntil || 0;
+      if (end && end <= now) { u.lastSeen = Math.max(u.lastSeen || 0, end); u.onlineUntil = 0; changed = true; }
+      else if (!u.onlineUntil && Math.random() < 0.04) {
+        u.onlineUntil = now + (15 + Math.floor(Math.random() * 26)) * 60e3; u.lastSeen = now; changed = true;
       }
     }
     if (changed) save(db);
@@ -690,6 +702,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     return {
       stats: {
         users: real.filter((u) => !u.gone).length, online: socks.size, banned: real.filter((u) => u.banned).length,
+        virtual: Object.values(db.users).filter((u) => u.seed && !u.gone).length,
         joinedToday: real.filter((u) => isToday(u.at)).length, talksToday: db.talks.filter((t) => isToday(t.at)).length,
         paidToday: paid.filter((o) => isToday(o.doneAt)).length, reportsOpen: db.reports.filter((r) => !r.done).length,
         salesTotal: paid.reduce((n, o) => n + o.price, 0), salesToday: paid.filter((o) => isToday(o.doneAt)).reduce((n, o) => n + o.price, 0),
@@ -698,7 +711,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       config: cfg(),
       orders: db.orders.slice(0, 200).map((o) => ({ ...o, nick: nickOf(o.uid) })),
       reports: db.reports.slice(-200).reverse().map((r) => ({ ...r, byNick: nickOf(r.by), nick: nickOf(r.uid) })),
-      users: Object.values(db.users).filter((u) => !u.gone).sort((a, b) => !!a.bot - !!b.bot || b.at - a.at)
+      users: Object.values(db.users).filter((u) => !u.gone && !u.seed).sort((a, b) => !!a.bot - !!b.bot || b.at - a.at)
         .map((u) => ({ id: u.id, nick: u.nick, gender: u.gender, age: u.age, region: u.region, points: u.points, banned: !!u.banned, bot: !!u.bot, at: u.at, lastSeen: u.lastSeen, online: socks.has(u.id) })),
       talks: db.talks.slice(0, 100).map((t) => ({ id: t.id, nick: nickOf(t.uid), text: t.text, at: t.at })),
       posts: db.posts.slice(0, 100).map((p) => ({ id: p.id, nick: nickOf(p.uid), text: p.title, at: p.at })),
@@ -876,6 +889,76 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     'admin.coupon.del'(m) { db.coupons = db.coupons.filter((x) => x.code !== m.code); },
   };
 
+  /* ---------- 지역별 주변 사람(가상 회원) ----------
+   * 지역마다 30~60명을 목표로 채운다. 실제 회원이 가입하면 그만큼 가상 회원을 줄여 총원이 목표치를 넘지 않는다.
+   * 가상 회원은 bot·seed 표시가 붙어 관리자 통계·정산·알림·신고 대상에서는 빠지고,
+   * 주변 사람 목록·쪽지·추천 친구·토크에는 실제 회원과 똑같이 나온다. */
+  function addSeedUser(region, nicks, now) {
+    const nick = nicks.pop();
+    if (!nick) return null;
+    const p = makePerson(region, nick, now);
+    const u = {
+      id: nid(), token: null, nick: p.nick, gender: p.gender, age: p.age, region: p.region, intro: p.intro,
+      points: 0, attend: { last: '', streak: 0 }, friends: [], blocks: [], at: p.at, lastSeen: p.lastSeen,
+      bot: true, seed: true, dist: p.dist, onlineUntil: p.onlineUntil,
+    };
+    db.users[u.id] = u;
+    return u;
+  }
+
+  // 지역마다 최근에 올라온 것처럼 토크 두 줄을 남긴다(처음 채울 때 한 번만).
+  function seedTalks(now) {
+    for (const region of REGIONS) {
+      const bots = Object.values(db.users).filter((u) => u.bot && u.seed && !u.gone && u.region === region);
+      const n = Math.min(2, bots.length);
+      for (let i = 0; i < n; i++) {
+        db.talks.push({ id: nid(), uid: bots[i].id, text: pickTalk(), at: now - (5 + Math.floor(Math.random() * 400)) * 60e3, pinUntil: 0 });
+      }
+    }
+    db.talks.sort((a, b) => b.at - a.at);
+    db.talks.length = Math.min(db.talks.length, 500);
+  }
+
+  // 서버가 시작할 때·주기적으로 호출한다. 여러 번 호출해도 부족한 만큼만 채운다.
+  function ensureNearby() {
+    const now = Date.now();
+    if (!db.nearby || typeof db.nearby !== 'object') db.nearby = { at: 0, targets: {}, talks: false };
+    const nb = db.nearby;
+    if (!nb.targets || typeof nb.targets !== 'object') nb.targets = {};
+    // 대화·친구·차단·토크로 엮인 가상 회원은 지우지 않는다(상대 화면에 빈 이름이 뜨는 일 방지).
+    const tied = (id) => Object.values(db.convs).some((c) => c.a === id || c.b === id)
+      || Object.values(db.users).some((x) => x.id !== id && (x.friends.includes(id) || x.blocks.includes(id) || (x.visitors || []).some((v) => v.uid === id)))
+      || db.talks.some((t) => t.uid === id) || db.reports.some((r) => r.uid === id || r.by === id);
+    let added = 0; let removed = 0; let changed = false;
+    for (const region of REGIONS) {
+      if (!nb.targets[region]) { nb.targets[region] = randomTarget(); changed = true; }
+      const target = Math.min(REGION_MAX, Math.max(REGION_MIN, nb.targets[region]));
+      const all = Object.values(db.users).filter((u) => u.region === region && !u.gone);
+      const real = all.filter((u) => !u.bot).length;
+      const bots = all.filter((u) => u.bot && u.seed);
+      // 실제 회원이 늘어 목표치를 넘으면, 엮이지 않은 가상 회원부터 덜어 낸다.
+      const excess = real + bots.length - target;
+      let cut = [];
+      if (excess > 0) {
+        const free = bots.filter((u) => !tied(u.id)).sort((a, b) => (a.lastSeen || 0) - (b.lastSeen || 0));
+        cut = free.slice(0, excess);
+        for (const u of cut) { delete db.users[u.id]; removed += 1; changed = true; }
+      }
+      const have = bots.length - cut.length;
+      const want = Math.max(0, target - real - have);
+      if (want > 0) {
+        const taken = new Set(Object.values(db.users).map((u) => u.nick));
+        const nicks = makeNickPool(taken);
+        for (let i = 0; i < want; i++) { if (addSeedUser(region, nicks, now)) added += 1; }
+        changed = true;
+      }
+    }
+    if (!nb.talks && added > 0) { seedTalks(now); nb.talks = true; changed = true; }
+    nb.at = now;
+    if (changed) { save(db); pushTalks(); if (added || removed) pushUsers(); }
+    return { added, removed, targets: { ...nb.targets } };
+  }
+
   function addUser(profile, token, extra = {}) {
     const u = { id: nid(), token, ...checkProfile(profile), points: 0, attend: { last: '', streak: 0 }, friends: [], blocks: [], at: Date.now(), lastSeen: Date.now(), ...extra };
     codeOf(u); db.users[u.id] = u; if (cfg().startPoints > 0) addPoints(u, cfg().startPoints, '가입 축하 포인트'); save(db); return u;
@@ -938,5 +1021,5 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     };
   }
 
-  return { db, connect, act, addUser, tick };
+  return { db, connect, act, addUser, tick, ensureNearby };
 }
