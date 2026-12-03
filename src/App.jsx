@@ -3,6 +3,7 @@ import { connect, store, DEMO } from './api.js';
 import { REGIONS, AGES, CATS, TOPICS, REPORT_REASONS } from '../shared/core.js';
 import Admin from './Admin.jsx';
 import EditorialTalks from './EditorialTalks.jsx';
+import { regionalTopics } from './regional-topics.js';
 import { playService, playPrices, buy, pending, consume, isNativeApp } from './pay.js';
 const SUB_URL = (sku) => `https://play.google.com/store/account/subscriptions?sku=${sku}&package=kr.eumsoft.eumchat`;
 import { pushSupported, permission, registerSW, enablePush, disablePush, currentSub } from './push.js';
@@ -149,6 +150,29 @@ function PersonRow({ u, onClick }) {
     </button>
   );
 }
+function RegionalTalks({ region, onTopic }) {
+  const [expanded, setExpanded] = useState(false);
+  const topics = regionalTopics(region);
+  return <>
+    <Empty>조건에 맞는 사람이 없습니다.</Empty>
+    {topics.length > 0 && <section className="editorial-talks" aria-label={region + ' 지역 대화 주제'}>
+      <header className="editorial-head">
+        <div><h2>{region} 지역 대화 주제</h2><p>내 프로필 지역을 기준으로 골랐어요. 마음에 드는 주제로 첫 토크를 시작해 보세요.</p></div>
+      </header>
+      {topics.slice(0, expanded ? topics.length : 3).map((question) => (
+        <article className="row talk editorial-card" key={question}>
+          <div className="grow">
+            <p className="text editorial-question">{question}</p>
+            <button className="btn sm ghost" onClick={() => onTopic(question)}>이 주제로 쓰기</button>
+          </div>
+        </article>
+      ))}
+      {!expanded && topics.length > 3 && <footer className="editorial-actions">
+        <button className="btn sm ghost" onClick={() => setExpanded(true)}>지역 주제 더 보기 ({topics.length - 3}개)</button>
+      </footer>}
+    </section>}
+  </>;
+}
 function TalkTab() {
   const { s, me, U, hidden, setSheet } = useApp();
   const [g, setG] = useState('all');
@@ -174,7 +198,7 @@ function TalkTab() {
         {mode !== 'editorial' && <BoostBar />}
         {mode === 'editorial' ? <EditorialTalks onWrite={() => setSheet({ type: 'writeTalk' })} /> : mode === 'people' ? (
           <>
-            {people.length === 0 && <Empty>조건에 맞는 사람이 없습니다.</Empty>}
+            {people.length === 0 && <RegionalTalks key={me.region} region={me.region} onTopic={(question) => setSheet({ type: 'writeTalk', initialText: question })} />}
             {people.map((u) => <PersonRow key={u.id} u={u} onClick={() => setSheet({ type: 'profile', uid: u.id })} />)}
           </>
         ) : <>
@@ -197,9 +221,9 @@ function TalkTab() {
     </>
   );
 }
-function WriteTalk({ close }) {
+function WriteTalk({ close, initialText = '' }) {
   const { send, me, s } = useApp();
-  const [text, setText] = useState(''); const [pin, setPin] = useState(false);
+  const [text, setText] = useState(() => initialText.slice(0, 100)); const [pin, setPin] = useState(false);
   return (
     <Sheet title="토크 쓰기" onClose={close}>
       <div className="form">
@@ -1037,7 +1061,7 @@ export default function App() {
         {sheet?.type === 'picks' && <PicksSheet close={close} />}
         {sheet?.type === 'vip' && <VipSheet close={close} />}
         {sheet?.type === 'notices' && <NoticesSheet close={close} focus={sheet.focus} />}
-        {sheet?.type === 'writeTalk' && <WriteTalk close={close} />}
+        {sheet?.type === 'writeTalk' && <WriteTalk close={close} initialText={sheet.initialText} />}
         {sheet?.type === 'report' && <ReportSheet uid={sheet.uid} refText={sheet.ref} close={close} />}
         {sheet?.type === 'newRoom' && <NewRoom close={close} />}
         {sheet?.type === 'joinPw' && <JoinPw room={sheet.room} close={close} />}
