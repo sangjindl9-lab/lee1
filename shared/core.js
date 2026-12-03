@@ -716,7 +716,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       talks: db.talks.slice(0, 100).map((t) => ({ id: t.id, nick: nickOf(t.uid), text: t.text, at: t.at })),
       posts: db.posts.slice(0, 100).map((p) => ({ id: p.id, nick: nickOf(p.uid), text: p.title, at: p.at })),
       rooms: Object.values(db.rooms).map((r) => ({ id: r.id, nick: nickOf(r.owner), text: `${r.name} (${r.members.length}명)`, at: r.at })),
-      ledger: db.ledger.filter((l) => !db.users[l.uid]?.bot).slice(0, 100).map((l) => ({ ...l, nick: nickOf(l.uid) })),
+      ledger: db.ledger.filter((l) => { const u = db.users[l.uid]; return u && !u.bot && !u.gone; }).slice(0, 100).map((l) => ({ ...l, nick: nickOf(l.uid) })),
       holds: Object.entries(db.holds).map(([uid, h]) => ({ uid, nick: nickOf(uid), ...h })),
       disclosures: db.disclosures.slice(-200).reverse(),
       marketing: marketingData(),
