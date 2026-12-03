@@ -136,6 +136,7 @@ fun HomeScreen(vm: AppVM) {
         item { PcConnectBanner { vm.push(Dest.Connect) } }
         item { CloudBanner { vm.push(Dest.Cloud) } }
         item { NasBanner { vm.push(Dest.Nas) } }
+        item { AppsBanner { vm.push(Dest.Apps) } }
 
         // 카테고리
         item { SectionTitle("카테고리") }
@@ -385,6 +386,28 @@ private fun NasBanner(onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text("NAS", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Text("시놀로지·QNAP·ASUSTOR 등 집·회사 NAS 접속 (외부 접속 가능)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun AppsBanner(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconBadge(androidx.compose.material.icons.Icons.Rounded.Apps, Color(0xFF10B981), 46.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("앱 관리", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("설치한 앱을 골라서 한 번에 삭제", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -188,6 +188,7 @@ fun Root(vm: AppVM, resumeTick: Int) {
                 Dest.Connect -> ConnectScreen(vm)
                 Dest.Cloud -> CloudScreen(vm)
                 Dest.Nas -> NasScreen(vm)
+                Dest.Apps -> AppsScreen(vm)
             }
         }
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 64.dp))

@@ -40,6 +40,7 @@ sealed interface Dest {
     data object Connect : Dest
     data object Cloud : Dest
     data object Nas : Dest
+    data object Apps : Dest
 }
 
 data class Clip(val paths: List<String>, val cut: Boolean)
