@@ -788,6 +788,17 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       pushMe(u.id); toast(u.id, `포인트가 ${delta > 0 ? '지급' : '차감'}되었습니다. (${delta > 0 ? '+' : ''}${delta.toLocaleString()}P)`);
     },
     'admin.ban'(m) { const u = db.users[m.uid]; if (!u) return; u.banned = !!m.on; pushMe(u.id); pushUsers(); },
+    // 운영 중 만든 점검용·스팸 계정 정리: 탈퇴와 같게 처리해 목록·검색에서 빠지게 한다.
+    'admin.withdraw'(m) {
+      const u = db.users[m.uid];
+      if (!u) fail('없는 회원입니다.');
+      if (u.seed) fail('가상 회원은 주변 사람 자동 관리 대상입니다.');
+      u.subs = []; u.gone = true; u.goneAt = Date.now(); u.token = null;
+      db.talks = db.talks.filter((t) => t.uid !== u.id);
+      Object.values(db.rooms).forEach((r) => { if (r.members.includes(u.id)) handlers['room.leave'](u, { id: r.id }); });
+      db.reports = db.reports.filter((r) => r.by !== u.id);
+      pushTalks(); pushUsers(); pushAdmin();
+    },
     'admin.del'(m) {
       if (m.kind === 'talks') { db.talks = db.talks.filter((t) => t.id !== m.id); pushTalks(); }
       if (m.kind === 'posts') { db.posts = db.posts.filter((p) => p.id !== m.id); pushPosts(); }

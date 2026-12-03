@@ -161,6 +161,7 @@ function Users({ users, send }) {
           <div className="btn-row">
             <button className="btn sm ghost" onClick={() => setSel(sel === u.id ? null : u.id)}>포인트 지급·차감</button>
             <button className="btn sm ghost danger" onClick={() => send({ t: 'admin.ban', uid: u.id, on: !u.banned })}>{u.banned ? '정지 해제' : '이용 정지'}</button>
+            <button className="btn sm ghost danger" onClick={() => { if (window.confirm(`${u.nick} 님을 탈퇴 처리할까요? 목록과 검색에서 사라지고 되돌릴 수 없습니다.`)) send({ t: 'admin.withdraw', uid: u.id }); }}>탈퇴 처리</button>
           </div>
           {sel === u.id && (
             <div className="form a-give">
