@@ -12,8 +12,8 @@ android {
         applicationId = "kr.eumsoft.filemanager2"
         minSdk = 24
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.12"
+        versionCode = 14
+        versionName = "1.13"
     }
     buildTypes {
         release { isMinifyEnabled = false }

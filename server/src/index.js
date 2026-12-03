@@ -247,6 +247,12 @@ app.get('/api/auth/google/web', limit(20, 600e3), wrap(async (req, res) => {
   const { url } = await newGoogleState(req.query.purpose === 'delete' ? 'delete' : 'login', null);
   res.redirect(302, url);
 }));
+// 앱으로 돌아가기: 안드로이드는 앱 주소로 바로 이동, PC는 창 닫기 시도 (토큰은 주소에 싣지 않음)
+function gBack(kind) {
+  if (kind === 'android') return `<p><a class="btn pri" href="kr.eumsoft.filemanager2://auth/done">앱으로 돌아가기</a></p><script>setTimeout(function(){location.replace('kr.eumsoft.filemanager2://auth/done')},150)</script>`;
+  if (kind === 'pc') return `<p class="muted">이 창은 닫아도 됩니다.</p><script>setTimeout(function(){window.close()},800)</script>`;
+  return '';
+}
 function gPage(title, body) {
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — 파일 관리자 2</title><link rel="stylesheet" href="/site.css"></head><body><main class="wrap"><section class="hero"><h1>${title}</h1></section><div class="card">${body}</div></main></body></html>`;
 }
@@ -258,7 +264,7 @@ app.get('/api/auth/google/callback', limit(30, 600e3), wrap(async (req, res) => 
   const done = async (result) => q('UPDATE login_states SET result=$1 WHERE state_hash=$2', [JSON.stringify(result), st.state_hash]);
   if (req.query.error || !req.query.code) {
     await done({ error: 'canceled', message: 'Google 로그인을 취소했습니다' });
-    return res.send(gPage('로그인 취소', '<p>Google 로그인을 취소했습니다. 앱으로 돌아가 주세요.</p>'));
+    return res.send(gPage('로그인 취소', '<p>Google 로그인을 취소했습니다. 앱으로 돌아가 주세요.</p>' + gBack(st.device?.kind)));
   }
   // 코드 → 토큰 → ID 토큰 검증(Google tokeninfo: 서명·만료 확인)
   const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({
@@ -289,11 +295,11 @@ app.get('/api/auth/google/callback', limit(30, 600e3), wrap(async (req, res) => 
   }
   if (u.suspended_at) {
     await done({ error: 'suspended', message: '이용이 정지된 계정입니다. 고객센터(pm999@naver.com)로 문의해 주세요' });
-    return res.send(gPage('로그인 불가', '<p>이용이 정지된 계정입니다. 고객센터(pm999@naver.com)로 문의해 주세요.</p>'));
+    return res.send(gPage('로그인 불가', '<p>이용이 정지된 계정입니다. 고객센터(pm999@naver.com)로 문의해 주세요.</p>' + gBack(st.device?.kind)));
   }
   const fresh = await one('SELECT * FROM users WHERE id=$1', [u.id]);
   await done(await issueSession(req, fresh, st.device || {}, 'login_google'));
-  res.send(gPage('로그인되었습니다', `<p><b>${escHtml(fresh.email)}</b> 계정으로 로그인했습니다. 이 창을 닫고 파일 관리자 2 앱(또는 PC 프로그램)으로 돌아가 주세요.</p>`));
+  res.send(gPage('로그인되었습니다', `<p><b>${escHtml(fresh.email)}</b> 계정으로 로그인했습니다. ${st.device?.kind === 'android' ? '앱으로 돌아갑니다…' : '파일 관리자 2 PC 프로그램으로 돌아가 주세요.'}</p>` + gBack(st.device?.kind)));
 }));
 app.post('/api/account/delete-google', express.urlencoded({ extended: false }), limit(10, 3600e3), wrap(async (req, res) => {
   const st = await one(`SELECT * FROM login_states WHERE state_hash=$1 AND purpose='delete' AND expires_at > now()`, [sha(String(req.body?.s || ''))]);

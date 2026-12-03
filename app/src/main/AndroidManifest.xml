@@ -40,6 +40,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Google 로그인 완료 후 브라우저에서 앱으로 바로 돌아오기 (토큰은 싣지 않음, 앱이 서버에서 직접 받아감) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kr.eumsoft.filemanager2" android:host="auth" />
+            </intent-filter>
         </activity>
 
         <service

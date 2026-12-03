@@ -176,8 +176,10 @@ private fun AuthPanel(vm: AppVM) {
                     ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                     var ok = false
                     for (i in 0 until 200) {           // 브라우저에서 로그인할 시간 (약 6분)
-                        delay(1800)
-                        if (ConnectApi.googlePoll(ctx, poll)) { ok = true; break }
+                        delay(1500)
+                        // 앱이 뒤에 있는 동안 휴대폰이 인터넷을 잠깐 막을 수 있어, 연결 오류는 무시하고 다시 확인합니다
+                        val done = try { ConnectApi.googlePoll(ctx, poll) } catch (e: ApiException) { if (e.code == "network") false else throw e }
+                        if (done) { ok = true; break }
                     }
                     if (!ok) throw ApiException("timeout", "Google 로그인 시간이 지났습니다. 다시 눌러 주세요")
                 }
