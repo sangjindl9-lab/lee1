@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useReducer, useRe
 import { connect, store, DEMO } from './api.js';
 import { REGIONS, AGES, CATS, TOPICS, REPORT_REASONS } from '../shared/core.js';
 import Admin from './Admin.jsx';
+import EditorialTalks from './EditorialTalks.jsx';
 import { playService, playPrices, buy, pending, consume, isNativeApp } from './pay.js';
 const SUB_URL = (sku) => `https://play.google.com/store/account/subscriptions?sku=${sku}&package=kr.eumsoft.eumchat`;
 import { pushSupported, permission, registerSW, enablePush, disablePush, currentSub } from './push.js';
@@ -161,21 +162,25 @@ function TalkTab() {
   return (
     <>
       <div className="filters">
-        <Chips items={[['talk', '토크'], ['people', '주변 사람']]} value={mode} onChange={setMode} />
-        <span className="sep" />
-        <Chips items={[['all', '전체'], ['F', '여자'], ['M', '남자']]} value={g} onChange={setG} />
-        <button className={`chip ${near ? 'on' : ''}`} onClick={() => setNear(!near)}>{me.region}만</button>
+        <Chips items={[['talk', '토크'], ['editorial', '운영팀 토크'], ['people', '주변 사람']]} value={mode} onChange={setMode} />
+        {mode !== 'editorial' && <>
+          <span className="sep" />
+          <Chips items={[['all', '전체'], ['F', '여자'], ['M', '남자']]} value={g} onChange={setG} />
+          <button className={`chip ${near ? 'on' : ''}`} onClick={() => setNear(!near)}>{me.region}만</button>
+        </>}
       </div>
       <div className="list">
         {notice && <div className="noticebar"><b>공지</b>{notice}</div>}
-        <BoostBar />
-        {mode === 'people' ? (
+        {mode !== 'editorial' && <BoostBar />}
+        {mode === 'editorial' ? <EditorialTalks onWrite={() => setSheet({ type: 'writeTalk' })} /> : mode === 'people' ? (
           <>
             {people.length === 0 && <Empty>조건에 맞는 사람이 없습니다.</Empty>}
             {people.map((u) => <PersonRow key={u.id} u={u} onClick={() => setSheet({ type: 'profile', uid: u.id })} />)}
           </>
         ) : <>
-        {list.length === 0 && <Empty>등록된 토크가 없습니다.<br />첫 토크를 남겨 보세요.</Empty>}
+        {list.length === 0 && (g === 'all' && !near
+          ? <EditorialTalks onWrite={() => setSheet({ type: 'writeTalk' })} />
+          : <Empty>조건에 맞는 회원 토크가 없습니다.</Empty>)}
         {list.map((t) => { const u = U(t.uid); const pinned = t.pinUntil > Date.now(); return (
           <button key={t.id} className={`row talk ${pinned || isBoost(u) ? 'pinned' : ''}`} onClick={() => setSheet({ type: 'profile', uid: t.uid, talk: t })}>
             <Avatar u={u} />
