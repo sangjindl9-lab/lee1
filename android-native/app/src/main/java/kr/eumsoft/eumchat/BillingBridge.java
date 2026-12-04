@@ -54,6 +54,15 @@ public class BillingBridge implements PurchasesUpdatedListener {
 
     void end() { try { client.endConnection(); } catch (Exception ignored) { } }
 
+    /** 앱 완전히 종료: 최근 앱 목록에서도 지우고 프로세스까지 끝낸다(다시 열면 처음부터 최신 정보로 시작). */
+    @JavascriptInterface
+    public void exit() {
+        act.runOnUiThread(() -> {
+            act.finishAndRemoveTask();
+            web.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        });
+    }
+
     @JavascriptInterface
     public void call(String id, String method, String arg) {
         act.runOnUiThread(() -> {

@@ -988,6 +988,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       recv(m) {
         if (!m || typeof m !== 'object') return;
         if (m.t === 'vis') { visible.set(send, m.v !== 'hidden'); return; }
+        if (m.t === 'ping') { send({ t: 'pong' }); return; } // 연결 살아 있는지 확인
         if (m.t === 'admin.login') {
           if (adminPassword && ++tries <= 5 && m.pw === adminPassword) { isAdmin = true; admins.add(send); addLog('admin.login', null, meta); send({ t: 'admin.ok' }); send({ t: 'admin.data', data: adminData() }); } else { addLog('admin.fail', null, meta); send({ t: 'admin.fail', off: !adminPassword }); }
           save(db); return;

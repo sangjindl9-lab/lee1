@@ -325,3 +325,7 @@ label.sub { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 70
 .editorial-card.row{cursor:default;align-items:flex-start}
 .editorial-card .editorial-question{margin:4px 0;white-space:normal;line-height:1.55;overflow-wrap:anywhere}
 .editorial-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 20px}
+
+.icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: inherit; margin-left: auto; }
+.icon-btn.spin svg { animation: eum-spin .8s linear infinite; }
+@keyframes eum-spin { to { transform: rotate(360deg); } }

@@ -26,6 +26,8 @@ const ICONS = {
   heart: 'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',
   x: 'M6 6l12 12M18 6L6 18',
   chev: 'M9 5l7 7-7 7',
+  refresh: 'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',
+  power: 'M12 3v9M6.3 6.3a8 8 0 1011.4 0',
   gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0',
   ticket: 'M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4zM14 7v10',
   bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
@@ -600,6 +602,7 @@ function MyTab() {
         {!DEMO && <a className="row flat item" href="/privacy" target="_blank" rel="noreferrer"><span className="grow">개인정보처리방침</span><Icon n="chev" size={16} /></a>}
         {DEMO && <Item label="관리자 화면 체험" value="비밀번호 admin" onClick={openAdmin} />}
         <Item label={DEMO ? '체험판 초기화' : '회원 탈퇴'} value="" onClick={() => setSheet({ type: 'quit' })} />
+        {isNativeApp && <Item label="앱 종료" value="" onClick={() => setSheet({ type: 'exit' })} />}
       </div>
       {DEMO && <p className="hint pad">체험판입니다. 대화 상대는 자동 응답하는 가상 회원이고, 내용은 이 브라우저에만 저장됩니다.</p>}
     </div>
@@ -944,6 +947,7 @@ export default function App() {
       if (b.sheet) { setSheet(null); return true; }
       if (b.view) { setView(null); return true; }
       if (b.tab && b.tab !== 'talk') { setTab('talk'); return true; }
+      if (window.EumNative?.exit) { setSheet({ type: 'exit' }); return true; } // 첫 화면에서 뒤로가기 → 종료 확인
       return false;
     };
     return () => { delete window.__eumBack; };
@@ -994,6 +998,11 @@ export default function App() {
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30e3); return () => clearInterval(t); }, []);
 
   const send = (m) => api.current.send(m);
+  // 새로 고침: 서버와 다시 연결해 최신 토크·쪽지·포인트를 받아 온다.
+  const [spin, setSpin] = useState(false);
+  const refresh = () => { setSpin(true); api.current?.refresh(); setTimeout(() => { setSpin(false); setToast('최신 정보로 새로 고쳤습니다.'); }, 900); };
+  // 앱 완전히 종료(앱 1.1.2부터). 예전 앱은 종료 기능이 없어 안내만 한다.
+  const exitApp = () => { if (window.EumNative?.exit) window.EumNative.exit(); else setToast('휴대폰의 최근 앱 화면에서 이음챗을 위로 밀어 종료해 주세요.'); };
   const me = s.me;
   // 결제 토큰을 서버에 보내고 충전 결과(true/false)를 기다린다.
   const verify = (productId, token) => new Promise((ok) => {
@@ -1006,7 +1015,7 @@ export default function App() {
   });
   const exitAdmin = () => { if (location.pathname === '/admin') location.href = '/'; else { if (location.hash === '#admin') location.hash = ''; setAdminMode(false); } };
   const ctx = useMemo(() => ({
-    s, me, send, setView, setSheet, theme, api, verify, verifyVip, setToast, openAdmin: () => setAdminMode(true),
+    s, me, send, setView, setSheet, theme, api, verify, verifyVip, setToast, exitApp, openAdmin: () => setAdminMode(true),
     setTheme: (t) => { store.set('eum_theme', t); setThemeState(t); },
     U: (id) => s.users[id] || NOBODY,
     hidden: (id) => !!me && me.blocks.includes(id),
@@ -1036,7 +1045,7 @@ export default function App() {
         {me.banned && <div className="offline">이용이 정지된 계정입니다.</div>}
         {view?.type === 'chat' ? <ChatView id={view.id} /> : view?.type === 'room' ? <RoomView id={view.id} /> : view?.type === 'post' ? <PostView id={view.id} /> : (
           <>
-            <header className="bar top"><span className="logo sm">이음챗</span><b className="tab-title">{title}</b><button className="pts" onClick={() => setSheet({ type: 'shop' })} aria-label="포인트 충전">{me.points.toLocaleString()}P +</button></header>
+            <header className="bar top"><span className="logo sm">이음챗</span><b className="tab-title">{title}</b><button className={`icon-btn ${spin ? 'spin' : ''}`} onClick={refresh} aria-label="새로 고침"><Icon n="refresh" size={20} /></button><button className="pts" onClick={() => setSheet({ type: 'shop' })} aria-label="포인트 충전">{me.points.toLocaleString()}P +</button></header>
             <main className="main">
               {tab === 'talk' && <TalkTab />}{tab === 'mail' && <MailTab />}{tab === 'group' && <GroupTab />}{tab === 'lounge' && <LoungeTab />}{tab === 'my' && <MyTab />}
             </main>
@@ -1058,6 +1067,12 @@ export default function App() {
         {sheet?.type === 'coupon' && <CouponSheet close={close} />}
         {sheet?.type === 'gift' && <GiftSheet uid={sheet.uid} close={close} />}
         {sheet?.type === 'mass' && <MassSheet close={close} />}
+        {sheet?.type === 'exit' && (
+          <Sheet title="이음챗 종료" onClose={close}>
+            <p className="hint">앱을 완전히 종료합니다. 다시 열면 서버에서 최신 정보를 새로 받아 옵니다.</p>
+            <div className="btn-row"><button className="btn" onClick={exitApp}><Icon n="power" size={18} /> 종료</button><button className="btn ghost" onClick={close}>취소</button></div>
+          </Sheet>
+        )}
         {sheet?.type === 'visitors' && <VisitorsSheet close={close} />}
         {sheet?.type === 'picks' && <PicksSheet close={close} />}
         {sheet?.type === 'vip' && <VipSheet close={close} />}

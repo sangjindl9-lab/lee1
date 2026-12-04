@@ -90,12 +90,25 @@ public class MainActivity extends Activity {
         if (data != null && HOST.equals(data.getHost())) web.loadUrl(data.toString());
     }
 
+    private boolean wasPaused;
+
+    @Override
+    protected void onPause() { super.onPause(); wasPaused = true; }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 다른 앱에 갔다가 돌아오면 서버와 다시 연결해 최신 정보를 받는다.
+        if (wasPaused && web != null) web.evaluateJavascript("window.__eumResume&&window.__eumResume()", null);
+        wasPaused = false;
+    }
+
     @Override
     public void onBackPressed() {
         // 열려 있는 창·대화방이 있으면 먼저 닫고, 없으면 앱을 닫는다.
         web.evaluateJavascript("(window.__eumBack&&window.__eumBack())?1:0", v -> {
             if ("1".equals(v)) return;
-            if (web.canGoBack()) web.goBack(); else finish();
+            if (web.canGoBack()) web.goBack(); else billing.exit();
         });
     }
 
