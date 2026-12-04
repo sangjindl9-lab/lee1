@@ -75,6 +75,11 @@ try {
   const total = Object.values(seed.targets).reduce((n, v) => n + v, 0);
   console.log(`주변 사람 시드: 지역 ${Object.keys(seed.targets).length}곳 · 목표 ${total}명 · 추가 ${seed.added}명`);
 } catch (e) { console.log('주변 사람 시드 실패:', e.message); }
+// 라운지에 가상 회원의 글·댓글을 채운다(처음 한 번은 기본 글, 이후에는 시간표만 당기고 새 글을 조금씩 올린다).
+try {
+  const lounge = core.ensureLounge();
+  console.log(`라운지 시드: 글 ${lounge.total}개(시드 ${lounge.seed}개) · 추가 ${lounge.added}개`);
+} catch (e) { console.log('라운지 시드 실패:', e.message); }
 
 const app = express();
 app.get('/health', (_q, r) => r.json({
@@ -115,6 +120,8 @@ setInterval(() => core.tick(), 5 * 60e3);
 setTimeout(() => core.tick(), 20e3);
 // 실제 회원이 늘면 그만큼 가상 회원을 다시 맞춘다(부족한 만큼만 채우므로 인원은 목표치를 넘지 않는다).
 setInterval(() => { try { core.ensureNearby(); } catch { /* 무시 */ } }, 30 * 60e3).unref?.();
+// 라운지 글이 낡지 않게 10분마다 시간표를 당기고 새 글을 올린다.
+setInterval(() => { try { core.ensureLounge(); } catch { /* 무시 */ } }, 10 * 60e3).unref?.();
 setInterval(() => {
   wss.clients.forEach((ws) => { if (!ws.alive) return ws.terminate(); ws.alive = false; ws.ping(); });
 }, 30e3);

@@ -1,5 +1,6 @@
 // 이음챗 공용 로직 — 서버(Node)와 체험판(브라우저)이 같은 코드를 쓴다.
 import { REGION_MIN, REGION_MAX, randomTarget, makeNickPool, makePerson, pickTalk } from './seed.js';
+import { LOUNGE_POSTS, LOUNGE_COMMENTS } from './lounge.js';
 export const REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
 export const AGES = ['20대', '30대', '40대', '50대 이상'];
 export const CATS = ['자유', '고민', '유머', '동네'];
@@ -440,7 +441,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       db.posts.unshift({ id: nid(), uid: u.id, cat: m.cat, title, body, at: Date.now(), likes: [], comments: [] });
       db.posts.length = Math.min(db.posts.length, 500); pushPosts(); toast(u.id, '글이 등록되었습니다.');
     },
-    'post.del'(u, m) { db.posts = db.posts.filter((p) => !(p.id === m.id && p.uid === u.id)); pushPosts(); },
+    'post.del'(u, m) { const p = db.posts.find((x) => x.id === m.id && x.uid === u.id); if (p) forgetSeedPost(p); db.posts = db.posts.filter((x) => !(x.id === m.id && x.uid === u.id)); pushPosts(); },
     'post.like'(u, m) {
       const p = db.posts.find((x) => x.id === m.id); if (!p) return;
       p.likes = p.likes.includes(u.id) ? p.likes.filter((x) => x !== u.id) : [...p.likes, u.id]; pushPosts();
@@ -801,7 +802,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     },
     'admin.del'(m) {
       if (m.kind === 'talks') { db.talks = db.talks.filter((t) => t.id !== m.id); pushTalks(); }
-      if (m.kind === 'posts') { db.posts = db.posts.filter((p) => p.id !== m.id); pushPosts(); }
+      if (m.kind === 'posts') { const p = db.posts.find((x) => x.id === m.id); if (p) forgetSeedPost(p); db.posts = db.posts.filter((p) => p.id !== m.id); pushPosts(); }
       if (m.kind === 'rooms' && db.rooms[m.id]) { db.rooms[m.id].members.forEach((uid) => sendTo(uid, { t: 'room_gone', id: m.id })); delete db.rooms[m.id]; pushRooms(); }
     },
     'admin.report'(m) { const r = db.reports.find((x) => x.id === m.id); if (r) r.done = !r.done; },
@@ -930,6 +931,145 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     db.talks.length = Math.min(db.talks.length, 500);
   }
 
+  /* ---------- 라운지(가상 회원 글·댓글) ----------
+   * 가상 회원이 쓴 글을 카테고리별로 고르게 채우고, 작성 시각은 늘 "지금으로부터 몇 분 전"으로 당겨 둔다.
+   * 실제 회원이 쓴 글은 건드리지 않는다. */
+  const LOUNGE_MIN = 200; // 처음 채우는 글 수(카테고리별 약 50개)
+  const LOUNGE_MAX = 240; // 새 글이 쌓여도 이 수를 넘으면 오래된 시드 글부터 정리
+  const LOUNGE_STALE = 12 * 60e3; // 가장 새 시드 글이 이보다 오래되면 시간표를 앞으로 당긴다
+  const LOUNGE_TOP = 4 * 60e3; // 당길 때 가장 새 글을 '4분 전'으로
+  const rndInt = (n) => Math.floor(Math.random() * n);
+  const pickOne = (a) => a[rndInt(a.length)];
+  const sampleN = (arr, n) => { const a = arr.slice(); const out = []; while (a.length && out.length < n) out.push(a.splice(rndInt(a.length), 1)[0]); return out; };
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rndInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // 라운지 시간표: 앞쪽은 몇 분 전, 뒤로 갈수록 몇 시간~며칠 전으로 벌어진다.
+  const loungeLag = (i) => Math.round((2 + Math.pow(i, 1.7) * 1.6) * (0.85 + Math.random() * 0.3));
+  const likeCount = () => { const r = Math.random(); return r < 0.18 ? 0 : r < 0.55 ? 1 + rndInt(5) : r < 0.82 ? 6 + rndInt(10) : r < 0.95 ? 16 + rndInt(15) : 31 + rndInt(35); };
+  const commentCount = () => { const r = Math.random(); return r < 0.14 ? 0 : r < 0.48 ? 1 : r < 0.72 ? 2 : r < 0.88 ? 3 : 4 + rndInt(4); };
+  const loungeSeedState = () => (db.lounge && typeof db.lounge === 'object' ? db.lounge : (db.lounge = { next: 0, postedAt: 0, at: 0 }));
+
+  // 카테고리를 번갈아 섞은 게시글 순서(자유·고민·유머·동네가 골고루 섞이게).
+  function loungeDeck() {
+    const byCat = {};
+    for (const t of LOUNGE_POSTS) (byCat[t.cat] = byCat[t.cat] || []).push(t);
+    const cats = Object.keys(byCat).map((c) => shuffle(byCat[c]));
+    const out = [];
+    for (let k = 0; out.length < LOUNGE_POSTS.length; k++) {
+      for (const list of cats) { if (list[k]) out.push(list[k]); }
+    }
+    return out;
+  }
+
+  // 새로 올릴 글감: 요즘 올라와 있는 글과 같은 제목은 피한다(한 바퀴 다 돌고 나면 다시 쓴다).
+  function nextLoungeTemplate(deck, L, seeds) {
+    const recent = new Set([...seeds.slice(0, 150).map((p) => p.title), ...(L.dropped || [])]);
+    for (let i = 0; i < deck.length; i++) {
+      const t = deck[(L.next + i) % deck.length];
+      if (!recent.has(t.title)) { L.next = (L.next + i + 1) % deck.length; return t; }
+    }
+    const t = deck[L.next % deck.length]; L.next = (L.next + 1) % deck.length; return t;
+  }
+
+  function makeSeedPost(t, authorIds, at, now) {
+    const uid = pickOne(authorIds);
+    const others = authorIds.filter((id) => id !== uid);
+    const likes = sampleN(others, likeCount());
+    const n = commentCount();
+    const pool = [...(LOUNGE_COMMENTS[t.cat] || []), ...(LOUNGE_COMMENTS.공통 || [])];
+    const span = Math.max(60e3, now - at - 30e3);
+    const comments = [];
+    let cursor = at + 60e3;
+    for (const cid of sampleN(others, n)) {
+      cursor += Math.max(60e3, span / (n + 1)) * (0.6 + Math.random() * 0.8);
+      comments.push({ id: nid(), uid: cid, text: pickOne(pool), at: Math.min(now - 20e3, cursor) });
+    }
+    comments.sort((a, b) => a.at - b.at);
+    return { id: nid(), uid, cat: t.cat, title: t.title, body: t.body, at, likes, comments, seed: true };
+  }
+
+  // 지운 시드 글은 같은 글이 다시 채워지지 않도록 제목을 기억해 둔다.
+  function forgetSeedPost(p) {
+    if (!p?.seed) return;
+    const L = loungeSeedState();
+    L.dropped = Array.isArray(L.dropped) ? L.dropped : [];
+    if (!L.dropped.includes(p.title)) L.dropped.push(p.title);
+    if (L.dropped.length > 400) L.dropped.splice(0, L.dropped.length - 400);
+  }
+
+  // 서버가 시작할 때·주기적으로 호출한다. 여러 번 호출해도 중복으로 쌓이지 않는다.
+  function ensureLounge() {
+    const now = Date.now();
+    const bots = Object.values(db.users).filter((u) => u.bot && u.seed && !u.gone);
+    if (bots.length < 6) return { added: 0, refreshed: false };
+    const ids = shuffle(bots.map((u) => u.id));
+    const L = loungeSeedState();
+    const deck = loungeDeck();
+    let added = 0; let changed = false;
+    let seeds = db.posts.filter((p) => p.seed);
+
+    // 1) 처음 한 번: 카테고리 고르게 기본 글을 깐다.
+    if (seeds.length < LOUNGE_MIN) {
+      const made = [];
+      const have = new Set([...seeds.map((p) => p.title), ...(L.dropped || [])]);
+      const todo = deck.filter((t) => !have.has(t.title)).slice(0, LOUNGE_MIN - seeds.length);
+      todo.forEach((t, i) => { made.push(makeSeedPost(t, ids, now - loungeLag(i) * 60e3, now)); });
+      if (made.length) {
+        db.posts = [...made, ...db.posts].sort((a, b) => b.at - a.at);
+        seeds = db.posts.filter((p) => p.seed);
+        added += made.length; changed = true;
+      }
+      L.next = Math.max(L.next, seeds.length);
+      L.postedAt = now;
+    }
+
+    // 2) 시간이 흘러 가장 새 글이 낡으면, 시드 글의 시간표를 통째로 지금 쪽으로 당긴다.
+    let refreshed = false;
+    const newest = seeds.reduce((n, p) => Math.max(n, p.at), 0);
+    if (newest && now - newest > LOUNGE_STALE) {
+      const delta = (now - LOUNGE_TOP) - newest;
+      for (const p of seeds) {
+        p.at += delta;
+        for (const c of p.comments) c.at = Math.min(now - 20e3, c.at + delta);
+      }
+      refreshed = true; changed = true;
+    }
+
+    // 3) 20분마다 새 글을 한두 개 올려 피드가 계속 움직이게 한다(같은 글은 한 바퀴 돌고 나서 다시).
+    if (now - (L.postedAt || 0) > 20 * 60e3) {
+      const made = [];
+      const n = 1 + rndInt(2);
+      for (let i = 0; i < n; i++) {
+        const t = nextLoungeTemplate(deck, L, seeds);
+        made.push(makeSeedPost(t, ids, now - (2 + rndInt(34)) * 60e3, now));
+      }
+      L.postedAt = now;
+      db.posts = [...made, ...db.posts].sort((a, b) => b.at - a.at);
+      seeds = db.posts.filter((p) => p.seed);
+      added += made.length; changed = true;
+    }
+
+    // 4) 글 수 상한: 넘으면 오래된 시드 글부터 지운다(실제 회원 글은 그대로).
+    if (seeds.length > LOUNGE_MAX) {
+      const drop = new Set(seeds.slice().sort((a, b) => a.at - b.at).slice(0, seeds.length - LOUNGE_MAX).map((p) => p.id));
+      db.posts = db.posts.filter((p) => !drop.has(p.id));
+      changed = true;
+    }
+    L.at = now;
+    if (changed) { save(db); pushPosts(); }
+    return { added, refreshed, total: db.posts.length, seed: db.posts.filter((p) => p.seed).length };
+  }
+
+  // 가상 회원을 줄일 때 그 사람이 남긴 라운지 흔적(글·좋아요·댓글)을 다른 가상 회원에게 넘긴다.
+  function detachBot(id) {
+    const pool = Object.values(db.users).filter((u) => u.bot && u.seed && !u.gone && u.id !== id);
+    const heir = pool.length ? pool[rndInt(pool.length)].id : null;
+    for (const p of db.posts) {
+      if (p.uid === id && heir) p.uid = heir;
+      if (p.likes?.includes(id)) p.likes = p.likes.filter((x) => x !== id);
+      if (p.comments?.some((c) => c.uid === id)) p.comments = p.comments.filter((c) => c.uid !== id);
+    }
+  }
+
   // 서버가 시작할 때·주기적으로 호출한다. 여러 번 호출해도 부족한 만큼만 채운다.
   function ensureNearby() {
     const now = Date.now();
@@ -953,7 +1093,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       if (excess > 0) {
         const free = bots.filter((u) => !tied(u.id)).sort((a, b) => (a.lastSeen || 0) - (b.lastSeen || 0));
         cut = free.slice(0, excess);
-        for (const u of cut) { delete db.users[u.id]; removed += 1; changed = true; }
+        for (const u of cut) { detachBot(u.id); delete db.users[u.id]; removed += 1; changed = true; }
       }
       const have = bots.length - cut.length;
       const want = Math.max(0, target - real - have);
@@ -1033,5 +1173,5 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     };
   }
 
-  return { db, connect, act, addUser, tick, ensureNearby };
+  return { db, connect, act, addUser, tick, ensureNearby, ensureLounge };
 }
