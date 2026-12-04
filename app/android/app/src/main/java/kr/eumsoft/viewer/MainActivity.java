@@ -17,6 +17,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(EumFilesPlugin.class);
         super.onCreate(savedInstanceState);
         updates = AppUpdateManagerFactory.create(this);
+        // 흰 상단·하단 바 위에 어두운 시계·배터리·내비게이션 아이콘
+        try {
+            androidx.core.view.WindowInsetsControllerCompat c = androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            c.setAppearanceLightStatusBars(true);
+            c.setAppearanceLightNavigationBars(true);
+        } catch (Exception ignored) { }
     }
 
     /** 플레이 스토어에 새 버전이 올라와 있으면 구글의 업데이트 화면을 바로 띄운다(스토어에서 설치한 경우에만 동작). */

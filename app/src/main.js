@@ -1,5 +1,6 @@
 // 이음뷰어 — 홈(열기·최근 문서)과 뷰어 화면 전환.
 import { t, applyStatic } from './i18n.js';
+import { ico } from './icons.js';
 import { $, el, toast, menu, confirmBox } from './ui.js';
 import { createStage } from './stage.js';
 import * as files from './files.js';
@@ -130,4 +131,5 @@ files.onBack(() => {
 files.onLaunch((f) => { if (f.copied) toast(t('다른 앱에서 넘어온 파일은 복사본으로 엽니다. 저장하면 위치를 고르게 됩니다.'), 3500); openUri(f.uri, f.name); });
 
 applyStatic();
+for (const [id, sym] of [['back', '‹'], ['save', '💾'], ['more', '⋮']]) $(id).innerHTML = ico(sym, 24);
 showHome();

@@ -1,3 +1,4 @@
+import { ico } from './icons.js';
 import { t } from './i18n.js';
 // PDF 보기·편집: pdf.js 로 쪽을 그리고, 겹침 SVG 에 주석·측정·글자 고치기·양식 값을 그린다.
 // 편집 내용은 "쪽 표시 좌표(지금 회전 상태, 1pt = 1px)" 로 저장하고, 저장할 때 pdfsave.js 가 PDF 좌표로 바꾼다.
@@ -426,7 +427,7 @@ export async function openPdf(bytes, ctx) {
         if (!box) return;
         const l = local(box.pg, pt); box.x2 = l.x; box.y2 = l.y;
         if (box.el) box.el.remove();
-        box.el = svgEl('rect', { x: Math.min(box.x1, box.x2), y: Math.min(box.y1, box.y2), width: Math.abs(box.x2 - box.x1), height: Math.abs(box.y2 - box.y1), fill: 'rgba(255,255,255,.6)', stroke: '#6d28d9', 'stroke-width': 1, 'stroke-dasharray': '4 3' });
+        box.el = svgEl('rect', { x: Math.min(box.x1, box.x2), y: Math.min(box.y1, box.y2), width: Math.abs(box.x2 - box.x1), height: Math.abs(box.y2 - box.y1), fill: 'rgba(255,255,255,.6)', stroke: '#111111', 'stroke-width': 1, 'stroke-dasharray': '4 3' });
         box.el.classList.add('edit'); box.pg.g.appendChild(box.el);
       },
       async end(pt, isTap) {
@@ -444,7 +445,7 @@ export async function openPdf(bytes, ctx) {
     };
   }
 
-  const btn = (label, icon, on, cls) => { const b = el('button', 'tool' + (cls ? ' ' + cls : '')); b.innerHTML = `<span class="ic">${icon}</span>${label}`; b.onclick = on; return b; };
+  const btn = (label, icon, on, cls) => { const b = el('button', 'tool' + (cls ? ' ' + cls : '')); b.innerHTML = `<span class="ic">${ico(icon)}</span>${label}`; b.onclick = on; return b; };
   function setMode(m) {
     if (mode === 'measure' && m !== 'measure') measure.setMode(null);
     if (m !== 'search') { hits = []; hitIdx = -1; }

@@ -1,3 +1,4 @@
+import { ico } from './icons.js';
 // DWG·DXF 보기: libredwg(WASM)·dxf-json 으로 읽어 SVG 로 그린다. 레이어 켜고 끄기, 거리·면적 측정.
 import { t } from './i18n.js';
 import { LibreDwg, Dwg_File_Type } from '@mlightcad/libredwg-web';
@@ -188,7 +189,7 @@ export async function openCad(bytes, ctx) {
   stage.setTapHandler((pt) => { if (!measure.mode) return false; measure.addPoint(pt); return true; });
 
   // 도구 막대
-  const btn = (label, icon, on, cls) => { const b = el('button', 'tool' + (cls ? ' ' + cls : '')); b.innerHTML = `<span class="ic">${icon}</span>${label}`; b.onclick = on; return b; };
+  const btn = (label, icon, on, cls) => { const b = el('button', 'tool' + (cls ? ' ' + cls : '')); b.innerHTML = `<span class="ic">${ico(icon)}</span>${label}`; b.onclick = on; return b; };
   function updateTools() {
     tools.innerHTML = '';
     const m = measure.mode;

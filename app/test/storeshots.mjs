@@ -13,6 +13,7 @@ const page = await browser.newPage({ viewport: { width: 360, height: 640 }, devi
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 await page.route(/railway\.app/, (r) => r.abort());
 const T = {
+  ko: { recents: ['1단계 검측요청서.pdf', '3층 전기 평면도.dwg', '통신 간선 계통도.dxf'], pdf: '1단계_검측요청서.pdf', note: '확인 완료' },
   en: { recents: ['Phase 1 Inspection Request.pdf', '3F Electrical Floor Plan.dwg', 'Telecom Riser Diagram.dxf'], pdf: 'Inspection_Request.pdf', note: 'Checked OK' },
   ja: { recents: ['第1段階 検査依頼書.pdf', '3階 電気平面図.dwg', '通信幹線系統図.dxf'], pdf: '検査依頼書.pdf', note: '確認済み 問題なし' },
 }[L];

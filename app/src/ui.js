@@ -1,3 +1,4 @@
+import { ico } from './icons.js';
 // 작은 화면 부품: 토스트, 아래 메뉴, 입력 대화상자.
 import { t } from './i18n.js';
 export const $ = (id) => document.getElementById(id);
@@ -26,7 +27,7 @@ export function menu(items, title) {
     for (const it of items) {
       if (it === '-') { sheet.appendChild(el('div', 'sheet-sep')); continue; }
       const b = el('button', 'sheet-item' + (it.danger ? ' danger' : ''));
-      if (it.icon) { const ic = el('span', 'sheet-icon'); ic.innerHTML = it.icon; b.appendChild(ic); }
+      if (it.icon) { const ic = el('span', 'sheet-icon'); ic.innerHTML = ico(it.icon, 20); b.appendChild(ic); }
       b.appendChild(el('span', null, it.label));
       b.onclick = () => { close(); resolve(it); if (it.onClick) it.onClick(); };
       sheet.appendChild(b);
