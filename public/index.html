@@ -218,6 +218,7 @@ label.f textarea{min-height:70px;resize:vertical}
     <p class="auth-err" id="a-err" role="alert"></p>
     <button class="btn pri" type="submit" id="a-submit">로그인</button>
     <p class="note">비밀번호를 잊으면 되찾을 수 없으니 따로 적어 두세요.</p>
+    <p class="note app-only" hidden>PC에서도 같은 계정으로 쓸 수 있습니다: <b>balju.ieumerp.kr</b></p>
   </form>
 </div>
 
@@ -776,6 +777,11 @@ async function afterLogin(email){
 /* ───────── 내 계정 ───────── */
 function renderAccount(){
   $("#tab-account").innerHTML = `<div style="display:grid;gap:16px;max-width:560px">
+    ${window.BaljuApp ? `<div class="panel"><h2>PC에서도 사용하기</h2>
+      <p style="margin:0">컴퓨터 인터넷 창에 아래 주소를 입력하고 같은 이메일로 로그인하면, 휴대폰에서 만든 우리 회사·거래처·견적서·발주서를 그대로 쓸 수 있습니다. 큰 화면에서 작성하고 바로 인쇄할 때 편합니다.</p>
+      <p style="margin:0;font-size:18px"><b>balju.ieumerp.kr</b></p>
+      <div class="row"><button class="btn" data-act="copy-pc">주소 복사</button></div>
+    </div>` : ""}
     <div class="panel"><h2>로그인 정보</h2>
       <p style="margin:0">${esc(me || "")}</p>
       <div class="row"><button class="btn" data-act="logout">로그아웃</button></div>
@@ -799,7 +805,11 @@ $("#tab-account").addEventListener("click", async e => {
   const btn = e.target.closest("[data-act]"); if (!btn) return;
   const act = btn.dataset.act;
   try{
-    if (act === "logout"){ await api("POST", "/api/logout"); KINDS.forEach(k => S[k] = []); try{ localStorage.removeItem("po_draft"); }catch(x){} draft = newDraft(true); renderEditor(); showTab("write"); showAuth(); }
+    if (act === "copy-pc"){
+      try{ await navigator.clipboard.writeText("https://balju.ieumerp.kr"); toast("주소를 복사했습니다."); }
+      catch(x){ toast("주소: balju.ieumerp.kr"); }
+    }
+    else if (act === "logout"){ await api("POST", "/api/logout"); KINDS.forEach(k => S[k] = []); try{ localStorage.removeItem("po_draft"); }catch(x){} draft = newDraft(true); renderEditor(); showTab("write"); showAuth(); }
     else if (act === "pw"){ await api("POST", "/api/password", { current: $("#p-cur").value, password: $("#p-new").value }); renderAccount(); toast("비밀번호를 바꿨습니다."); }
     else if (act === "delete"){
       if (!twice(btn)) return;
@@ -811,6 +821,7 @@ $("#tab-account").addEventListener("click", async e => {
   }catch(x){ toast(x.message); }
 });
 
+if (window.BaljuApp) document.querySelectorAll(".app-only").forEach(el => el.hidden = false);
 draft = loadDraftLocal() || newDraft(true);
 renderEditor();
 api("GET", "/api/me").then(r => afterLogin(r.email)).catch(x => { if (x.status !== 401) toast(x.message); showAuth(); });
