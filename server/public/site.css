@@ -45,3 +45,10 @@ footer a{color:var(--sub);margin-right:14px}
 .rel b{font-size:17px}.rel pre{white-space:pre-wrap;font-family:inherit;color:var(--sub);margin:6px 0 0}
 .hide{display:none!important}
 input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+
+.stores{display:flex;flex-wrap:wrap;gap:12px}
+.store{display:inline-flex;align-items:center;gap:12px;min-width:200px;padding:12px 20px;border-radius:14px;background:#111;color:#fff;text-decoration:none;border:1px solid #333}
+.store:hover{background:#222}
+.store .si{font-size:26px;width:30px;text-align:center;font-family:-apple-system,system-ui,sans-serif}
+.store small{display:block;font-size:12px;opacity:.75;line-height:1.2}
+.store b{display:block;font-size:19px;line-height:1.25}
