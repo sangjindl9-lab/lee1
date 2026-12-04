@@ -136,3 +136,4 @@ svg.lines polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-e
 @media (max-width:520px){.deck{gap:8px}.btn{padding:8px 10px;font-size:12px}.bet{min-width:70px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.app.shake{animation:none}.reel.anticip{animation:none}}
 [hidden]{display:none!important}
+.embedded .topbar{display:none}

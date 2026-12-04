@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>로그인</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/shared/site.css?v=1793462911">
+<link rel="stylesheet" href="/shared/site.css?v=1796400000">
 </head>
 <body class="center">
 <main class="panel">
@@ -17,15 +17,26 @@
     <button class="primary" type="submit">로그인</button>
   </form>
   <p class="fine">계정은 운영자가 발급합니다. 만 21세 이상만 이용할 수 있습니다.</p>
+  <section id="demoBox" hidden>
+    <h2 class="sec" style="font-size:15px;margin:22px 0 10px;text-align:center">로그인 없이 무료 체험</h2>
+    <div class="demos" id="demos"></div>
+  </section>
 </main>
 <script>
-fetch('/api/me').then((r) => { if (r.ok) location.href = '/lobby'; });
+const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/(?![\/\\])/.test(n) ? n : '/lobby'; })();
+fetch('/api/me').then((r) => { if (r.ok) location.href = next; });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+fetch('/api/demo-games').then((r) => r.json()).then((list) => {
+  if (!list.length) return;
+  document.getElementById('demos').innerHTML = list.map((g) => `<a class="demo" href="/launch?game=${encodeURIComponent(g.id)}&mode=demo"><b>${esc(g.name)}</b><small>${g.reels}×${g.rows} · RTP ${(g.rtp * 100).toFixed(1)}%</small><span>체험하기 →</span></a>`).join('');
+  document.getElementById('demoBox').hidden = false;
+}).catch(() => {});
 document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = document.getElementById('err'); err.textContent = '';
   const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.value, password: p.value }) });
   const j = await r.json().catch(() => ({}));
-  if (r.ok) location.href = '/lobby'; else err.textContent = j.error || '로그인하지 못했습니다.';
+  if (r.ok) location.href = next; else err.textContent = j.error || '로그인하지 못했습니다.';
 });
 </script>
 </body>

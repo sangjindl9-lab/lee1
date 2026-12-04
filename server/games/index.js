@@ -12,6 +12,26 @@ for (const id of IDS) {
   for (const [vid, v] of Object.entries(cfg.variants)) compiled[vid] = core.compile({ ...cfg, reelSets: v.reelSets, rtp: v.rtp, baseRtp: v.baseRtp || v.rtp });
   games[id] = { ...cfg, compiled };
 }
+// Screen (client) versions: public/games/<id>/manifest.json lists every published version folder.
+// The operator picks which one players get, so a new look can be rolled out or rolled back without a deploy.
+const fs = require('fs');
+const path = require('path');
+const PUB = path.join(__dirname, '..', '..', 'public', 'games');
+function manifest(id) {
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(PUB, id, 'manifest.json'), 'utf8'));
+    const versions = Object.entries(m.versions || {})
+      .filter(([v, x]) => /^[\w.-]+$/.test(v) && x && typeof x.theme === 'string' && !x.theme.includes('..'))
+      .map(([v, x]) => ({ version: v, theme: `/games/${id}/${x.theme}`, note: x.note || '' }));
+    if (versions.length) return { current: versions.some((x) => x.version === m.current) ? m.current : versions[0].version, versions };
+  } catch (e) { /* no manifest: fall through */ }
+  return { current: 'legacy', versions: [{ version: 'legacy', theme: `/games/${id}/theme.js`, note: '' }] };
+}
+function asset(id, wanted) {
+  const m = manifest(id);
+  return m.versions.find((x) => x.version === wanted) || m.versions.find((x) => x.version === m.current);
+}
+
 function variant(id, vid) {
   const g = games[id];
   return g.compiled[vid] || g.compiled[g.defaultVariant];
@@ -42,12 +62,12 @@ function scaleRound(r, k) {
 
 // What the browser may see (no reel strips: those stay on the server)
 function clientConfig(id, s) {
-  const g = games[id], k = payScale(id, s);
+  const g = games[id], k = payScale(id, s), a = asset(id, s.assetVersion);
   return {
-    id: g.id, name: g.name, reels: g.reels, rows: g.rows, rtp: s.rtp / 100, volatility: g.volatility,
+    id: g.id, name: g.name, asset: { version: a.version, theme: a.theme }, reels: g.reels, rows: g.rows, rtp: s.rtp / 100, volatility: g.volatility,
     bets: s.bets, defaultBet: s.defaultBet, maxWin: s.maxWin, maxWinX: s.maxWinX, lines: g.lines,
     symbols: g.symbols.map((x) => ({ id: x.id, name: x.name, wild: !!x.wild, scatter: !!x.scatter, pays: x.pays.map((p) => r4(p * k)), scatterPays: x.scatterPays ? x.scatterPays.map((p) => r4(p * k)) : null })),
     features: s.featuresOn ? (g.features || []).map((f) => ({ type: f.type, minScatters: f.minScatters, spins: f.spins, retrigger: f.retrigger })) : [],
   };
 }
-module.exports = { games, ids: IDS, variant, variantList, clientConfig, baseGame, payScale, scaleRound };
+module.exports = { games, ids: IDS, manifest, asset, variant, variantList, clientConfig, baseGame, payScale, scaleRound };

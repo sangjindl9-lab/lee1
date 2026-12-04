@@ -13,7 +13,9 @@ ADMIN_PASSWORD='관리자비밀번호' npm start      # http://localhost:3000
 |---|---|
 | `/` | 플레이어 로그인 |
 | `/lobby` | 게임 목록 · 내 기록 |
-| `/play?g=<게임id>` | 게임 |
+| `/launch?game=<게임id>&mode=real` | 런처 (실전, 로그인 필요) |
+| `/launch?game=<게임id>&mode=demo` | 런처 (무료 체험, 로그인 없이 가상 금액) |
+| `/play?gst=<토큰>` | 게임 화면 (런처가 iframe으로 띄움) |
 | `/admin` | 운영 관리 (대시보드 · 플레이어 · 회차 기록 · 게임 설정 · 감사 로그) |
 
 환경 변수: `PORT`, `ADMIN_USER`(기본 admin), `ADMIN_PASSWORD`(처음 실행할 때만 사용, 없으면 무작위 생성 후 로그에 출력), `DB_PATH`(기본 `data/slot.db`), `NODE_ENV=production`(쿠키 Secure).
@@ -37,12 +39,32 @@ public/
   admin/                   운영 관리 페이지
 ```
 
+## 런처 · 게임 분리 구조
+
+```
+/launch (런처)  ── POST /api/launch ──▶ 게임 세션 토큰(gst) 발급 (실전: 로그인 플레이어에 묶임 / 체험: 가상 금액)
+   │
+   └─ iframe /play?gst=…  (게임 화면) ── /gs/init, /gs/spin, /gs/close  (헤더 X-Game-Session)
+         └─ postMessage → 런처: loaded · balance · expired · error
+```
+
+- 게임 화면은 로그인 쿠키를 쓰지 않고 토큰으로만 서버와 통신합니다. 로그아웃·정지·비밀번호 변경 시 그 플레이어의 게임 세션은 즉시 끊깁니다.
+- 실전과 체험은 같은 엔진·RTP·당첨 한도를 씁니다. 체험은 회차 기록과 원장에 남지 않고 세션별 집계만 남습니다.
+- 게임별 화면 버전: `public/games/<id>/manifest.json`에 버전 폴더를 등록하고, 관리자 → 게임 설정 → 화면 버전에서 선택합니다(비워 두면 최신). 새 화면을 올렸다가 문제가 있으면 이전 버전으로 바로 되돌릴 수 있습니다.
+
+```
+public/games/<id>/
+  manifest.json            { "current": "1.1.0", "versions": { "1.0.0": {"theme": "1.0.0/theme.js"}, "1.1.0": {...} } }
+  1.0.0/theme.js
+  1.1.0/theme.js
+```
+
 ## 새 슬롯 추가하는 법
 
 1. `server/games/<id>/math.js` 작성 — 릴·행 수, 라인, 심볼 배당, 릴 구성, 기능.
 2. `npm run sim -- <id> 10000000` 으로 RTP 확인 후 `rtp` 값 기입.
-3. `public/games/<id>/theme.js` 작성 — `symbol(id)` 렌더링, 색 변수, 배경, 사운드 음계.
-4. `server/games/index.js`의 `IDS`에 추가 후 재시작. 관리자 → 게임 설정에서 공개/베팅 한도 조정.
+3. `public/games/<id>/1.0.0/theme.js`와 `manifest.json` 작성 — `symbol(id)` 렌더링, 색 변수, 배경, 사운드 음계.
+4. `server/games/index.js`의 `IDS`에 추가 후 재시작. 관리자 → 게임 설정에서 공개/베팅 한도/체험 허용 조정.
 
 새 보너스 방식(캐스케이드, 홀드앤윈, 배수 등)은 `server/engine/features/`에 서버 판정을, `public/shared/features/`에 같은 이름으로 연출을 추가합니다.
 

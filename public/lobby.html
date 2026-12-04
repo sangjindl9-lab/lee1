@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>게임 목록</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/shared/site.css?v=1793462911">
+<link rel="stylesheet" href="/shared/site.css?v=1796400000">
 </head>
 <body>
 <header class="bar">
@@ -31,7 +31,7 @@ const ART = { 'jade-scroll': ['#0b4334', '#3fbf8f', '龍'], 'golden-lantern': ['
   document.getElementById('games').innerHTML = list.map((g) => {
     const [a, b, ch] = ART[g.id] || ['#222', '#888', '◎'];
     const tag = g.maintenance ? 'div' : 'a';
-    return `<${tag} class="game${g.maintenance ? ' off' : ''}" ${g.maintenance ? '' : `href="/play?g=${encodeURIComponent(g.id)}"`} style="--a:${a};--b:${b}">
+    return `<${tag} class="game${g.maintenance ? ' off' : ''}" ${g.maintenance ? '' : `href="/launch?game=${encodeURIComponent(g.id)}&mode=real"`} style="--a:${a};--b:${b}">
       <div class="art"><span>${ch}</span></div>
       <div class="meta"><b>${esc(g.name)}</b><small>${g.maintenance ? '점검 중 · ' + esc(g.maintenance) : `${g.reels}×${g.rows} · 변동성 ${esc(g.volatility)} · RTP ${(g.rtp * 100).toFixed(1)}%`}</small></div></${tag}>`;
   }).join('') || '<p class="fine">지금 이용할 수 있는 게임이 없습니다.</p>';

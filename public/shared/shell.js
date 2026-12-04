@@ -5,12 +5,22 @@ const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const Audio = window.SlotAudio, FX = window.SlotFX;
 const fmt = (v) => Math.round(Number(v) || 0).toLocaleString('ko-KR') + '원';
-const gameId = new URLSearchParams(location.search).get('g');
+const qs = new URLSearchParams(location.search);
+const gst = qs.get('gst');
+// Old links (/play?g=<id>) go through the launcher now.
+if (!gst) { location.replace(`/launch?game=${encodeURIComponent(qs.get('g') || '')}&mode=real`); return; }
+const embedded = window.parent !== window;
+if (embedded) document.body.classList.add('embedded');
+// Messages to the launcher window (same origin only)
+const tell = (type, data) => { if (embedded) window.parent.postMessage({ src: 'slot-game', type, ...data }, location.origin); };
+const t0 = performance.now();
 
 async function api(url, body) {
-  const r = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const headers = { 'X-Game-Session': gst };
+  if (body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(url, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { location.href = '/'; throw new Error('login'); }
+  if (r.status === 401) { tell('expired', { message: j.error }); throw new Error(j.error || '게임 세션이 만료되었습니다.'); }
   if (!r.ok) throw new Error(j.error || '서버와 통신하지 못했습니다.');
   return j;
 }
@@ -18,10 +28,10 @@ function loadScript(src) { return new Promise((res, rej) => { const s = document
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 
 let data;
-try { data = await api(`/api/games/${encodeURIComponent(gameId || '')}`); } catch (e) { if (e.message !== 'login') { toast(e.message); setTimeout(() => (location.href = '/lobby'), 1500); } return; }
+try { data = await api('/gs/init'); } catch (e) { toast(e.message); tell('error', { message: e.message }); return; }
 const cfg = data.game;
-await loadScript(`/games/${cfg.id}/theme.js?v=1793462911`);
-for (const f of cfg.features) await loadScript(`/shared/features/${f.type}.js?v=1793462911`);
+await loadScript(`${cfg.asset.theme}?v=${encodeURIComponent(cfg.asset.version)}`);
+for (const f of cfg.features) await loadScript(`/shared/features/${f.type}.js?v=1796400000`);
 const theme = window.SlotThemes[cfg.id];
 
 /* ---------- theme application ---------- */
@@ -206,8 +216,9 @@ async function play() {
   if (shownBal < b) { toast('잔액이 부족합니다. 베팅을 낮추세요.'); stopAuto(); return; }
   setBusy(true); clearWins();
   let res;
-  try { res = await api(`/api/games/${cfg.id}/spin`, { bet: b }); }
-  catch (e) { if (e.message !== 'login') toast(e.message); stopAuto(); setBusy(false); return; }
+  try { res = await api('/gs/spin', { bet: b }); }
+  catch (e) { toast(e.message); stopAuto(); setBusy(false); return; }
+  tell('balance', { value: res.balance - res.win });
   shownBal = res.balance - res.win; renderBal();
   curWin = 0; $('win').textContent = fmt(0); shell.setWinLabel('당첨');
   const R = res.round;
@@ -221,7 +232,7 @@ async function play() {
     shell.setWinLabel('총 당첨'); $('win').textContent = fmt(res.win);
   }
   if (res.capped) { shell.setWinLabel('당첨 · 한도 적용'); $('win').textContent = fmt(res.win); toast(`최대 당첨 한도 적용 · ${fmt(res.rawWin)} → ${fmt(res.win)}`); }
-  shownBal = res.balance; renderBal();
+  shownBal = res.balance; renderBal(); tell('balance', { value: res.balance });
   await bigWin(res.win, b);
   if (R.feature) stopAuto();
   setBusy(false);
@@ -278,4 +289,5 @@ function fit() {
 addEventListener('resize', fit); fit();
 renderBet(); renderBal(); renderAuto();
 $('ovStart').hidden = false;
+tell('loaded', { ms: Math.round(performance.now() - t0), version: cfg.asset.version, mode: data.mode, balance: balance });
 })();

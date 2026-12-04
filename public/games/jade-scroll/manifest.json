@@ -1,0 +1,7 @@
+{
+  "id": "jade-scroll",
+  "current": "1.0.0",
+  "versions": {
+    "1.0.0": { "theme": "1.0.0/theme.js", "note": "첫 버전" }
+  }
+}

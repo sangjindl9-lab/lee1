@@ -192,7 +192,9 @@ async function loadGames() {
       <dl><dt>구성</dt><dd>${esc(g.layout)} · 변동성 ${esc(g.volatility)}</dd>
         <dt>설정 RTP</dt><dd>${pct(g.theoretical)}</dd>
         <dt>누적 실제 RTP</dt><dd>${rtpChip(g.actual, g.theoretical, g.rounds)} · ${g.rounds.toLocaleString()}회차</dd>
-        <dt>누적 GGR</dt><dd class="${sign(g.ggr)}">${fmt(g.ggr)}</dd></dl>
+        <dt>누적 GGR</dt><dd class="${sign(g.ggr)}">${fmt(g.ggr)}</dd>
+        <dt>무료 체험</dt><dd>${g.demo.sessions.toLocaleString()}회 실행 · ${g.demo.spins.toLocaleString()}스핀${g.demo.rtp != null ? ' · 실제 RTP ' + pct(g.demo.rtp) : ''}</dd>
+        <dt>실행 주소</dt><dd class="links"><a href="/launch?game=${encodeURIComponent(g.id)}&mode=demo" target="_blank" rel="noopener">체험</a> · <a href="/launch?game=${encodeURIComponent(g.id)}&mode=real" target="_blank" rel="noopener">실전</a></dd></dl>
       <div class="fields">
         <div class="full"><label for="bt-${id}">베팅 단계 (원, 쉼표로 구분 · 라인 수의 배수)</label><input id="bt-${id}" data-k="bets" value="${s.bets.join(', ')}"></div>
         <div><label for="db-${id}">기본 베팅</label><select id="db-${id}" data-k="defaultBet">${s.bets.map((b) => `<option value="${b}" ${b === s.defaultBet ? 'selected' : ''}>${fmt(b)}</option>`).join('')}</select></div>
@@ -200,6 +202,9 @@ async function loadGames() {
         <div><label for="mw-${id}">회차당 최대 당첨 (원, 0=없음)</label><input id="mw-${id}" data-k="maxWin" type="number" min="0" step="1000" value="${s.maxWin}"></div>
         <div><label for="mx-${id}">최대 당첨 배수 (베팅의 N배, 0=없음)</label><input id="mx-${id}" data-k="maxWinX" type="number" min="0" step="100" value="${s.maxWinX}"></div>
         ${g.features.length ? `<div class="full"><label class="switch"><input type="checkbox" data-k="featuresOn" ${s.featuresOn ? 'checked' : ''}> 보너스 기능 사용 (켜고 끄도 설정 RTP는 유지됩니다)</label></div>` : ''}
+        <div><label for="av-${id}">화면 버전</label><select id="av-${id}" data-k="assetVersion"><option value="">최신 (${esc(g.assets.current)})</option>${g.assets.versions.map((v) => `<option value="${esc(v.version)}" ${v.version === s.assetVersion ? 'selected' : ''}>${esc(v.version)}${v.note ? ' · ' + esc(v.note) : ''}</option>`).join('')}</select></div>
+        <div><label for="dbal-${id}">체험 시작 금액 (원)</label><input id="dbal-${id}" data-k="demoBalance" type="number" min="1000" step="10000" value="${s.demoBalance}"></div>
+        <div class="full"><label class="switch"><input type="checkbox" data-k="demoOn" ${s.demoOn ? 'checked' : ''}> 무료 체험 허용 (로그인 없이 가상 금액으로 플레이)</label></div>
         <div class="full"><label for="mt-${id}">점검 안내 (입력하면 점검 모드, 비우면 해제)</label><input id="mt-${id}" data-k="maintenance" maxlength="120" value="${esc(s.maintenance)}" placeholder="예: 오후 3시까지 점검"></div>
       </div>
       <div class="act"><button class="btn pri" data-save>저장</button><button class="btn" data-reset>기본값으로</button></div></article>`;
@@ -212,7 +217,8 @@ $('gcards').addEventListener('click', async (e) => {
     if (e.target.matches('[data-k="enabled"]')) { await api('/games/' + id, { method: 'PATCH', body: { enabled: e.target.checked } }); toast(e.target.checked ? '게임 공개됨' : '게임 숨김'); }
     else if (e.target.matches('[data-reset]')) { await api(`/games/${id}/reset`, { body: {} }); toast('기본값으로 되돌림'); }
     else if (e.target.matches('[data-save]')) {
-      const body = { bets: q('bets').value, defaultBet: +q('defaultBet').value, rtp: +q('rtp').value, maxWin: +q('maxWin').value || 0, maxWinX: +q('maxWinX').value || 0, maintenance: q('maintenance').value };
+      const body = { bets: q('bets').value, defaultBet: +q('defaultBet').value, rtp: +q('rtp').value, maxWin: +q('maxWin').value || 0, maxWinX: +q('maxWinX').value || 0, maintenance: q('maintenance').value,
+        assetVersion: q('assetVersion').value, demoBalance: +q('demoBalance').value || 0, demoOn: q('demoOn').checked };
       if (q('featuresOn')) body.featuresOn = q('featuresOn').checked;
       await api('/games/' + id, { method: 'PATCH', body }); toast('게임 설정 저장됨');
     } else return;
