@@ -84,12 +84,10 @@ export function makePerson(region, nick, now = Date.now()) {
       : r < 0.78 ? rnd(24 * 3600e3)
         : r < 0.93 ? rnd(7 * 86400e3)
           : rnd(30 * 86400e3);
-  // 거리: 대부분 3km 안쪽, 나머지는 10km 까지
-  const dist = Math.random() < 0.6 ? 150 + rnd(2850) : 3000 + rnd(7000);
+  // 거리 값은 실제 위치(GPS)를 쓰지 않으므로 만들지 않는다. 예전 자료에 남은 dist 는 화면에 쓰이지 않는다.
   return {
     nick, gender, age, region,
     intro: Math.random() < 0.65 ? pick(INTRO_A) + ' ' + pick(INTRO_B) : pick(INTRO_SOLO),
-    dist,
     lastSeen: now - seenAgo,
     onlineUntil: online ? now + (5 + rnd(40)) * 60e3 : 0,
     at: now - (20 + rnd(880)) * 86400e3,

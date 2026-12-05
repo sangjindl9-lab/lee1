@@ -82,8 +82,12 @@ function Avatar({ u, size = 42 }) {
 }
 const isBoost = (u) => (u.boostUntil || 0) > Date.now();
 const Badges = ({ u }) => <>{u.vip && <em className="tag vip">VIP</em>}{isBoost(u) && <em className="tag boost">부스트</em>}</>;
-const distText = (m) => (!m ? '' : m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)}m` : `${(m / 1000).toFixed(1)}km`);
-const Meta = ({ u }) => <span className="meta">{u.gender === 'F' ? '여' : '남'} · {u.age} · {u.region}{u.dist ? ` · ${distText(u.dist)}` : ''}</span>;
+// 거리(km)는 실제 위치로 잰 값이 아니라서 보여주지 않는다. 대신 같은 지역이면 '내 지역'으로 알려 준다.
+const Meta = ({ u, local }) => {
+  const { me } = useApp();
+  const mine = local && u.id !== me?.id && u.region && u.region === me?.region;
+  return <span className="meta">{u.gender === 'F' ? '여' : '남'} · {u.age} · {u.region}{mine ? ' · 내 지역' : ''}</span>;
+};
 
 function Sheet({ title, onClose, children }) {
   return (
@@ -182,7 +186,9 @@ function TalkTab() {
   const [near, setNear] = useState(false);
   const [mode, setMode] = useState('talk');
   const notice = s.config.notice;
-  const ok = (u) => !hidden(u.id) && (g === 'all' || u.gender === g) && (!near || u.region === me.region);
+  const peopleMode = mode === 'people';
+  // 주변 사람 탭은 언제나 내 프로필 지역(시·도) 사람만 보여준다. 다른 지역 사람이 '가까운 사람'으로 섞이지 않게 한다.
+  const ok = (u) => !hidden(u.id) && (g === 'all' || u.gender === g) && ((!peopleMode && !near) || u.region === me.region);
   const list = s.talks.filter((t) => { const u = U(t.uid); return ok({ ...u, id: t.uid }); });
   const people = Object.values(s.users).filter((u) => u.id !== me.id && !u.gone && ok(u))
     .sort((a, b) => (isBoost(b) - isBoost(a)) || (b.online - a.online) || (b.lastSeen - a.lastSeen)).slice(0, 200);
@@ -193,7 +199,9 @@ function TalkTab() {
         {mode !== 'editorial' && <>
           <span className="sep" />
           <Chips items={[['all', '전체'], ['F', '여자'], ['M', '남자']]} value={g} onChange={setG} />
-          <button className={`chip ${near ? 'on' : ''}`} onClick={() => setNear(!near)}>{me.region}만</button>
+          {peopleMode
+            ? <span className="chip on">내 지역 · {me.region}</span>
+            : <button className={`chip ${near ? 'on' : ''}`} onClick={() => setNear(!near)}>{me.region}만</button>}
         </>}
       </div>
       <div className="list">
@@ -201,6 +209,10 @@ function TalkTab() {
         {mode !== 'editorial' && <BoostBar />}
         {mode === 'editorial' ? <EditorialTalks onWrite={() => setSheet({ type: 'writeTalk' })} /> : mode === 'people' ? (
           <>
+            <div className="nearhead">
+              <b>{me.region} 사람 {people.length}명</b>
+              <span>내 프로필 지역({me.region})을 기준으로 보여줘요. 다른 동네로 나오면 지역을 바꿔 주세요. <button type="button" onClick={() => setSheet({ type: 'editProfile' })}>지역 변경</button></span>
+            </div>
             {people.length === 0 && <RegionalTalks key={me.region} region={me.region} onTopic={(question) => setSheet({ type: 'writeTalk', initialText: question })} />}
             {people.map((u) => <PersonRow key={u.id} u={u} onClick={() => setSheet({ type: 'profile', uid: u.id })} />)}
           </>
@@ -212,7 +224,7 @@ function TalkTab() {
           <button key={t.id} className={`row talk ${pinned || isBoost(u) ? 'pinned' : ''}`} onClick={() => setSheet({ type: 'profile', uid: t.uid, talk: t })}>
             <Avatar u={u} />
             <span className="grow">
-              <span className="line1"><b>{u.nick}</b><Meta u={u} />{pinned && <em className="tag">상단</em>}<Badges u={u} /></span>
+              <span className="line1"><b>{u.nick}</b><Meta u={u} local />{pinned && <em className="tag">상단</em>}<Badges u={u} /></span>
               <span className="text">{t.text}</span>
             </span>
             <span className="time">{ago(t.at)}</span>

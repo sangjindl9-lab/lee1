@@ -68,7 +68,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   const pub = (u) => ({
     id: u.id, nick: u.gone ? '(탈퇴한 회원)' : u.nick, gender: u.gender, age: u.age, region: u.region,
     intro: u.gone ? '' : u.intro, online: online(u), lastSeen: u.lastSeen, gone: !!u.gone,
-    vip: isVip(u), boostUntil: u.boostUntil || 0, dist: u.dist || 0,
+    vip: isVip(u), boostUntil: u.boostUntil || 0,
   });
   const isVip = (u) => !!u && (u.vip?.until || 0) > Date.now();
   const sendTo = (uid, m) => { const s = socks.get(uid); if (s) for (const f of s) f(m); };
@@ -912,7 +912,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     const u = {
       id: nid(), token: null, nick: p.nick, gender: p.gender, age: p.age, region: p.region, intro: p.intro,
       points: 0, attend: { last: '', streak: 0 }, friends: [], blocks: [], at: p.at, lastSeen: p.lastSeen,
-      bot: true, seed: true, dist: p.dist, onlineUntil: p.onlineUntil,
+      bot: true, seed: true, onlineUntil: p.onlineUntil,
     };
     db.users[u.id] = u;
     return u;
