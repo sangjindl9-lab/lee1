@@ -234,7 +234,7 @@ function TalkTab() {
               <span className="line1"><b>{u.nick}</b><Meta u={u} local />{mine && isBoost(u) && <em className="tag soft">내 프로필</em>}{pinned && <em className="tag">상단</em>}<Badges u={u} /></span>
               <span className="text">{t.text}</span>
             </span>
-            <span className="time">{t.boostCard ? `⚡ ${Math.max(1, boostLeft)}분 남음` : ago(t.at)}</span>
+            <span className="time">{t.boostCard ? `⚡ ${Math.max(1, Math.ceil(((t.boostUntil || 0) - Date.now()) / 60e3))}분 남음` : ago(t.at)}</span>
           </button>
         ); })}
         </>}

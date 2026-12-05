@@ -238,7 +238,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     const cards = Object.values(db.users)
       .filter((u) => !u.gone && !u.banned && !u.bot && (u.boostUntil || 0) > now && !shown.has(u.id))
       .sort((a, b) => (b.boostUntil || 0) - (a.boostUntil || 0))
-      .map((u) => ({ id: `boost-${u.id}`, uid: u.id, text: u.intro || '프로필을 보고 인사를 건네 보세요.', at: now, pinUntil: 0, boostCard: true }));
+      .map((u) => ({ id: `boost-${u.id}`, uid: u.id, text: u.intro || '프로필을 보고 인사를 건네 보세요.', at: now, pinUntil: 0, boostCard: true, boostUntil: u.boostUntil }));
     return [...cards, ...list].slice(0, 200);
   };
   const pushTalks = () => all({ t: 'talks', talks: talkList() });
