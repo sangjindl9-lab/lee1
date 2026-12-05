@@ -25,7 +25,7 @@ export const DEFAULT_CONFIG = {
   firstBuyPct: 50, // 첫 충전 보너스(%)
   comebackDays: 14, comebackPoints: 30, // N일 이상 쉬다 돌아오면
   // 수익 상품
-  boostCost: 50, boostMin: 30, // 프로필 부스트: 포인트, 지속 시간(분)
+  boostCost: 50, boostMin: 5, // 프로필 부스트: 포인트, 지속 시간(분)
   vipSku: 'vip_monthly', vipPrice: 9900, vipPoints: 500, vipRequestPct: 50, vipFreeBoost: 1, // VIP 월 구독
   giftMin: 10, giftMax: 5000, giftDayMax: 20000, // 선물하기
   visitorCost: 30, visitorHours: 24, // 방문자 목록 열람(VIP 무료)
@@ -54,6 +54,8 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   const busy = new Set(); // 검증 중인 결제 토큰
   const db = Object.assign({ users: {}, talks: [], convs: {}, rooms: {}, posts: [], reports: [], ledger: [], orders: [], logs: [], trail: [], holds: {}, disclosures: [], invites: [], coupons: [], notices: [], seq: 1 }, data || {});
   db.config = { ...DEFAULT_CONFIG, ...(db.config || {}) };
+  // 부스트 지속 시간 기본값을 30분 → 5분으로 바꿨다(2026-12-05). 예전 기본값(30)이 저장된 DB 는 한 번만 5분으로 옮긴다.
+  if (!db.boostMin5) { if (Number(db.config.boostMin) === 30) db.config.boostMin = 5; db.boostMin5 = true; save(db); }
   const cfg = () => db.config;
   const admins = new Set(); // 관리자로 로그인한 연결
   const socks = new Map(); // uid -> Set(send)
@@ -229,7 +231,15 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   const talkList = () => {
     const now = Date.now();
     const top = (t) => t.pinUntil > now || (db.users[t.uid]?.boostUntil || 0) > now;
-    return db.talks.slice().sort((a, b) => (top(b) - top(a)) || b.at - a.at).slice(0, 200);
+    const list = db.talks.slice().sort((a, b) => (top(b) - top(a)) || b.at - a.at).slice(0, 200);
+    // 부스트 중인데 아직 쓴 토크가 없어 목록에 안 뜨는 회원은 부스트 카드로 맨 위에 세운다.
+    // (글을 쓴 적이 없어도 부스트를 쓰면 모두의 토크 목록 맨 위에 그 사람 프로필이 보이도록)
+    const shown = new Set(list.map((t) => t.uid));
+    const cards = Object.values(db.users)
+      .filter((u) => !u.gone && !u.banned && !u.bot && (u.boostUntil || 0) > now && !shown.has(u.id))
+      .sort((a, b) => (b.boostUntil || 0) - (a.boostUntil || 0))
+      .map((u) => ({ id: `boost-${u.id}`, uid: u.id, text: u.intro || '프로필을 보고 인사를 건네 보세요.', at: now, pinUntil: 0, boostCard: true }));
+    return [...cards, ...list].slice(0, 200);
   };
   const pushTalks = () => all({ t: 'talks', talks: talkList() });
   const convsOf = (uid) => Object.values(db.convs).filter((c) => (c.a === uid || c.b === uid) && !c.left.includes(uid));

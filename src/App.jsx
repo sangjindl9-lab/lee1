@@ -148,12 +148,12 @@ function BoostBar() {
     </div>
   );
 }
-function PersonRow({ u, onClick }) {
+function PersonRow({ u, onClick, self }) {
   return (
     <button className={`row talk ${isBoost(u) ? 'pinned' : ''}`} onClick={onClick}>
       <Avatar u={u} />
-      <span className="grow"><span className="line1"><b>{u.nick}</b><Meta u={u} /><Badges u={u} /></span><span className="text">{u.intro || ' '}</span></span>
-      <span className="time">{u.online ? '접속 중' : ago(u.lastSeen)}</span>
+      <span className="grow"><span className="line1"><b>{u.nick}</b><Meta u={u} />{self && <em className="tag soft">내 프로필</em>}<Badges u={u} /></span><span className="text">{u.intro || ' '}</span></span>
+      <span className="time">{self ? '나' : u.online ? '접속 중' : ago(u.lastSeen)}</span>
     </button>
   );
 }
@@ -187,10 +187,15 @@ function TalkTab() {
   const [mode, setMode] = useState('talk');
   const notice = s.config.notice;
   const peopleMode = mode === 'people';
+  // 부스트 중이면 5분 남은 시간을 화면에 표시하고, 내 카드를 목록 맨 위에 올린다.
+  const boostLeft = Math.ceil(((me.boostUntil || 0) - Date.now()) / 60e3);
+  const boosted = boostLeft > 0;
   // 주변 사람 탭은 언제나 내 프로필 지역(시·도) 사람만 보여준다. 다른 지역 사람이 '가까운 사람'으로 섞이지 않게 한다.
   const ok = (u) => !hidden(u.id) && (g === 'all' || u.gender === g) && ((!peopleMode && !near) || u.region === me.region);
   const list = s.talks.filter((t) => { const u = U(t.uid); return ok({ ...u, id: t.uid }); });
-  const people = Object.values(s.users).filter((u) => u.id !== me.id && !u.gone && ok(u))
+  // 부스트 중인 내 프로필도 '주변 사람' 목록 맨 위에 보여 준다(나에게 쪽지를 보내는 버튼은 프로필 시트가 막아 준다).
+  const members = boosted ? { ...s.users, [me.id]: me } : s.users;
+  const people = Object.values(members).filter((u) => (u.id === me.id ? (g === 'all' || u.gender === g) : (!u.gone && ok(u))))
     .sort((a, b) => (isBoost(b) - isBoost(a)) || (b.online - a.online) || (b.lastSeen - a.lastSeen)).slice(0, 200);
   return (
     <>
@@ -214,20 +219,20 @@ function TalkTab() {
               <span>내 프로필 지역({me.region})을 기준으로 보여줘요. 다른 동네로 나오면 지역을 바꿔 주세요. <button type="button" onClick={() => setSheet({ type: 'editProfile' })}>지역 변경</button></span>
             </div>
             {people.length === 0 && <RegionalTalks key={me.region} region={me.region} onTopic={(question) => setSheet({ type: 'writeTalk', initialText: question })} />}
-            {people.map((u) => <PersonRow key={u.id} u={u} onClick={() => setSheet({ type: 'profile', uid: u.id })} />)}
+            {people.map((u) => <PersonRow key={u.id} u={u} self={u.id === me.id} onClick={() => setSheet({ type: 'profile', uid: u.id })} />)}
           </>
         ) : <>
         {list.length === 0 && (g === 'all' && !near
           ? <EditorialTalks onWrite={() => setSheet({ type: 'writeTalk' })} />
           : <Empty>조건에 맞는 회원 토크가 없습니다.</Empty>)}
-        {list.map((t) => { const u = U(t.uid); const pinned = t.pinUntil > Date.now(); return (
+        {list.map((t) => { const u = U(t.uid); const pinned = t.pinUntil > Date.now(); const mine = t.uid === me.id; return (
           <button key={t.id} className={`row talk ${pinned || isBoost(u) ? 'pinned' : ''}`} onClick={() => setSheet({ type: 'profile', uid: t.uid, talk: t })}>
             <Avatar u={u} />
             <span className="grow">
-              <span className="line1"><b>{u.nick}</b><Meta u={u} local />{pinned && <em className="tag">상단</em>}<Badges u={u} /></span>
+              <span className="line1"><b>{u.nick}</b><Meta u={u} local />{mine && isBoost(u) && <em className="tag soft">내 프로필</em>}{pinned && <em className="tag">상단</em>}<Badges u={u} /></span>
               <span className="text">{t.text}</span>
             </span>
-            <span className="time">{ago(t.at)}</span>
+            <span className="time">{t.boostCard ? `⚡ ${Math.max(1, boostLeft)}분 남음` : ago(t.at)}</span>
           </button>
         ); })}
         </>}
@@ -262,12 +267,12 @@ function ProfileSheet({ uid, talk, close }) {
     <Sheet title="프로필" onClose={close}>
       <div className="profile">
         <Avatar u={u} size={64} />
-        <div><b className="big">{u.nick}</b> <Badges u={u} /><div><Meta u={u} /></div><div className="meta">{u.online ? '접속 중' : `최근 접속 ${ago(u.lastSeen)}`}</div></div>
+        <div><b className="big">{u.nick}</b> <Badges u={u} />{mine && <em className="tag soft">내 프로필</em>}<div><Meta u={u} /></div><div className="meta">{u.online ? '접속 중' : `최근 접속 ${ago(u.lastSeen)}`}</div></div>
       </div>
       {u.intro && <p className="intro">{u.intro}</p>}
-      {talk && <p className="quote">{talk.text}</p>}
+      {talk && !talk.boostCard && <p className="quote">{talk.text}</p>}
       {mine ? (
-        talk ? <button className="btn ghost danger" onClick={() => { send({ t: 'talk.del', id: talk.id }); close(); }}>이 토크 삭제</button> : null
+        talk && !talk.boostCard ? <button className="btn ghost danger" onClick={() => { send({ t: 'talk.del', id: talk.id }); close(); }}>이 토크 삭제</button> : null
       ) : u.gone ? <Empty>탈퇴한 회원입니다.</Empty> : (
         <div className="form">
           {conv ? <>
