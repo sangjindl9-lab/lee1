@@ -192,11 +192,13 @@ function TalkTab() {
   const boosted = boostLeft > 0;
   // 주변 사람 탭은 언제나 내 프로필 지역(시·도) 사람만 보여준다. 다른 지역 사람이 '가까운 사람'으로 섞이지 않게 한다.
   const ok = (u) => !hidden(u.id) && (g === 'all' || u.gender === g) && ((!peopleMode && !near) || u.region === me.region);
-  const list = s.talks.filter((t) => { const u = U(t.uid); return ok({ ...u, id: t.uid }); });
+  // 내 화면에서는 부스트 중인 내 카드가 맨 위에 와서 바로 확인되게 한다(다른 사람 화면의 순서는 그대로).
+  const list = s.talks.filter((t) => { const u = U(t.uid); return ok({ ...u, id: t.uid }); })
+    .slice().sort((a, b) => (boosted ? ((b.uid === me.id) - (a.uid === me.id)) : 0));
   // 부스트 중인 내 프로필도 '주변 사람' 목록 맨 위에 보여 준다(나에게 쪽지를 보내는 버튼은 프로필 시트가 막아 준다).
   const members = boosted ? { ...s.users, [me.id]: me } : s.users;
   const people = Object.values(members).filter((u) => (u.id === me.id ? (g === 'all' || u.gender === g) : (!u.gone && ok(u))))
-    .sort((a, b) => (isBoost(b) - isBoost(a)) || (b.online - a.online) || (b.lastSeen - a.lastSeen)).slice(0, 200);
+    .sort((a, b) => ((b.id === me.id) - (a.id === me.id)) || (isBoost(b) - isBoost(a)) || (b.online - a.online) || (b.lastSeen - a.lastSeen)).slice(0, 200);
   return (
     <>
       <div className="filters">
