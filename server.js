@@ -10,8 +10,10 @@ const DATA_DIR = process.env.DATA_DIR || './data';
 const FILE = path.join(DATA_DIR, 'stats.json');
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
 // "도메인|이름" 을 쉼표로 — 여기 적힌 도메인에서 온 방문만 센다
-const SITES = (process.env.SITES || 'ieumerp.kr|이음ERP 소개,free.ieumerp.kr|포샵 (free),fm2.ieumerp.kr|파일관리자2')
-  .split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [host, name] = s.split('|'); return { host: host.trim().toLowerCase(), name: (name || host).trim() }; });
+// "도메인|이름|app" — 세 번째 칸이 app 이면 앱 서버가 /api/app-hit 로 알려 주는 앱(사용자 수 기준)
+const SITES = (process.env.SITES || 'ieumerp.kr|이음ERP 소개,free.ieumerp.kr|포샵 (free),fm2.ieumerp.kr|파일관리자2,eumchat-production.up.railway.app|이음챗,eumtalk.app|이음톡|app')
+  .split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [host, name, kind] = s.split('|'); return { host: host.trim().toLowerCase(), name: (name || host).trim(), app: (kind || '').trim() === 'app' }; });
+const APP_HIT_KEY = process.env.APP_HIT_KEY || '';
 const HOSTS = new Set(SITES.map((s) => s.host));
 const MAX_KEYS = 300; // 하루·사이트당 페이지·유입경로 종류 상한
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|yeti|daum(oa)?|bingpreview|python|curl|wget|axios|node-fetch|go-http|java\/|phantom|puppeteer|playwright|selenium|monitor|uptime/i;
@@ -72,12 +74,26 @@ function record(req, body) {
   const ua = String(req.headers['user-agent'] || '');
   if (!ua || BOT.test(ua)) return;
   const site = normHost(body.h);
-  if (!HOSTS.has(site)) return;
+  if (!HOSTS.has(site) || SITES.find((s) => s.host === site)?.app) return;
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  count(site, `${ip}|${ua}`, body, /mobi|android|iphone|ipad/i.test(ua) ? '모바일' : 'PC');
+}
+
+// 앱 서버가 알려 주는 접속: { app, uid, platform } — 같은 사용자는 하루 1명, 접속은 서버가 10분에 한 번만 보낸다
+function recordApp(body) {
+  const site = String(body.app || '').toLowerCase();
+  const conf = SITES.find((s) => s.host === site);
+  if (!conf?.app || !body.uid) return false;
+  const plat = String(body.platform || '').toLowerCase();
+  count(site, `uid|${body.uid}`, { p: plat ? `/${plat}` : '/앱', r: '', u: '', lbl: '앱 실행' }, plat === 'ios' ? 'iOS' : plat === 'web' ? '웹' : plat === 'android' ? 'Android' : '앱');
+  return true;
+}
+
+function count(site, who, body, device) {
   const day = kstDay(0);
   const hour = kstNow().getUTCHours();
   const d = ((db.days[day] ||= {})[site] ||= { pv: 0, uv: 0, h: Array(24).fill(0), hu: Array(24).fill(0), p: {}, r: {}, dev: {}, nw: 0 });
-  const id = crypto.createHash('sha256').update(`${db.salt}|${day}|${site}|${ip}|${ua}`).digest('base64url').slice(0, 16);
+  const id = crypto.createHash('sha256').update(`${db.salt}|${day}|${site}|${who}`).digest('base64url').slice(0, 16);
   const key = `${day}|${site}`;
   let set = uniqSets.get(key); if (!set) uniqSets.set(key, (set = new Set()));
   const isNew = !set.has(id);
@@ -89,8 +105,8 @@ function record(req, body) {
     set.add(id);
     d.uv++; d.hu[hour]++;
     const utm = String(body.u || '').slice(0, 40);
-    bump(d.r, utm ? `utm:${utm}` : (refLabel(body.r, site) ?? '직접 방문'));
-    bump(d.dev, /mobi|android|iphone|ipad/i.test(ua) ? '모바일' : 'PC');
+    bump(d.r, body.lbl || (utm ? `utm:${utm}` : (refLabel(body.r, site) ?? '직접 방문')));
+    bump(d.dev, device);
     if (body.f) d.nw++; // 이 브라우저로 처음 온 사람
   }
   recent.unshift({ t: Date.now(), s: site, p, n: isNew });
@@ -139,6 +155,13 @@ http.createServer((req, res) => {
     let raw = '';
     req.on('data', (c) => { raw += c; if (raw.length > 4000) req.destroy(); });
     req.on('end', () => { try { record(req, JSON.parse(raw || '{}')); } catch {} res.writeHead(204); res.end(); });
+    return;
+  }
+  if (url.pathname === '/api/app-hit' && req.method === 'POST') {
+    if (!APP_HIT_KEY || req.headers['x-key'] !== APP_HIT_KEY) { res.writeHead(403); return res.end(); }
+    let raw = '';
+    req.on('data', (c) => { raw += c; if (raw.length > 2000) req.destroy(); });
+    req.on('end', () => { let ok = false; try { ok = recordApp(JSON.parse(raw || '{}')); } catch {} res.writeHead(ok ? 204 : 400); res.end(); });
     return;
   }
   if (url.pathname === '/api/stats') return json(res, 200, statsPayload(url.searchParams.get('days')));

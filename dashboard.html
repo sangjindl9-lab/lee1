@@ -12,13 +12,13 @@
   --bg:#f6f6f5;--surface:#fff;--sunk:#efefed;--line:rgba(24,24,22,.08);--line2:rgba(24,24,22,.14);
   --t1:#1b1b19;--t2:#5d5d58;--t3:#8f8f88;
   --acc:#178a52;--acc-ink:#11703f;--acc-soft:rgba(23,138,82,.12);
-  --s1:#178a52;--s2:#56677a;--s3:#a58a5c;--up:#178a52;--down:#c0473b;
+  --s1:#178a52;--s2:#56677a;--s3:#a58a5c;--s4:#7a5a8c;--s5:#3d8a9a;--up:#178a52;--down:#c0473b;
   --r-c:10px;--r-card:14px;--ease:cubic-bezier(.2,.7,.2,1);
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#141413;--surface:#1c1c1b;--sunk:#232321;--line:rgba(240,240,232,.07);--line2:rgba(240,240,232,.13);
   --t1:#ecece6;--t2:#a8a8a0;--t3:#74746d;--acc:#3fb877;--acc-ink:#4cc985;--acc-soft:rgba(63,184,119,.14);
-  --s1:#3fb877;--s2:#8193a8;--s3:#c2a56f;--up:#4cc985;--down:#e06a5e;
+  --s1:#3fb877;--s2:#8193a8;--s3:#c2a56f;--s4:#a88bb8;--s5:#6bb3c2;--up:#4cc985;--down:#e06a5e;
 }}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t1);font:400 14px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -39,7 +39,7 @@ h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
 .btn{border:1px solid var(--line2);background:var(--surface);color:var(--t1);font:inherit;font-size:13px;padding:6px 12px;border-radius:var(--r-c);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s var(--ease)}
 .btn:hover{background:var(--sunk)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.stats{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:12px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:20px}
 .stat{cursor:pointer;transition:border-color .15s var(--ease)}
 .stat:hover{border-color:var(--line2)}
@@ -110,7 +110,7 @@ tr.wk td:first-child{color:var(--t2)}
   <section class="grid2">
     <div class="card">
       <h2>날짜별 방문자</h2>
-      <p class="hint" id="chartHint">하루 동안 한 번 이상 들어온 사람 수 (같은 기기·브라우저는 하루 1명)</p>
+      <p class="hint" id="chartHint">하루 동안 한 번 이상 들어온 사람 수 (사이트는 같은 기기·브라우저, 이음톡은 같은 회원을 하루 1명으로)</p>
       <div class="legend" id="legend"></div>
       <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
     </div>
@@ -123,7 +123,7 @@ tr.wk td:first-child{color:var(--t2)}
 
   <section class="grid3">
     <div class="card"><h2>유입 경로</h2><p class="hint" id="refHint"></p><ul class="rank" id="refs"></ul></div>
-    <div class="card"><h2>많이 본 페이지</h2><p class="hint" id="pageHint"></p><ul class="rank" id="pages"></ul></div>
+    <div class="card"><h2>많이 본 페이지 · 앱 접속 기기</h2><p class="hint" id="pageHint"></p><ul class="rank" id="pages"></ul></div>
     <div class="card">
       <h2>오늘 시간대별 방문자</h2><p class="hint" id="hourHint"></p>
       <div class="hours" id="hours"></div><div class="hlbl mono"><span>0시</span><span>6</span><span>12</span><span>18</span><span>23시</span></div>
@@ -145,7 +145,7 @@ tr.wk td:first-child{color:var(--t2)}
 <script>
 const $=(s)=>document.querySelector(s);
 const fmt=(n)=>(n||0).toLocaleString('ko-KR');
-const COLORS=['var(--s1)','var(--s2)','var(--s3)','var(--t3)'];
+const COLORS=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--t3)'];
 let days=30,data=null,sel='all';
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wd=(day)=>'일월화수목금토'[new Date(day+'T00:00:00+09:00').getDay()];
@@ -170,13 +170,13 @@ function render(){
   $('#dot').className='dot'+(last&&ago<10?' on':'');
   $('#liveTxt').textContent=last?(ago<1?'방금 방문 있음':`마지막 방문 ${ago<60?ago+'분':Math.round(ago/60)+'시간'} 전`):'아직 기록된 방문이 없습니다';
   // 숫자 카드
-  const cards=[{host:'all',name:'세 사이트 합계'},...data.sites];
+  const cards=[{host:'all',name:'전체 합계'},...data.sites];
   $('#stats').innerHTML=cards.map((s,i)=>{
     const tu=sum([today],s.host,'uv'),tp=sum([today],s.host,'pv'),yu=sum([yest],s.host,'uv'),pu=sum(rows,s.host,'uv');
     return `<div class="card stat${i===0?' total':''}${sel===s.host?' sel':''}" data-h="${s.host}" tabindex="0" role="button" aria-pressed="${sel===s.host}">
-      <div class="lbl">${i?`<span class="sw" style="background:${COLORS[i-1]}"></span>`:''}${esc(s.name)}${i?` <span class="mono" style="color:var(--t3)">${esc(s.host)}</span>`:''}</div>
+      <div class="lbl">${i?`<span class="sw" style="background:${COLORS[i-1]}"></span>`:''}${esc(s.name)}${i?` <span class="mono" style="color:var(--t3)">${s.app?'앱':esc(s.host.replace('-production.up.railway.app',''))}</span>`:''}</div>
       <div class="big num">${fmt(tu)}</div>
-      <div class="sub num"><span>오늘 방문자 · 페이지뷰 ${fmt(tp)}</span></div>
+      <div class="sub num"><span>${s.app?`오늘 사용자 · 접속 ${fmt(tp)}회`:`오늘 방문자 · 페이지뷰 ${fmt(tp)}`}</span></div>
       <div class="sub num" style="margin-top:4px">${delta(tu,yu)}<span>${days}일 합 ${fmt(pu)}</span></div></div>`;}).join('');
   document.querySelectorAll('.stat').forEach((el)=>{const f=()=>{sel=el.dataset.h;render();};el.onclick=f;el.onkeydown=(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};});
   // 그래프
