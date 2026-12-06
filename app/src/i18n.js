@@ -140,6 +140,10 @@ const EN = {
   '호 위의 세 점(시작·중간·끝)을 차례로 누르세요': 'Tap three points on the arc (start, middle, end)',
   '나가기': 'Exit', '도면 1단위의 길이': 'Length of 1 drawing unit',
   // ── 2.3 WebGL CAD · 3D 모델 · 영역 수량 ──
+  '도면': 'Drawing', '삭제': 'Delete', '3D': '3D',
+  '블록(INSERT)이 없습니다': 'No blocks (INSERT)', '닫힌 영역이 없습니다': 'No closed areas',
+  '도면을 비교하는 중…': 'Comparing drawings…', '도면을 비교하는 중… {p}%': 'Comparing drawings… {p}%',
+  '찾을 수 있는 글자': 'Searchable text', '블록(기구) 수': 'Blocks (fixtures)',
   '도면을 읽는 중… {p}%': 'Reading drawing… {p}%',
   '수량을 낼 영역을 손가락으로 끌어 사각형으로 그리세요': 'Drag a rectangle on the drawing to take off quantities for that area',
   '영역이 너무 작습니다. 다시 끌어 주세요.': 'The area is too small. Drag again.',
@@ -300,6 +304,10 @@ const JA = {
   '호 위의 세 점(시작·중간·끝)을 차례로 누르세요': '円弧上の3点（始点・中間・終点）を順にタップ',
   '나가기': '終了', '도면 1단위의 길이': '図面1単位の長さ',
   // ── 2.3 WebGL CAD・3Dモデル・範囲数量 ──
+  '도면': '図面', '삭제': '削除', '3D': '3D',
+  '블록(INSERT)이 없습니다': 'ブロック（INSERT）がありません', '닫힌 영역이 없습니다': '閉じた領域がありません',
+  '도면을 비교하는 중…': '図面を比較中…', '도면을 비교하는 중… {p}%': '図面を比較中… {p}%',
+  '찾을 수 있는 글자': '検索できる文字', '블록(기구) 수': 'ブロック（器具）数',
   '도면을 읽는 중… {p}%': '図面を読み込み中… {p}%',
   '수량을 낼 영역을 손가락으로 끌어 사각형으로 그리세요': '数量を出す範囲を指でドラッグして四角形で囲んでください',
   '영역이 너무 작습니다. 다시 끌어 주세요.': '範囲が小さすぎます。もう一度ドラッグしてください。',
