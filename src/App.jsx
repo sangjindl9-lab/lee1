@@ -81,9 +81,8 @@ function Avatar({ u, size = 42 }) {
   );
 }
 const isBoost = (u) => (u.boostUntil || 0) > Date.now();
-// 가상 회원(운영 측이 만든 자동 계정)은 어느 화면에서든 '가상 회원' 표시를 붙인다.
-const Badges = ({ u }) => <>{u.isVirtual && <em className="tag virtual" title="이음챗이 운영하는 가상 회원(실제 사람 아님)">가상 회원</em>}{u.vip && <em className="tag vip">VIP</em>}{isBoost(u) && <em className="tag boost">부스트</em>}</>;
-const seenText = (u, short) => (u.isVirtual ? '자동 응답' : u.online ? '접속 중' : short ? ago(u.lastSeen) : `최근 접속 ${ago(u.lastSeen)}`);
+const Badges = ({ u }) => <>{u.vip && <em className="tag vip">VIP</em>}{isBoost(u) && <em className="tag boost">부스트</em>}</>;
+const seenText = (u, short) => (u.online ? '접속 중' : short ? ago(u.lastSeen) : `최근 접속 ${ago(u.lastSeen)}`);
 // 거리(km)는 실제 위치로 잰 값이 아니라서 보여주지 않는다. 대신 같은 지역이면 '내 지역'으로 알려 준다.
 const Meta = ({ u, local }) => {
   const { me } = useApp();
@@ -266,14 +265,13 @@ function ProfileSheet({ uid, talk, close }) {
   const conv = s.convs.find((c) => [c.a, c.b].includes(uid) && c.status !== 'closed');
   const friend = me.friends.includes(uid); const blocked = me.blocks.includes(uid);
   useEffect(() => { if (!mine) send({ t: 'profile.view', uid }); }, [uid]);
-  const cost = u.isVirtual ? 0 : me.vipInfo?.on ? Math.floor((s.config.requestCost * (100 - s.config.vipRequestPct)) / 100) : s.config.requestCost;
+  const cost = me.vipInfo?.on ? Math.floor((s.config.requestCost * (100 - s.config.vipRequestPct)) / 100) : s.config.requestCost;
   return (
     <Sheet title="프로필" onClose={close}>
       <div className="profile">
         <Avatar u={u} size={64} />
         <div><b className="big">{u.nick}</b> <Badges u={u} />{mine && <em className="tag soft">내 프로필</em>}<div><Meta u={u} /></div><div className="meta">{seenText(u)}</div></div>
       </div>
-      {u.isVirtual && <div className="vnote">이 계정은 이음챗이 운영하는 <b>가상 회원</b>입니다. 실제 사람이 아니며 정해진 자동 응답만 합니다. 대화 신청은 무료이고, 선물·전체 쪽지 대상이 아닙니다.</div>}
       {u.intro && <p className="intro">{u.intro}</p>}
       {talk && !talk.boostCard && <p className="quote">{talk.text}</p>}
       {mine ? (
@@ -282,7 +280,7 @@ function ProfileSheet({ uid, talk, close }) {
         <div className="form">
           {conv ? <>
             <button className="btn" onClick={() => { setView({ type: 'chat', id: conv.id }); close(); }}>대화방 열기</button>
-            {conv.status === 'open' && !u.isVirtual && <button className="btn ghost" onClick={() => setSheet({ type: 'gift', uid })}><Icon n="gift" size={18} /> 포인트 선물하기</button>}
+            {conv.status === 'open' && <button className="btn ghost" onClick={() => setSheet({ type: 'gift', uid })}><Icon n="gift" size={18} /> 포인트 선물하기</button>}
           </> : !blocked && (
             <>
               <textarea rows={2} maxLength={200} value={text} placeholder="첫 인사를 적어 보세요 (비우면 기본 인사)" onChange={(e) => setText(e.target.value)} />
@@ -409,7 +407,6 @@ function ChatView({ id }) {
         <button className="title" onClick={() => setSheet({ type: 'profile', uid: oid })}><b>{u.nick} <Badges u={u} /></b><span className="meta">{seenText(u)}</span></button>
         <button className="ib" onClick={() => setSheet({ type: 'chatMenu', id, uid: oid })} aria-label="메뉴"><Icon n="more" /></button>
       </header>
-      {u.isVirtual && <div className="vnote">가상 회원과의 대화입니다. 실제 사람이 아니며 정해진 자동 응답만 합니다.</div>}
       <Messages msgs={c.msgs} myId={me.id} readAt={c.read[oid] || 0} onPick={(m) => setSheet({ type: 'msgMenu', id, m })} />
       {mineReq && <div className="notice">상대가 수락하면 대화가 시작됩니다.</div>}
       {toMe ? (
@@ -523,7 +520,7 @@ function LoungeTab() {
           <button key={p.id} className="row post" onClick={() => setView({ type: 'post', id: p.id })}>
             <span className="grow"><span className="line1"><em className="tag soft">{p.cat}</em><b>{p.title}</b></span>
               <span className="text one">{p.body}</span>
-              <span className="meta">{U(p.uid).nick}{p.auto ? ' · 자동 생성 글' : ''} · {ago(p.at)} · 좋아요 {p.likes.length} · 댓글 {p.comments.length}</span></span>
+              <span className="meta">{U(p.uid).nick} · {ago(p.at)} · 좋아요 {p.likes.length} · 댓글 {p.comments.length}</span></span>
           </button>
         ))}
       </div>
@@ -560,12 +557,11 @@ function PostView({ id }) {
       <div className="post-body">
         <h2>{p.title}</h2>
         <button className="row flat" onClick={() => setSheet({ type: 'profile', uid: p.uid })}><Avatar u={u} size={34} /><span className="grow"><b>{u.nick}</b> <Badges u={u} /><span className="meta"> {ago(p.at)}</span></span></button>
-        {p.auto && <div className="vnote">가상 회원이 올린 자동 생성 글입니다.</div>}
         <p className="body">{p.body}</p>
         <button className={`btn sm ${liked ? '' : 'ghost'}`} onClick={() => send({ t: 'post.like', id })}><Icon n="heart" size={16} fill={liked ? 'currentColor' : undefined} /> 좋아요 {p.likes.length}</button>
         <h3>댓글 {p.comments.length}</h3>
         {p.comments.filter((c) => !hidden(c.uid)).map((c) => (
-          <div key={c.id} className="comment"><b>{U(c.uid).nick}</b>{U(c.uid).isVirtual && <em className="tag virtual">가상 회원</em>}<span className="meta"> {ago(c.at)}</span>
+          <div key={c.id} className="comment"><b>{U(c.uid).nick}</b><span className="meta"> {ago(c.at)}</span>
             {c.uid === me.id && <button className="link" onClick={() => send({ t: 'comment.del', id, cid: c.id })}>삭제</button>}
             <p>{c.text}</p></div>
         ))}
@@ -1118,7 +1114,7 @@ export default function App() {
         {sheet?.type === 'chatMenu' && (
           <Sheet title="대화 메뉴" onClose={close}>
             <div className="form">
-              {s.convs.find((x) => x.id === sheet.id)?.status === 'open' && !s.users[sheet.uid]?.isVirtual && <button className="btn ghost" onClick={() => setSheet({ type: 'gift', uid: sheet.uid })}>포인트 선물하기</button>}
+              {s.convs.find((x) => x.id === sheet.id)?.status === 'open' && <button className="btn ghost" onClick={() => setSheet({ type: 'gift', uid: sheet.uid })}>포인트 선물하기</button>}
               <button className="btn ghost" onClick={() => { send({ t: 'friend.toggle', uid: sheet.uid }); close(); }}>{me.friends.includes(sheet.uid) ? '친구 해제' : '친구 추가'}</button>
               <button className="btn ghost" onClick={() => { send({ t: 'block.set', uid: sheet.uid, on: !me.blocks.includes(sheet.uid) }); close(); }}>{me.blocks.includes(sheet.uid) ? '차단 해제' : '차단하기'}</button>
               <button className="btn ghost danger" onClick={() => setSheet({ type: 'report', uid: sheet.uid, ref: `대화:${sheet.id}` })}>신고하기</button>

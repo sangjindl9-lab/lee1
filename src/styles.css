@@ -333,6 +333,3 @@ label.sub { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 70
 .icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: inherit; margin-left: auto; }
 .icon-btn.spin svg { animation: eum-spin .8s linear infinite; }
 @keyframes eum-spin { to { transform: rotate(360deg); } }
-/* 가상 회원 표시 */
-.tag.virtual { background: #e8ecf3; color: #475569; border: 1px solid #cbd5e1; }
-.vnote { margin: 8px 12px; padding: 8px 10px; border-radius: 10px; background: #f1f5f9; color: #475569; font-size: 12.5px; line-height: 1.5; }

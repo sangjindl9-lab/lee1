@@ -13,8 +13,7 @@ export const PAID_STATES = ['paid', ORDER.CREDITED, ORDER.CONSUME_PENDING, ORDER
 export const isPaidOrder = (o) => PAID_STATES.includes(o?.status);
 // VIP 로 인정하지 않는 구독 상태
 const SUB_OFF = ['SUBSCRIPTION_STATE_ON_HOLD', 'SUBSCRIPTION_STATE_PAUSED', 'SUBSCRIPTION_STATE_EXPIRED', 'SUBSCRIPTION_STATE_REVOKED', 'REVOKED'];
-// 가상 회원 소개글 중 만남·실제 활동을 암시하는 표현은 화면에 보이지 않게 바꾼다(저장된 데이터는 그대로).
-const MEET_WORDS = /(같이|만나|밥 먹|운동하실|모임|카페 아세요|가 보고 싶|놀러|직접)/;
+
 // 운영 설정 기본값 — 관리자 화면에서 바꿀 수 있다.
 export const DEFAULT_CONFIG = {
   startPoints: 100, attend: 10, bonus3: 20, bonus7: 50, pinCost: 30, pinMin: 30, requestCost: 10,
@@ -41,8 +40,6 @@ export const DEFAULT_CONFIG = {
   pickCount: 3, pickHour: 19, // 오늘의 추천 친구: 인원, 알림 시각(한국 시간)
   // 전체 쪽지: 1명당 비용, 하루 횟수, '전체' 선택 시 최대 인원, 다시 보내기까지 대기(분)
   massCost: 5, massDayMax: 3, massAllMax: 200, massCooldownMin: 10,
-  // 가상 회원: 사용, 화면 표시, 지역별 최소 인원(0=기존 무작위 목표), 자동 응답, 라운지 자동 글
-  virtualEnabled: true, virtualVisible: true, virtualPerRegion: 0, virtualAutoReply: true, virtualAutoPost: true,
   // 신고: 1인 하루 최대 건수
   reportDayMax: 10,
 
@@ -90,18 +87,15 @@ export function createCore({
   const fail = (msg) => { throw new Error(msg); };
 
   // 가상 회원은 시간표(onlineUntil)에 따라 접속 중으로 보인다. 실제 접속 중인 회원은 sockets 로 판단한다.
-  // 접속 중 표시는 실제로 연결된 회원만. 가상 회원은 접속 중으로 꾸미지 않는다.
-  const online = (u) => !!u && !u.gone && !u.bot && socks.has(u.id);
-  const botIntro = (u) => (!u.intro || MEET_WORDS.test(u.intro) ? '이음챗 가상 회원입니다. 자동 응답만 할 수 있어요.' : u.intro);
+  // 가상 회원은 시간표(onlineUntil)에 따라 접속 중으로 보인다. 실제 접속 중인 회원은 sockets 로 판단한다.
+  const online = (u) => !!u && !u.gone && (socks.has(u.id) || (!!u.bot && (u.onlineUntil === undefined || (u.onlineUntil || 0) > Date.now())));
   const pub = (u) => ({
     id: u.id, nick: u.gone ? '(탈퇴한 회원)' : u.nick, gender: u.gender, age: u.age, region: u.region,
-    intro: u.gone ? '' : u.bot ? botIntro(u) : u.intro, online: online(u), lastSeen: u.bot ? 0 : u.lastSeen, gone: !!u.gone,
+    intro: u.gone ? '' : u.intro, online: online(u), lastSeen: u.lastSeen, gone: !!u.gone,
     vip: isVip(u), boostUntil: u.boostUntil || 0,
-    isVirtual: !!u.bot, accountType: u.bot ? 'virtual' : 'member',
   });
-  const isVip = (u) => !!u && !u.bot && (u.vip?.until || 0) > Date.now() && !SUB_OFF.includes(u.vip?.state);
+  const isVip = (u) => !!u && (u.vip?.until || 0) > Date.now() && !SUB_OFF.includes(u.vip?.state);
   const isBot = (id) => !!db.users[id]?.bot;
-  const showBots = () => cfg().virtualVisible !== false;
   const sendTo = (uid, m) => { const s = socks.get(uid); if (s) for (const f of s) f(m); };
   const all = (m) => { const out = rawSend ? JSON.stringify(m) : m; for (const uid of socks.keys()) sendTo(uid, out); };
   const coalesce = (fn) => {
@@ -110,7 +104,7 @@ export function createCore({
     return () => { if (t) return; t = setTimeout(() => { t = null; fn(); }, broadcastDelay); t.unref?.(); };
   };
 
-  const usersMsg = () => ({ t: 'users', users: Object.values(db.users).filter((u) => !u.bot || showBots()).map(pub) });
+  const usersMsg = () => ({ t: 'users', users: Object.values(db.users).map(pub) });
   const pushUsers = coalesce(() => all(usersMsg()));
   const pushMe = (uid) => {
     const u = db.users[uid]; if (!u) return;
@@ -307,8 +301,7 @@ export function createCore({
     const region = REGIONS.includes(m.region) ? m.region : ''; const gender = ['M', 'F'].includes(m.gender) ? m.gender : '';
     const busyWith = new Set(Object.values(db.convs).filter((c) => (c.a === u.id || c.b === u.id) && c.status !== 'closed').map((c) => (c.a === u.id ? c.b : c.a)));
     const now = Date.now();
-    // 가상 회원은 전체 쪽지 대상이 아니다(포인트를 써서 가상 회원에게 보내는 일이 없도록).
-    return Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !x.bot && !x.massOff && !busyWith.has(x.id) && !blockedEither(u.id, x.id)
+    return Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !x.massOff && !busyWith.has(x.id) && !blockedEither(u.id, x.id)
       && now - (x.lastSeen || x.at) < 30 * 86400e3 && (!region || x.region === region) && (!gender || x.gender === gender));
   }
   // 오늘의 추천 친구: 같은 지역 → 같은 나이대 → 최근 접속 순으로, 이미 대화했거나 차단한 사람은 빼고
@@ -316,7 +309,7 @@ export function createCore({
     const today = dayKey(Date.now());
     if (u.picks?.day === today && (u.picks.sent || u.picks.ids.length >= cfg().pickCount)) return u.picks.ids;
     const talked = new Set(Object.values(db.convs).filter((c) => c.a === u.id || c.b === u.id).map((c) => (c.a === u.id ? c.b : c.a)));
-    const pool = Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !x.bot && !talked.has(x.id) && !blockedEither(u.id, x.id) && Date.now() - (x.lastSeen || x.at) < 30 * 86400e3);
+    const pool = Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !talked.has(x.id) && !blockedEither(u.id, x.id) && Date.now() - (x.lastSeen || x.at) < 30 * 86400e3);
     const score = (x) => (x.region === u.region ? 4 : 0) + (x.age === u.age ? 2 : 0) + (x.gender !== u.gender ? 1 : 0) + Math.random() * 1.5;
     const ids = pool.sort((a, b) => score(b) - score(a)).slice(0, cfg().pickCount).map((x) => x.id);
     u.picks = { day: today, ids, sent: false };
@@ -351,14 +344,22 @@ export function createCore({
       }
     }
     retryPending().catch(() => {});
+    // 가상 회원의 접속 상태를 이어 간다: 접속 시간이 끝나면 마지막 접속 시각을 남기고, 일부는 다시 접속한다.
+    for (const u of Object.values(db.users)) {
+      if (!u.bot || u.gone) continue;
+      const end = u.onlineUntil || 0;
+      if (end && end <= now) { u.lastSeen = Math.max(u.lastSeen || 0, end); u.onlineUntil = 0; changed = true; }
+      else if (!u.onlineUntil && Math.random() < 0.04) {
+        u.onlineUntil = now + (15 + Math.floor(Math.random() * 26)) * 60e3; u.lastSeen = now; changed = true;
+      }
+    }
     if (changed) save(db);
   }
   const checkWords = (...texts) => { for (const w of cfg().banWords) if (w && texts.some((t) => t.includes(w))) fail('사용할 수 없는 단어가 포함되어 있습니다.'); };
   const talkList = () => {
     const now = Date.now();
     const top = (t) => t.pinUntil > now || (db.users[t.uid]?.boostUntil || 0) > now;
-    const list = db.talks.filter((t) => showBots() || !isBot(t.uid)).sort((a, b) => (top(b) - top(a)) || b.at - a.at).slice(0, 200)
-      .map((t) => (isBot(t.uid) ? { ...t, virtual: true } : t));
+    const list = db.talks.slice().sort((a, b) => (top(b) - top(a)) || b.at - a.at).slice(0, 200);
     // 부스트 중인데 아직 쓴 토크가 없어 목록에 안 뜨는 회원은 부스트 카드로 맨 위에 세운다.
     // (글을 쓴 적이 없어도 부스트를 쓰면 모두의 토크 목록 맨 위에 그 사람 프로필이 보이도록)
     const shown = new Set(list.map((t) => t.uid));
@@ -376,8 +377,7 @@ export function createCore({
   }));
   const pushRooms = () => all({ t: 'rooms', rooms: roomList() });
   const pushRoom = (r) => { const { pw, ...room } = r; r.members.forEach((uid) => sendTo(uid, { t: 'room', room })); };
-  // 가상 회원의 라운지 글은 '자동 생성 글'로 표시한다(auto: true). 숨김 설정이면 빼고 보낸다.
-  const postList = () => db.posts.filter((p) => showBots() || !isBot(p.uid)).map((p) => (p.seed || isBot(p.uid) ? { ...p, auto: true } : p));
+  const postList = () => db.posts;
   const pushPosts = () => all({ t: 'posts', posts: postList() });
   const toast = (uid, msg) => sendTo(uid, { t: 'toast', msg });
   const nf = (u) => ({ ...DEFAULT_NOTIFY, ...(u.notify || {}) });
@@ -386,7 +386,6 @@ export function createCore({
   function notify(uid, kind, { title, body, view, tag, from }) {
     const u = db.users[uid];
     if (!u || u.gone || u.banned || u.bot) return;
-    if (from && db.users[from]?.bot) title = `[가상 회원] ${title}`; // 가상 회원이 보낸 알림임을 항상 밝힌다
     if (from && (u.blocks.includes(from) || db.users[from]?.blocks.includes(uid))) return;
     const n = nf(u);
     if (!n[kind]) return;
@@ -443,8 +442,7 @@ export function createCore({
       if (!c) {
         const text = multi(m.text, 200) || '안녕하세요! 대화 나눠요.';
         checkWords(text);
-        // 가상 회원에게 보내는 대화 신청은 무료(포인트 차감 없음).
-        const cost = to.bot ? 0 : isVip(u) ? Math.floor((cfg().requestCost * (100 - cfg().vipRequestPct)) / 100) : cfg().requestCost;
+        const cost = isVip(u) ? Math.floor((cfg().requestCost * (100 - cfg().vipRequestPct)) / 100) : cfg().requestCost;
         if (u.points < cost) fail(`포인트가 부족합니다. (대화 신청 ${cost}P)`);
         if (cost > 0) addPoints(u, -cost, `대화 신청 (${to.nick})`);
         c = { cost, id: nid(), a: u.id, b: to.id, status: 'pending', msgs: [{ id: nid(), uid: u.id, text, at: Date.now() }], read: { [u.id]: Date.now() }, left: [], at: Date.now() };
@@ -538,7 +536,7 @@ export function createCore({
       if (cfg().reportDayMax > 0 && mine >= cfg().reportDayMax) fail(`신고는 하루 ${cfg().reportDayMax}건까지 접수할 수 있습니다.`);
       const dup = db.reports.find((r) => r.by === u.id && r.uid === m.uid && r.reason === reason && !['done', 'rejected'].includes(r.status || (r.done ? 'done' : 'open')));
       if (dup) { toast(u.id, '같은 내용의 신고가 이미 접수되어 검토 중입니다.'); return; }
-      db.reports.push({ id: nid(), by: u.id, uid: m.uid, reason, memo, ref: line(m.ref, 60), status: 'open', virtual: !!target.bot, urgent: reason === REPORT_REASONS[0], at: Date.now(), snapshot: snapshot(u.id, m.uid) });
+      db.reports.push({ id: nid(), by: u.id, uid: m.uid, reason, memo, ref: line(m.ref, 60), status: 'open', urgent: reason === REPORT_REASONS[0], at: Date.now(), snapshot: snapshot(u.id, m.uid) });
       handlers['block.set'](u, { uid: m.uid, on: true });
       toast(u.id, '신고가 접수되었습니다. 해당 사용자는 함께 차단됩니다.');
     },
@@ -698,7 +696,6 @@ export function createCore({
     gift(u, m) {
       const c = cfg(); const to = db.users[m.to]; const amt = Math.floor(Number(m.amount) || 0);
       if (!to || to.gone || to.id === u.id) fail('선물할 수 없는 상대입니다.');
-      if (to.bot) fail('가상 회원에게는 선물할 수 없습니다.');
       if (blockedEither(u.id, to.id)) fail('차단 관계에서는 선물할 수 없습니다.');
       const conv = Object.values(db.convs).find((x) => [x.a, x.b].includes(u.id) && [x.a, x.b].includes(to.id) && x.status === 'open');
       if (!conv) fail('대화 중인 상대에게만 선물할 수 있습니다.');
@@ -958,8 +955,7 @@ export function createCore({
         visitorCost: num(c.visitorCost, 100000), visitorHours: Math.max(1, num(c.visitorHours, 720)),
         pickCount: num(c.pickCount, 10), pickHour: Math.min(21, num(c.pickHour, 21)),
         massCost: num(c.massCost, 100000), massDayMax: num(c.massDayMax, 100), massAllMax: Math.max(1, num(c.massAllMax, 5000)), massCooldownMin: num(c.massCooldownMin, 1440),
-        virtualEnabled: c.virtualEnabled !== false, virtualVisible: c.virtualVisible !== false, virtualPerRegion: num(c.virtualPerRegion, 60),
-        virtualAutoReply: c.virtualAutoReply !== false, virtualAutoPost: c.virtualAutoPost !== false, reportDayMax: num(c.reportDayMax ?? 10, 1000),
+        reportDayMax: num(c.reportDayMax ?? 10, 1000),
         keepLogsDays: Math.max(KEEP_MIN_DAYS, num(c.keepLogsDays, 3650)), keepTrailDays: Math.max(KEEP_MIN_DAYS, num(c.keepTrailDays, 3650)), keepReportsDays: Math.max(KEEP_MIN_DAYS, num(c.keepReportsDays, 3650)),
       };
       pushConfig(); pushUsers(); pushTalks(); pushPosts();
@@ -1167,12 +1163,11 @@ export function createCore({
     const t = deck[L.next % deck.length]; L.next = (L.next + 1) % deck.length; return t;
   }
 
-  // 자동 생성 글에는 꾸민 좋아요·댓글을 붙이지 않는다(engage=false). 예전에 만든 글은 그대로 둔다.
-  function makeSeedPost(t, authorIds, at, now, engage = false) {
+  function makeSeedPost(t, authorIds, at, now) {
     const uid = pickOne(authorIds);
     const others = authorIds.filter((id) => id !== uid);
-    const likes = engage ? sampleN(others, likeCount()) : [];
-    const n = engage ? commentCount() : 0;
+    const likes = sampleN(others, likeCount());
+    const n = commentCount();
     const pool = [...(LOUNGE_COMMENTS[t.cat] || []), ...(LOUNGE_COMMENTS.공통 || [])];
     const span = Math.max(60e3, now - at - 30e3);
     const comments = [];
@@ -1206,11 +1201,11 @@ export function createCore({
     let seeds = db.posts.filter((p) => p.seed);
 
     // 1) 처음 한 번: 카테고리 고르게 기본 글을 깐다.
-    if (seeds.length < LOUNGE_MIN && cfg().virtualAutoPost !== false && cfg().virtualEnabled !== false) {
+    if (seeds.length < LOUNGE_MIN) {
       const made = [];
       const have = new Set([...seeds.map((p) => p.title), ...(L.dropped || [])]);
       const todo = deck.filter((t) => !have.has(t.title)).slice(0, LOUNGE_MIN - seeds.length);
-      todo.forEach((t, i) => { made.push(makeSeedPost(t, ids, now - i * 1000, now)); });
+      todo.forEach((t, i) => { made.push(makeSeedPost(t, ids, now - loungeLag(i) * 60e3, now)); });
       if (made.length) {
         db.posts = [...made, ...db.posts].sort((a, b) => b.at - a.at);
         seeds = db.posts.filter((p) => p.seed);
@@ -1220,13 +1215,26 @@ export function createCore({
       L.postedAt = now;
     }
 
-    // 2) (삭제) 예전에는 시드 글의 작성 시각을 주기적으로 '지금'으로 당겼다. 실제와 다른 시각을 보여 주므로 더 이상 하지 않는다.
-    const refreshed = false;
+    // 2) 시간이 흘러 가장 새 글이 낡으면, 시드 글의 시간표를 통째로 지금 쪽으로 당긴다.
+    let refreshed = false;
+    const newest = seeds.reduce((n, p) => Math.max(n, p.at), 0);
+    if (newest && now - newest > LOUNGE_STALE) {
+      const delta = (now - LOUNGE_TOP) - newest;
+      for (const p of seeds) {
+        p.at += delta;
+        for (const c of p.comments) c.at = Math.min(now - 20e3, c.at + delta);
+      }
+      refreshed = true; changed = true;
+    }
 
-    // 3) 자동 글: 관리자 설정이 켜져 있을 때만, 20분마다 하나. 작성 시각은 실제 올린 시각.
-    if (cfg().virtualAutoPost !== false && cfg().virtualEnabled !== false && now - (L.postedAt || 0) > 20 * 60e3) {
-      const t = nextLoungeTemplate(deck, L, seeds);
-      const made = [makeSeedPost(t, ids, now, now)];
+    // 3) 20분마다 새 글을 한두 개 올려 피드가 계속 움직이게 한다(같은 글은 한 바퀴 돌고 나서 다시).
+    if (now - (L.postedAt || 0) > 20 * 60e3) {
+      const made = [];
+      const n = 1 + rndInt(2);
+      for (let i = 0; i < n; i++) {
+        const t = nextLoungeTemplate(deck, L, seeds);
+        made.push(makeSeedPost(t, ids, now - (2 + rndInt(34)) * 60e3, now));
+      }
       L.postedAt = now;
       db.posts = [...made, ...db.posts].sort((a, b) => b.at - a.at);
       seeds = db.posts.filter((p) => p.seed);
@@ -1258,7 +1266,6 @@ export function createCore({
   // 서버가 시작할 때·주기적으로 호출한다. 여러 번 호출해도 부족한 만큼만 채운다.
   function ensureNearby() {
     const now = Date.now();
-    if (cfg().virtualEnabled === false) return { added: 0, removed: 0, targets: { ...(db.nearby?.targets || {}) }, off: true };
     if (!db.nearby || typeof db.nearby !== 'object') db.nearby = { at: 0, targets: {}, talks: false };
     const nb = db.nearby;
     if (!nb.targets || typeof nb.targets !== 'object') nb.targets = {};
@@ -1269,9 +1276,7 @@ export function createCore({
     let added = 0; let removed = 0; let changed = false;
     for (const region of REGIONS) {
       if (!nb.targets[region]) { nb.targets[region] = randomTarget(); changed = true; }
-      // 관리자가 지역별 인원을 정하면 그 수까지 채우기만 한다(줄여도 한꺼번에 지우지 않는다).
-      const base = Math.min(REGION_MAX, Math.max(REGION_MIN, nb.targets[region]));
-      const target = cfg().virtualPerRegion > 0 ? Math.max(base, Math.min(REGION_MAX, cfg().virtualPerRegion)) : base;
+      const target = Math.min(REGION_MAX, Math.max(REGION_MIN, nb.targets[region]));
       const all = Object.values(db.users).filter((u) => u.region === region && !u.gone);
       const real = all.filter((u) => !u.bot).length;
       const bots = all.filter((u) => u.bot && u.seed);

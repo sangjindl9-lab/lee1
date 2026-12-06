@@ -21,7 +21,7 @@
 ## 환경변수
 | 변수 | 필요 | 설명 |
 |---|---|---|
-| `PAYMENTS_ENABLED` | **병합 전 추가 필수** | `true` 여야 결제 지급. 없으면 꺼짐 |
+| `PAYMENTS_ENABLED` | 선택 | 없으면 켜짐. `false` 면 결제 지급 중단 |
 | `DATA_DIR` | 있음(그대로) | `/data` |
 | `ADMIN_PASSWORD`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `ANDROID_PACKAGE`, `ANDROID_SHA256`, `VAPID_*` | 있음(그대로) | 변경 없음 |
 | `MAX_CONN_PER_IP` | 선택 | 기본 20 (같은 와이파이 사용자가 많으면 늘림) |
@@ -33,13 +33,12 @@
 
 ## 배포 순서(승인 후)
 1. 관리자 화면이나 `railway ssh` 로 현재 DB 수동 백업(`docs/DATABASE_BACKUP.md`)
-2. Railway 변수에 `PAYMENTS_ENABLED=true` 추가(이 시점엔 기존 코드라 영향 없음)
 3. GitHub 에서 `eumchat-stability` → `eumchat` Pull Request, CI 통과 확인 후 병합 → 자동 배포
-4. 배포 로그 확인: `DB 로드: ok`, `결제 확인: 켜짐`, `Google 결제 검증 준비 완료`, `이음챗 서버 실행`
-5. `https://eumchat-production.up.railway.app/health` → `{"ok":true}`
-6. 관리자 → 현황 → 서버 상태: DB 정상, 결제 확인 켜짐, 백업 1개 이상
-7. 앱에서: 가입·토크·대화 신청·가상 회원 표시·차단·신고 확인, 테스트 계정으로 소액 결제 1건(라이선스 테스터) → 관리자 충전 탭에 `결제 완료`
-8. 이상하면 `docs/ROLLBACK_GUIDE.md`
+3. 배포 로그 확인: `DB 로드: ok`, `결제 확인: 켜짐`, `Google 결제 검증 준비 완료`, `이음챗 서버 실행`
+4. `https://eumchat-production.up.railway.app/health` → `{"ok":true}`
+5. 관리자 → 현황 → 서버 상태: DB 정상, 결제 확인 켜짐, 백업 1개 이상
+6. 앱에서: 가입·토크·대화 신청·차단·신고 확인, 테스트 계정으로 소액 결제 1건(라이선스 테스터) → 관리자 충전 탭에 `결제 완료`
+7. 이상하면 `docs/ROLLBACK_GUIDE.md`
 
 ## 배포 중 사용자 영향
 볼륨을 쓰는 서비스 1대라 교체 때 수 초 끊긴다. 앱은 `server.restart` 안내를 받고 자동 재연결하며, 그 사이 보낸 요청은 재전송된다(중복 처리 없음).

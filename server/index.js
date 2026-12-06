@@ -14,8 +14,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = process.env;
 const DATA_DIR = env.DATA_DIR || path.join(root, 'data');
 const flag = (v, d) => (v === undefined || v === '' ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase()));
-// 결제 확인 스위치. 기본은 꺼짐 — 운영에서는 PAYMENTS_ENABLED=true 를 넣어야 결제가 지급된다(문서 참고).
-const PAYMENTS_ENABLED = flag(env.PAYMENTS_ENABLED, false);
+// 결제 확인 스위치. 기본은 켜짐 — 문제가 생기면 PAYMENTS_ENABLED=false 로 지급을 멈춘다.
+const PAYMENTS_ENABLED = flag(env.PAYMENTS_ENABLED, true);
 const MAX_CONN_PER_IP = Number(env.MAX_CONN_PER_IP) || 20;
 const MAX_CONN_TOTAL = Number(env.MAX_CONN_TOTAL) || 5000;
 const SHUTDOWN_TIMEOUT_MS = Number(env.SHUTDOWN_TIMEOUT_MS) || 8000;
@@ -35,7 +35,7 @@ const ADMIN_PASSWORD = env.ADMIN_PASSWORD || '';
 if (!ADMIN_PASSWORD) console.log('ADMIN_PASSWORD 가 없어 관리자 화면(/admin)은 잠겨 있습니다.');
 googleSelfCheck();
 if (!googleReady) console.log('GOOGLE_SERVICE_ACCOUNT_JSON / ANDROID_PACKAGE 가 없어 Google 결제 검증이 꺼져 있습니다.');
-console.log(`결제 확인: ${PAYMENTS_ENABLED ? '켜짐' : '꺼짐 (PAYMENTS_ENABLED=true 로 켬)'}`);
+console.log(`결제 확인: ${PAYMENTS_ENABLED ? '켜짐' : '꺼짐 (PAYMENTS_ENABLED=false)'}`);
 const VAPID_PUBLIC = env.VAPID_PUBLIC_KEY || '';
 const VAPID_PRIVATE = env.VAPID_PRIVATE_KEY || '';
 let sendPush = null;
@@ -48,17 +48,19 @@ let wss = null;
 let shuttingDown = false;
 let core = null;
 
-// 2) 가상 회원 자동 응답: 실제 사람처럼 만남을 약속하거나 실제 활동을 주장하지 않는다.
-//    대화당 응답 횟수 제한, 종료 시 예약된 응답은 모두 취소.
+// 2) 가상 회원(주변 사람)이 대화 신청을 받으면 잠시 뒤 수락하고, 인사를 받으면 답한다.
+//    실제 회원끼리의 대화에는 전혀 관여하지 않는다. 예약된 답장은 종료 시 취소한다.
 const BOT_GREETS = [
-  '안녕하세요! 저는 이음챗 가상 회원(자동 응답)이에요. 실제 사람은 아니지만 앱 둘러보는 걸 도와드릴게요.',
-  '반가워요. 저는 자동 응답하는 가상 회원이에요. 실제 회원을 찾으시면 토크·주변 사람 목록에서 가상 회원 표시가 없는 분께 말을 걸어 보세요.',
+  '안녕하세요! 신청 주셔서 반가워요.', '안녕하세요~ 잘 부탁드려요!', '반가워요. 오늘 하루 어떠셨어요?',
+  '안녕하세요! 동네 이야기 많이 나눠요.', '와 주셨네요. 편하게 말 걸어 주세요.',
 ];
 const BOT_REPLIES = [
-  '저는 가상 회원이라 정해진 답만 할 수 있어요.', '토크 탭에 한 줄 남기면 실제 회원들도 볼 수 있어요.',
-  '라운지에서 동네 이야기를 나눠 보세요.', '오늘도 좋은 하루 보내세요!', '앱 사용 중 불편한 점은 MY > 문의하기로 알려 주세요.',
+  '반가워요! 오늘 하루 어떠셨어요?', '오 그렇군요. 저도 비슷해요.', '재밌네요, 조금 더 얘기해 주세요.',
+  '저는 요즘 날씨가 좋아서 자주 걸어요.', '그건 처음 들어봐요. 어떤 건가요?', '맞아요, 공감합니다.',
+  '주말에는 보통 뭐 하세요?', '좋은 생각이네요!', '동네에 그런 곳이 있었네요.',
+  '저도 한번 가 보고 싶어요.', '오늘은 좀 어땠어요?', '얘기 들으니 저도 기분이 좋아지네요.',
+  '그럼 다음에 같이 가요.', '혹시 근처에 조용한 카페 아세요?', '고마워요, 좋은 하루 보내세요!',
 ];
-const BOT_MAX_REPLIES = 5;
 const botTimers = new Set();
 const later = (fn, ms) => {
   const t = setTimeout(() => { botTimers.delete(t); if (shuttingDown) return; try { fn(); } catch (e) { logErr('bot', e); } }, ms);
@@ -67,19 +69,15 @@ const later = (fn, ms) => {
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const hook = (e) => {
   if (!core || !e?.conv || shuttingDown) return;
-  const c = core.cfg();
-  if (c.virtualEnabled === false || c.virtualAutoReply === false) return;
-  const conv = e.conv;
-  if (e.type === 'conv.request' && core.isBot(conv.b)) {
-    later(() => core.act(conv.b, { t: 'conv.accept', id: conv.id }), 3000 + Math.random() * 4000);
-    later(() => { conv.botReplies = 1; core.act(conv.b, { t: 'conv.send', id: conv.id, text: pickOne(BOT_GREETS) }); }, 6000 + Math.random() * 4000);
+  const c = e.conv;
+  if (e.type === 'conv.request' && core.isBot(c.b)) {
+    later(() => core.act(c.b, { t: 'conv.accept', id: c.id }), 6000 + Math.random() * 12000);
+    later(() => core.act(c.b, { t: 'conv.send', id: c.id, text: pickOne(BOT_GREETS) }), 12000 + Math.random() * 12000);
   } else if (e.type === 'conv.msg' && e.msg && !core.isBot(e.msg.uid)) {
-    const bot = conv.a === e.msg.uid ? conv.b : conv.a;
-    if (!core.isBot(bot) || (conv.botReplies || 0) >= BOT_MAX_REPLIES) return;
-    conv.botReplies = (conv.botReplies || 0) + 1;
-    const text = conv.botReplies >= BOT_MAX_REPLIES ? '자동 응답은 여기까지예요. 가상 회원 표시가 없는 실제 회원과도 이야기해 보세요!' : pickOne(BOT_REPLIES);
-    later(() => core.act(bot, { t: 'conv.read', id: conv.id }), 1500 + Math.random() * 1500);
-    later(() => core.act(bot, { t: 'conv.send', id: conv.id, text }), 3000 + Math.random() * 3000);
+    const bot = c.a === e.msg.uid ? c.b : c.a;
+    if (!core.isBot(bot)) return;
+    later(() => core.act(bot, { t: 'conv.read', id: c.id }), 1500 + Math.random() * 2500);
+    later(() => core.act(bot, { t: 'conv.send', id: c.id, text: pickOne(BOT_REPLIES) }), 4000 + Math.random() * 5000);
   }
 };
 
@@ -97,7 +95,7 @@ storage.backup('startup'); // 시작 직후(아직 아무것도 바꾸기 전) �
 try {
   const seed = core.ensureNearby();
   const total = Object.values(seed.targets).reduce((n, v) => n + v, 0);
-  console.log(`가상 회원: 지역 ${Object.keys(seed.targets).length}곳 · 목표 ${total}명 · 추가 ${seed.added}명${seed.off ? ' (꺼짐)' : ''}`);
+  console.log(`주변 사람 시드: 지역 ${Object.keys(seed.targets).length}곳 · 목표 ${total}명 · 추가 ${seed.added}명`);
 } catch (e) { logErr('가상 회원 시드', e); }
 try {
   const lounge = core.ensureLounge();

@@ -20,7 +20,7 @@ function ServerCard({ sv, payments }) {
         <SStat label="CPU(1분 평균)" value={`${sv.load?.[0]?.toFixed?.(2) ?? '-'}`} /><SStat label="WebSocket 연결" value={`${sv.ws ?? 0}개`} />
         <SStat label="DB 상태" value={st.healthy ? '정상' : '확인 필요'} hot={!st.healthy} /><SStat label="DB 크기" value={mb(st.bytes)} />
         <SStat label="마지막 저장" value={st.lastSaveAt ? dt(st.lastSaveAt) : '-'} /><SStat label="백업" value={`${st.backups ?? 0}개${st.lastBackupAt ? ` · ${dt(st.lastBackupAt)}` : ''}`} />
-        <SStat label="결제 확인" value={payments ? '켜짐' : '꺼짐 (PAYMENTS_ENABLED)'} hot={!payments} /><SStat label="최근 오류" value={sv.errors ?? 0} hot={(sv.errors || 0) > 0} />
+        <SStat label="결제 확인" value={payments ? '켜짐' : '꺼짐 (PAYMENTS_ENABLED=false)'} hot={!payments} /><SStat label="최근 오류" value={sv.errors ?? 0} hot={(sv.errors || 0) > 0} />
       </div>
       {st.lastError && <p className="a-memo">저장 오류: {st.lastError}</p>}
       {st.recoveredFrom && <p className="a-memo">시작 시 백업에서 복구됨: {st.recoveredFrom}</p>}
@@ -56,12 +56,7 @@ function Settings({ config, send }) {
         {Num({ k: 'massAllMax', label: "전체 쪽지 '전체' 선택 시 최대 인원", unit: '명' })}{Num({ k: 'massCooldownMin', label: '전체 쪽지 재발송 대기', unit: '분' })}
         {Num({ k: 'pickCount', label: '오늘의 추천 친구 인원 (0 = 끔)', unit: '명' })}{Num({ k: 'pickHour', label: '추천 친구 알림 시각 (21시 이전)', unit: '시' })}
       </section>
-      <section className="a-card"><h3>가상 회원</h3>
-        <p className="meta">가상 회원은 모든 화면에 '가상 회원'으로 표시되고, 대화 신청은 무료, 선물·전체 쪽지 대상에서 빠집니다. 끄거나 숨겨도 기존 가상 회원 데이터는 지우지 않습니다.</p>
-        {[['virtualEnabled', '가상 회원 사용 (새로 채우기·자동 응답)'], ['virtualVisible', '가상 회원을 화면에 표시'], ['virtualAutoReply', '자동 응답'], ['virtualAutoPost', '라운지 자동 글']].map(([k, label]) => (
-          <label key={k} className="a-num"><span>{label}</span><span className="a-in"><input type="checkbox" checked={c[k] !== false} onChange={(e) => set(k, e.target.checked)} /></span></label>
-        ))}
-        {Num({ k: 'virtualPerRegion', label: '지역별 최소 인원 (0 = 기존값, 줄여도 삭제 안 함)', unit: '명' })}
+      <section className="a-card"><h3>신고</h3>
         {Num({ k: 'reportDayMax', label: '1인 하루 신고 최대 건수', unit: '건' })}
       </section>
       <section className="a-card"><h3>마케팅 보상</h3>
@@ -270,7 +265,7 @@ export default function Admin({ adm, send, onExit, demo }) {
             {d.reports.length === 0 && <p className="empty">접수된 신고가 없습니다.</p>}
             {d.reports.map((r) => (
               <div key={r.id} className={`a-card a-row ${r.done ? 'off' : ''}`}>
-                <div className="a-line"><b>{r.nick}</b><em className="tag">{r.reason}</em>{r.urgent && <em className="tag">긴급</em>}{r.virtual && <em className="tag soft">가상 회원</em>}<em className="tag soft">{RSTATUS[r.status] || r.status}</em></div>
+                <div className="a-line"><b>{r.nick}</b><em className="tag">{r.reason}</em>{r.urgent && <em className="tag">긴급</em>}<em className="tag soft">{RSTATUS[r.status] || r.status}</em></div>
                 <div className="meta">신고자 {r.byNick} · {r.ref} · {dt(r.at)}{r.handledAt ? ` · 처리 ${dt(r.handledAt)}` : ''}</div>
                 {r.memo && <p className="a-memo">{r.memo}</p>}
                 {r.note && <p className="a-memo">처리 메모: {r.note}</p>}
