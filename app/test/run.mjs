@@ -44,7 +44,14 @@ async function open(file) {
   return ms;
 }
 async function shot(name) { await page.screenshot({ path: join(out, name + '.png') }); console.log('shot', name); }
-async function tool(label) { await page.click(`#tools .tool:has-text("${label}")`); await page.waitForTimeout(250); }
+async function tool(label) {
+  // 라벨 끝이 정확히 같고 띄어쓰기만 다른 버튼을 고른다('수량'이 '수량 산출 영역'을 집지 않게).
+  const want = label.replace(/\s/g, '');
+  const i = await page.evaluate((want) => [...document.querySelectorAll('#tools .tool')]
+    .findIndex((b) => b.textContent.replace(/\s/g, '').endsWith(want)), want);
+  if (i < 0) throw new Error('도구줄에 없는 버튼: ' + label);
+  await page.locator('#tools .tool').nth(i).click(); await page.waitForTimeout(250);
+}
 async function stagePt(x, y) { const b = await page.locator('#stage').boundingBox(); return { x: b.x + x, y: b.y + y }; }
 async function tap(x, y) { const p = await stagePt(x, y); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(260); }
 async function drag(x1, y1, x2, y2, steps = 8) {
@@ -112,7 +119,7 @@ ok('DXF 열기', /CAD/.test(await page.locator('#kind').textContent() || ''));
 ok('도면 파싱은 Worker 에서', requests.some((u) => /cad\.worker\.js/.test(u)));
 ok('WebGL 캔버스로 그리기', (await page.locator('.cad-canvas').count()) === 1);
 const toolNames = (await page.locator('#tools .tool').allInnerTexts()).map((s) => s.replace(/\s+/g, ''));
-ok('CAD 도구줄에 새 기능', ['찾기', '수량', '영역', '3D', '비교', '각도', '반지름', '호 길이'].every((x) => toolNames.some((n) => n.includes(x.replace(/\s/g, '')))), toolNames.join(','));
+ok('CAD 도구줄에 새 기능', ['찾기', '수량', '수량 산출 영역', '3D', '비교', '각도', '반지름', '호 길이'].every((x) => toolNames.some((n) => n.endsWith(x.replace(/\s/g, '')))), toolNames.join(','));
 await shot('20-dxf-open');
 
 await tool('찾기');
@@ -164,7 +171,7 @@ await page.click('.panel-head .btn');
 
 // ── 선택 영역 수량: 왼쪽 아래 방(0,0)-(6000,4000)만 드래그 ──
 await tool('맞춤');
-await tool('영역');
+await tool('수량 산출 영역');
 await dragW(0, 0, 6000, 4000);
 await page.waitForTimeout(600);
 const regionHead = await page.locator('.panel-head').textContent().catch(() => '');

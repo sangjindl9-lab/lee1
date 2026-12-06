@@ -350,7 +350,7 @@ export async function openCad(bytes, ctx) {
     tools.appendChild(btn(t('호 길이'), '⌒', () => { measure.setMode('arclen'); updateTools(); }));
     tools.appendChild(btn(t('찾기'), '🔍', startFind));
     tools.appendChild(btn(t('수량'), 'Σ', () => quantity(null)));
-    tools.appendChild(btn(t('영역'), '▭', startRegion, region ? 'on' : ''));
+    tools.appendChild(btn(t('수량 산출 영역'), '▭', startRegion, region ? 'on' : ''));
     tools.appendChild(btn(t('3D'), '◫', view3d));
     tools.appendChild(btn(t('비교'), '⇄', compare, diff ? 'on' : ''));
     tools.appendChild(btn(t('레이어'), '☰', showLayers));
