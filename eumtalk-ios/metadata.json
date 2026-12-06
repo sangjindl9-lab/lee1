@@ -1,0 +1,24 @@
+{
+  "bundleId": "kr.eumsoft.eumtalk",
+  "version": "1.0.0",
+  "copyright": "2026 이상진",
+  "primaryCategory": "SOCIAL_NETWORKING",
+  "secondaryCategory": "LIFESTYLE",
+  "territories": ["KOR"],
+  "ko": {
+    "subtitle": "동네친구 채팅·관심사 모임",
+    "privacyPolicyUrl": "https://eumtalk-api.onrender.com/privacy",
+    "supportUrl": "https://eumtalk-api.onrender.com/terms",
+    "marketingUrl": "",
+    "promotionalText": "내 주변 동네친구 찾기부터 1:1 채팅, 관심사 모임방, 동네 게시판·장터까지. 휴대폰 번호 없이 익명으로 시작하세요.",
+    "keywords": "동네친구,채팅,대화,친구찾기,모임,소모임,취미,동네,커뮤니티,이웃,장터,중고거래",
+    "description": "이음톡은 내 주변 동네 이웃과 같은 관심사를 가진 사람을 만나 대화할 수 있는 성인 전용 동네 채팅 앱입니다. 새로 이사 와서 동네친구가 필요할 때, 같은 취미를 가진 사람과 이야기하고 싶을 때 이음톡에서 시작해 보세요.\n\n■ 주변 – 내 근처 동네친구 찾기\n· 가까운 회원을 거리순·최근 활동순으로 둘러보세요.\n· 여자·남자, 연령대, 관심사로 원하는 친구를 골라 볼 수 있어요.\n· 정확한 위치는 공개되지 않고 대략적인 거리만 표시됩니다.\n· 매일 '오늘의 추천 친구'를 보내 드려요.\n\n■ 인사와 1:1 채팅\n· 마음에 드는 회원에게 인사를 보내고, 상대가 수락하면 1:1 대화가 시작돼요.\n· 사진을 주고받고, 포인트로 선물도 보낼 수 있어요.\n\n■ 관심사 모임방\n· 운동, 맛집, 여행, 게임, 반려동물 등 지역·관심사별 모임방에서 여럿이 함께 이야기해요.\n· 방장은 공지, 가입 승인, 비밀방을 설정할 수 있어요.\n\n■ 동네 게시판과 장터\n· 일상, 질문, 취미, 모임 모집 글을 올리고 댓글로 소통해요.\n· 장터에서 판매·구매·무료나눔 글로 이웃과 거래할 수 있어요.\n\n■ 포인트\n가입 축하 포인트, 매일 출석 체크, 친구 초대로 포인트를 받아 프로필 띄우기, 여러 명에게 인사 보내기 등에 쓸 수 있어요.\n\n■ 안전하게 쓰는 장치\n· 만 19세 이상만 가입할 수 있으며, 휴대폰 번호·실명 없이 익명으로 시작합니다.\n· 모든 프로필·메시지·모임방·게시글은 신고하거나 차단할 수 있고, 운영팀이 신고를 확인해 조치합니다.\n· 업로드한 사진의 위치 정보는 자동으로 지워집니다.\n· 언제든 앱에서 계정을 삭제할 수 있습니다.\n\n문의: pm999@naver.com"
+  },
+  "review": {
+    "firstName": "Sangjin",
+    "lastName": "Lee",
+    "phone": "+82 70 7938 5027",
+    "email": "pm999@naver.com",
+    "notes": "[English]\nEumTalk is an adults-only (19+) neighborhood chat app for Korea. No demo account is needed: tap \"익명으로 시작하기\" (Start anonymously), enter a birth year of 1990 or earlier, agree to the age and Terms checkboxes, then create a profile and pick any region. Sign-up is anonymous (no phone number, no email).\n- Nearby (주변): browse other members, send a greeting. A 1:1 chat opens only after the other member accepts.\n- Safety: every profile, chat message, group room and post has Report (신고) and Block (차단). Users must agree to the Terms (zero tolerance for objectionable content) before signing up. Reports are reviewed by our moderators within 24 hours; offending content is removed and the user is suspended.\n- Location is used only to show approximate distance; exact location is never shared.\n- Account deletion: 내 정보 (Me) > 계정 삭제 신청.\n- This version has no in-app purchases. Points are earned from sign-up, daily check-in and invitations.\n\n[한국어]\n데모 계정 없이 '익명으로 시작하기'로 바로 가입할 수 있습니다(출생 연도 1990 등 입력). 신고·차단은 모든 프로필·메시지·모임방·게시글에 있으며, 계정 삭제는 내 정보 > 계정 삭제 신청에 있습니다. 이 버전에는 앱 내 구입이 없습니다."
+  }
+}
