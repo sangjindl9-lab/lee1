@@ -170,18 +170,22 @@ async function shutdown(sig) {
   const force = setTimeout(() => { console.log('종료 시간 초과: 강제 종료'); process.exit(1); }, SHUTDOWN_TIMEOUT_MS);
   force.unref?.();
   exiting = (async () => {
-    server.close(); // 새 HTTP 연결 거부(기존 요청은 마무리)
+    let code = 0;
+    // 시작 도중(듣기 전) SIGTERM 이 오면 close() 가 던진다 — 배포 교체 때 흔한 경우이므로 삼킨다.
+    try { server.close(); } catch { /* 아직 듣지 않았으면 닫을 것이 없다 */ } // 새 HTTP 연결 거부(기존 요청은 마무리)
     timers.forEach(clearInterval); clearTimeout(first);
     for (const t of botTimers) clearTimeout(t); botTimers.clear();
     for (const ws of wss.clients) { try { ws.send('{"t":"server.restart"}'); } catch { /* 무시 */ } }
-    let code = 0;
     try { await storage.close(); console.log('DB 저장 완료'); } catch (e) { code = 1; console.log(`[치명] 종료 중 DB 저장 실패: ${e.message}`); }
     for (const ws of wss.clients) { try { ws.close(1012, 'restart'); } catch { /* 무시 */ } }
-    wss.close();
+    try { wss.close(); } catch { /* 무시 */ }
+    console.log(`정상 종료 (code=${code})`);
     setTimeout(() => process.exit(code), 200).unref?.();
-  })();
+    return code;
+  })().catch((e) => { console.log(`[치명] 종료 처리 중 오류: ${e.message}`); process.exit(1); });
   return exiting;
 }
+// 배포 교체(Railway teardown) 때는 SIGTERM 이 여러 번 올 수 있다. 종료가 끝나면 exit code 는 0.
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 

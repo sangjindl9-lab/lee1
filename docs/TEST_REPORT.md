@@ -2,14 +2,14 @@
 
 실행 환경: Node v22.23.5, 2 vCPU(Intel Xeon 2.10GHz), 메모리 8GB, 로컬 임시 폴더(운영 서버·운영 DB 사용 안 함). 2026-12-06.
 
-## 1. 자동 테스트 — `npm test` → 39개 중 39개 통과
+## 1. 자동 테스트 — `npm test` → 40개 중 40개 통과
 
 | 파일 | 개수 | 내용 |
 |---|---|---|
 | `test/storage.test.mjs` | 10 | 첫 실행, 원자적 저장·임시 파일 없음, 동시 저장 20회 직렬화, 손상(parse) → 백업 복구·손상본 보관, 스키마 오류, 손상+백업 없음 → 시작 중단·원본 보존, ALLOW_EMPTY_DB, 파일만 삭제 → 백업 복구, 백업 개수 제한·검증, 저장 실패 시 healthy=false |
 | `test/core.test.mjs` | 9 | rid 중복 처리 방지(토크·포인트 차감), block.set 멱등·toggle 호환, 차단 시 신청·수락·선물·전체쪽지 차단, 신고 검증·중복·하루 한도, 관리자 신고 단계·audit, 관리자 로그인 IP 잠금, 통계에서 가상 회원 제외, 잘못된 메시지 무시 |
 | `test/payments.test.mjs` | 15 | 검증→저장→소모 순서·COMPLETED, 같은 토큰 재전송, 다른 계정 토큰 거절, 소모 실패 → CONSUME_PENDING → 재시도 COMPLETED, 저장 실패 시 소모 안 함, Google 일시 오류, 이미 소모된 토큰, 같은 주문번호 1회, PAYMENTS_ENABLED=false, 예전 paid 주문 인정, 환불 REVOKED, 토큰 원문 비노출, 구독 저장→승인 순서·주기당 1회, ON_HOLD 는 VIP 아님, 다른 계정 중복 지급 방지 |
-| `test/server.test.mjs` | 5 | 실제 서버 프로세스: /live·/ready·/health 200+최소 정보, WebSocket 가입·rid ack, SIGTERM 시 `server.restart` 안내·종료 코드 0·저장 확인, 재시작 후 데이터 유지·백업 생성·가상 회원 수 불변, 손상 DB 시작 거부(exit 1), IP 당 연결 제한(1013), 64KB 초과 메시지 차단(1009) 후 서버 정상 |
+| `test/server.test.mjs` | 6 | 실제 서버 프로세스: /live·/ready·/health 200+최소 정보, WebSocket 가입·rid ack, SIGTERM 시 `server.restart` 안내·종료 코드 0·저장 확인, 재시작 후 데이터 유지·백업 생성·가상 회원 수 불변, 손상 DB 시작 거부(exit 1), IP 당 연결 제한(1013), 64KB 초과 메시지 차단(1009) 후 서버 정상, 배포 교체처럼 SIGTERM 이 여러 번 와도 한 번만 종료·exit 0 |
 
 Google 결제는 **흉내 낸 응답**으로 시험했다(실제 결제 미확인).
 

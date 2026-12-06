@@ -59,6 +59,17 @@ test('헬스체크·WebSocket·요청ID·SIGTERM 저장', async () => {
   assert.equal(db.talks.filter((t) => t.text === '서버 테스트 토크').length, 1);
 });
 
+test('배포 교체처럼 SIGTERM 이 여러 번 와도 한 번만 종료하고 exit 0', async () => {
+  const dir = tmp();
+  const s = start(dir);
+  await s.ready;
+  s.proc.kill('SIGTERM');
+  s.proc.kill('SIGTERM'); // Railway teardown 은 정지 신호를 거듭 보낼 수 있다
+  assert.equal(await s.exited, 0); // 143(SIGTERM 기본 종료)이면 Railway 가 'crashed' 로 기록한다
+  assert.match(s.log(), /정상 종료 \(code=0\)/);
+  assert.equal((s.log().match(/\[치명\]/g) || []).length, 0);
+});
+
 test('재시작해도 데이터 유지(백업 생성 포함)', async () => {
   const dir = tmp();
   const s1 = start(dir); await s1.ready; s1.proc.kill('SIGTERM'); await s1.exited;

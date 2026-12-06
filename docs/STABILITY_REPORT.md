@@ -23,7 +23,7 @@
 
 ## 2. 확인한 것(실제 실행)
 
-- 자동 테스트 39개 통과 (`npm test`): 저장소 10, 핵심 로직 9, 결제·구독 15, 실제 서버 프로세스 5 → `docs/TEST_REPORT.md`
+- 자동 테스트 40개 통과 (`npm test`): 저장소 10, 핵심 로직 9, 결제·구독 15, 실제 서버 프로세스 6 → `docs/TEST_REPORT.md`
 - 부하 테스트 50/100/300/500/1000 동시 접속 모두 연결 성공, 메시지 유실 0 → `docs/TEST_REPORT.md`
 - 웹 빌드(`npm run build`), 체험판 빌드(`npm run build:demo`) 성공
 
@@ -46,3 +46,11 @@
 - DB 가 JSON 파일 하나다. 회원이 수만 명으로 늘면 저장 1회 비용이 커진다(현재 시험 DB 2MB, 저장 수 ms). 5만 명 이전에 SQLite 등으로 옮기는 것을 권장.
 - 서버 1대 구조(볼륨 사용)라 배포 중 수 초 끊김은 피할 수 없다. 앱은 자동 재연결하고, 끊긴 사이 요청은 rid 로 재전송된다.
 - 회원 목록을 접속자 전원에게 통째로 보내는 구조라 접속 1000명에서 1인당 2.35MB 수신. 회원이 크게 늘면 목록을 지역별·페이지별로 나누는 개선이 필요.
+
+## 6. 2026-12-06 운영 배포 후 확인: 'Deployment crashed' 오탐
+
+- 증상: 2026-12-06 11:30(KST) Railway 알림 `Deployment crashed for eumchat`. 최신 배포(3e81c02)가 죽은 것처럼 보였다.
+- 실제 원인: 알림은 교체되어 내려간 **옛 배포**(27699ad · 배포 ID 6d208078)에 대한 것이다. 그 컨테이너는 `npm start`(`sh -c node server/index.js`)로 떠 있었고 SIGTERM 처리 코드가 없어, 11:29:54 정지 신호에 11:30:02 `npm error signal SIGTERM`(exit 143)으로 끝났고 Railway 가 이를 crash 로 기록했다. 새 배포 22f16b38(3e81c02)은 11:29:56 기동 후 재시작 없이 정상.
+- 로컬 재현: `npm start` + SIGTERM → exit 143 / `node server/index.js` + SIGTERM → `DB 저장 완료` → exit 0.
+- 이번 보강: 종료 중 `server.close()`·`wss.close()` 가 예외를 던져도(시작 도중 정지 신호 등) 종료가 중단되지 않게 하고, 결과를 `정상 종료 (code=0)` 로 남긴다. 정지 신호가 여러 번 와도 한 번만 종료한다(테스트 추가).
+- 앞으로: `railway.json` 의 `startCommand: node server/index.js` 로 떠서 npm 래퍼가 없으므로 교체 시 exit 0 이고 'crashed' 오탐이 나지 않는다. Railway Config-as-code 는 2027-01-01 부로 지원이 끝나므로, 서비스 설정의 Start Command 를 `node server/index.js` 로 직접 지정해 두는 것을 권장.
