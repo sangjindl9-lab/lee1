@@ -139,6 +139,26 @@ const EN = {
   '원의 중심 → 원 위의 점 순서로 두 점을 누르세요': 'Tap the circle center, then a point on the circle',
   '호 위의 세 점(시작·중간·끝)을 차례로 누르세요': 'Tap three points on the arc (start, middle, end)',
   '나가기': 'Exit', '도면 1단위의 길이': 'Length of 1 drawing unit',
+  // ── 2.3 WebGL CAD · 3D 모델 · 영역 수량 ──
+  '도면을 읽는 중… {p}%': 'Reading drawing… {p}%',
+  '수량을 낼 영역을 손가락으로 끌어 사각형으로 그리세요': 'Drag a rectangle on the drawing to take off quantities for that area',
+  '영역이 너무 작습니다. 다시 끌어 주세요.': 'The area is too small. Drag again.',
+  '영역 선택': 'Select area', '전체 도면': 'Whole drawing', '선택 영역': 'Selected area',
+  '영역 크기': 'Area size', '집계 범위': 'Scope', '집계 기준': 'How it is counted',
+  '선택한 사각형 안쪽만 집계했습니다. 선·호는 사각형에 잘린 길이, 면적은 사각형과 겹치는 부분, 블록은 삽입점이 영역 안에 있는 것만입니다.': 'Counted only inside the selected rectangle. Lines and arcs use the length clipped to the rectangle, areas use the part overlapping the rectangle, and blocks are counted when their insertion point is inside.',
+  '선택 영역에 블록이 없습니다': 'No blocks in the selected area',
+  '선택 영역 수량': 'Quantity in an area', '영역': 'Area',
+  '3D 모델을 읽는 중…': 'Reading 3D model…',
+  '모델을 읽지 못했습니다.': 'Could not read the model.',
+  '지원하지 않는 3D 파일 형식입니다: ': 'Unsupported 3D file format: ',
+  '모델에 그릴 내용이 없습니다.': 'The model has nothing to show.',
+  '3D 모델 · 삼각형 {n}개': '3D model · {n} triangles',
+  '회전': 'Orbit', '와이어': 'Wireframe', '배경': 'Background', '정보': 'Info',
+  '형식': 'Format', '크기': 'Size', '삼각형': 'Triangles', '부품(메시)': 'Parts (meshes)',
+  '모델 맞춤': 'Fit model', '와이어프레임 보기': 'Wireframe view', '배경 밝게/어둡게': 'Light/dark background', '모델 정보': 'Model info',
+  'PDF, DWG, DXF, 3D 모델 파일이 아닙니다.': 'Not a PDF, DWG, DXF or 3D model file.',
+  '읽기·그리기(ms) / 선 수': 'Read/draw (ms) / segments',
+  '3D 보기': '3D view',
 };
 
 const JA = {
@@ -279,6 +299,26 @@ const JA = {
   '원의 중심 → 원 위의 점 순서로 두 점을 누르세요': '円の中心 → 円周上の点の順に2点をタップ',
   '호 위의 세 점(시작·중간·끝)을 차례로 누르세요': '円弧上の3点（始点・中間・終点）を順にタップ',
   '나가기': '終了', '도면 1단위의 길이': '図面1単位の長さ',
+  // ── 2.3 WebGL CAD・3Dモデル・範囲数量 ──
+  '도면을 읽는 중… {p}%': '図面を読み込み中… {p}%',
+  '수량을 낼 영역을 손가락으로 끌어 사각형으로 그리세요': '数量を出す範囲を指でドラッグして四角形で囲んでください',
+  '영역이 너무 작습니다. 다시 끌어 주세요.': '範囲が小さすぎます。もう一度ドラッグしてください。',
+  '영역 선택': '範囲を選択', '전체 도면': '図面全体', '선택 영역': '選択範囲',
+  '영역 크기': '範囲の大きさ', '집계 범위': '集計範囲', '집계 기준': '集計方法',
+  '선택한 사각형 안쪽만 집계했습니다. 선·호는 사각형에 잘린 길이, 면적은 사각형과 겹치는 부분, 블록은 삽입점이 영역 안에 있는 것만입니다.': '選択した四角形の内側だけを集計しました。線・円弧は四角形で切られた長さ、面積は四角形と重なる部分、ブロックは挿入点が範囲内にあるものだけです。',
+  '선택 영역에 블록이 없습니다': '選択範囲にブロックがありません',
+  '선택 영역 수량': '範囲の数量', '영역': '範囲',
+  '3D 모델을 읽는 중…': '3Dモデルを読み込み中…',
+  '모델을 읽지 못했습니다.': 'モデルを読み込めませんでした。',
+  '지원하지 않는 3D 파일 형식입니다: ': '対応していない3Dファイル形式です: ',
+  '모델에 그릴 내용이 없습니다.': '表示する内容がありません。',
+  '3D 모델 · 삼각형 {n}개': '3Dモデル · 三角形 {n}個',
+  '회전': '回転', '와이어': 'ワイヤー', '배경': '背景', '정보': '情報',
+  '형식': '形式', '크기': 'サイズ', '삼각형': '三角形', '부품(메시)': '部品（メッシュ）',
+  '모델 맞춤': 'モデル全体', '와이어프레임 보기': 'ワイヤーフレーム表示', '배경 밝게/어둡게': '背景を明るく/暗く', '모델 정보': 'モデル情報',
+  'PDF, DWG, DXF, 3D 모델 파일이 아닙니다.': 'PDF・DWG・DXF・3Dモデルファイルではありません。',
+  '읽기·그리기(ms) / 선 수': '読み込み・描画(ms) / 線数',
+  '3D 보기': '3D表示',
 };
 
 const lang = (navigator.language || 'ko').toLowerCase();

@@ -175,3 +175,23 @@ table.qty th:nth-child(2), table.qty th:nth-child(3) { text-align: right; }
 .cad3d-tools .btn { color: #dceaf6; background: rgba(255,255,255,.12); min-width: 74px; }
 .cad3d-tools .btn.primary { background: var(--yellow); color: #111; font-weight: 700; }
 .cad3d-hint { text-align: center; color: #8fa3b5; font-size: 11px; padding: 0 12px 2px; }
+
+/* ── 2.3 CAD WebGL · 3D 모델 ── */
+.cad-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; background: transparent; }
+.cad-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.cad-overlay text { stroke: none; }
+#stage.diffbase .cad-canvas { filter: grayscale(1); opacity: .35; }
+.cadsell { fill: rgba(255, 212, 59, .16); }
+.cadsell-border { fill: none; stroke: #FFD43B; stroke-width: 1.5px; stroke-dasharray: 6 4; }
+.kind.model { background: #1c1c1c; color: #fff; border-color: #1c1c1c; }
+
+.model3d-stage { background: #1c2229; }
+.model3d-stage.light3d { background: #eef2f6; }
+.model3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.model3d-stage .mlabel { background: var(--yellow); color: var(--ink); }
+
+/* ── 선택 영역 수량 ── */
+.qty-region { margin: 6px 2px 2px; padding: 10px 12px; border: 1px solid #E8D48A; background: var(--yellow-soft); border-radius: 10px; }
+.qty-region-title { font-weight: 700; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+.qty-modes { display: flex; gap: 8px; padding: 8px 12px 0; }
+.qty-modes .btn { flex: 1; font-size: 14px; }

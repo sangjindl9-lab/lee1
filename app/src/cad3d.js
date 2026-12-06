@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { t } from './i18n.js';
 import { el, toast } from './ui.js';
+import { aggregateGeo } from './cadgeo.js';
 
 const HEIGHTS = [
   { label: '2.4 m', mm: 2400 },
@@ -18,7 +19,8 @@ const HEIGHTS = [
  *  name    — 도면 이름
  */
 export function showCad3d({ model, unitMm, name }) {
-  const b = model.bbox;
+  const geo = aggregateGeo(model);
+  const b = geo.bbox;
   if (!b) { toast(t('3D 로 볼 내용이 없습니다')); return null; }
   const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
   const size = Math.max(b.x1 - b.x0, b.y1 - b.y0) || 1000;
@@ -73,7 +75,7 @@ export function showCad3d({ model, unitMm, name }) {
   scene.add(group);
 
   // ── 바닥 선(도면 선) ─────────────────────────────────────────────
-  const segs = model.geo.segs;
+  const segs = geo.segs;
   const step = Math.max(1, Math.ceil(segs.length / 120000));
   const positions = new Float32Array(Math.ceil(segs.length / step) * 6);
   let p = 0;
@@ -93,7 +95,7 @@ export function showCad3d({ model, unitMm, name }) {
   const isWallLayer = (name) => /wall|벽|a-wall/i.test(String(name || ''));
   function wallSegments() {
     const out = [];
-    const polys = model.geo.closed
+    const polys = geo.closed
       .map((pts) => {
         let a = 0;
         for (let i = 0; i < pts.length; i++) { const q = pts[i], r = pts[(i + 1) % pts.length]; a += q.x * r.y - r.x * q.y; }
@@ -119,7 +121,7 @@ export function showCad3d({ model, unitMm, name }) {
     wallGroup = new THREE.Group();
     const hUnits = (heightMm || 0) / (unitMm || 1);
     // 바닥: 가장 큰 닫힌 영역을 평평한 판으로 깔아 준다.
-    const big = model.geo.closed
+    const big = geo.closed
       .map((pts) => { let a = 0; for (let i = 0; i < pts.length; i++) { const q = pts[i], r = pts[(i + 1) % pts.length]; a += q.x * r.y - r.x * q.y; } return { pts, area: Math.abs(a) / 2 }; })
       .sort((x, y) => y.area - x.area)[0];
     if (big) {
@@ -135,7 +137,7 @@ export function showCad3d({ model, unitMm, name }) {
     const segs2 = wallSegments();
     if (segs2.length > 2600) { group.add(wallGroup); return; } // 너무 많으면 선만 보여 준다
     const t = Math.max(size * 0.006, 1);
-    if (0) console.log('[3d] segs', segs2.length, 'size', size, 't', t, 'h', hUnits, 'closed', model.geo.closed.length);
+    if (0) console.log('[3d] segs', segs2.length, 'size', size, 't', t, 'h', hUnits, 'closed', geo.closed.length);
     for (const [x1, y1, x2, y2] of segs2) {
       const dx = x2 - x1, dy = y2 - y1;
       const len = Math.hypot(dx, dy);

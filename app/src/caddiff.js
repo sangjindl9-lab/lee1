@@ -11,7 +11,8 @@ const STYLE = {
 
 function drawItem(g, it, style, px) {
   const color = style.color;
-  const w = Math.max(1.4, px(2.2));
+  // 겹침 SVG 는 non-scaling-stroke 라 굵기는 화면 px 로 준다(좌표는 도면 단위).
+  const w = 2.2;
   const g1 = svgEl('g', { class: style.cls });
   for (const s of it.geo.segs) {
     g1.appendChild(svgEl('line', {
@@ -41,7 +42,7 @@ function drawItem(g, it, style, px) {
   if (it.type === 'INSERT' || it.type === 'DIMENSION') {
     for (const ins of it.geo.inserts.length ? it.geo.inserts : []) {
       const r = px(5);
-      g1.appendChild(svgEl('circle', { cx: ins.x, cy: -ins.y, r, fill: 'none', stroke: color, 'stroke-width': px(1.6), 'vector-effect': 'non-scaling-stroke' }));
+      g1.appendChild(svgEl('circle', { cx: ins.x, cy: -ins.y, r, fill: 'none', stroke: color, 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' }));
     }
   }
   g.appendChild(g1);

@@ -5,3 +5,9 @@ www/libredwg-web.wasm
 www/cmaps/
 www/standard_fonts/
 test/out/
+test/samples/big.dxf
+test/samples/xl.dxf
+test/samples/mid*.dxf
+test/samples/broken.stl
+www/cad.worker.js
+www/occt-import-js.wasm

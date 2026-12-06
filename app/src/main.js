@@ -6,6 +6,7 @@ import { createStage } from './stage.js';
 import * as files from './files.js';
 import { openPdf } from './pdfview.js';
 import { openCad } from './cadview.js';
+import { openModel3d } from './model3d.js';
 import { renderBanners } from './banners.js';
 import { checkUpdate } from './update.js';
 
@@ -31,7 +32,8 @@ function renderRecents() {
   for (const r of rs) {
     const row = el('button', 'recent');
     const pdf = /\.pdf$/i.test(r.name);
-    row.appendChild(el('span', 'ricon ' + (pdf ? 'pdf' : 'cad'), pdf ? 'PDF' : 'CAD'));
+    const model = MODEL_RE.test(r.name);
+    row.appendChild(el('span', 'ricon ' + (pdf ? 'pdf' : 'cad'), pdf ? 'PDF' : model ? '3D' : 'CAD'));
     const box = el('span', 'rbox');
     box.appendChild(el('span', 'rname', pretty(r.name)));
     box.appendChild(el('span', 'rtime', new Date(r.t).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })));
@@ -53,6 +55,7 @@ async function openUri(uri, name) {
   if (current && current.dirty() && !(await confirmBox(t('저장하지 않은 변경 내용이 있습니다. 버리고 열까요?'), t('버리기')))) return;
   if (current) { current.destroy(); current = null; }
   stage.reset();
+  stage.setEnabled(false);
   $('home').hidden = true; $('viewer').hidden = false;
   $('title').textContent = name;
   $('kind').textContent = '';
@@ -64,15 +67,17 @@ async function openUri(uri, name) {
     const bytes = await files.readFile(uri);
     // 파일 종류는 이름이 아니라 내용으로 판단한다(파일 관리자에서 넘어올 때 이름에 확장자가 없을 수 있음).
     const kind = detectKind(bytes, name);
-    if (!kind) throw new Error(t('PDF, DWG, DXF 파일이 아닙니다.'));
+    if (!kind) throw new Error(t('PDF, DWG, DXF, 3D 모델 파일이 아닙니다.'));
     if (kind === 'dxf' && !/\.dxf$/i.test(name)) name += '.dxf';
     if (kind === 'dwg' && !/\.dwg$/i.test(name)) name += '.dwg';
-    ctx = { stage, content: $('content'), labelLayer: $('labels'), tools: $('tools'), setHint, name, uri };
-    const isCad = kind !== 'pdf';
-    $('stage').classList.toggle('dark', isCad);
-    $('kind').textContent = isCad ? t('CAD 보기') : t('PDF 편집');
-    $('kind').className = 'kind ' + (isCad ? 'cad' : 'pdf');
-    current = isCad ? await openCad(bytes, ctx) : await openPdf(bytes, ctx);
+    ctx = { stage, stageEl: $('stage'), content: $('content'), labelLayer: $('labels'), tools: $('tools'), setHint, name, uri };
+    const isCad = kind === 'dxf' || kind === 'dwg';
+    const is3d = kind === 'model';
+    stage.setEnabled(!isCad && !is3d);
+    $('stage').classList.toggle('dark', isCad || is3d);
+    $('kind').textContent = isCad ? t('CAD 보기') : is3d ? t('3D 보기') : t('PDF 편집');
+    $('kind').className = 'kind ' + (is3d ? 'model' : isCad ? 'cad' : 'pdf');
+    current = is3d ? await openModel3d(bytes, ctx) : isCad ? await openCad(bytes, ctx) : await openPdf(bytes, ctx);
     $('save').hidden = current.type !== 'pdf';
     files.remember(uri, name);
   } catch (e) {
@@ -86,7 +91,9 @@ async function openUri(uri, name) {
 }
 
 /** 파일 머리글로 종류 판단: PDF(%PDF), DWG(AC10xx), DXF(글자 파일에 SECTION/HEADER). 못 알아보면 확장자로. */
+const MODEL_RE = /\.(obj|stl|ply|gltf|glb|fbx|3ds|dae|wrl|vrml|off|3mf|step|stp|iges|igs|brep)$/i;
 function detectKind(bytes, name) {
+  if (MODEL_RE.test(name)) return 'model';
   const head = String.fromCharCode(...bytes.subarray(0, 6));
   if (head.startsWith('%PDF')) return 'pdf';
   if (/^AC1\d{3}/.test(head)) return 'dwg';

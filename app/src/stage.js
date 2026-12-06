@@ -9,6 +9,7 @@ export function createStage(stage, content) {
   let changeHandlers = [];
   let gesture = null; // { kind: 'pan'|'pinch'|'draw', ... }
   let lastTap = 0;
+  let enabled = true; // CAD·3D 화면은 각자 손짓을 처리하므로 이 무대는 쉰다.
   let docMode = false; // 문서(PDF): 세로로만 똑바로 움직이고, 화면 밖으로 끌려가지 않게 한다. 도면(CAD)은 자유롭게.
   let fling = null; // 손을 뗀 뒤 관성 스크롤
   let lastMoves = []; // 속도 계산용 [{x,y,time}]
@@ -76,6 +77,7 @@ export function createStage(stage, content) {
   }
 
   stage.addEventListener('pointerdown', (e) => {
+    if (!enabled) return;
     stage.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stopFling();
@@ -95,6 +97,7 @@ export function createStage(stage, content) {
     }
   });
   stage.addEventListener('pointermove', (e) => {
+    if (!enabled) return;
     if (!pointers.has(e.pointerId) || !gesture) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (gesture.kind === 'pinch' && pointers.size >= 2) {
@@ -136,6 +139,7 @@ export function createStage(stage, content) {
     }
   });
   function up(e) {
+    if (!enabled) return;
     if (!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);
     if (!gesture) return;
@@ -172,6 +176,7 @@ export function createStage(stage, content) {
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', up);
   stage.addEventListener('wheel', (e) => {
+    if (!enabled) return;
     e.preventDefault();
     if (docMode && !e.ctrlKey) { t.ty -= e.deltaY; clamp(); apply(); showBar(); notify(true); return; }
     zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY);
@@ -205,6 +210,8 @@ export function createStage(stage, content) {
     zoomBy(f) { const r = stage.getBoundingClientRect(); zoomAt(f, r.left + r.width / 2, r.top + r.height / 2); clamp(); apply(); notify(true); },
     /** 문서 모드 켜기/끄기: PDF 는 세로로 똑바로 + 가두기 + 스크롤바, CAD 는 자유 이동. */
     setDocMode(on) { docMode = !!on; bar.style.opacity = 0; },
+    /** CAD·3D 는 각자 캔버스에서 손짓을 받으므로 이 무대를 잠근다. */
+    setEnabled(v) { enabled = !!v; if (!enabled) { gesture = null; pointers.clear(); stopFling(); bar.style.opacity = 0; } },
     setDrawHandler(h) { drawHandler = h; },
     setTapHandler(h) { tapHandler = h; },
     onChange(h) { changeHandlers.push(h); },

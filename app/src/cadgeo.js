@@ -145,8 +145,7 @@ export function entityGeo(e, blocks, tf, depth = 0, geo) {
         const c = P(e.center), r = Math.abs(e.radius) * Math.abs((tf && tf.x) || 1);
         g.circles.push({ cx: c.x, cy: c.y, r });
         g.bbox = grow(g.bbox, c.x - r, c.y - r); g.bbox = grow(g.bbox, c.x + r, c.y + r);
-        // 닫힌 영역(면적)으로도 센다.
-        g.closed.push(arcPts(c.x, c.y, r, 0, PI2, 36));
+        // 면적은 원의 넓이(πr²)로 바로 계산한다 — 닫힌 다각형을 따로 들고 다니지 않는다.
       }
       break;
     }
@@ -259,35 +258,60 @@ export function buildModel(db) {
 }
 
 // ── 스냅 ─────────────────────────────────────────────────────────────
-/** 끝점·중점·원중심·원 위의 점·교차점을 찾아 주는 격자 색인. pt 는 화면 겹침 좌표(도면 x, -도면 y). */
-export function makeSnap(model, opts) {
+const KIND_CODE = { end: 0, cen: 1, mid: 2, int: 3, edge: 4 };
+const KIND_NAME = ['end', 'cen', 'mid', 'int', 'edge'];
+
+/**
+ * 스냅 점·교차점 색인을 Worker 로 보낼 수 있는 숫자 배열로 뽑는다.
+ * pt 는 화면 겹침 좌표(도면 x, -도면 y).
+ */
+export function buildSnapData(model, opts) {
   const cell = Math.max(1, (opts && opts.cell) || 100);
-  const grid = new Map(); // "ix,iy" → [{x,y,kind}]
-  const add = (x, y, kind, pri) => {
-    const ix = Math.floor(x / cell), iy = Math.floor(y / cell);
-    const k = ix + ',' + iy;
-    let a = grid.get(k);
-    if (!a) { a = []; grid.set(k, a); }
-    a.push({ x, y, kind, pri });
-  };
-  const MAXP = 120000;
+  const px = [], py = [], pk = [];
+  const MAXP = 200000;
   let n = 0;
   const circles = [];
   const segs = [];
+  const add = (x, y, kind) => { px.push(x); py.push(y); pk.push(KIND_CODE[kind]); };
   for (const it of model.items) {
     for (const s of it.geo.segs) {
       if (n++ > MAXP) break;
       const [x1, y1, x2, y2] = s;
-      add(x1, -y1, 'end', 0); add(x2, -y2, 'end', 0);
-      add((x1 + x2) / 2, -(y1 + y2) / 2, 'mid', 2);
-      segs.push([x1, -y1, x2, -y2]);
+      add(x1, -y1, 'end'); add(x2, -y2, 'end');
+      add((x1 + x2) / 2, -(y1 + y2) / 2, 'mid');
+      segs.push(x1, -y1, x2, -y2);
     }
     for (const c of it.geo.circles) {
-      add(c.cx, -c.cy, 'cen', 1);
-      circles.push([c.cx, -c.cy, c.r]);
+      add(c.cx, -c.cy, 'cen');
+      circles.push(c.cx, -c.cy, c.r);
     }
-    for (const a of it.geo.arcs) add(a.cx, -a.cy, 'cen', 1);
+    for (const a of it.geo.arcs) add(a.cx, -a.cy, 'cen');
   }
+  return {
+    cell,
+    pts: new Float32Array(px), ptKinds: new Uint8Array(pk),
+    segs: new Float32Array(segs), circles: new Float32Array(circles),
+  };
+}
+
+/** buildSnapData 결과(또는 Worker 가 보낸 같은 모양)로 스냅 찾기를 만든다. */
+export function makeSnapFromData(data) {
+  const cell = Math.max(1, data.cell || 100);
+  const grid = new Map(); // "ix,iy" → [{x,y,kind}]
+  const P = data.pts, K = data.ptKinds;
+  for (let i = 0; i < P.length; i += 2) {
+    const x = P[i], y = P[i + 1], kind = KIND_NAME[K[i >> 1]] || 'end';
+    const k = Math.floor(x / cell) + ',' + Math.floor(y / cell);
+    let a = grid.get(k);
+    if (!a) { a = []; grid.set(k, a); }
+    a.push({ x, y, kind });
+  }
+  const S = data.segs;
+  const segs = [];
+  for (let i = 0; i < S.length; i += 4) segs.push([S[i], S[i + 1], S[i + 2], S[i + 3]]);
+  const C = data.circles;
+  const circles = [];
+  for (let i = 0; i < C.length; i += 3) circles.push([C[i], C[i + 1], C[i + 2]]);
   const segGrid = new Map();
   const scell = cell * 2;
   segs.forEach((s, i) => {
@@ -340,7 +364,7 @@ export function makeSnap(model, opts) {
     return { x: x1 + t * (x2 - x1), y: y1 + t * (y2 - y1) };
   }
   return {
-    count: n,
+    count: P.length / 2,
     /** pt(화면 겹침 좌표) 근처의 스냅 점. 없으면 null */
     find(x, y, tol) {
       const ix = Math.floor(x / cell), iy = Math.floor(y / cell);
@@ -374,6 +398,31 @@ export function makeSnap(model, opts) {
   };
 }
 
+/** 예전 이름: 모델에서 바로 스냅을 만든다(Worker 없이 쓰는 길). */
+export function makeSnap(model, opts) {
+  return makeSnapFromData(buildSnapData(model, opts));
+}
+
+/**
+ * 항목들의 기하를 하나로 합친다(3D 보기가 도면 전체 선·닫힌 영역을 쓴다).
+ * 모델을 만들 때 미리 합치지 않고 필요할 때만 만든다.
+ */
+export function aggregateGeo(model) {
+  const g = emptyGeo();
+  for (const it of model.items) merge(g, it.geo);
+  return g;
+}
+
+/** 글자 항목의 대략 상자(도면 좌표). 글자 찾기 형광 표시에 쓴다. */
+export function textBox(t) {
+  const h = Math.abs(t.h || 2.5) || 2.5;
+  const lines = String(t.text || '').split('\n');
+  const longest = Math.max(1, ...lines.map((s) => s.length));
+  const w = h * 0.6 * longest;
+  const hh = h * (1 + (lines.length - 1) * 1.2);
+  return { x0: t.x, y0: t.y - h * 0.2, x1: t.x + w, y1: t.y + hh };
+}
+
 // ── 도면 비교용 지문 ──────────────────────────────────────────────────
 const q = (v, step) => Math.round(v / step) * step;
 function keyOf(it, step) {
@@ -383,7 +432,7 @@ function keyOf(it, step) {
   for (const c of g.circles) parts.push('C' + [c.cx, c.cy, c.r].map((v) => q(v, step)).join(','));
   for (const t of g.texts) parts.push('T' + q(t.x, step) + ',' + q(t.y, step) + '|' + t.text);
   for (const p of g.pts) parts.push('P' + q(p.x, step) + ',' + q(p.y, step));
-  return it.type + ':' + (it.type === 'INSERT' || it.type === 'DIMENSION' ? (it.e.name || '') + '|' : '') + parts.join(';');
+  return it.type + ':' + (it.type === 'INSERT' || it.type === 'DIMENSION' ? (it.name || (it.e && (it.e.name || it.e.blockName)) || '') + '|' : '') + parts.join(';');
 }
 
 /**
@@ -434,9 +483,13 @@ function arcLen(a) {
 
 /**
  * 블록(INSERT) 개수, 레이어별 선·호 길이, 레이어별 닫힌 영역 면적.
+ * region({x0,y0,x1,y1}, 도면 좌표)을 주면 그 사각형 안쪽만 집계한다.
+ *  - 선·호·폴리선: 사각형에 잘린 길이만 더한다(경계를 넘는 선은 안쪽 부분만).
+ *  - 닫힌 영역(폴리선·원): 사각형과 겹치는 부분의 넓이(잘라 낸 다각형).
+ *  - 블록: 삽입점이 사각형 안에 있는 것만 센다.
  * 길이·면적은 도면 단위 그대로(단위는 부르는 쪽에서 mm 로 환산).
  */
-export function quantities(model) {
+export function quantities(model, region) {
   const blocks = new Map(); // 이름 → { count, layers:Set }
   const layers = new Map(); // 레이어 → { len, area }
   const layerOf = (name) => {
@@ -444,40 +497,150 @@ export function quantities(model) {
     if (!l) { l = { len: 0, area: 0, lines: 0, areas: 0 }; layers.set(name, l); }
     return l;
   };
+  const r = region && region.x1 > region.x0 && region.y1 > region.y0 ? region : null;
+  const inRect = (x, y) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
   for (const it of model.items) {
     const g = it.geo;
+    const b = g.bbox;
+    if (r && b && (b.x1 < r.x0 || b.x0 > r.x1 || b.y1 < r.y0 || b.y0 > r.y1)) continue; // 상자가 안 겹침
     const layer = it.layer || '0';
     const l = layerOf(layer);
     const t = it.type;
     if (t === 'LINE' || t === 'LWPOLYLINE' || t === 'POLYLINE') {
-      for (const s of g.segs) l.len += Math.hypot(s[2] - s[0], s[3] - s[1]);
-      if (g.segs.length) l.lines++;
+      if (!r) {
+        for (const s of g.segs) l.len += Math.hypot(s[2] - s[0], s[3] - s[1]);
+        if (g.segs.length) l.lines++;
+      } else {
+        let got = 0;
+        for (const s of g.segs) got += clipSegLen(s[0], s[1], s[2], s[3], r);
+        l.len += got;
+        if (got > 0) l.lines++;
+      }
     }
     if (t === 'ARC') {
-      for (const a of g.arcs) l.len += arcLen(a);
-      if (g.arcs.length) l.lines++;
+      if (g.arcs.length) {
+        if (!r) for (const a of g.arcs) l.len += arcLen(a);
+        else for (const a of g.arcs) l.len += arcLenInRect(a, r);
+        const any = !r || g.arcs.some((a) => arcLenInRect(a, r) > 0);
+        if (any) l.lines++;
+      }
     }
     if (t === 'CIRCLE') {
-      for (const c of g.circles) l.len += PI2 * c.r;
-      for (const poly of g.closed) l.area += polyAreaMM(poly);
-      l.areas++;
+      for (const c of g.circles) {
+        if (!r) { l.len += PI2 * c.r; l.area += Math.PI * c.r * c.r; continue; }
+        l.len += circleLenInRect(c, r);
+        const clipped = clipPoly(circlePoly(c), r);
+        if (clipped && clipped.length > 2) l.area += polyAreaMM(clipped);
+      }
+      if (g.circles.length) l.areas++;
     }
     if ((t === 'LWPOLYLINE' || t === 'POLYLINE') && g.closed.length) {
-      for (const poly of g.closed) l.area += polyAreaMM(poly);
+      if (!r) { for (const poly of g.closed) l.area += polyAreaMM(poly); }
+      else {
+        for (const poly of g.closed) { const c = clipPoly(poly, r); if (c && c.length > 2) l.area += polyAreaMM(c); }
+      }
       l.areas++;
     }
     if (t === 'INSERT' || t === 'DIMENSION') {
-      const name = it.e.name || it.e.blockName || '(이름 없음)';
-      const b = blocks.get(name) || { name, count: 0, layers: new Set() };
-      b.count++;
-      b.layers.add(layer);
-      blocks.set(name, b);
+      if (r) {
+        const p = g.inserts[0];
+        const x = p ? p.x : (b ? (b.x0 + b.x1) / 2 : NaN), y = p ? p.y : (b ? (b.y0 + b.y1) / 2 : NaN);
+        if (!isFinite(x) || !isFinite(y) || !inRect(x, y)) continue;
+      }
+      const name = it.name || (it.e && (it.e.name || it.e.blockName)) || '(이름 없음)';
+      const bl = blocks.get(name) || { name, count: 0, layers: new Set() };
+      bl.count++;
+      bl.layers.add(layer);
+      blocks.set(name, bl);
     }
   }
   const blockRows = [...blocks.values()].sort((x, y) => y.count - x.count);
   const layerRows = [...layers.entries()]
     .map(([name, v]) => ({ name, len: v.len, area: v.area, lines: v.lines, areas: v.areas }))
-    .filter((r) => r.len > 0 || r.area > 0)
+    .filter((row) => row.len > 0 || row.area > 0)
     .sort((x, y) => (y.len + y.area) - (x.len + x.area));
   return { blocks: blockRows, layers: layerRows };
+}
+
+/** 선분을 사각형으로 잘라 남은 길이(Liang–Barsky). */
+export function clipSegLen(x1, y1, x2, y2, r) {
+  let t0 = 0, t1 = 1;
+  const dx = x2 - x1, dy = y2 - y1;
+  const p = [-dx, dx, -dy, dy];
+  const q = [x1 - r.x0, r.x1 - x1, y1 - r.y0, r.y1 - y1];
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) { if (q[i] < 0) return 0; continue; }
+    const t = q[i] / p[i];
+    if (p[i] < 0) { if (t > t1) return 0; if (t > t0) t0 = t; }
+    else { if (t < t0) return 0; if (t < t1) t1 = t; }
+  }
+  return Math.hypot(dx, dy) * (t1 - t0);
+}
+
+/** 다각형을 사각형으로 잘라 낸 다각형(Sutherland–Hodgman). */
+export function clipPoly(pts, r) {
+  if (!pts || !pts.length) return null;
+  let out = pts.map((p) => ({ x: p.x, y: p.y }));
+  const edges = [
+    [(p) => p.x >= r.x0, (a, b) => cutX(a, b, r.x0)],
+    [(p) => p.x <= r.x1, (a, b) => cutX(a, b, r.x1)],
+    [(p) => p.y >= r.y0, (a, b) => cutY(a, b, r.y0)],
+    [(p) => p.y <= r.y1, (a, b) => cutY(a, b, r.y1)],
+  ];
+  for (const [inside, cut] of edges) {
+    const next = [];
+    for (let i = 0; i < out.length; i++) {
+      const a = out[i], b = out[(i + 1) % out.length];
+      const ia = inside(a), ib = inside(b);
+      if (ia) next.push(a);
+      if (ia !== ib) next.push(cut(a, b));
+    }
+    out = next;
+    if (!out.length) return null;
+  }
+  return out;
+}
+function cutX(a, b, x) {
+  const t = (x - a.x) / ((b.x - a.x) || 1e-12);
+  return { x, y: a.y + (b.y - a.y) * t };
+}
+function cutY(a, b, y) {
+  const t = (y - a.y) / ((b.y - a.y) || 1e-12);
+  return { x: a.x + (b.x - a.x) * t, y };
+}
+
+/** 원을 다각형으로(면적·영역 자르기에 쓴다). */
+export function circlePoly(c, n = 48) {
+  const out = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * PI2; out.push({ x: c.cx + Math.cos(a) * c.r, y: c.cy + Math.sin(a) * c.r }); }
+  return out;
+}
+
+/** 원 둘레 중 사각형 안쪽 길이(잘게 나눠 잰다). */
+function circleLenInRect(c, r) {
+  const n = 96;
+  let len = 0, px = c.cx + c.r, py = c.cy;
+  for (let i = 1; i <= n; i++) {
+    const a = (i / n) * PI2;
+    const nx = c.cx + Math.cos(a) * c.r, ny = c.cy + Math.sin(a) * c.r;
+    len += clipSegLen(px, py, nx, ny, r);
+    px = nx; py = ny;
+  }
+  return len;
+}
+
+/** 호 길이 중 사각형 안쪽 길이. */
+function arcLenInRect(a, r) {
+  let sweep = a.a1 - a.a0;
+  while (sweep <= 0) sweep += PI2;
+  const n = Math.max(8, Math.ceil(48 * sweep / PI2));
+  let len = 0;
+  let px = a.cx + Math.cos(a.a0) * a.r, py = a.cy + Math.sin(a.a0) * a.r;
+  for (let i = 1; i <= n; i++) {
+    const t = a.a0 + sweep * i / n;
+    const nx = a.cx + Math.cos(t) * a.r, ny = a.cy + Math.sin(t) * a.r;
+    len += clipSegLen(px, py, nx, ny, r);
+    px = nx; py = ny;
+  }
+  return len;
 }

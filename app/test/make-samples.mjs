@@ -177,3 +177,83 @@ writeFileSync(join(out, 'plan-a.dxf'), planA);
 writeFileSync(join(out, 'plan-b.dxf'), planB);
 writeFileSync(join(out, 'text.dxf'), textDxf);
 console.log('samples →', out, ['plan-a.dxf', 'plan-b.dxf', 'text.dxf'].join(', '));
+
+// ── 3D 모델 샘플(STL·OBJ·GLB) — 2.3 3D 뷰어 시험용 ─────────────────────
+const cube = [
+  [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+  [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+];
+const faces = [
+  [0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 4, 5], [0, 5, 1],
+  [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0],
+];
+
+// STL(글자) — 정육면체를 삼각형으로
+function stlText() {
+  const L = ['solid eum'];
+  for (const [a, b, c] of faces) {
+    const p = [cube[a], cube[b], cube[c]];
+    const u = p[1].map((v, i) => v - p[0][i]), w = p[2].map((v, i) => v - p[0][i]);
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const len = Math.hypot(...n) || 1;
+    L.push(` facet normal ${n.map((v) => (v / len).toFixed(6)).join(' ')}`, '  outer loop');
+    for (const q of p) L.push(`   vertex ${q.map((v) => v.toFixed(4)).join(' ')}`);
+    L.push('  endloop', ' endfacet');
+  }
+  L.push('endsolid eum');
+  return L.join('\n') + '\n';
+}
+
+// OBJ — 정육면체 + 재질 없는 단순 모델
+function objText() {
+  const L = ['# 이음뷰어 3D 샘플', 'o EumCube'];
+  for (const p of cube) L.push('v ' + p.map((v) => v.toFixed(4)).join(' '));
+  for (const f of faces) L.push('f ' + f.map((i) => i + 1).join(' '));
+  return L.join('\n') + '\n';
+}
+
+// GLB(2.0) — 정육면체 하나. JSON 청크 + BIN 청크.
+function glbBuffer() {
+  const pos = new Float32Array(cube.length * 3);
+  cube.forEach((p, i) => { pos[i * 3] = p[0]; pos[i * 3 + 1] = p[1]; pos[i * 3 + 2] = p[2]; });
+  const idx = new Uint16Array(faces.length * 3);
+  faces.forEach((f, i) => { idx[i * 3] = f[0]; idx[i * 3 + 1] = f[1]; idx[i * 3 + 2] = f[2]; });
+  const pad4 = (n) => (n + 3) & ~3;
+  const posBytes = Buffer.from(pos.buffer);
+  const idxBytes = Buffer.from(idx.buffer);
+  const bin = Buffer.alloc(pad4(posBytes.length) + pad4(idxBytes.length));
+  posBytes.copy(bin, 0);
+  idxBytes.copy(bin, pad4(posBytes.length));
+  const min = [-1, -1, -1], max = [1, 1, 1];
+  const json = {
+    asset: { version: '2.0', generator: 'eum-viewer test' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0, name: 'EumCube' }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }] }],
+    materials: [{ pbrMetallicRoughness: { baseColorFactor: [0.30, 0.62, 0.85, 1], metallicFactor: 0.1, roughnessFactor: 0.7 } }],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count: cube.length, type: 'VEC3', min, max },
+      { bufferView: 1, componentType: 5123, count: idx.length, type: 'SCALAR' },
+    ],
+    bufferViews: [
+      { buffer: 0, byteOffset: 0, byteLength: posBytes.length, target: 34962 },
+      { buffer: 0, byteOffset: pad4(posBytes.length), byteLength: idxBytes.length, target: 34963 },
+    ],
+    buffers: [{ byteLength: bin.length }],
+  };
+  let jsonBuf = Buffer.from(JSON.stringify(json), 'utf8');
+  const jpad = Buffer.alloc(pad4(jsonBuf.length) - jsonBuf.length, 0x20);
+  jsonBuf = Buffer.concat([jsonBuf, jpad]);
+  const total = 12 + 8 + jsonBuf.length + 8 + bin.length;
+  const head = Buffer.alloc(12);
+  head.write('glTF', 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(total, 8);
+  const jh = Buffer.alloc(8); jh.writeUInt32LE(jsonBuf.length, 0); jh.write('JSON', 4);
+  const bh = Buffer.alloc(8); bh.writeUInt32LE(bin.length, 0); bh.write('BIN\0', 4);
+  return Buffer.concat([head, jh, jsonBuf, bh, bin]);
+}
+
+writeFileSync(join(out, 'model.stl'), stlText());
+writeFileSync(join(out, 'model.obj'), objText());
+writeFileSync(join(out, 'model.glb'), glbBuffer());
+console.log('3D samples →', ['model.stl', 'model.obj', 'model.glb'].join(', '));
