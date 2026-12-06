@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-type Inquiry = { id: string; category: string; message: string; status: string; createdAt: string };
+type Inquiry = { id: string; category: string; message: string; status: string; createdAt: string; answer?: string | null; answeredAt?: string | null };
 
 export type SettingsUsage = {
   planId: string;
@@ -203,9 +203,10 @@ export default function SettingsPanel({
           <ul className="mt-3 space-y-1 text-xs">
             {inquiries.map((i) => (
               <li key={i.id} className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-100">
-                <span className="mr-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">{i.status}</span>
+                <span className="mr-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">{i.status === "ANSWERED" ? "답변 완료" : "답변 대기"}</span>
                 {i.message}
                 <span className="ml-2 text-[10px] text-slate-400">{i.createdAt}</span>
+                {i.answer && <p className="mt-1 whitespace-pre-wrap rounded-lg bg-emerald-50 px-2 py-1 text-emerald-900">답변: {i.answer}</p>}
               </li>
             ))}
           </ul>

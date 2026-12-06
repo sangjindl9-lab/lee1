@@ -3,6 +3,9 @@ import prisma from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 
 export async function resetDb() {
+  await prisma.appSetting.deleteMany();
+  await prisma.notice.deleteMany();
+  await prisma.adminLog.deleteMany();
   await prisma.rtdnEvent.deleteMany();
   await prisma.purchaseIntent.deleteMany();
   await prisma.subscription.deleteMany();

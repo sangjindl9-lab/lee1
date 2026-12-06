@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return fail("INVALID_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다.", 401);
     }
+    if (user.suspendedAt) return fail("SUSPENDED", "이용이 정지된 계정입니다. 문의: pm999@naver.com", 403);
     const { token, expiresAt } = await createSession(user.id);
     const res = NextResponse.json({
       ok: true,

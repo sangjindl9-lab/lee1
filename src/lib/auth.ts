@@ -41,6 +41,7 @@ export async function resolveSession(token: string | undefined | null): Promise<
     return null;
   }
   const user = session.user;
+  if (user.suspendedAt) return null; // 관리자가 정지한 계정
   return {
     id: user.id,
     email: user.email,

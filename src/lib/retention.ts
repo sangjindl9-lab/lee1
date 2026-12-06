@@ -6,6 +6,7 @@
  *   오래된 사진(아기 때 사진 등)이 남는다. 앨범·육아기록·댓글 기록은 지우지 않는다.
  */
 import prisma from "./db";
+import { ensureSettings } from "./settings";
 import { purgeMedia } from "./media";
 import { PLANS, formatBytes } from "./plans";
 import { refreshFamilyEntitlement } from "./play-billing";
@@ -70,6 +71,7 @@ export async function enforceRetention(familyId: string, now = new Date()): Prom
 
 /** 작업 서버가 6시간마다 부른다 */
 export async function enforceDueRetention(now = new Date()) {
+  await ensureSettings();
   const due = await prisma.family.findMany({ where: { retentionUntil: { lte: now } }, select: { id: true }, take: 50 });
   for (const f of due) {
     await enforceRetention(f.id, now).catch((e) => console.error("[retention] 실패", f.id, e instanceof Error ? e.message : e));

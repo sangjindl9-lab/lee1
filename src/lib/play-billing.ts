@@ -58,6 +58,12 @@ export type SubscriptionV2 = {
 export interface PlayApi {
   getSubscription(purchaseToken: string): Promise<SubscriptionV2>;
   acknowledge(productId: string, purchaseToken: string): Promise<void>;
+  /** 관리자: 자동 갱신 중단 (남은 기간은 그대로 사용) */
+  cancel?(productId: string, purchaseToken: string): Promise<void>;
+  /** 관리자: 전액 환불하고 즉시 종료 */
+  revokeWithRefund?(purchaseToken: string): Promise<void>;
+  /** 관리자: Play Console 에 등록된 상품 정보(가격 확인용) */
+  getProduct?(productId: string): Promise<unknown>;
 }
 
 let auth: GoogleAuth | null = null;
@@ -108,7 +114,31 @@ const googlePlayApi: PlayApi = {
     // 400/409 등: '이미 승인됨'일 수도, 진짜 실패일 수도 있다 → 호출한 쪽이 최신 상태를 다시 확인한다
     throw new BillingError("ACK_REJECTED", `결제 승인 요청이 거절되었습니다 (${res.status})`, 502, true);
   },
+  async cancel(productId, purchaseToken) {
+    const res = await authedFetch(
+      `${API}/${PACKAGE}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:cancel`,
+      { method: "POST", body: "{}" },
+    );
+    if (!res.ok) throw playHttpError(res.status, "구독 해지");
+  },
+  async revokeWithRefund(purchaseToken) {
+    const res = await authedFetch(`${API}/${PACKAGE}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}:revoke`, {
+      method: "POST",
+      body: JSON.stringify({ revocationContext: { fullRefund: {} } }),
+    });
+    if (!res.ok) throw playHttpError(res.status, "환불·종료");
+  },
+  async getProduct(productId) {
+    const res = await authedFetch(`${API}/${PACKAGE}/subscriptions/${encodeURIComponent(productId)}`);
+    if (!res.ok) throw playHttpError(res.status, "상품 조회");
+    return res.json();
+  },
 };
+
+/** 관리자 화면용: 현재 사용 중인 Play API (테스트에서는 Mock) */
+export function adminPlayApi(): PlayApi {
+  return playApi;
+}
 
 let playApi: PlayApi = googlePlayApi;
 let playApiOverridden = false;
@@ -388,6 +418,14 @@ export async function recomputeFamilyPlan(familyId: string, db: Db = prisma) {
       RANK[p] > RANK[best.plan] ||
       (RANK[p] === RANK[best.plan] && (s.expiresAt?.getTime() ?? 0) > (best.expiresAt?.getTime() ?? 0));
     if (better) best = { plan: p, expiresAt: s.expiresAt, unverified: g.unverified };
+  }
+  // 관리자가 직접 준 요금제 (기한까지)
+  const grant = await db.family.findUnique({ where: { id: familyId }, select: { grantPlan: true, grantUntil: true } });
+  if (grant?.grantPlan && grant.grantPlan in PLANS && grant.grantUntil && grant.grantUntil.getTime() > now) {
+    const gp = grant.grantPlan as PlanId;
+    const better =
+      RANK[gp] > RANK[best.plan] || (RANK[gp] === RANK[best.plan] && grant.grantUntil.getTime() > (best.expiresAt?.getTime() ?? 0));
+    if (better) best = { plan: gp, expiresAt: grant.grantUntil, unverified: false };
   }
   const retentionUntil = await nextRetentionUntil(db, familyId, best.plan, now);
   await db.family.update({ where: { id: familyId }, data: { plan: best.plan, planExpiresAt: best.expiresAt, retentionUntil } });

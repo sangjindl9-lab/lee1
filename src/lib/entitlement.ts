@@ -6,8 +6,10 @@
 import prisma from "./db";
 import { formatBytes, planOf, QuotaError, type PlanDef, type Usage } from "./plans";
 import { refreshFamilyEntitlement } from "./play-billing";
+import { ensureSettings } from "./settings";
 
 export async function getEffectivePlan(familyId: string): Promise<{ plan: PlanDef; expiresAt: Date | null; unverified: boolean }> {
+  await ensureSettings();
   const family = await prisma.family.findUnique({ where: { id: familyId }, select: { plan: true, planExpiresAt: true } });
   if (!family) return { plan: planOf("FREE"), expiresAt: null, unverified: false };
   if (family.plan !== "FREE" && (!family.planExpiresAt || family.planExpiresAt.getTime() <= Date.now())) {

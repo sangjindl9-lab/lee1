@@ -30,6 +30,9 @@ model User {
   adImpressions AdImpression[]
   subscriptions Subscription[]
   isAdmin      Boolean   @default(false)
+  // 관리자가 정지한 계정: 로그인·기존 세션 모두 막힌다
+  suspendedAt  DateTime?
+  suspendReason String?
   createdAt    DateTime  @default(now())
 }
 
@@ -63,6 +66,10 @@ model Family {
   retentionUntil        DateTime?
   retentionEnforcedAt   DateTime?
   retentionDeletedCount Int       @default(0)
+  // 관리자가 직접 준 요금제 (이벤트·보상 등). 기한까지 Google 구독과 함께 계산한다.
+  grantPlan  String?
+  grantUntil DateTime?
+  grantNote  String?
   createdAt  DateTime      @default(now())
 }
 
@@ -296,6 +303,8 @@ model Inquiry {
   message    String
   purchaseId String?
   status     String   @default("OPEN") // OPEN | ANSWERED
+  answer     String?
+  answeredAt DateTime?
   createdAt  DateTime @default(now())
 
   @@index([userId, createdAt])
@@ -381,4 +390,31 @@ model RtdnEvent {
   updatedAt     DateTime @default(now()) @updatedAt
 
   @@index([purchaseToken])
+}
+
+/** 관리자 설정 (요금제 표시·용량 등). value 는 JSON */
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+/** 앱 상단 공지 */
+model Notice {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+/** 관리자 작업 기록 */
+model AdminLog {
+  id        String   @id @default(cuid())
+  action    String
+  target    String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

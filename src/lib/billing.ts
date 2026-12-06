@@ -74,5 +74,7 @@ export async function listInquiries(userId: string) {
     message: r.message,
     status: r.status,
     createdAt: formatKstDateTime(r.createdAt),
+    answer: r.answer,
+    answeredAt: r.answeredAt ? formatKstDateTime(r.answeredAt) : null,
   }));
 }

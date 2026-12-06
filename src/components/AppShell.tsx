@@ -4,6 +4,8 @@ import { getSessionUser } from "@/lib/auth";
 import LogoutButton from "./LogoutButton";
 import BillingAutoRestore from "./BillingAutoRestore";
 import RetentionBanner from "./RetentionBanner";
+import NoticeBanner from "./NoticeBanner";
+import prisma from "@/lib/db";
 
 const NAV = [
   { href: "/app", label: "홈", icon: "🏠" },
@@ -24,6 +26,9 @@ export default async function AppShell({
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (user.role !== "PARENT") redirect("/simple");
+  const notice = await prisma.notice
+    .findFirst({ where: { active: true }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, body: true } })
+    .catch(() => null);
 
   return (
     <div className="min-h-dvh">
@@ -55,6 +60,7 @@ export default async function AppShell({
           </div>
         </div>
       </header>
+      <NoticeBanner notice={notice} />
       <RetentionBanner familyId={user.familyId} />
       <BillingAutoRestore />
       <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24">{children}</main>

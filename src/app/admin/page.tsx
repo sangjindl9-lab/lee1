@@ -1,7 +1,5 @@
-import { redirect } from "next/navigation";
 import prisma from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { isAdminUser } from "@/lib/admin";
+import { requireAdminPage } from "./_lib";
 import { ECON, PLANS, formatBytes, monthlyNetKRW, planOf, storageCostKRW, type PlanId } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
@@ -10,17 +8,7 @@ const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 
 /** 운영자용 손익 화면: 이번 달 기준 순매출(부가세·수수료 뺀 금액)과 저장·고정 비용 */
 export default async function AdminPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login?next=/admin");
-  if (!(await isAdminUser(user))) {
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
-        <h1 className="text-xl font-black text-slate-900">관리자 계정이 아니에요</h1>
-        <p className="text-sm text-slate-500">지금은 {user.email} 계정으로 로그인되어 있어요. 로그아웃한 뒤 관리자 아이디(admin)로 다시 로그인해 주세요.</p>
-        <a href="/api/auth/logout?next=/login?next=/admin" className="rounded-xl bg-rose-500 px-5 py-2 font-bold text-white">로그아웃하고 관리자로 로그인</a>
-      </main>
-    );
-  }
+  await requireAdminPage();
 
   const [families, users, subs, usedAgg, jobs, failedJobs] = await Promise.all([
     prisma.family.groupBy({ by: ["plan"], _count: { _all: true }, _sum: { usedBytes: true } }),
@@ -45,7 +33,7 @@ export default async function AdminPage() {
   const subCount = (id: PlanId, base: string) => subs.filter((s) => s.plan === id && s.basePlanId === base).length;
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-8 text-sm text-slate-700">
+    <div className="text-sm text-slate-700">
       <h1 className="text-xl font-black text-slate-900">운영 손익 (이번 달 환산)</h1>
       <p className="text-xs text-slate-400">
         순매출 = 가격 ÷ 1.1(부가세) × 0.85(Play 수수료 15%), 연간은 ÷12 · 저장 단가 ${ECON.storageUsdPerGbMonth}/GB·월 · 환율 {ECON.krwPerUsd}원 · 고정비 ${ECON.fixedUsdPerMonth}/월
@@ -115,6 +103,6 @@ export default async function AdminPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }
