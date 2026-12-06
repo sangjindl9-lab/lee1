@@ -206,6 +206,17 @@ async function loadOverview() {
   return state.overview;
 }
 
+function jobKindLabel(kind) {
+  return (
+    {
+      rank_check: '순위 점검',
+      rank_check_manual: '순위 점검(수동)',
+      content_generation: '초안 생성',
+      auto_pipeline: '자동 홍보 파이프라인',
+    }[kind] || kind
+  );
+}
+
 async function loadDetail(appId) {
   if (state.appDetails.has(appId)) {
     const cached = state.appDetails.get(appId);
@@ -441,7 +452,7 @@ async function loadDashboard() {
             .map(
               (job) => `
         <div class="job-row">
-          <span>${job.kind === 'rank_check' ? '순위 점검' : '초안 생성'} <span class="muted">· ${esc(job.message || job.status)}</span></span>
+          <span>${esc(jobKindLabel(job.kind))} <span class="muted">· ${esc(job.message || job.status)}</span></span>
           <span class="muted">${kst(job.started_at)}</span>
         </div>`,
             )
