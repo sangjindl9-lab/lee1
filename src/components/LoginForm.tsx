@@ -30,7 +30,7 @@ export default function LoginForm() {
       } catch {
         /* 무시 */
       }
-      router.push(data.user.role === "PARENT" ? "/app" : "/simple");
+      router.push(data.user.email === "admin" ? "/admin" : data.user.role === "PARENT" ? "/app" : "/simple");
       router.refresh();
     } catch {
       setError("네트워크 오류로 로그인하지 못했습니다.");
@@ -49,9 +49,9 @@ export default function LoginForm() {
     >
       <h2 className="section-title mb-4">로그인</h2>
       <label className="label" htmlFor="email">
-        이메일
+        이메일 (관리자는 아이디)
       </label>
-      <input id="email" type="email" className="input mb-4" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+      <input id="email" type="text" inputMode="email" autoCapitalize="none" className="input mb-4" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
       <label className="label" htmlFor="password">
         비밀번호
       </label>
