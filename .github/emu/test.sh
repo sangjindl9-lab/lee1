@@ -181,19 +181,20 @@ has "웹 보호" && { tap "피싱·악성 사이트 차단" 0 8; shot play_05_ho
 dump; grep -qi "ad block\|광고" $O/ui.xml && ng "Play 판 화면에 광고 차단 문구가 보임" || ok "Play 판 화면에 광고 차단 문구 없음"
 
 if [ "$API" -ge 34 ]; then
-  log "== 18b. Play 심사용 시연 동영상 (VPN·설치 앱 검사)"
-  adb shell am force-stop $P; sleep 1
-  adb shell screenrecord --time-limit 150 /sdcard/demo.mp4 & RP=$!; sleep 2
+  log "== 18b. Play VpnService 선언용 시연 동영상 (90초 이내: VPN 켜기 → 피싱 주소 차단 → 차단 기록)"
+  adb shell am force-stop $P; adb shell appops set $P ACTIVATE_VPN allow; sleep 1
+  adb shell screenrecord --time-limit 85 /sdcard/vpn.mp4 & RP=$!; sleep 2
   adb shell am start -W -n $P/.ui.MainActivity >/dev/null; sleep 4
-  tap "피싱·악성 사이트 차단" 0 6; tap "피싱·악성 사이트 차단" 0 10
-  adb shell cmd statusbar expand-notifications; sleep 4; adb shell cmd statusbar collapse; sleep 2
-  tap "웹 보호" 0 4
-  tap "검사" 0 2; tap "설치 앱 정밀 검사" 0 3
-  for i in $(seq 1 40); do has "검사 요약" && break; sleep 2; done; sleep 4
-  adb shell input swipe 540 1600 540 600 800; sleep 3
-  adb shell input swipe 540 1600 540 600 800; sleep 3
+  tap "피싱·악성 사이트 차단" 0 2
+  for i in $(seq 1 20); do adb shell dumpsys connectivity 2>/dev/null | grep -q "Transports: VPN" && break; sleep 1; done; sleep 5
+  adb shell cmd statusbar expand-notifications; sleep 5; adb shell cmd statusbar collapse; sleep 2
+  adb shell am start -a android.intent.action.VIEW -d "http://phishing-test.eum-security.invalid/login" >/dev/null; sleep 10
+  adb shell am start -W -n $P/.ui.MainActivity >/dev/null; sleep 3
+  tap "웹 보호" 0 6
+  adb shell input swipe 540 1500 540 900 600; sleep 4
   adb shell pkill -INT screenrecord; sleep 4; wait $RP 2>/dev/null
-  adb pull /sdcard/demo.mp4 $O/play_demo_ko.mp4 >/dev/null && ok "시연 동영상 저장 ($(du -h $O/play_demo_ko.mp4 | cut -f1))" || ng "시연 동영상 저장 실패"
+  adb shell dumpsys connectivity 2>/dev/null | grep -q "Transports: VPN" && ok "시연 중 VPN 연결 확인" || ng "시연 중 VPN 연결 안 됨"
+  adb pull /sdcard/vpn.mp4 $O/play_vpn_demo_ko.mp4 >/dev/null && ok "VPN 시연 동영상 저장 ($(du -h $O/play_vpn_demo_ko.mp4 | cut -f1))" || ng "VPN 시연 동영상 저장 실패"
 fi
 
 log "== 19. 크래시 확인"
