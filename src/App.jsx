@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { connect, store, DEMO } from './api.js';
-import { REGIONS, AGES, CATS, TOPICS, REPORT_REASONS, PAID_STATES as PAID } from '../shared/core.js';
+import { REGIONS, AGES, CATS, TOPICS, REPORT_REASONS, PAID_STATES as PAID, mailLists } from '../shared/core.js';
 import Admin from './Admin.jsx';
 import EditorialTalks from './EditorialTalks.jsx';
 import { regionalTopics } from './regional-topics.js';
@@ -318,10 +318,7 @@ const unreadOf = (c, myId) => (c.status === 'open' ? c.msgs.filter((m) => !m.sys
 function MailTab() {
   const { s, me, U, hidden, setView, send, setSheet } = useApp();
   const [seg, setSeg] = useState('chat');
-  const convs = s.convs.filter((c) => !hidden(c.a === me.id ? c.b : c.a));
-  const incoming = convs.filter((c) => c.status === 'pending' && c.b === me.id);
-  // 내가 보낸 전체 쪽지 중 아직 수락 안 된 것은 대화 목록에 쌓이지 않게 숨긴다(보낸 전체 쪽지 기록에서 확인)
-  const chats = convs.filter((c) => !(c.status === 'pending' && c.b === me.id) && !(c.mass && c.status === 'pending' && c.a === me.id)).sort((a, b) => b.msgs.at(-1).at - a.msgs.at(-1).at);
+  const { incoming, chats } = mailLists(s.convs, me.id, hidden);
   return (
     <>
       <div className="filters"><Chips items={[['chat', '대화'], ['req', `받은 신청 ${incoming.length || ''}`]]} value={seg} onChange={setSeg} /></div>
@@ -337,7 +334,7 @@ function MailTab() {
             {chats.map((c) => { const u = U(c.a === me.id ? c.b : c.a); const last = c.msgs.at(-1); const n = unreadOf(c, me.id); return (
               <button key={c.id} className="row" onClick={() => setView({ type: 'chat', id: c.id })}>
                 <Avatar u={u} />
-                <span className="grow"><span className="line1"><b>{u.nick}</b>{c.status === 'pending' && <em className="tag soft">수락 대기</em>}{c.status === 'closed' && <em className="tag soft">종료</em>}</span>
+                <span className="grow"><span className="line1"><b>{u.nick}</b>{c.mass && <em className="tag soft">전체 쪽지</em>}{c.status === 'pending' && <em className="tag soft">수락 대기</em>}{c.status === 'closed' && <em className="tag soft">종료</em>}</span>
                   <span className="text one">{last.deleted ? '삭제된 메시지입니다.' : last.text}</span></span>
                 <span className="time">{ago(last.at)}{n > 0 && <i className="badge">{n}</i>}</span>
               </button>
@@ -408,7 +405,7 @@ function ChatView({ id }) {
         <button className="ib" onClick={() => setSheet({ type: 'chatMenu', id, uid: oid })} aria-label="메뉴"><Icon n="more" /></button>
       </header>
       <Messages msgs={c.msgs} myId={me.id} readAt={c.read[oid] || 0} onPick={(m) => setSheet({ type: 'msgMenu', id, m })} />
-      {mineReq && <div className="notice">상대가 수락하면 대화가 시작됩니다.</div>}
+      {mineReq && <div className="notice">{c.mass ? '보낸 전체 쪽지입니다. 상대가 수락하면 대화를 시작할 수 있습니다.' : '상대가 수락하면 대화가 시작됩니다.'}</div>}
       {toMe ? (
         <div className="btn-row pad"><button className="btn" onClick={() => send({ t: 'conv.accept', id })}>대화 수락</button><button className="btn ghost" onClick={() => { send({ t: 'conv.reject', id }); setView(null); }}>거절</button></div>
       ) : <Composer disabled={c.status !== 'open'} onSend={(text) => send({ t: 'conv.send', id, text })} />}
@@ -710,7 +707,7 @@ function MassSheet({ close }) {
         <div className="have mass-sum"><span className="meta">받을 수 있는 회원 {avail === null ? '…' : `${avail}명`} → <b>{n}명</b>에게 발송</span><b>{cost.toLocaleString()}P</b></div>
         {me.points < cost && <span className="hint err">포인트가 부족합니다. (보유 {me.points.toLocaleString()}P)</span>}
         <button className="btn" disabled={!ok} onClick={() => { send({ t: 'mass.send', region, gender, count, text }); close(); }}>{n}명에게 보내기</button>
-        <span className="hint">받는 사람이 수락하면 대화가 시작됩니다. 1명당 {per}P{me.vipInfo?.on && per < c.massCost ? ' (VIP 할인)' : ''}이며 거절돼도 환불되지 않습니다. 하루 {c.massDayMax}번(오늘 {left}번 남음), {c.massCooldownMin}분에 한 번 보낼 수 있습니다. 이미 대화 중이거나 전체 쪽지 받기를 끈 회원에게는 가지 않습니다.</span>
+        <span className="hint">받는 사람이 수락하면 대화가 시작됩니다. 보낸 쪽지는 내 대화 목록에 바로 표시됩니다. 1명당 {per}P{me.vipInfo?.on && per < c.massCost ? ' (VIP 할인)' : ''}이며 거절돼도 환불되지 않습니다. 하루 {c.massDayMax}번(오늘 {left}번 남음), {c.massCooldownMin}분에 한 번 보낼 수 있습니다. 이미 대화 중이거나 전체 쪽지 받기를 끈 회원에게는 가지 않습니다.</span>
       </div>
       {me.mass?.length > 0 && <><h4 className="sub">보낸 전체 쪽지</h4>{me.mass.map((b) => (
         <div key={b.id} className="row flat"><span className="grow">{b.text}<br /><span className="meta">{new Date(b.at).toLocaleString('ko-KR')} · {b.region || '전국'} · {b.gender === 'F' ? '여자' : b.gender === 'M' ? '남자' : '전체'} · {b.n}명 · {b.cost.toLocaleString()}P</span></span><em className="tag soft">수락 {b.accepted}</em></div>

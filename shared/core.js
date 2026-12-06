@@ -6,6 +6,15 @@ export const AGES = ['20대', '30대', '40대', '50대 이상'];
 export const CATS = ['자유', '고민', '유머', '동네'];
 export const TOPICS = ['수다', '취미', '운동', '게임', '음악', '맛집', '여행', '동네'];
 export const REPORT_REASONS = ['아동 안전 위협·미성년자', '욕설·비방', '음란·선정성', '광고·홍보', '사기·피싱 의심', '개인정보 요구', '기타'];
+// 쪽지 탭 목록 나누기: 받은 신청(내가 받은 수락 대기)과 대화 목록.
+// 내가 보낸 전체 쪽지는 상대가 수락하기 전에도 내 대화 목록에 바로 남는다.
+export function mailLists(convs, myId, hidden = () => false) {
+  const list = convs.filter((c) => !hidden(c.a === myId ? c.b : c.a));
+  const incoming = list.filter((c) => c.status === 'pending' && c.b === myId);
+  const lastAt = (c) => c.msgs?.at(-1)?.at || c.at || 0;
+  const chats = list.filter((c) => !(c.status === 'pending' && c.b === myId)).sort((x, y) => lastAt(y) - lastAt(x));
+  return { incoming, chats };
+}
 // 결제 주문 상태: 받음 → 검증됨 → 지급됨(저장 완료) → 소모 대기 → 완료 / 실패 / 회수(환불)
 export const ORDER = { RECEIVED: 'RECEIVED', VERIFIED: 'VERIFIED', CREDITED: 'CREDITED', CONSUME_PENDING: 'CONSUME_PENDING', COMPLETED: 'COMPLETED', FAILED: 'FAILED', REVOKED: 'REVOKED' };
 // 포인트가 지급된 주문(예전 'paid' 포함)
@@ -676,7 +685,7 @@ export function createCore({
       }
       u.massLog = [batch, ...log].slice(0, 50);
       pushMe(u.id); pushConvs(u.id);
-      toast(u.id, `${pool.length}명에게 전체 쪽지를 보냈습니다. (${cost.toLocaleString()}P) 상대가 수락하면 대화가 시작됩니다.`);
+      toast(u.id, `${pool.length}명에게 전체 쪽지를 보냈습니다. (${cost.toLocaleString()}P) 보낸 쪽지는 내 대화 목록에 바로 표시되고, 상대가 수락하면 대화를 시작할 수 있습니다.`);
     },
     'mass.recv'(u, m) { u.massOff = !m.on; pushMe(u.id); toast(u.id, m.on ? '전체 쪽지를 받습니다.' : '이제 전체 쪽지를 받지 않습니다.'); },
     // 프로필 부스트: 정해진 시간 동안 토크 목록·주변 사람 맨 위에 노출. VIP 는 하루 무료 횟수가 있다.
