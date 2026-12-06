@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-06T06:35:37.178Z",
+  "steps": [
+    {
+      "step": "앱 제목이 한 줄로 표시",
+      "ok": true,
+      "detail": "줄 수 1"
+    },
+    {
+      "step": "제목·패키지 영역 너비 확보",
+      "ok": true,
+      "detail": "264px"
+    },
+    {
+      "step": "제목 텍스트 줄바꿈 없음(rect 1개)",
+      "ok": true,
+      "detail": "1 rects"
+    },
+    {
+      "step": "액션 버튼이 제목 아래로 줄바꿈",
+      "ok": true,
+      "detail": "버튼 top 979 ≥ 제목 bottom 967"
+    },
+    {
+      "step": "가로 스크롤(문서 전체) 없음",
+      "ok": true,
+      "detail": "초과 0px"
+    },
+    {
+      "step": "탐색 열이 한 줄 유지",
+      "ok": true,
+      "detail": "줄 수 1"
+    },
+    {
+      "step": "탐색 열 너비 확보",
+      "ok": true,
+      "detail": "77px"
+    },
+    {
+      "step": "키워드 표가 가로로 넘치지 않음",
+      "ok": true,
+      "detail": "초과 0px (행 324px / 컨테이너 324px)"
+    },
+    {
+      "step": "키워드 행이 카드형으로 쌓임",
+      "ok": true,
+      "detail": "display: grid"
+    },
+    {
+      "step": "탐색 값이 전일 대비와 같은 줄",
+      "ok": true,
+      "detail": "탐색 top 1210 / 전일 top 1210"
+    },
+    {
+      "step": "키워드명이 1~2줄 이내",
+      "ok": true,
+      "detail": "줄 수 0.6"
+    }
+  ]
+}

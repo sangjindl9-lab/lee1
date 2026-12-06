@@ -151,9 +151,10 @@ input:focus, select:focus, textarea:focus { border-color: #9db0ff; box-shadow: 0
 .job-row:last-child { border-bottom: none; padding-bottom: 0; }
 
 /* ---------- 표 ---------- */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th { text-align: left; color: var(--muted); font-weight: 650; font-size: 12.5px; padding: 8px 10px; background: var(--surface-2); white-space: nowrap; }
+td.nowrap, th.nowrap { white-space: nowrap; }
 th:first-child { border-radius: 8px 0 0 8px; }
 th:last-child { border-radius: 0 8px 8px 0; }
 td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -171,10 +172,12 @@ tr:last-child td { border-bottom: none; }
 /* ---------- 앱 상세 카드 ---------- */
 .apps-container { display: flex; flex-direction: column; gap: 16px; }
 .app-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.app-card-head { display: flex; gap: 14px; align-items: center; padding: 16px 20px; }
-.app-card-head .app-icon { width: 52px; height: 52px; border-radius: 13px; }
-.app-card-head h3 { font-size: 15.5px; }
-.app-card-body { padding: 0 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.app-card-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 16px 20px; }
+.app-card-head .app-icon { width: 52px; height: 52px; border-radius: 13px; flex: none; }
+.app-card-head .app-meta { flex: 1 1 220px; min-width: 0; }
+.app-card-head h3 { font-size: 15.5px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.app-card-head .app-meta span { display: block; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+.app-card-body { padding: 0 20px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .app-facts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: #475467; }
 .app-facts b { color: var(--text); }
 .app-card-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -277,6 +280,38 @@ pre.outline { background: var(--surface-2); border: 1px solid var(--border); bor
   .sidebar-foot { width: 100%; }
   .main { padding: 18px 16px 48px; }
   .topbar { flex-direction: column; }
+
+  /* 앱 카드: 아이콘·제목이 먼저, 액션 버튼은 다음 줄에 배치 */
+  .app-card-head { padding: 14px 16px; row-gap: 12px; align-items: flex-start; }
+  .app-card-head .app-icon { width: 46px; height: 46px; border-radius: 12px; }
+  .app-card-head .app-meta { flex: 1 1 0; }
+  .app-card-head h3 { font-size: 15px; }
+  .app-card-actions { margin-left: 0; width: 100%; }
+  .app-card-actions .btn { flex: 1 1 auto; }
+  .app-card-body { padding: 0 16px 16px; }
+  .app-facts { gap: 6px 16px; }
+  /* 키워드 표: 좁은 화면에서는 한 줄마다 카드처럼 쌓아 세로로 깨지지 않게 */
+  .app-card .table-wrap { overflow: visible; }
+  .app-card .table-wrap table,
+  .app-card .table-wrap tbody { display: block; min-width: 0; width: 100%; }
+  .app-card .table-wrap thead { display: none; }
+  .app-card .table-wrap tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px;
+    padding: 12px 2px; border-bottom: 1px solid var(--border);
+  }
+  .app-card .table-wrap tbody tr:last-child { border-bottom: none; }
+  .app-card .table-wrap td { display: block; padding: 0; border: none; font-size: 12.5px; }
+  .app-card .table-wrap td:nth-child(1) { grid-area: 1 / 1; font-size: 14px; }
+  .app-card .table-wrap td:nth-child(2) { grid-area: 1 / 2; justify-self: end; }
+  .app-card .table-wrap td:nth-child(3) { grid-area: 2 / 1; }
+  .app-card .table-wrap td:nth-child(3)::before { content: '전일 '; color: var(--muted); font-size: 12px; }
+  .app-card .table-wrap td:nth-child(4) { grid-area: 2 / 2; justify-self: end; text-align: right; }
+  .app-card .table-wrap td:nth-child(4)::before { content: '탐색 '; font-size: 12px; }
+  .app-card .table-wrap td:nth-child(5) { grid-area: 3 / 1 / auto / -1; font-size: 12px; line-height: 1.7; }
+  .app-card .table-wrap .comp-item { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-card .table-wrap td:nth-child(6) { grid-area: 4 / 1; }
+  .app-card .table-wrap td:nth-child(6)::before { content: '최근 점검 '; color: var(--muted); font-size: 12px; }
+  .app-card .table-wrap td:nth-child(7) { grid-area: 4 / 2; display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
 }
 
 /* ---------- 쇼츠 스튜디오 ---------- */

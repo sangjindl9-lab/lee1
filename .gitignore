@@ -12,3 +12,4 @@ docs/screenshots/*.tmp
 .shorts-smoke-data/
 .shorts-verify-data/
 play-assets/
+.mobile-check-data/

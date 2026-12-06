@@ -15,7 +15,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "live-check": "node scripts/live-check.ts",
     "ui-check": "node scripts/ui-check.ts",
-    "fixtures": "node scripts/make-fixtures.mjs"
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "mobile-check": "node scripts/mobile-check.ts"
   },
   "keywords": [],
   "author": "",

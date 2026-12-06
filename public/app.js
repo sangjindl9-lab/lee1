@@ -377,12 +377,12 @@ async function loadAppCardDetail(appId) {
             const competitors = item.latest && item.latest.competitors_json ? JSON.parse(item.latest.competitors_json).slice(0, 3) : [];
             return `<tr>
               <td><strong>${esc(item.keyword.term)}</strong></td>
-              <td>${rankBadge(item.latest ? item.latest.rank : null, item.latest ? item.latest.status : 'pending')}</td>
-              <td>${deltaBadge(item.delta)}</td>
-              <td class="muted">${item.latest && item.latest.scanned ? `${item.latest.scanned}개 확인` : '–'}</td>
-              <td class="muted small">${competitors.map((c) => `${c.rank}. ${esc(c.title || c.packageId)}`).join('<br />') || '–'}</td>
-              <td class="muted">${kst(item.latest ? item.latest.captured_at : null)}</td>
-              <td class="row">
+              <td class="nowrap">${rankBadge(item.latest ? item.latest.rank : null, item.latest ? item.latest.status : 'pending')}</td>
+              <td class="nowrap">${deltaBadge(item.delta)}</td>
+              <td class="muted nowrap">${item.latest && item.latest.scanned ? `${item.latest.scanned}개 확인` : '–'}</td>
+              <td class="muted small">${competitors.map((c) => `<div class="comp-item">${c.rank}. ${esc(c.title || c.packageId)}</div>`).join('') || '–'}</td>
+              <td class="muted nowrap">${kst(item.latest ? item.latest.captured_at : null)}</td>
+              <td class="row nowrap">
                 <button class="btn ghost small" data-action="keyword-chart" data-keyword="${item.keyword.id}" data-term="${esc(item.keyword.term)}">추이</button>
                 <button class="btn ghost small" data-action="delete-keyword" data-keyword="${item.keyword.id}">삭제</button>
               </td>
