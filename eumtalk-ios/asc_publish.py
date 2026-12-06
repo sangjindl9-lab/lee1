@@ -165,7 +165,12 @@ except ApiErr as e:
 # ---------- 버전(1.0.0) ----------
 step("버전 정보")
 vers = call("GET", f"/v1/apps/{app_id}/appStoreVersions?" + urllib.parse.urlencode({"filter[platform]": "IOS", "limit": 10}))["data"]
-ver = next(v for v in vers if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"))
+ver = next((v for v in vers if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")), None)
+if ver is None:
+    # 이전 버전이 출시된 뒤: 새 버전 기록을 만든다(심사 중인 버전이 있으면 Apple 이 거부한다).
+    ver = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": meta["version"]},
+               "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
+    print("새 버전 기록 만듦:", meta["version"])
 vid = ver["id"]
 call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {
     "versionString": meta["version"], "copyright": meta["copyright"], "releaseType": "AFTER_APPROVAL"}}})

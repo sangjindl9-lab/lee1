@@ -18,7 +18,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       BUNDLE_ID: kr.eumsoft.eumtalk
-      APP_VERSION: 0.9.6
+      APP_VERSION: 0.9.7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -34,11 +34,12 @@ jobs:
         run: |
           pip3 install --quiet --break-system-packages pyjwt cryptography pillow 2>/dev/null || pip3 install --quiet pyjwt cryptography pillow
           python3 eumtalk-ios/asc.py ensure-bundle "$BUNDLE_ID" "EumTalk iOS"
+          python3 eumtalk-ios/asc.py push-capability "$BUNDLE_ID"
       - name: Flutter iOS 빌드
         if: hashFiles('eumtalk-ios/SKIP_BUILD') == ''
         working-directory: eumtalk/mobile
         run: |
-          EUMTALK_IOS_PUSH=off python3 tool/bootstrap.py
+          python3 tool/bootstrap.py
           flutter pub get
           flutter build ios --release --no-codesign --build-name="$APP_VERSION" --build-number=$((1000 + ${{ github.run_number }})) \
             --dart-define=API_BASE_URL=https://eumtalk-api.onrender.com --dart-define=ALLOW_SERVER_OVERRIDE=false
@@ -79,7 +80,11 @@ jobs:
           <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
+      - name: 앱 내 구입 상품 만들기 (포인트 3종·VIP 구독, 이미 있으면 건너뜀)
+        continue-on-error: true
+        run: python3 eumtalk-ios/asc_iap.py "$BUNDLE_ID" eumtalk-ios/iap-review.png
       - name: App Store 정보 채우기 (설명·키워드·연령 등급·가격·판매 국가·빌드·심사 정보·스크린샷)
+        continue-on-error: true
         run: |
           SHOT_DISPLAY=APP_IPHONE_67 python3 eumtalk-ios/asc_publish.py eumtalk-ios/metadata.json eumtalk-ios/shots
           SHOT_DISPLAY=APP_IPAD_PRO_3GEN_129 python3 eumtalk-ios/asc_publish.py eumtalk-ios/metadata.json eumtalk-ios/ipad

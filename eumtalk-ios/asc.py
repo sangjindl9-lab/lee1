@@ -29,6 +29,16 @@ if cmd == "ensure-bundle":
     else:
         call("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": {"identifier": ident, "name": name, "platform": "IOS"}}})
         print("앱 ID 등록함:", ident)
+elif cmd == "push-capability":
+    ident = sys.argv[2]
+    b = [x for x in call("GET", "/v1/bundleIds?" + urllib.parse.urlencode({"filter[identifier]": ident}))["data"] if x["attributes"]["identifier"] == ident][0]
+    caps = call("GET", f"/v1/bundleIds/{b['id']}/bundleIdCapabilities")["data"]
+    if any(c["attributes"]["capabilityType"] == "PUSH_NOTIFICATIONS" for c in caps):
+        print("푸시 기능 이미 켜짐")
+    else:
+        call("POST", "/v1/bundleIdCapabilities", {"data": {"type": "bundleIdCapabilities", "attributes": {"capabilityType": "PUSH_NOTIFICATIONS"},
+             "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": b["id"]}}}}})
+        print("푸시 기능 켬")
 elif cmd == "app":
     apps = call("GET", "/v1/apps?" + urllib.parse.urlencode({"filter[bundleId]": sys.argv[2]}))["data"]
     if apps:
