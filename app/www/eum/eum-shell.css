@@ -331,3 +331,72 @@ button.eum-row { border-bottom: 1px solid var(--eum-line); }
 .eum-shapebar button { border: 0; border-radius: 8px; padding: 8px 12px; background: #374151; color: #fff; font: 600 13px system-ui, sans-serif; }
 .eum-shapebar .eum-shape-del { background: #b91c1c; }
 .eum-shapebar button[hidden] { display: none; }
+
+/* ── 고르기 창 · 체크 목록 ── */
+.eum-choose { display: flex; flex-direction: column; max-height: 80vh; padding: 18px 14px 12px; }
+.eum-choose h3 { margin: 0 4px 10px; font-size: 15px; }
+.eum-choose-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.eum-choose-list button { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--eum-line); background: none; text-align: left; font: inherit; color: inherit; }
+.eum-choose-list button:active { background: #f1f4f8; }
+.eum-choose-cancel, .eum-choose-all { flex: 0 0 auto; height: 42px; margin-top: 8px; border-radius: 10px; border: 1px solid var(--eum-line); background: #fff; font: 600 14px system-ui, sans-serif; color: inherit; }
+.eum-choose-all { margin: 0 0 6px; height: 36px; }
+.eum-check { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; border-bottom: 1px solid var(--eum-line); }
+.eum-check input { width: 20px; height: 20px; flex: 0 0 auto; }
+.eum-check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 찾기·바꾸기 줄 ── */
+.eum-find { flex: 0 0 auto; border-bottom: 1px solid var(--eum-line); background: #fffbea; }
+.eum-find[hidden], .eum-find-row[hidden] { display: none; }
+.eum-find-row { display: flex; align-items: center; gap: 4px; height: 42px; padding: 0 6px; }
+.eum-find-row input { flex: 1 1 auto; min-width: 0; height: 32px; border: 1px solid var(--eum-line); border-radius: 8px; padding: 0 10px; font: 15px system-ui, sans-serif; color: inherit; background: #fff; }
+.eum-find-row button { flex: 0 0 auto; width: 36px; height: 34px; border: 0; border-radius: 8px; background: none; font-size: 14px; color: inherit; }
+.eum-find-row button:active { background: #f0e9c8; }
+.eum-find-row .eum-find-txt { width: auto; padding: 0 12px; font-weight: 600; background: #fff; border: 1px solid var(--eum-line); }
+.eum-find-count { flex: 0 0 auto; min-width: 40px; text-align: center; font-size: 12px; color: var(--eum-sub); }
+
+/* ── 엑셀 편집 도구 줄 ── */
+.eum-tools { flex: 0 0 auto; display: flex; gap: 4px; align-items: center; overflow-x: auto; height: 44px; padding: 0 6px; border-bottom: 1px solid var(--eum-line); background: #fff; }
+#eum-sheet:not(.eum-sheet-edit) .eum-tools { display: none; }
+.eum-tools button { flex: 0 0 auto; min-width: 38px; height: 34px; padding: 0 9px; border: 1px solid var(--eum-line); border-radius: 8px; background: #fff; font: 600 13px system-ui, sans-serif; color: inherit; white-space: nowrap; }
+.eum-tools button:active, .eum-tools button.on { background: #e3f3ea; border-color: #1d8f4e; }
+.eum-tools i { flex: 0 0 1px; height: 22px; background: var(--eum-line); }
+.eum-grid td.rng { background-image: linear-gradient(rgba(29, 143, 78, 0.14), rgba(29, 143, 78, 0.14)); }
+.eum-grid th.rng { background: #cfe9da; color: #1d8f4e; }
+.eum-grid td.hit { box-shadow: inset 0 0 0 2px #f59e0b; }
+
+/* ── 워드·PPT 글자 고치기 창의 서식 줄 ── */
+.eum-fmt { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.eum-fmt button { min-width: 40px; height: 36px; padding: 0 10px; border: 1px solid var(--eum-line); border-radius: 8px; background: #fff; font: 600 14px system-ui, sans-serif; color: inherit; }
+.eum-fmt button.on { background: #e5edfb; border-color: var(--eum-blue); color: var(--eum-blue); }
+.eum-edit-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.eum-edit-extra button { flex: 1 1 auto; height: 40px; padding: 0 10px; border: 1px solid var(--eum-line); border-radius: 10px; background: #f7f8fa; font: 600 13px system-ui, sans-serif; color: inherit; }
+.eum-edit-extra .eum-danger { color: #b91c1c; }
+.eum-edit-list textarea.cur { border-color: var(--eum-blue); }
+.eum-office-doc .eum-hit { outline: 3px solid #f59e0b !important; outline-offset: 2px; }
+
+/* ── PDF · 텍스트 화면 ── */
+.eum-ext-pdf { background: #d93025; }
+.eum-ext-xls, .eum-ext-csv { background: #1d8f4e; }
+.eum-ext-doc { background: #2b579a; }
+.eum-ext-ppt { background: #c43e1c; }
+.eum-ext-txt, .eum-ext-md, .eum-ext-log { background: #5b6675; }
+#eum-pdf, #eum-text { position: fixed; inset: 0; z-index: 800; display: flex; flex-direction: column; background: #fff; color: var(--eum-ink); font: 13px/1.3 system-ui, -apple-system, "Pretendard", "Noto Sans KR", sans-serif; }
+#eum-pdf[hidden], #eum-text[hidden] { display: none; }
+#eum-pdf .eum-primary { background: #d93025; }
+#eum-text .eum-primary { background: #5b6675; }
+#eum-pdf.eum-loading .eum-sheet-loading, #eum-text.eum-loading .eum-sheet-loading { display: grid; }
+.eum-pdf-view { flex: 1 1 auto; min-height: 0; overflow: auto; background: #e9ecf1; touch-action: pan-x pan-y; overscroll-behavior: contain; }
+.eum-pdf-pages { margin: 0 auto; padding: 6px 0; }
+.eum-pdf-page { position: relative; margin: 0 auto 8px; background: #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); }
+.eum-pdf-page canvas { display: block; width: 100%; height: 100%; }
+.eum-pdf-hit { position: absolute; background: rgba(245, 158, 11, 0.4); outline: 2px solid #f59e0b; pointer-events: none; }
+.eum-pdf-no { position: absolute; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 12px); padding: 4px 10px; border-radius: 12px; background: rgba(27, 36, 48, 0.75); color: #fff; font-size: 12px; pointer-events: none; }
+.eum-text-note { flex: 0 0 auto; padding: 8px 12px; background: #fff7e0; border-bottom: 1px solid var(--eum-line); font-size: 12px; color: #7a5b00; }
+.eum-text-note[hidden] { display: none; }
+.eum-text-view { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; }
+.eum-text-view pre, .eum-text-view textarea { margin: 0; padding: 12px 14px calc(env(safe-area-inset-bottom) + 40px); font: 15px/1.6 "Noto Sans KR", "Pretendard", system-ui, sans-serif; color: inherit; white-space: pre-wrap; word-break: break-all; box-sizing: border-box; }
+.eum-text-view textarea { display: block; width: 100%; height: 100%; border: 0; outline: none; resize: none; background: #fffef8; }
+.eum-text-view h4 { margin: 0; padding: 10px 14px 0; font-size: 12px; color: var(--eum-sub); }
+.eum-text-view mark { background: #fde68a; color: inherit; }
+.eum-text-view mark.cur { background: #f59e0b; }
+#eum-text:not(.eum-text-edit) .eum-tedit, #eum-text.eum-text-ro .eum-tmode { display: none; }

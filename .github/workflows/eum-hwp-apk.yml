@@ -48,4 +48,4 @@ jobs:
           gh release create eum-hwp-latest eum-hwp.apk eum-docs-unsigned.aab \
             --target "$GITHUB_SHA" \
             --title "이음과 문서 앱 (최신)" \
-            --notes "휴대폰에서 eum-hwp.apk를 눌러 내려받아 설치하세요. 한글(hwp·hwpx) · 엑셀(xlsx) · 워드(docx) · PPT(pptx) 문서를 열고 고쳐 같은 형식으로 저장합니다."
+            --notes "휴대폰에서 eum-hwp.apk를 눌러 내려받아 설치하세요. 한글(hwp·hwpx) · 엑셀(xlsx·csv) · 워드(docx) · PPT(pptx) 문서를 열고 고쳐 같은 형식으로 저장하며, PDF · 텍스트 · 구형 xls·doc·ppt 도 엽니다."

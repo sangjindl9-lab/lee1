@@ -21,6 +21,12 @@
 				<string>org.openxmlformats.spreadsheetml.sheet.macroenabled</string>
 				<string>org.openxmlformats.wordprocessingml.document</string>
 				<string>org.openxmlformats.presentationml.presentation</string>
+				<string>com.adobe.pdf</string>
+				<string>public.plain-text</string>
+				<string>public.comma-separated-values-text</string>
+				<string>com.microsoft.excel.xls</string>
+				<string>com.microsoft.word.doc</string>
+				<string>com.microsoft.powerpoint.ppt</string>
 			</array>
 		</dict>
 	</array>

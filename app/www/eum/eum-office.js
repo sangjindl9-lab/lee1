@@ -1,19 +1,20 @@
 /*
- * 이음과 문서 — 워드(docx) · 파워포인트(pptx) 보기와 글자 고치기.
- * 보기: docx-preview / pptx-preview. 고치기: 원본 파일 안의 글자(XML)만 바꿔 넣으므로
- * 그림·표·서식·레이아웃 등 나머지는 원본 그대로 저장된다. (라이브러리는 eum/lib, 처음 열 때 불러온다)
+ * 이음과 문서 — 워드(docx) · 파워포인트(pptx) 보기와 고치기.
+ * 보기: docx-preview / pptx-preview. 고치기: 원본 파일 안의 XML 에서 필요한 곳만 바꾼다 —
+ * 글자, 글자 모양(굵게·기울임·밑줄·크기·색), 문단 추가·삭제, 슬라이드 복제·삭제, 찾기·바꾸기.
+ * 손대지 않은 그림·표·레이아웃은 원본 그대로 저장된다. (라이브러리는 eum/lib, 처음 열 때 불러온다)
  */
 (function () {
   'use strict';
-  const { native, toast, remember, el, blobToB64, b64ToBytes, progressBox } = window.EumShell;
+  const { native, toast, remember, el, blobToB64, b64ToBytes, progressBox, ask, choose, findBar } = window.EumShell;
   const NS = {
     docx: { ns: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', p: 'p', r: 'r', t: 't', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
     pptx: { ns: 'http://schemas.openxmlformats.org/drawingml/2006/main', p: 'p', r: 'r', t: 't', mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' },
   };
   const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
-  const S = { kind: null, zip: null, uri: null, name: '', dirty: false, edit: false, parts: new Map(), slides: [], undo: [], map: new Map(), zoom: 1, fit: 1, pv: null };
-  let root, view, titleEl, modeBtn, menu, sheet, loading;
+  const S = { kind: null, zip: null, uri: null, name: '', dirty: false, edit: false, parts: new Map(), slides: [], undo: [], map: new Map(), zoom: 1, fit: 1, pv: null, hits: [], rev: 0, changedAt: 0 };
+  let root, view, titleEl, modeBtn, menu, sheet, loading, find;
 
   // ── 라이브러리 ────────────────────────────────────────────
   const loaded = {};
@@ -173,47 +174,282 @@
       .map((t) => (t[0] === '/' ? t.slice(1) : 'ppt/' + t));
   }
 
-  // ── 글자 고치기 창 ────────────────────────────────────────
-  function askTexts(title, texts) {
+  // ── 글자 모양 ─────────────────────────────────────────────
+  const child = (node, name) => Array.from(node.children).find((n) => n.localName === name) || null;
+  const runsOf = (p) => Array.from(p.getElementsByTagNameNS(K().ns, K().r)).filter((r) => nearestPara(r) === p);
+  // 워드의 글자 속성은 정해진 순서로 놓여야 한다
+  const W_ORDER = ['rStyle', 'rFonts', 'b', 'bCs', 'i', 'iCs', 'caps', 'smallCaps', 'strike', 'dstrike', 'outline', 'shadow', 'emboss', 'imprint', 'noProof', 'snapToGrid', 'vanish', 'webHidden', 'color', 'spacing', 'w', 'kern', 'position', 'sz', 'szCs', 'highlight', 'u', 'effect', 'bdr', 'shd', 'fitText', 'vertAlign', 'rtl', 'cs', 'em', 'lang', 'eastAsianLayout', 'specVanish', 'oMath'];
+  const off = (v) => v === '0' || v === 'false' || v === 'none';
+
+  /** 문단 첫 글자의 지금 모양 { b, i, u } */
+  function readFmt(p) {
+    const run = runsOf(p)[0], rPr = run && child(run, 'rPr');
+    if (!rPr) return {};
+    if (S.kind === 'pptx') return { b: rPr.getAttribute('b') === '1', i: rPr.getAttribute('i') === '1', u: !!rPr.getAttribute('u') && rPr.getAttribute('u') !== 'none' };
+    const has = (name) => { const e = child(rPr, name); return !!e && !off(e.getAttributeNS(K().ns, 'val')); };
+    return { b: has('b'), i: has('i'), u: has('u') };
+  }
+  /** 문단 전체 글자에 모양을 입힌다. f = { b?, i?, u?, size?(pt), color?('RRGGBB') } — 없는 항목은 그대로 둔다 */
+  function applyFmt(p, f) {
+    const runs = runsOf(p);
+    if (!f || !Object.keys(f).length || !runs.length) return false;
+    const d = p.ownerDocument, ns = K().ns, pre = p.prefix ? p.prefix + ':' : '';
+    for (const run of runs) {
+      let rPr = child(run, 'rPr');
+      if (!rPr) { rPr = d.createElementNS(ns, pre + 'rPr'); run.insertBefore(rPr, run.firstChild); }
+      if (S.kind === 'pptx') {
+        if ('b' in f) rPr.setAttribute('b', f.b ? '1' : '0');
+        if ('i' in f) rPr.setAttribute('i', f.i ? '1' : '0');
+        if ('u' in f) rPr.setAttribute('u', f.u ? 'sng' : 'none');
+        if (f.size) rPr.setAttribute('sz', String(Math.round(f.size * 100)));
+        if (f.color) {
+          for (const ch of Array.from(rPr.children)) if (/Fill$/.test(ch.localName)) ch.remove();
+          const fill = d.createElementNS(ns, pre + 'solidFill'), clr = d.createElementNS(ns, pre + 'srgbClr');
+          clr.setAttribute('val', f.color); fill.append(clr);
+          const ln = child(rPr, 'ln'); // 순서: 선(ln) 다음에 채우기
+          rPr.insertBefore(fill, ln ? ln.nextSibling : rPr.firstChild);
+        }
+      } else {
+        const set = (name, val) => {
+          for (const ch of Array.from(rPr.children)) if (ch.localName === name) ch.remove();
+          const e = d.createElementNS(ns, pre + name);
+          if (val != null) e.setAttributeNS(ns, pre + 'val', val);
+          const at = W_ORDER.indexOf(name);
+          rPr.insertBefore(e, Array.from(rPr.children).find((ch) => W_ORDER.indexOf(ch.localName) > at) || null);
+        };
+        if ('b' in f) { set('b', f.b ? null : '0'); set('bCs', f.b ? null : '0'); }
+        if ('i' in f) { set('i', f.i ? null : '0'); set('iCs', f.i ? null : '0'); }
+        if ('u' in f) set('u', f.u ? 'single' : 'none');
+        if (f.size) { set('sz', String(Math.round(f.size * 2))); set('szCs', String(Math.round(f.size * 2))); }
+        if (f.color) set('color', f.color);
+      }
+    }
+    return true;
+  }
+
+  // ── 고치기 창 ─────────────────────────────────────────────
+  const COLORS = [['검정', '000000'], ['빨강', 'FF0000'], ['파랑', '0000FF'], ['초록', '008000'], ['주황', 'FF8C00'], ['보라', '7030A0'], ['회색', '808080'], ['흰색', 'FFFFFF']];
+  /**
+   * 문단들의 글자와 모양을 고치는 창. extra: [[이름, 할 일, 위험한가]…] 는 창 아래 단추(문단 추가·삭제 등).
+   * → { texts, fmts } | { action } | null(취소)
+   */
+  function askTexts(title, paras, extra) {
     return new Promise((resolve) => {
       sheet.textContent = '';
       const card = el('div', 'eum-edit-card');
       const list = el('div', 'eum-edit-list');
-      const areas = texts.map((t) => {
-        const a = document.createElement('textarea');
+      const fmts = paras.map(() => ({})), now = paras.map(readFmt);
+      let cur = 0;
+      const done = (v) => { sheet.hidden = true; resolve(v); };
+      const bar = el('div', 'eum-fmt');
+      const flips = [['b', '가', 'font-weight:800'], ['i', '가', 'font-style:italic'], ['u', '가', 'text-decoration:underline']].map(([key, label, css]) => {
+        const b = el('button', null, label); b.style.cssText = css;
+        b.onclick = () => { fmts[cur][key] = !(key in fmts[cur] ? fmts[cur][key] : now[cur][key]); show(); };
+        bar.append(b);
+        return [key, b];
+      });
+      const bSize = el('button', null, '크기'), bColor = el('button', null, '글자색');
+      bSize.onclick = async () => {
+        const v = await choose('글자 크기', [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 54, 72].map((n) => [n + ' pt', n]));
+        if (v) { fmts[cur].size = v; show(); }
+      };
+      bColor.onclick = async () => {
+        const v = await choose('글자색', COLORS.map(([label, hex]) => [label, hex, `border-left:22px solid #${hex};margin:2px 0;`]));
+        if (v) { fmts[cur].color = v; show(); }
+      };
+      bar.append(bSize, bColor);
+      const areas = paras.map((p, i) => {
+        const t = paraText(p), a = document.createElement('textarea');
         a.value = t; a.rows = Math.min(6, Math.max(1, Math.ceil(t.length / 22)));
+        a.onfocus = () => { cur = i; show(); };
         list.append(a);
         return a;
       });
+      function show() {
+        const f = fmts[cur] || {}, n = now[cur] || {};
+        for (const [key, b] of flips) b.classList.toggle('on', key in f ? f[key] : !!n[key]);
+        bSize.textContent = f.size ? `크기 ${f.size}` : '크기';
+        bSize.classList.toggle('on', !!f.size);
+        bColor.style.borderBottom = f.color ? `4px solid #${f.color}` : '';
+        areas.forEach((a, i) => a.classList.toggle('cur', areas.length > 1 && i === cur));
+      }
       const acts = el('div', 'eum-edit-acts');
       const cancel = el('button', null, '취소'), ok = el('button', 'eum-edit-ok', '확인');
-      const done = (v) => { sheet.hidden = true; resolve(v); };
       cancel.onclick = () => done(null);
       // 한 문단은 한 줄이다. 줄바꿈을 넣으면 빈칸으로 바꾼다.
-      ok.onclick = () => done(areas.map((a) => a.value.replace(/\r?\n/g, ' ')));
+      ok.onclick = () => done({ texts: areas.map((a) => a.value.replace(/\r?\n/g, ' ')), fmts });
       acts.append(cancel, ok);
-      card.append(el('h3', null, title), list, acts);
+      card.append(el('h3', null, title));
+      if (paras.length) card.append(bar, list); else card.append(el('p', null, '이 슬라이드에는 고칠 글자가 없습니다.'));
+      if (extra && extra.length) {
+        const row = el('div', 'eum-edit-extra');
+        for (const [label, fn, danger] of extra) {
+          const b = el('button', danger ? 'eum-danger' : null, label);
+          b.onclick = () => done({ action: fn });
+          row.append(b);
+        }
+        card.append(row);
+      }
+      card.append(acts);
       sheet.append(card);
       const t = document.getElementById('eum-toast');
       if (t) t.classList.remove('show');
       sheet.hidden = false;
       sheet.cancel = () => done(null);
+      show();
       if (areas.length === 1) areas[0].focus();
     });
   }
 
-  async function editParas(path, paras, title) {
-    const before = paras.map(paraText);
-    const after = await askTexts(title, before);
-    if (!after) return;
-    const snapshot = new XMLSerializer().serializeToString(S.parts.get(path));
-    let changed = false;
-    paras.forEach((p, i) => { if (setParaText(p, after[i])) changed = true; });
-    if (!changed) return;
-    S.undo.push({ path, xml: snapshot });
-    putPart(path);
+  // ── 되돌리기: 바꾸기 전 파일 조각을 통째로 보관한다 ───────
+  const relsOf = (path) => path.replace(/([^/]+)$/, '_rels/$1.rels');
+  async function snap(paths) {
+    const files = {};
+    for (const path of paths) { const f = S.zip.file(path); files[path] = f ? await f.async('string') : null; }
+    return { files };
+  }
+  async function changed(u) {
+    S.undo.push(u);
     setDirty(true);
     await render();
+  }
+  async function undo() {
+    const u = S.undo.pop();
+    if (!u) { toast('되돌릴 내용이 없습니다.'); return; }
+    for (const [path, xml] of Object.entries(u.files)) {
+      if (xml == null) S.zip.remove(path); else S.zip.file(path, xml);
+      S.parts.delete(path);
+    }
+    if (S.kind === 'pptx') await loadSlides();
+    setDirty(true);
+    await render();
+  }
+
+  async function editParas(path, paras, title, extra) {
+    const res = await askTexts(title, paras, extra);
+    if (!res) return;
+    if (res.action) { await res.action(); return; }
+    const u = await snap([path]);
+    let any = false;
+    paras.forEach((p, i) => {
+      if (setParaText(p, res.texts[i])) any = true;
+      if (applyFmt(p, res.fmts[i])) any = true;
+    });
+    if (!any) return;
+    putPart(path);
+    await changed(u);
+  }
+
+  // ── 문단 추가·삭제 (docx) ─────────────────────────────────
+  const DOC = 'word/document.xml';
+  async function addParaAfter(p) {
+    const u = await snap([DOC]);
+    const d = p.ownerDocument, ns = K().ns, pre = p.prefix ? p.prefix + ':' : '';
+    const np = d.createElementNS(ns, pre + 'p');
+    const pPr = child(p, 'pPr');
+    if (pPr) {
+      const c = pPr.cloneNode(true);
+      for (const sec of Array.from(c.getElementsByTagNameNS(ns, 'sectPr'))) sec.remove(); // 쪽 설정은 원래 문단에만
+      np.append(c);
+    }
+    const r = d.createElementNS(ns, pre + 'r'), t = d.createElementNS(ns, pre + 't');
+    const first = runsOf(p)[0], rPr = first && child(first, 'rPr');
+    if (rPr) r.append(rPr.cloneNode(true));
+    t.textContent = '새 문단';
+    r.append(t); np.append(r);
+    p.parentNode.insertBefore(np, p.nextSibling);
+    putPart(DOC);
+    await changed(u);
+    toast('아래에 「새 문단」을 넣었습니다. 눌러서 내용을 고치세요.');
+  }
+  async function removePara(p) {
+    const ns = K().ns;
+    if (p.getElementsByTagNameNS(ns, 'sectPr').length) { toast('쪽 설정이 들어 있는 문단은 지울 수 없습니다. 글자만 지워 주세요.'); return; }
+    if (p.getElementsByTagNameNS(ns, 'drawing').length || p.getElementsByTagNameNS(ns, 'pict').length || p.getElementsByTagNameNS(ns, 'object').length) {
+      toast('그림·도형이 들어 있는 문단은 지울 수 없습니다.'); return;
+    }
+    const u = await snap([DOC]);
+    const only = p.parentNode.localName === 'tc' && Array.from(p.parentNode.children).filter((n) => n.localName === 'p').length === 1;
+    if (only) setParaText(p, ''); else p.remove(); // 표의 칸에는 문단이 하나는 있어야 한다
+    putPart(DOC);
+    await changed(u);
+  }
+
+  // ── 슬라이드 복제·삭제 (pptx) ─────────────────────────────
+  const CT = '[Content_Types].xml', PRES = 'ppt/presentation.xml', PRELS = 'ppt/_rels/presentation.xml.rels';
+  const P_NS = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+  const RID = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const PKG_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  /** 발표 순서 목록의 항목들 (S.slides 와 같은 순서) */
+  async function slideIds() {
+    const lst = (await part(PRES)).getElementsByTagNameNS(P_NS, 'sldIdLst')[0];
+    return lst ? Array.from(lst.children).filter((n) => n.localName === 'sldId') : [];
+  }
+  const ridAttr = (node) => Array.from(node.attributes).find((a) => a.namespaceURI === RID);
+
+  async function dupSlide(idx) {
+    const path = S.slides[idx], ids = await slideIds(), cur = ids[idx];
+    if (!path || !cur || ids.length !== S.slides.length) { toast('이 파일은 슬라이드를 복제할 수 없는 구조입니다.'); return; }
+    let n = 1;
+    while (S.zip.file(`ppt/slides/slideEum${n}.xml`)) n++;
+    const np = `ppt/slides/slideEum${n}.xml`;
+    const u = await snap([np, relsOf(np), CT, PRES, PRELS]);
+    S.zip.file(np, await S.zip.file(path).async('string'));
+    const rf = S.zip.file(relsOf(path));
+    // 슬라이드 노트는 원래 슬라이드 것이므로 물려받지 않는다
+    if (rf) S.zip.file(relsOf(np), (await rf.async('string')).replace(/<Relationship\b[^>]*\/notesSlide"[^>]*\/>/g, ''));
+    S.zip.file(CT, (await S.zip.file(CT).async('string')).replace('</Types>', `<Override PartName="/${np}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>`));
+    const rels = await part(PRELS);
+    const used = new Set(Array.from(rels.getElementsByTagName('Relationship')).map((r) => r.getAttribute('Id')));
+    let k = 1;
+    while (used.has('rIdEum' + k)) k++;
+    const rel = rels.createElementNS(PKG_REL, 'Relationship');
+    rel.setAttribute('Id', 'rIdEum' + k);
+    rel.setAttribute('Type', RID + '/slide');
+    rel.setAttribute('Target', `slides/slideEum${n}.xml`);
+    rels.documentElement.append(rel);
+    putPart(PRELS);
+    const node = cur.cloneNode(false);
+    node.setAttribute('id', String(Math.max(255, ...ids.map((s) => +s.getAttribute('id') || 0)) + 1));
+    node.setAttributeNS(RID, ridAttr(cur).name, 'rIdEum' + k);
+    cur.after(node);
+    putPart(PRES);
+    await loadSlides();
+    await changed(u);
+    showSlide(idx + 1);
+    toast(`슬라이드 ${idx + 1} 을 복제해 바로 뒤에 넣었습니다.`);
+  }
+
+  async function deleteSlide(idx) {
+    const path = S.slides[idx], ids = await slideIds(), cur = ids[idx];
+    if (!path || !cur || ids.length !== S.slides.length) { toast('이 파일은 슬라이드를 지울 수 없는 구조입니다.'); return; }
+    if (ids.length <= 1) { toast('마지막 남은 슬라이드는 지울 수 없습니다.'); return; }
+    if (!(await ask(`슬라이드 ${idx + 1} 을 지울까요?`, '지우기'))) return;
+    const rf = S.zip.file(relsOf(path)), relXml = rf ? await rf.async('string') : '';
+    // 이 슬라이드에만 딸린 노트도 함께 지운다
+    const m = /<Relationship\b[^>]*\/notesSlide"[^>]*\/>/.exec(relXml), t = m && /Target="([^"]+)"/.exec(m[0]);
+    const notes = t ? (t[1][0] === '/' ? t[1].slice(1) : 'ppt/' + t[1].replace(/^\.\.\//, '')) : null;
+    const gone = [path, relsOf(path)].concat(notes ? [notes, relsOf(notes)] : []);
+    const u = await snap(gone.concat([CT, PRES, PRELS]));
+    const rid = ridAttr(cur).value, id = cur.getAttribute('id');
+    const pres = await part(PRES);
+    for (const s of Array.from(pres.getElementsByTagNameNS('*', 'sldId'))) if (s.getAttribute('id') === id) s.remove(); // 구역 목록의 같은 번호도
+    putPart(PRES);
+    const rels = await part(PRELS);
+    for (const r of Array.from(rels.getElementsByTagName('Relationship'))) if (r.getAttribute('Id') === rid) r.remove();
+    putPart(PRELS);
+    let ct = await S.zip.file(CT).async('string');
+    for (const g of gone) { S.zip.remove(g); S.parts.delete(g); ct = ct.replace(new RegExp(`<Override\\b[^>]*PartName="/${g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*/>`), ''); }
+    S.zip.file(CT, ct);
+    await loadSlides();
+    await changed(u);
+  }
+  const slideEls = () => Array.from(view.querySelectorAll('[class*="pptx-preview-slide-wrapper-"]'));
+  const slideIndex = (node) => Number(/slide-wrapper-(\d+)/.exec(node.className)[1]);
+  function showSlide(idx) {
+    const node = slideEls().find((s) => slideIndex(s) === idx);
+    if (node) node.scrollIntoView({ block: 'center' });
+    return node;
   }
 
   async function onTap(e) {
@@ -223,38 +459,79 @@
       if (!dom) return;
       const p = S.map.get(dom);
       if (!p) { toast('이 부분은 여기서 고칠 수 없습니다(머리말·글상자·쪽 나눔 문단 등).'); return; }
-      await editParas('word/document.xml', [p], '문단 고치기');
+      await editParas(DOC, [p], '문단 고치기', [['아래에 문단 추가', () => addParaAfter(p)], ['이 문단 삭제', () => removePara(p), true]]);
     } else {
       const slide = e.target.closest('[class*="pptx-preview-slide-wrapper-"]');
       if (!slide) return;
-      const idx = Number(/slide-wrapper-(\d+)/.exec(slide.className)[1]);
-      const path = S.slides[idx];
+      const idx = slideIndex(slide), path = S.slides[idx];
       if (!path) return;
       const paras = paragraphs(await part(path)).filter((p) => paraText(p) !== '');
-      if (!paras.length) { toast('이 슬라이드에는 고칠 글자가 없습니다.'); return; }
-      await editParas(path, paras, `슬라이드 ${idx + 1} 글자 고치기`);
+      await editParas(path, paras, `슬라이드 ${idx + 1} 고치기`, [['슬라이드 복제', () => dupSlide(idx)], ['슬라이드 삭제', () => deleteSlide(idx), true]]);
     }
   }
 
-  async function undo() {
-    const u = S.undo.pop();
-    if (!u) { toast('되돌릴 내용이 없습니다.'); return; }
-    S.parts.set(u.path, new DOMParser().parseFromString(u.xml, 'application/xml'));
-    putPart(u.path);
-    setDirty(true);
-    await render();
-  }
+  // ── 찾기·바꾸기 ───────────────────────────────────────────
+  const escRe = (q, flags) => new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
+  const clearHit = () => { for (const n of view.querySelectorAll('.eum-hit')) n.classList.remove('eum-hit'); };
+  const finder = {
+    async search(q) {
+      const needle = q.toLowerCase();
+      S.hits = [];
+      const scan = async (path, idx) => {
+        const doc = await part(path), scope = S.kind === 'docx' ? doc.getElementsByTagNameNS(K().ns, 'body')[0] : doc;
+        for (const p of paragraphs(scope)) if (paraText(p).toLowerCase().includes(needle)) S.hits.push({ path, idx, p });
+      };
+      if (S.kind === 'docx') await scan(DOC, 0);
+      else for (let i = 0; i < S.slides.length; i++) await scan(S.slides[i], i);
+      return S.hits.length;
+    },
+    go(i) {
+      const h = S.hits[i];
+      if (!h) return;
+      clearHit();
+      let node;
+      if (S.kind === 'docx') { for (const [dom, p] of S.map) if (p === h.p) { node = dom; break; } } else node = showSlide(h.idx);
+      if (!node) { toast('화면에 위치를 표시할 수 없는 곳입니다(글상자·쪽 나눔 문단 등).'); return; }
+      node.classList.add('eum-hit');
+      node.scrollIntoView({ block: 'center' });
+    },
+    canReplace: () => S.edit,
+    async replace(i, q, to) {
+      const h = S.hits[i];
+      if (!h) return false;
+      const u = await snap([h.path]);
+      if (!setParaText(h.p, paraText(h.p).replace(escRe(q, 'i'), () => to))) return false;
+      putPart(h.path);
+      await changed(u);
+      return true;
+    },
+    async replaceAll(q, to) {
+      await finder.search(q);
+      if (!S.hits.length) return 0;
+      const paths = [...new Set(S.hits.map((h) => h.path))], u = await snap(paths), re = escRe(q, 'gi');
+      let n = 0;
+      for (const h of S.hits) { const t = paraText(h.p); n += (t.match(re) || []).length; setParaText(h.p, t.replace(re, () => to)); }
+      for (const path of paths) putPart(path);
+      await changed(u);
+      return n;
+    },
+    clear() { S.hits = []; if (view) clearHit(); },
+  };
 
   // ── 열기·저장 ─────────────────────────────────────────────
-  function setDirty(d) { S.dirty = d; titleEl.textContent = (d ? '● ' : '') + S.name; }
+  function setDirty(d) {
+    S.dirty = d;
+    if (d) { S.rev++; S.changedAt = Date.now(); }
+    titleEl.textContent = (d ? '● ' : '') + S.name;
+  }
   function setEdit(on) {
     S.edit = on;
     root.classList.toggle('eum-office-edit', on);
     modeBtn.textContent = on ? '완료' : '편집';
-    if (on) toast(S.kind === 'docx' ? '고칠 문단을 누르세요.' : '고칠 슬라이드를 누르세요.');
+    if (on) toast(S.kind === 'docx' ? '고칠 문단을 누르세요. 글자·모양을 고치고 문단을 넣거나 지울 수 있습니다.' : '고칠 슬라이드를 누르세요. 글자·모양을 고치고 슬라이드를 복제하거나 지울 수 있습니다.');
   }
 
-  async function open(uri, name) {
+  async function open(uri, name, opts) {
     const kind = /\.pptx$/i.test(name) ? 'pptx' : 'docx';
     root.hidden = false;
     root.className = 'eum-loading eum-office-' + kind;
@@ -265,12 +542,12 @@
       await lib('jszip.min.js');
       await lib(kind === 'docx' ? 'docx-preview.min.js' : 'pptx-preview.umd.js');
       await loading.set(15, '파일을 읽는 중');
-      const r = await native.read({ uri });
+      const bytes = opts && opts.bytes ? opts.bytes : b64ToBytes((await native.read({ uri })).data);
       await loading.set(40, '문서를 푸는 중');
-      const zip = await JSZip.loadAsync(b64ToBytes(r.data));
-      Object.assign(S, { kind, zip, uri, name, parts: new Map(), undo: [], slides: [], zoom: 1, pv: null });
+      const zip = await JSZip.loadAsync(bytes);
+      Object.assign(S, { kind, zip, uri, name, parts: new Map(), undo: [], slides: [], zoom: 1, pv: null, hits: [] });
       if (kind === 'pptx') await loadSlides();
-      setDirty(false);
+      setDirty(!!(opts && opts.bytes));
       S.edit = false; modeBtn.textContent = '편집';
       await loading.set(60, '화면을 그리는 중');
       await render();
@@ -319,7 +596,8 @@
   function close() {
     root.hidden = true;
     if (S.pv) { try { S.pv.destroy(); } catch { /* 이미 정리됨 */ } }
-    Object.assign(S, { kind: null, zip: null, dirty: false, undo: [], parts: new Map(), pv: null });
+    if (find && find.isOpen()) find.close();
+    Object.assign(S, { kind: null, zip: null, dirty: false, undo: [], parts: new Map(), pv: null, hits: [] });
     if (view) view.textContent = '';
   }
 
@@ -351,7 +629,7 @@
     loading = progressBox('eum-sheet-loading');
     menu = el('div', 'eum-pop'); menu.hidden = true;
     const pop = el('div', 'eum-menu-sheet');
-    for (const [label, fn] of [['다른 이름으로 저장', saveAs], ['공유', share]]) {
+    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['다른 이름으로 저장', saveAs], ['공유', share]]) {
       const b = el('button', null, label);
       b.onclick = () => { menu.hidden = true; fn(); };
       pop.append(b);
@@ -360,7 +638,8 @@
     menu.onclick = (e) => { if (e.target === menu) menu.hidden = true; };
     sheet = el('div', 'eum-edit-sheet'); sheet.hidden = true;
 
-    root.append(bar, view, loading, menu, sheet);
+    find = findBar(finder);
+    root.append(bar, find.el, view, loading, menu, sheet);
     document.body.append(root);
   }
 
@@ -369,6 +648,7 @@
     if (!S.zip || root.hidden) return false;
     if (!sheet.hidden) { sheet.cancel(); return true; }
     if (!menu.hidden) { menu.hidden = true; return true; }
+    if (find.isOpen()) { find.close(); return true; }
     return false;
   }
 
@@ -378,5 +658,7 @@
     isOpen: () => !!S.zip,
     name: () => S.name,
     isDirty: () => S.dirty,
+    state: () => ({ rev: S.rev, changedAt: S.changedAt, uri: S.uri, name: S.name }),
+    snapshot: async () => new Uint8Array(await currentBytes()),
   };
 })();

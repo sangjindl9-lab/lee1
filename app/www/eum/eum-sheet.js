@@ -1,16 +1,17 @@
 /*
- * 이음과 문서 — 엑셀(xlsx · xlsm) 보기·셀 편집·저장 화면.
- * 읽기/쓰기: ExcelJS, 표시 형식: SSF, 수식 재계산: fast-formula-parser (모두 eum/lib, 처음 열 때 불러온다).
+ * 이음과 문서 — 엑셀(xlsx · xlsm · 구형 xls · csv) 보기·편집·저장 화면.
+ * 편집: 셀 값·수식, 셀 서식, 행·열 추가·삭제, 정렬, 필터(보기 전용), 찾기·바꾸기, 그림·도형.
+ * 읽기/쓰기: ExcelJS, 표시 형식: SSF, 수식 재계산: fast-formula-parser, 구형 xls 변환: SheetJS (모두 eum/lib, 필요할 때 불러온다).
  */
 (function () {
   'use strict';
-  const { native, toast, remember, el, blobToB64, b64ToBytes, progressBox } = window.EumShell;
+  const { native, toast, remember, el, blobToB64, b64ToBytes, progressBox, ask, choose, checklist, findBar } = window.EumShell;
   const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const CHUNK = 150;            // 한 번에 그리는 행 수
   const EPOCH = Date.UTC(1899, 11, 30);
 
-  const S = { wb: null, ws: null, uri: null, name: '', dirty: false, edit: false, sel: null, undo: [], confirmed: false, tds: new Map(), rendered: 0, rows: 0, cols: 0, covered: null, zoom: 1, shapes: [], keep: null };
-  let root, grid, wrap, table, tbody, fxAddr, fxInput, tabs, titleEl, modeBtn, menu, loading, layer;
+  const S = { wb: null, ws: null, uri: null, name: '', kind: 'xlsx', dirty: false, edit: false, sel: null, range: null, rangeMode: false, filter: null, hits: [], undo: [], confirmed: false, tds: new Map(), rendered: 0, rows: 0, cols: 0, covered: null, zoom: 1, shapes: [], keep: null, rev: 0, changedAt: 0, delim: ',' };
+  let root, grid, wrap, table, tbody, fxAddr, fxInput, tabs, titleEl, modeBtn, menu, loading, layer, find, tools, rangeBtn, filterBtn;
 
   // ── 라이브러리 ────────────────────────────────────────────
   let libs = null;
@@ -604,6 +605,7 @@
       const tr = document.createElement('tr');
       const row = ws.findRow(r);
       if (row && row.hidden) tr.hidden = true;
+      if (S.filter && r > S.filter.r && r <= S.filter.last && !S.filter.allow.has(display(ws.findCell(r, S.filter.c)))) tr.hidden = true;
       if (row && row.height) tr.style.height = Math.round(row.height * 96 / 72) + 'px';
       tr.append(el('th', null, String(r)));
       for (let c = 1; c <= S.cols; c++) {
@@ -624,7 +626,8 @@
   }
 
   function showSheet(ws) {
-    S.ws = ws; S.sel = null; S.tds = new Map(); S.rendered = 0;
+    if (S.ws !== ws) { S.filter = null; if (filterBtn) filterBtn.classList.remove('on'); }
+    S.ws = ws; S.sel = null; S.range = null; S.tds = new Map(); S.rendered = 0;
     S.rows = Math.max(ws.rowCount, 30) + 20;
     S.cols = Math.min(Math.max(ws.columnCount, 8) + 3, 256);
     S.covered = new Set(); S.spans = new Map();
@@ -670,17 +673,41 @@
     fxAddr.textContent = S.sel ? colName(S.sel.c) + S.sel.r : '';
     fxInput.value = rawText(cell);
   }
-  function select(r, c) {
+  function select(r, c, stay) {
     const old = S.sel && S.tds.get(S.sel.r * 16384 + S.sel.c);
     if (old) old.classList.remove('sel');
     const master = S.ws.findCell(r, c);
     if (master && master.isMerged) { r = master.master.row; c = master.master.col; }
     S.sel = { r, c };
     const td = S.tds.get(r * 16384 + c);
-    if (td) { td.classList.add('sel'); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    if (td) { td.classList.add('sel'); if (!stay) td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     setFx();
   }
-  function setDirty(d) { S.dirty = d; titleEl.textContent = (d ? '● ' : '') + S.name; }
+  function setDirty(d) {
+    S.dirty = d;
+    if (d) { S.rev++; S.changedAt = Date.now(); }
+    titleEl.textContent = (d ? '● ' : '') + S.name;
+  }
+
+  // ── 범위 선택 ─────────────────────────────────────────────
+  // 행·열 머리글을 누르면 그 줄 전체, 「범위」를 켜고 셀을 누르면 처음 고른 셀부터 그 셀까지.
+  const lastRow = () => Math.max(S.ws.rowCount, 1), lastCol = () => Math.max(S.ws.columnCount, 1);
+  function setRange(rg) {
+    for (const e of table.querySelectorAll('.rng')) e.classList.remove('rng');
+    S.range = rg;
+    if (!rg) return;
+    for (let r = rg.r1; r <= Math.min(rg.r2, S.rendered); r++) for (let c = rg.c1; c <= Math.min(rg.c2, S.cols); c++) {
+      const td = S.tds.get(r * 16384 + c);
+      if (td) td.classList.add('rng');
+    }
+  }
+  /** 서식 등을 적용할 셀들 [[행, 열]…] — 범위가 있으면 범위, 없으면 고른 셀 하나 */
+  function targets() {
+    if (!S.range) return S.sel ? [[S.sel.r, S.sel.c]] : [];
+    const out = [], rg = S.range;
+    for (let r = rg.r1; r <= rg.r2; r++) for (let c = rg.c1; c <= rg.c2; c++) if (!S.covered.has(r * 16384 + c)) out.push([r, c]);
+    return out;
+  }
 
   function apply(ws, r, c, value) {
     ws.getCell(r, c).value = value;
@@ -703,18 +730,463 @@
   function undo() {
     const u = S.undo.pop();
     if (!u) { toast('되돌릴 내용이 없습니다.'); return; }
-    apply(u.ws, u.r, u.c, u.value);
+    if (u.fn) { if (u.ws !== S.ws) showSheet(u.ws); u.fn(); setDirty(true); } else apply(u.ws, u.r, u.c, u.value);
   }
   function setEdit(on) {
     S.edit = on;
     root.classList.toggle('eum-sheet-edit', on);
     fxInput.readOnly = !on;
     modeBtn.textContent = on ? '완료' : '편집';
-    if (!on) { fxInput.blur(); selectShape(null); }
+    if (!on) { fxInput.blur(); selectShape(null); S.rangeMode = false; rangeBtn.classList.remove('on'); }
+  }
+
+  // ── 구형 xls · csv ────────────────────────────────────────
+  let legacy = null;
+  function loadLegacy() {
+    return legacy || (legacy = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'eum/lib/xlsx.full.min.js'; s.onload = resolve; s.onerror = () => reject(new Error('구형 파일 엔진 불러오기 실패'));
+      document.head.append(s);
+    }));
+  }
+  /** csv 글자 → 표. 구분자는 첫 줄에서 쉼표·탭·쌍반점 중 가장 많은 것 */
+  function csvToWorkbook(bytes) {
+    let text;
+    if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) text = new TextDecoder('utf-8').decode(bytes.subarray(3));
+    else { try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { text = new TextDecoder('euc-kr').decode(bytes); } }
+    const firstLine = text.slice(0, text.search(/\r|\n|$/));
+    const delim = [',', '\t', ';'].map((d) => [firstLine.split(d).length, d]).sort((a, b) => b[0] - a[0])[0][1];
+    S.delim = delim;
+    const rows = [];
+    let row = [], cur = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch !== '"') cur += ch;
+        else if (text[i + 1] === '"') { cur += '"'; i++; } else quoted = false;
+      } else if (ch === '"' && cur === '') quoted = true;
+      else if (ch === delim) { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); rows.push(row); row = []; cur = '';
+      } else cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Sheet1');
+    // 숫자처럼 생긴 것만 숫자로. 0 으로 시작하는 번호(전화·코드)와 긴 번호는 글자로 둔다.
+    const num = /^-?(0|[1-9]\d{0,14})(\.\d+)?$/;
+    for (const r of rows) ws.addRow(r.map((v) => (v === '' ? null : num.test(v) ? Number(v) : v)));
+    return wb;
+  }
+  function workbookToCsv() {
+    const ws = S.wb.worksheets[0], d = S.delim, lines = [];
+    const cols = ws.columnCount;
+    for (let r = 1; r <= ws.rowCount; r++) {
+      const line = [];
+      for (let c = 1; c <= cols; c++) {
+        const cell = ws.findCell(r, c);
+        const raw = cell ? (isFormula(cell) ? cell.result : cell.value) : null;
+        let v = raw == null ? '' : typeof raw === 'number' ? String(raw) : display(cell);
+        if (v.includes('"') || v.includes(d) || /[\r\n]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+        line.push(v);
+      }
+      lines.push(line.join(d));
+    }
+    return '﻿' + lines.join('\r\n') + '\r\n'; // BOM: 엑셀에서 한글이 깨지지 않게
+  }
+
+  // ── 수식 속 셀 참조 다루기 ────────────────────────────────
+  // 행·열을 넣거나 빼면 수식이 가리키는 주소도 함께 밀어야 한다(ExcelJS 는 해 주지 않는다).
+  // 글자열("…")과 함수 이름은 건드리지 않고, A1 · $A$1 · A1:B2 · A:A · 1:1 · 시트!A1 · '시트 이름'!A1 만 찾는다.
+  const TOKEN = /"(?:[^"]|"")*"|(?:'(?:[^']|'')+'|[\w.\u0080-￿]+)![$A-Za-z0-9:]+|[$\w.\u0080-￿]+(?::[$A-Za-z0-9]+)?/g;
+  const colNum = (s) => { let n = 0; for (let i = 0; i < s.length; i++) n = n * 26 + s.charCodeAt(i) - 64; return n; };
+  function parseEnd(s) {
+    let m = /^(\$?)([A-Z]{1,3})(\$?)([1-9]\d{0,6})$/.exec(s);
+    if (m) return { kind: 'cell', cAbs: m[1], c: colNum(m[2]), rAbs: m[3], r: +m[4] };
+    m = /^(\$?)([A-Z]{1,3})$/.exec(s);
+    if (m) return { kind: 'col', cAbs: m[1], c: colNum(m[2]) };
+    m = /^(\$?)([1-9]\d{0,6})$/.exec(s);
+    return m ? { kind: 'row', rAbs: m[1], r: +m[2] } : null;
+  }
+  const fmtEnd = (e) => (e.kind === 'row' ? '' : e.cAbs + colName(e.c)) + (e.kind === 'col' ? '' : e.rAbs + e.r);
+  /** 수식의 참조마다 fn(시트 이름, [끝점…], 시트 이름이 붙어 있었나) 을 불러, 돌려준 글자로 바꾼다(null 이면 그대로) */
+  function mapRefs(formula, own, fn) {
+    return formula.replace(TOKEN, (tok, off) => {
+      if (tok[0] === '"' || formula[off + tok.length] === '(') return tok;
+      const bang = tok.lastIndexOf('!'), prefix = bang >= 0 ? tok.slice(0, bang + 1) : '';
+      let sheet = own;
+      if (prefix) { sheet = prefix.slice(0, -1); if (sheet[0] === "'") sheet = sheet.slice(1, -1).replace(/''/g, "'"); }
+      const parts = tok.slice(bang + 1).split(':');
+      if (parts.length > 2) return tok;
+      const ends = parts.map(parseEnd);
+      if (ends.some((e) => !e) || (ends.length === 2 ? ends[0].kind !== ends[1].kind : ends[0].kind !== 'cell')) return tok;
+      const out = fn(sheet, ends, !!prefix);
+      return out == null ? tok : prefix + out;
+    });
+  }
+  /** 시트 target 의 at 번째 줄부터 n 줄을 넣거나(ins) 뺐을 때의 수식. axis: 'r' 행 / 'c' 열 */
+  function shiftFormula(formula, own, target, axis, at, n, ins) {
+    const last = at + n - 1, t = target.toLowerCase();
+    return mapRefs(formula, own, (sheet, ends) => {
+      if (sheet == null || sheet.toLowerCase() !== t || ends[0][axis] == null) return null;
+      const v = ends.map((e) => e[axis]);
+      let w;
+      if (ins) w = v.map((x) => (x >= at ? x + n : x));
+      else if (v.every((x) => x >= at && x <= last)) return '#REF!';
+      else if (v.length === 1) w = [v[0] > last ? v[0] - n : v[0]];
+      else w = [v[0] < at ? v[0] : v[0] > last ? v[0] - n : at, v[1] < at ? v[1] : v[1] > last ? v[1] - n : at - 1];
+      return ends.map((e, i) => fmtEnd({ ...e, [axis]: w[i] })).join(':');
+    });
+  }
+  /** 줄을 d 만큼 옮겼을 때(정렬) 같은 시트의 상대 행 참조를 따라 옮긴다 — 엑셀의 정렬과 같은 방식 */
+  function moveFormula(formula, d) {
+    if (!d) return formula;
+    return mapRefs(formula, null, (sheet, ends, prefixed) => {
+      if (prefixed || ends[0].kind === 'col') return null;
+      const out = ends.map((e) => (e.rAbs ? e : { ...e, r: e.r + d }));
+      return out.some((e) => e.r < 1) ? '#REF!' : out.map(fmtEnd).join(':');
+    });
+  }
+  /** 공유 수식(한 수식을 여러 셀이 나눠 쓰는 것)을 셀마다의 수식으로 푼다 — 줄을 옮기기 전에 */
+  function unshare() {
+    const list = [];
+    for (const ws of S.wb.worksheets) ws.eachRow((row) => row.eachCell((cell) => {
+      if (!isFormula(cell)) return;
+      const v = cell.value;
+      if (v.sharedFormula || v.shareType === 'shared') list.push([cell, cell.formula, cell.result]);
+    }));
+    for (const [cell, formula, result] of list) cell.value = formula ? { formula, result } : plain(result);
+  }
+
+  /** 지금 시트를 다시 그린다(스크롤·선택 유지) */
+  function rerender() {
+    const top = grid.scrollTop, left = grid.scrollLeft, sel = S.sel;
+    showSheet(S.ws);
+    while (S.rendered < S.rows && tbody.offsetHeight < (top + grid.clientHeight) / S.zoom + 200) appendRows();
+    grid.scrollTo(left, top);
+    if (sel) { while (S.rendered < Math.min(sel.r, S.rows)) appendRows(); select(Math.min(sel.r, S.rows), Math.min(sel.c, S.cols), true); }
+  }
+
+  // ── 셀 서식 ───────────────────────────────────────────────
+  /** 고른 셀들의 서식을 바꾼다. fn(서식 사본, 셀) — 서식 객체는 여러 셀이 함께 쓰므로 반드시 새 객체로 갈아 끼운다 */
+  function restyle(fn) {
+    commit();
+    const cells = targets(), ws = S.ws;
+    if (!cells.length) { toast('셀을 먼저 고르세요.'); return; }
+    const prev = cells.map(([r, c]) => [r, c, ws.getCell(r, c).style]);
+    const put = (r, c, st) => {
+      const cell = ws.getCell(r, c);
+      cell.style = st;
+      const td = S.tds.get(r * 16384 + c);
+      if (td) { paint(td, cell); if (S.sel && S.sel.r === r && S.sel.c === c) td.classList.add('sel'); }
+    };
+    for (const [r, c, old] of prev) { const st = { ...old }; fn(st, ws.getCell(r, c)); put(r, c, st); }
+    S.undo.push({ ws, fn: () => { for (const [r, c, old] of prev) put(r, c, old); setRange(S.range); } });
+    setRange(S.range);
+    setDirty(true);
+  }
+  const firstStyle = () => { const t = targets()[0]; return (t && S.ws.getCell(t[0], t[1]).style) || {}; };
+  const fontFlip = (key) => () => {
+    const on = !(firstStyle().font || {})[key];
+    restyle((st) => { st.font = { ...st.font, [key]: on }; });
+  };
+  const align = (h) => () => restyle((st) => { st.alignment = { ...st.alignment, horizontal: h }; });
+  const INK = [['검정', 'FF000000'], ['빨강', 'FFFF0000'], ['파랑', 'FF0000FF'], ['초록', 'FF008000'], ['주황', 'FFFF8C00'], ['보라', 'FF7030A0'], ['회색', 'FF808080'], ['흰색', 'FFFFFFFF']];
+  const PAPER = [['채우기 없음', ''], ['노랑', 'FFFFFF00'], ['연노랑', 'FFFFF2CC'], ['연파랑', 'FFDDEBF7'], ['연초록', 'FFE2EFDA'], ['연주황', 'FFFCE4D6'], ['연회색', 'FFEDEDED'], ['빨강', 'FFFF0000'], ['파랑', 'FF0000FF'], ['초록', 'FF008000']];
+  const swatch = (list) => list.map(([label, v]) => [label, v, `border-left:22px solid ${v ? '#' + v.slice(2) : 'transparent'};margin:2px 0;`]);
+  async function pickFontColor() {
+    const v = await choose('글자색', swatch(INK));
+    if (v) restyle((st) => { st.font = { ...st.font, color: { argb: v } }; });
+  }
+  async function pickFill() {
+    const v = await choose('채우기 색', swatch(PAPER));
+    if (v == null) return;
+    restyle((st) => { st.fill = v ? { type: 'pattern', pattern: 'solid', fgColor: { argb: v } } : { type: 'pattern', pattern: 'none' }; });
+  }
+  async function pickSize() {
+    const v = await choose('글자 크기', [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36].map((n) => [n + ' pt', n]));
+    if (v) restyle((st) => { st.font = { ...st.font, size: v }; });
+  }
+  async function pickBorder() {
+    const v = await choose('테두리', [['모든 테두리', 'all'], ['굵은 테두리', 'thick'], ['아래 테두리', 'bottom'], ['테두리 없음', 'none']]);
+    if (!v) return;
+    const line = (style) => ({ style, color: { argb: 'FF000000' } });
+    restyle((st) => {
+      if (v === 'none') st.border = {};
+      else if (v === 'bottom') st.border = { ...st.border, bottom: line('thin') };
+      else { const l = line(v === 'thick' ? 'medium' : 'thin'); st.border = { top: l, left: l, bottom: l, right: l }; }
+    });
+  }
+  async function pickNumFmt() {
+    const v = await choose('표시 형식', [['일반', 'General'], ['숫자 1,234', '#,##0'], ['소수 1,234.50', '#,##0.00'], ['백분율 12%', '0%'], ['백분율 12.5%', '0.0%'], ['통화 ₩1,234', '"₩"#,##0'], ['날짜 2026-01-31', 'yyyy-mm-dd'], ['날짜 2026년 1월 31일', 'yyyy"년" m"월" d"일"'], ['글자(입력한 그대로)', '@']]);
+    if (v) restyle((st) => { st.numFmt = v; });
+  }
+  function flipWrap() {
+    const on = !(firstStyle().alignment || {}).wrapText;
+    restyle((st) => { st.alignment = { ...st.alignment, wrapText: on }; });
+  }
+
+  // ── 행·열 추가·삭제 ───────────────────────────────────────
+  /** axis 'r'|'c' 의 at 번째부터 n 줄을 넣거나(ins) 뺀다. 수식·병합·그림 위치·이름 정의를 함께 민다. */
+  function restructure(axis, at, n, ins) {
+    const ws = S.ws, name = ws.name, last = at + n - 1;
+    unshare();
+    const merges = Object.values(ws._merges || {}).map((m) => ({ ...m.model }));
+    for (const m of merges) ws.unMergeCells(m.top, m.left, m.bottom, m.right);
+    const blanks = ins ? Array.from({ length: n }, () => []) : [];
+    if (axis === 'r') ws.spliceRows(at, ins ? 0 : n, ...blanks); else ws.spliceColumns(at, ins ? 0 : n, ...blanks);
+    if (ins && at > 1) {
+      // 새 줄은 엑셀처럼 앞 줄의 서식(테두리·글꼴·높이·너비)을 물려받는다
+      if (axis === 'r') {
+        const src = ws.findRow(at - 1);
+        if (src) for (let i = 0; i < n; i++) {
+          const dst = ws.getRow(at + i);
+          dst.height = src.height;
+          src.eachCell({ includeEmpty: true }, (cell, c) => { dst.getCell(c).style = cell.style; });
+        }
+      } else {
+        const w = ws.getColumn(at - 1).width;
+        for (let i = 0; i < n; i++) ws.getColumn(at + i).width = w;
+        ws.eachRow((row) => { const src = row.findCell(at - 1); if (src) for (let i = 0; i < n; i++) row.getCell(at + i).style = src.style; });
+      }
+    }
+    // 한 줄 번호가 어디로 가는지 (끝점용: 범위의 끝은 지워진 줄 바로 앞으로 당긴다)
+    const lo = (v) => (ins ? (v >= at ? v + n : v) : v < at ? v : v > last ? v - n : at);
+    const hi = (v) => (ins ? (v >= at ? v + n : v) : v < at ? v : v > last ? v - n : at - 1);
+    for (const m of merges) {
+      const a = axis === 'r' ? ['top', 'bottom'] : ['left', 'right'];
+      m[a[0]] = lo(m[a[0]]); m[a[1]] = hi(m[a[1]]);
+      if (m[a[0]] > m[a[1]] || (m.top === m.bottom && m.left === m.right)) continue;
+      ws.mergeCells(m.top, m.left, m.bottom, m.right);
+    }
+    const shift = (f, own) => shiftFormula(f, own, name, axis, at, n, ins);
+    for (const w of S.wb.worksheets) w.eachRow((row) => row.eachCell((cell) => {
+      if (!isFormula(cell) || !cell.formula) return;
+      const f = shift(cell.formula, w.name);
+      if (f !== cell.formula) cell.value = { ...cell.value, formula: f };
+    }));
+    // 유효성 검사·조건부 서식·자동 필터 범위
+    const dvm = ws.dataValidations && ws.dataValidations.model;
+    if (dvm) {
+      const next = {};
+      for (const [key, val] of Object.entries(dvm)) {
+        if (val == null) continue;
+        const pre = key.startsWith('range:') ? 'range:' : '', moved = shift(key.slice(pre.length), name);
+        if (!moved.includes('#REF!')) next[pre + moved] = val;
+      }
+      ws.dataValidations.model = next;
+    }
+    if (Array.isArray(ws.conditionalFormattings)) {
+      ws.conditionalFormattings = ws.conditionalFormattings.map((cf) => ({
+        ...cf,
+        ref: String(cf.ref || '').split(' ').map((x) => shift(x, name)).filter((x) => !x.includes('#REF!')).join(' '),
+        rules: (cf.rules || []).map((rule) => (Array.isArray(rule.formulae) ? { ...rule, formulae: rule.formulae.map((f) => (typeof f === 'string' ? shift(f, name) : f)) } : rule)),
+      })).filter((cf) => cf.ref);
+    }
+    if (typeof ws.autoFilter === 'string') { const f = shift(ws.autoFilter, name); ws.autoFilter = f.includes('#REF!') ? null : f; }
+    // 그림·도형이 붙어 있는 셀
+    const d = S.keep && S.keep.drawings[name];
+    if (d) {
+      if (!d.doc) d.doc = parseXml(d.xml);
+      for (const node of all(d.doc, axis === 'r' ? 'xdr:row' : 'xdr:col')) node.textContent = String(lo(+node.textContent + 1) - 1);
+    }
+    // 이름 정의(인쇄 영역 등) — 떼어 둔 원본 XML 안의 주소
+    if (S.keep && S.keep.names) {
+      S.keep.names = S.keep.names.replace(/(<definedName\b[^>]*>)([^<]*)(<\/definedName>)/g, (m, a, body, z) =>
+        a + shiftFormula(unescapeXml(body), null, name, axis, at, n, ins).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + z);
+    }
+    // 차트가 가리키는 자료 범위 — 떼어 둔 차트 XML 안의 주소
+    if (S.keep) for (const [path, data] of Object.entries(S.keep.parts)) {
+      if (!path.startsWith('xl/charts/') || !path.endsWith('.xml')) continue;
+      const xml = new TextDecoder().decode(data);
+      const out = xml.replace(/(<(?:\w+:)?f>)([^<]*)(<\/(?:\w+:)?f>)/g, (m, a, body, z) =>
+        a + shiftFormula(unescapeXml(body), null, name, axis, at, n, ins).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + z);
+      if (out !== xml) S.keep.parts[path] = new TextEncoder().encode(out);
+    }
+    S.filter = null; filterBtn.classList.remove('on');
+    recalc();
+    rerender();
+    setDirty(true);
+  }
+  /** 행·열 추가(ins)·삭제. 머리글로 고른 줄들, 없으면 고른 셀이 있는 줄 */
+  async function editLines(axis, ins) {
+    commit();
+    if (!S.sel) { toast('셀이나 머리글을 먼저 고르세요.'); return; }
+    const rg = S.range, k = axis === 'r' ? ['r1', 'r2'] : ['c1', 'c2'];
+    const whole = rg && rg.whole === axis;
+    const at = whole || (rg && !rg.whole) ? rg[k[0]] : S.sel[axis], n = whole || (rg && !rg.whole) ? rg[k[1]] - rg[k[0]] + 1 : 1;
+    const what = axis === 'r' ? (n > 1 ? `${at}~${at + n - 1}행` : `${at}행`) : (n > 1 ? `${colName(at)}~${colName(at + n - 1)}열` : `${colName(at)}열`);
+    const ws = S.ws;
+    if (ins) {
+      restructure(axis, at, n, true);
+      S.undo.push({ ws, fn: () => restructure(axis, at, n, false) });
+      toast(`${what} ${axis === 'r' ? '위' : '왼쪽'}에 ${n}줄을 넣었습니다.`);
+    } else {
+      if (!(await ask(`${what}을 삭제할까요?\n\n삭제한 줄은 「되돌리기」로 살릴 수 없습니다.`, '삭제'))) return;
+      restructure(axis, at, n, false);
+      S.undo = []; // 줄 번호가 달라져 앞선 되돌리기 기록은 쓸 수 없다
+    }
+  }
+
+  // ── 정렬 ──────────────────────────────────────────────────
+  async function sortRows() {
+    commit();
+    const ws = S.ws;
+    if (!S.sel) { toast('정렬 기준이 될 열의 셀을 먼저 고르세요.'); return; }
+    const c = S.sel.c, cols = lastCol();
+    // 정렬할 줄: 고른 셀에서 위아래로, 기준 열에 값이 이어지는 데까지 (병합에 가려진 칸은 빈 칸으로 본다 — 합계 줄 등이 빠진다)
+    const filled = (r) => { const cell = ws.findCell(r, c); return !!cell && !S.covered.has(r * 16384 + c) && cell.value != null && cell.value !== ''; };
+    let top = S.sel.r, bot = S.sel.r;
+    if (!filled(top)) { toast('자료가 있는 셀을 고른 뒤 정렬하세요.'); return; }
+    while (top > 1 && filled(top - 1)) top--;
+    while (bot < ws.rowCount && filled(bot + 1)) bot++;
+    const pick = await choose(`${colName(c)}열 기준 정렬 (${top}~${bot}행)`, [
+      ['오름차순 ↑ · 첫 줄은 제목으로 두기', 'a1'], ['내림차순 ↓ · 첫 줄은 제목으로 두기', 'd1'],
+      ['오름차순 ↑ · 첫 줄도 함께 정렬', 'a0'], ['내림차순 ↓ · 첫 줄도 함께 정렬', 'd0']]);
+    if (!pick) return;
+    const from = pick[1] === '1' ? top + 1 : top, dir = pick[0] === 'a' ? 1 : -1;
+    if (from >= bot) { toast('정렬할 줄이 두 줄 이상 있어야 합니다.'); return; }
+    for (const m of Object.values(ws._merges || {})) {
+      if (m.model.bottom >= from && m.model.top <= bot) { toast('병합된 셀이 있는 범위는 정렬할 수 없습니다.'); return; }
+    }
+    unshare();
+    const lines = [];
+    for (let r = from; r <= bot; r++) {
+      const row = ws.findRow(r), cells = [];
+      for (let k = 1; k <= cols; k++) { const cell = ws.findCell(r, k); cells.push(cell ? [cell.value, cell.style] : [null, null]); }
+      lines.push({ r, height: row ? row.height : undefined, cells, key: valueOf(ws.findCell(r, c)) });
+    }
+    const rank = (v) => (v == null || v === '' ? 2 : typeof v === 'number' ? 0 : 1); // 숫자 → 글자 → 빈 칸
+    const sorted = lines.slice().sort((a, b) => {
+      const ra = rank(a.key), rb = rank(b.key);
+      if (ra !== rb) return ra === 2 ? 1 : rb === 2 ? -1 : (ra - rb) * dir;
+      if (ra === 2) return 0;
+      return (ra === 0 ? a.key - b.key : String(a.key).localeCompare(String(b.key), 'ko')) * dir;
+    });
+    const put = (order) => {
+      order.forEach((ln, i) => {
+        const r = from + i;
+        ws.getRow(r).height = ln.height;
+        ln.cells.forEach(([value, style], k) => {
+          const cell = ws.getCell(r, k + 1);
+          cell.value = value && value.formula ? { ...value, formula: moveFormula(value.formula, r - ln.r) } : value;
+          if (style) cell.style = style;
+        });
+      });
+      recalc();
+      rerender();
+    };
+    put(sorted);
+    S.undo.push({ ws, fn: () => put(lines) });
+    setDirty(true);
+  }
+
+  // ── 필터(보기 전용 — 파일에는 저장되지 않는다) ────────────
+  async function filterRows() {
+    commit();
+    if (S.filter) { S.filter = null; filterBtn.classList.remove('on'); rerender(); toast('필터를 풀었습니다.'); return; }
+    if (!S.sel) { toast('제목 줄의 셀을 먼저 고르세요.'); return; }
+    const ws = S.ws, { r, c } = S.sel, last = ws.rowCount;
+    const seen = new Set();
+    for (let i = r + 1; i <= last && seen.size < 1000; i++) seen.add(display(ws.findCell(i, c)));
+    if (!seen.size) { toast('고른 셀 아래에 자료가 없습니다. 제목 줄의 셀을 고르세요.'); return; }
+    const items = [...seen].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+    const allow = await checklist(`${colName(c)}열 필터 · 보일 값 고르기`, items, new Set(items));
+    if (!allow || allow.size === items.length) return;
+    S.filter = { r, c, last, allow };
+    filterBtn.classList.add('on');
+    rerender();
+    toast(`${allow.size}가지 값만 보입니다. 「필터」를 다시 누르면 풉니다.`);
+  }
+
+  // ── 찾기·바꾸기 ───────────────────────────────────────────
+  const escRe = (q) => new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  const finder = {
+    search(q) {
+      const needle = q.toLowerCase();
+      S.hits = [];
+      S.ws.eachRow((row, r) => row.eachCell((cell, c) => {
+        if (S.covered.has(r * 16384 + c)) return;
+        if (display(cell).toLowerCase().includes(needle) || (!isFormula(cell) && rawText(cell).toLowerCase().includes(needle))) S.hits.push({ r, c });
+      }));
+      return S.hits.length;
+    },
+    go(i) {
+      const h = S.hits[i];
+      if (!h) return;
+      while (S.rendered < h.r && S.rendered < S.rows) appendRows();
+      for (const e of table.querySelectorAll('.hit')) e.classList.remove('hit');
+      setRange(null);
+      select(h.r, h.c);
+      const td = S.tds.get(h.r * 16384 + h.c);
+      if (td) { td.classList.add('hit'); td.scrollIntoView({ block: 'center', inline: 'center' }); }
+    },
+    canReplace: () => S.edit,
+    replace(i, q, to) {
+      const h = S.hits[i], cell = h && S.ws.getCell(h.r, h.c);
+      if (!cell) return false;
+      if (isFormula(cell)) { toast('수식이 든 셀은 바꾸지 않습니다.'); return false; }
+      const raw = rawText(cell), next = raw.replace(escRe(q), () => to);
+      if (next === raw) return false;
+      S.undo.push({ ws: S.ws, r: h.r, c: h.c, value: cell.value });
+      apply(S.ws, h.r, h.c, parseInput(next, cell));
+      return true;
+    },
+    replaceAll(q, to) {
+      const ws = S.ws, re = escRe(q), prev = [];
+      finder.search(q);
+      for (const h of S.hits) {
+        const cell = ws.getCell(h.r, h.c);
+        if (isFormula(cell)) continue;
+        const raw = rawText(cell), next = raw.replace(re, () => to);
+        if (next === raw) continue;
+        prev.push([h.r, h.c, cell.value]);
+        cell.value = parseInput(next, cell);
+      }
+      if (!prev.length) return 0;
+      recalc(); rerender(); setDirty(true);
+      S.undo.push({ ws, fn: () => { for (const [r, c, v] of prev) ws.getCell(r, c).value = v; recalc(); rerender(); } });
+      return prev.length;
+    },
+    clear() { S.hits = []; if (table) for (const e of table.querySelectorAll('.hit')) e.classList.remove('hit'); },
+  };
+
+  // ── 편집 도구 줄 ──────────────────────────────────────────
+  function buildTools() {
+    tools = el('div', 'eum-tools');
+    const add = (label, fn, css) => {
+      const b = el('button', null, label);
+      if (css) b.style.cssText = css;
+      b.onclick = () => { try { const p = fn(); if (p && p.catch) p.catch((e) => toast(String(e && e.message || e))); } catch (e) { toast(String(e && e.message || e)); } };
+      tools.append(b);
+      return b;
+    };
+    const gap = () => tools.append(el('i'));
+    rangeBtn = add('범위', () => {
+      S.rangeMode = !S.rangeMode;
+      rangeBtn.classList.toggle('on', S.rangeMode);
+      if (S.rangeMode) toast('끝 셀을 누르면 처음 고른 셀부터 그 셀까지 선택됩니다.'); else setRange(null);
+    });
+    gap();
+    add('가', fontFlip('bold'), 'font-weight:800');
+    add('가', fontFlip('italic'), 'font-style:italic');
+    add('가', fontFlip('underline'), 'text-decoration:underline');
+    add('크기', pickSize); add('글자색', pickFontColor); add('채우기', pickFill);
+    gap();
+    add('왼쪽', align('left')); add('가운데', align('center')); add('오른쪽', align('right')); add('줄바꿈', flipWrap);
+    gap();
+    add('테두리', pickBorder); add('표시 형식', pickNumFmt);
+    gap();
+    add('행 추가', () => editLines('r', true)); add('행 삭제', () => editLines('r', false));
+    add('열 추가', () => editLines('c', true)); add('열 삭제', () => editLines('c', false));
+    gap();
+    add('정렬', sortRows);
+    filterBtn = add('필터', filterRows);
   }
 
   // ── 열기·저장 ─────────────────────────────────────────────
-  async function open(uri, name) {
+  async function open(uri, name, opts) {
     root.hidden = false;
     root.classList.add('eum-loading');
     titleEl.textContent = name;
@@ -722,14 +1194,32 @@
       await loading.set(5, '준비하는 중');
       await loadLibs();
       await loading.set(15, '파일을 읽는 중');
-      const r = await native.read({ uri });
-      await loading.set(35, '파일을 검사하는 중');
-      const bytes = await detach(b64ToBytes(r.data));
-      await loading.set(50, '시트를 읽는 중');
-      const wb = new ExcelJS.Workbook();
-      await wb.xlsx.load(bytes.buffer);
+      let raw = opts && opts.bytes ? opts.bytes : b64ToBytes((await native.read({ uri })).data);
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      const kind = ['csv', 'xls', 'xlsm'].includes(ext) ? ext : 'xlsx';
+      const isZip = raw[0] === 0x50 && raw[1] === 0x4B; // xlsx(zip). 자동 저장본은 원래 종류와 상관없이 xlsx 로 보관된다
+      let wb;
+      S.keep = null;
+      if (kind === 'csv' && !isZip) {
+        await loading.set(50, '표를 읽는 중');
+        wb = csvToWorkbook(raw);
+      } else {
+        if (!isZip) {
+          // 구형 xls (또는 xls 이름을 단 html·xml 표) → xlsx 로 바꿔 연다
+          await loading.set(30, '구형 파일을 바꾸는 중');
+          await loadLegacy();
+          const old = XLSX.read(raw, { type: 'array', cellStyles: true });
+          raw = new Uint8Array(XLSX.write(old, { type: 'array', bookType: 'xlsx', cellStyles: true }));
+        }
+        await loading.set(35, '파일을 검사하는 중');
+        const bytes = await detach(raw);
+        await loading.set(50, '시트를 읽는 중');
+        wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(bytes.buffer);
+      }
       await loading.set(85, '화면을 그리는 중');
-      Object.assign(S, { wb, uri, name, undo: [], confirmed: false });
+      const stale = wb.worksheets.some((w) => { let no = false; w.eachRow((row) => row.eachCell((cell) => { if (isFormula(cell) && cell.result === undefined) no = true; })); return no; });
+      Object.assign(S, { wb, ws: null, uri, name, kind, undo: [], confirmed: false, filter: null, range: null, hits: [] });
       tabs.textContent = '';
       const visible = wb.worksheets.filter((w) => w.state !== 'hidden' && w.state !== 'veryHidden');
       if (!visible.length) throw new Error('표시할 시트가 없습니다.');
@@ -741,10 +1231,12 @@
       }
       S.zoom = 1; wrap.style.zoom = 1;
       setEdit(false);
-      setDirty(false);
+      setDirty(!!(opts && opts.bytes));
+      if (stale) recalc(); // 계산값 없이 저장된 파일(다른 프로그램이 만든 것)은 열 때 한 번 계산한다
       showSheet(visible[0]);
       await loading.set(100, '완료');
       remember(uri, name);
+      if (kind === 'xls' && !(opts && opts.bytes)) toast('구형 xls: 값·수식·병합·열 너비를 가져왔습니다(글꼴·색·테두리 제외). 저장은 xlsx 로 합니다.');
       return true;
     } catch (e) {
       close();
@@ -755,10 +1247,12 @@
     }
   }
 
-  async function write(uri) {
+  async function xlsxBytes() {
     S.wb.calcProperties.fullCalcOnLoad = true; // 엑셀에서 열 때 수식을 다시 계산하게 한다
-    const buf = await reattach(await S.wb.xlsx.writeBuffer());
-    await native.write({ uri, data: await blobToB64(new Blob([buf])) });
+    return reattach(await S.wb.xlsx.writeBuffer());
+  }
+  async function write(uri) {
+    await native.write({ uri, data: await blobToB64(new Blob([await xlsxBytes()])) });
   }
   async function saveAs() {
     commit();
@@ -769,6 +1263,7 @@
       await write(r.uri);
       S.uri = r.uri;
       S.name = r.name && /\.xlsx$/i.test(r.name) ? r.name : suggested;
+      S.kind = 'xlsx';
       S.confirmed = true;
       remember(S.uri, S.name);
       setDirty(false);
@@ -777,10 +1272,18 @@
   }
   async function save() {
     commit();
-    // 매크로 파일(xlsm)은 매크로를 보존할 수 없으므로 원본을 덮어쓰지 않는다.
-    if (!/\.xlsx$/i.test(S.name)) { toast('매크로 파일은 xlsx로 따로 저장합니다.'); return saveAs(); }
+    if (S.kind === 'csv') {
+      try {
+        await native.write({ uri: S.uri, data: await blobToB64(new Blob([workbookToCsv()])) });
+        setDirty(false);
+        toast('저장했습니다. (서식은 csv 에 담기지 않습니다)');
+      } catch (e) { toast('저장하지 못했습니다: ' + (e && e.message || e)); }
+      return;
+    }
+    // 매크로 파일(xlsm)은 매크로를 보존할 수 없고 구형 xls 는 쓸 수 없으므로, 원본을 덮어쓰지 않는다.
+    if (S.kind !== 'xlsx') { toast(S.kind === 'xls' ? '구형 xls 는 xlsx로 따로 저장합니다.' : '매크로 파일은 xlsx로 따로 저장합니다.'); return saveAs(); }
     if (!S.confirmed) {
-      if (!confirm('원본 파일에 덮어씁니다.\n셀 값·서식·수식·그림·도형·차트는 유지되지만 피벗 표·매크로는 이 앱이 다루지 못해 빠질 수 있습니다.\n\n덮어쓸까요? (취소하면 「다른 이름으로 저장」을 쓰세요)')) return;
+      if (!(await ask('원본 파일에 덮어씁니다.\n셀 값·서식·수식·그림·도형·차트는 유지되지만 피벗 표·매크로는 이 앱이 다루지 못해 빠질 수 있습니다.\n\n(걱정되면 취소하고 「다른 이름으로 저장」을 쓰세요)', '덮어쓰기'))) return;
       S.confirmed = true;
     }
     try {
@@ -798,7 +1301,8 @@
   }
   function close() {
     root.hidden = true;
-    Object.assign(S, { wb: null, ws: null, dirty: false, undo: [] });
+    Object.assign(S, { wb: null, ws: null, dirty: false, undo: [], range: null, filter: null, hits: [] });
+    if (find && find.isOpen()) find.close();
     if (table) table.textContent = '';
     if (layer) layer.textContent = '';
     S.shapes = [];
@@ -836,10 +1340,27 @@
     wrap.append(table, layer);
     grid.append(wrap);
     grid.onclick = (e) => {
+      const th = e.target.closest('th');
+      if (th && S.ws) {
+        // 머리글: 열 전체 또는 행 전체를 고른다
+        commit();
+        const inHead = !!th.closest('thead'), i = inHead ? th.cellIndex : th.parentNode.rowIndex;
+        if (i < 1) return;
+        if (inHead) { select(Math.max(1, S.sel ? S.sel.r : 1), i, true); setRange({ r1: 1, c1: i, r2: lastRow(), c2: i, whole: 'c' }); }
+        else { select(i, Math.max(1, S.sel ? S.sel.c : 1), true); setRange({ r1: i, c1: 1, r2: i, c2: lastCol(), whole: 'r' }); }
+        th.classList.add('rng');
+        return;
+      }
       const td = e.target.closest('td');
       if (!td) return;
       commit();
-      select(+td.dataset.r, +td.dataset.c);
+      const r = +td.dataset.r, c = +td.dataset.c;
+      if (S.rangeMode && S.sel) {
+        setRange({ r1: Math.min(S.sel.r, r), c1: Math.min(S.sel.c, c), r2: Math.max(S.sel.r, r + td.rowSpan - 1), c2: Math.max(S.sel.c, c + td.colSpan - 1) });
+        return;
+      }
+      setRange(null);
+      select(r, c);
     };
     grid.ondblclick = (e) => { if (S.edit && e.target.closest('td')) fxInput.focus(); };
     grid.onscroll = () => {
@@ -862,7 +1383,7 @@
 
     menu = el('div'); menu.id = 'eum-smenu'; menu.hidden = true;
     const sheet = el('div', 'eum-menu-sheet');
-    for (const [label, fn] of [['사진 넣기', addImage], ['글 상자 넣기', addTextBox], ['다른 이름으로 저장', saveAs], ['공유', share]]) {
+    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['사진 넣기', addImage], ['글 상자 넣기', addTextBox], ['다른 이름으로 저장', saveAs], ['공유', share]]) {
       const b = el('button', null, label);
       b.onclick = () => { menu.hidden = true; fn(); };
       sheet.append(b);
@@ -876,7 +1397,9 @@
     }
     shapeSheet = el('div', 'eum-edit-sheet'); shapeSheet.hidden = true;
 
-    root.append(bar, fx, grid, tabs, loading, menu, shapeBar, shapeSheet);
+    find = findBar(finder);
+    buildTools();
+    root.append(bar, fx, tools, find.el, grid, tabs, loading, menu, shapeBar, shapeSheet);
     document.body.append(root);
   }
 
@@ -885,6 +1408,7 @@
     if (!S.wb || root.hidden) return false;
     if (!menu.hidden) { menu.hidden = true; return true; }
     if (document.activeElement === fxInput) { fxInput.blur(); return true; }
+    if (find.isOpen()) { find.close(); return true; }
     commit();
     return false;
   }
@@ -895,6 +1419,8 @@
     isOpen: () => !!S.wb,
     name: () => S.name,
     isDirty: () => S.dirty,
+    state: () => ({ rev: S.rev, changedAt: S.changedAt, uri: S.uri, name: S.name }),
+    snapshot: async () => new Uint8Array(await xlsxBytes()),
     show: () => { root.hidden = false; },
   };
 })();
