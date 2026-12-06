@@ -68,15 +68,19 @@ function grow(bbox, x, y) {
   if (x > bbox.x1) bbox.x1 = x; if (y > bbox.y1) bbox.y1 = y;
   return bbox;
 }
+function pushAll(dst, src) {
+  // 한 요소가 만든 선이 수만 개일 수 있어 push(...배열) 대신 하나씩 넣는다(스택 넘침 방지).
+  for (let i = 0; i < src.length; i++) dst.push(src[i]);
+}
 function merge(dst, src) {
   if (!src) return dst;
-  dst.segs.push(...src.segs);
-  dst.circles.push(...src.circles);
-  dst.arcs.push(...src.arcs);
-  dst.texts.push(...src.texts);
-  dst.pts.push(...src.pts);
-  dst.closed.push(...src.closed);
-  dst.inserts.push(...src.inserts);
+  pushAll(dst.segs, src.segs);
+  pushAll(dst.circles, src.circles);
+  pushAll(dst.arcs, src.arcs);
+  pushAll(dst.texts, src.texts);
+  pushAll(dst.pts, src.pts);
+  pushAll(dst.closed, src.closed);
+  pushAll(dst.inserts, src.inserts);
   if (src.bbox) { dst.bbox = grow(dst.bbox, src.bbox.x0, src.bbox.y0); dst.bbox = grow(dst.bbox, src.bbox.x1, src.bbox.y1); }
   return dst;
 }

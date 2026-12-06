@@ -214,6 +214,16 @@ ok('글자만 있는 도면 찾기', /1 \/ 1/.test(await page.locator('#hint').t
 await shot('30-text-dxf-find');
 await goHome();
 
+// ── DWG: Worker 안에서 libredwg(WASM)로 읽기 ──
+const dwgFile = join(samples, 'example_2000.dwg');
+if (existsSync(dwgFile)) {
+  const ms = await open(dwgFile);
+  ok('DWG 열기(Worker+WASM)', /CAD/.test(await page.locator('#kind').textContent()) && ms < 9000, Math.round(ms) + ' ms');
+  ok('DWG 글자 추출', (await page.locator('.cad-canvas').count()) === 1);
+  await shot('32-dwg');
+  await goHome();
+}
+
 // ── 대용량 도면(엔티티 19,200): 열기 시간 ──
 const bigFile = process.env.BIG_DXF || join(samples, 'xl.dxf');
 if (existsSync(bigFile)) {
