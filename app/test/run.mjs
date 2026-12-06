@@ -234,7 +234,7 @@ if (existsSync(bigFile)) {
 }
 
 // ── 3D 모델 파일: OBJ · STL · GLB ──
-for (const [file, name] of [['model.obj', '40-model-obj'], ['model.stl', '41-model-stl'], ['model.glb', '42-model-glb']]) {
+for (const [file, name] of [['model.obj', '40-model-obj'], ['model.stl', '41-model-stl'], ['model.glb', '42-model-glb'], ['model.step', '45-model-step'], ['model.igs', '46-model-iges']]) {
   await open(join(samples, file));
   ok(`3D 모델 열기 (${file})`, (await page.locator('.model3d-canvas').count()) === 1 && /3D/.test(await page.locator('#kind').textContent()));
   await shot(name);

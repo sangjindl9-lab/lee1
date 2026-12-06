@@ -81,7 +81,9 @@ async function parseFile(bytes, name) {
         g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(m.attributes.position.array), 3));
         if (m.attributes.normal) g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(m.attributes.normal.array), 3));
         if (m.index) g.setIndex(new THREE.BufferAttribute(new Uint32Array(m.index.array), 1));
-        const c = m.color ? new THREE.Color(m.color[0], m.color[1], m.color[2]) : null;
+        let c = m.color ? new THREE.Color(m.color[0], m.color[1], m.color[2]) : null;
+        // STEP/IGES 는 색이 없거나 검게 오는 경우가 많아, 너무 어두우면 기본 밝은 회색으로 보여 준다.
+        if (c && (c.r + c.g + c.b) < 0.08) c = null;
         group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c || 0xcfd8e3, metalness: 0.1, roughness: 0.75, side: THREE.DoubleSide })));
       }
       return obj3d(group);
