@@ -4,9 +4,10 @@ import LoginForm from "@/components/LoginForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
   const session = await getSessionUser();
-  if (session) redirect(session.role === "PARENT" ? "/app" : "/simple");
+  if (session) redirect(session.email === "admin" || next === "/admin" ? "/admin" : session.role === "PARENT" ? "/app" : "/simple");
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center gap-8 px-5 py-12">

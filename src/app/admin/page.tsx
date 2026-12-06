@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import prisma from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin";
@@ -11,7 +11,16 @@ const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 /** 운영자용 손익 화면: 이번 달 기준 순매출(부가세·수수료 뺀 금액)과 저장·고정 비용 */
 export default async function AdminPage() {
   const user = await getSessionUser();
-  if (!(await isAdminUser(user))) notFound();
+  if (!user) redirect("/login?next=/admin");
+  if (!(await isAdminUser(user))) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
+        <h1 className="text-xl font-black text-slate-900">관리자 계정이 아니에요</h1>
+        <p className="text-sm text-slate-500">지금은 {user.email} 계정으로 로그인되어 있어요. 로그아웃한 뒤 관리자 아이디(admin)로 다시 로그인해 주세요.</p>
+        <a href="/api/auth/logout?next=/login?next=/admin" className="rounded-xl bg-rose-500 px-5 py-2 font-bold text-white">로그아웃하고 관리자로 로그인</a>
+      </main>
+    );
+  }
 
   const [families, users, subs, usedAgg, jobs, failedJobs] = await Promise.all([
     prisma.family.groupBy({ by: ["plan"], _count: { _all: true }, _sum: { usedBytes: true } }),
