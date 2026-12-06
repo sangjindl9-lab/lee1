@@ -473,6 +473,52 @@ export async function processPromoEvents(
   return result;
 }
 
+/** 연동을 나중에 켰거나 일시 오류로 못 보낸 이벤트를 다시 발행합니다. */
+export async function republishMissedEvents(
+  store: Store,
+  options: { limit?: number } = {},
+): Promise<{
+  attempted: number;
+  published: number;
+  duplicates: number;
+  failed: number;
+  results: { id: number; title: string; hubStatus: string; url: string | null; message: string }[];
+}> {
+  const out = {
+    attempted: 0,
+    published: 0,
+    duplicates: 0,
+    failed: 0,
+    results: [] as { id: number; title: string; hubStatus: string; url: string | null; message: string }[],
+  };
+  if (!hubEnabled(store)) return out;
+  const targets = store.promoEventsNeedingPublish(Math.min(10, Math.max(1, options.limit ?? 3)));
+  for (const event of targets) {
+    const app = store.getApp(event.app_id);
+    if (!app) continue;
+    const keyword = (event.keyword || primaryKeyword(store, app)).trim();
+    if (!keyword) continue;
+    out.attempted += 1;
+    const published = await hubPublish(store, {
+      appName: appDisplayName(store, app),
+      storeUrl: playStoreShareUrl(app.package_id),
+      keyword,
+      description: store.latestAppSnapshot(app.id)?.summary ?? null,
+    });
+    const hubStatus = published.ok ? 'published' : published.reason === 'duplicate' ? 'duplicate' : 'failed';
+    if (published.ok) out.published += 1;
+    else if (hubStatus === 'duplicate') out.duplicates += 1;
+    else out.failed += 1;
+    store.updatePromoEvent(event.id, {
+      hub_status: hubStatus,
+      hub_url: published.url ?? event.hub_url ?? null,
+      hub_message: published.message,
+    });
+    out.results.push({ id: event.id, title: event.title, hubStatus, url: published.url ?? null, message: published.message });
+  }
+  return out;
+}
+
 /* ---------------------------------------------------------------- 4) 순위 점검 + 신호 처리 */
 
 export async function runRankCheckJob(store: Store, config: AppConfig): Promise<{ ok: boolean; message: string; signals: number }> {
@@ -577,8 +623,17 @@ export async function runAutoPipeline(
     result.published = processed.published;
     result.duplicates = processed.duplicates;
     result.failed += processed.failed;
-    result.hub.published = processed.published;
-    result.hub.duplicates = processed.duplicates;
+
+    // 연동을 방금 켰거나 일시 오류로 못 보낸 이벤트도 이어서 발행
+    if (hubEnabled(store)) {
+      const maxPublish = Math.min(10, Math.max(1, Number(store.getSetting('auto_pipeline_max_publish') || 3)));
+      const missed = await republishMissedEvents(store, { limit: maxPublish });
+      result.published += missed.published;
+      result.duplicates += missed.duplicates;
+      result.failed += missed.failed;
+    }
+    result.hub.published = result.published;
+    result.hub.duplicates = result.duplicates;
 
     const parts = [
       doScan ? `앱 ${result.scanned}개 확인` : null,

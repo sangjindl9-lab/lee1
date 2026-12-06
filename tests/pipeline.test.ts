@@ -12,7 +12,7 @@ import {
   isRunDue,
   previousSlot,
 } from '../src/scheduler.ts';
-import { detectRankSignals, processPromoEvents, recordRankSignals } from '../src/pipeline.ts';
+import { detectRankSignals, processPromoEvents, recordRankSignals, republishMissedEvents } from '../src/pipeline.ts';
 import { hubPublish } from '../src/seohub.ts';
 import { kstTimeToUtc } from '../src/util.ts';
 import type { RankCheckOutcome } from '../src/service.ts';
@@ -240,6 +240,27 @@ describe('홍보 이벤트 처리', () => {
     assert.ok(plan);
     assert.ok(Array.from(plan!.title).length <= 30);
     assert.ok(Array.from(plan!.summary).length <= 80);
+    s.close();
+  });
+
+  test('연동을 나중에 켰을 때 밀린 이벤트를 다시 발행 대상으로 잡는다', async () => {
+    const s = freshStore();
+    const a = seedApp(s, 'kr.eumsoft.missed', '문서 작성');
+    const event = s.insertPromoEvent({
+      appId: a.app.id,
+      kind: 'app_update',
+      keyword: '문서 작성',
+      signature: 'app_update:kr.eumsoft.missed:1.0.2',
+      title: '밀린 발행 테스트',
+      detail: {},
+    });
+    await processPromoEvents(s, s.config); // 허브 꺼짐 → hub_status off
+    assert.equal(s.getPromoEvent(event!.id)!.hub_status, 'off');
+    assert.equal(s.countPromoEventsNeedingPublish(), 1);
+    assert.equal(s.promoEventsNeedingPublish(5).length, 1);
+    // 허브가 꺼져 있으면 재발행 함수는 아무 것도 하지 않는다
+    const result = await republishMissedEvents(s, { limit: 3 });
+    assert.equal(result.attempted, 0);
     s.close();
   });
 

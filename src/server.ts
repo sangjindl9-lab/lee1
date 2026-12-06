@@ -18,7 +18,7 @@ import {
 import { CHANNELS, channelLabel, type Channel } from './content/templates.ts';
 import { sendTestWebhook, deliverDraft } from './webhook.ts';
 import { computeNextContentRun, computeNextPipelineRun, computeNextRankRun, runContentJob, runRankJob, startScheduler } from './scheduler.ts';
-import { PROMO_KIND_LABEL, processPromoEvents, runAutoPipeline, scanPlayStore } from './pipeline.ts';
+import { PROMO_KIND_LABEL, processPromoEvents, republishMissedEvents, runAutoPipeline, scanPlayStore } from './pipeline.ts';
 import { hubBaseUrl, hubEnabled, hubState, hubToken } from './seohub.ts';
 import { extractPackageId, isValidPackageId, kstDateString, kstDateTimeString } from './util.ts';
 import { createShortsRunner, shortToJson } from './shorts/index.ts';
@@ -782,6 +782,7 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
       counts: {
         pending: store.pendingPromoEvents(50).length,
         today: store.countPromoEventsSince(todayStart.toISOString()),
+        unpublishable: store.countPromoEventsNeedingPublish(),
       },
       events,
       hub: {
@@ -833,6 +834,14 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
     asyncRoute(async (_req, res) => {
       const processed = await processPromoEvents(store, config);
       return res.json({ processed, overview: await pipelineOverview() });
+    }),
+  );
+
+  app.post(
+    '/api/pipeline/publish',
+    asyncRoute(async (_req, res) => {
+      const published = await republishMissedEvents(store, { limit: 5 });
+      return res.json({ ...published, overview: await pipelineOverview() });
     }),
   );
 

@@ -980,6 +980,22 @@ export class Store {
       .all(limit) as unknown as PromoEventRow[];
   }
 
+  /** 허브에 아직 못 보낸 이벤트 (연동을 나중에 켰을 때 다시 발행할 대상) */
+  promoEventsNeedingPublish(limit = 5): PromoEventRow[] {
+    return this.db
+      .prepare(
+        "SELECT * FROM promo_events WHERE hub_status IN ('off','failed') AND status IN ('done','partial') ORDER BY created_at DESC, id DESC LIMIT ?",
+      )
+      .all(limit) as unknown as PromoEventRow[];
+  }
+
+  countPromoEventsNeedingPublish(): number {
+    const row = this.db
+      .prepare("SELECT COUNT(*) AS c FROM promo_events WHERE hub_status IN ('off','failed') AND status IN ('done','partial')")
+      .get() as { c: number };
+    return row ? row.c : 0;
+  }
+
   updatePromoEvent(
     id: number,
     patch: Partial<

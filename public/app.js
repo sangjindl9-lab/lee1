@@ -277,7 +277,11 @@ function renderPipeline(p) {
   $('pipeline-hub-msg').textContent = p.hub && p.hub.message ? p.hub.message : '허브 연결을 확인해 보세요.';
 
   $('pipeline-events-count').textContent = `${p.counts.today}건`;
-  $('pipeline-events-hint').textContent = `처리 대기 ${p.counts.pending}건`;
+  $('pipeline-events-hint').textContent = `처리 대기 ${p.counts.pending}건${
+    p.counts.unpublishable ? ` · 허브 미발행 ${p.counts.unpublishable}건` : ''
+  }`;
+  const publishBtn = $('pipeline-publish');
+  if (publishBtn) publishBtn.classList.toggle('hidden', !p.counts.unpublishable || !(p.hub && p.hub.enabled));
 
   const box = $('pipeline-events');
   if (!box) return;
@@ -324,6 +328,28 @@ async function togglePipelineSetting(key, value) {
   } catch (err) {
     showToastError(err);
     await loadPipeline();
+  }
+}
+
+async function publishMissedEvents() {
+  const status = $('pipeline-run-status');
+  const button = $('pipeline-publish');
+  button.disabled = true;
+  status.textContent = '밀린 홍보 이벤트를 SEO 허브로 발행하는 중…';
+  try {
+    const result = await api('/api/pipeline/publish', { method: 'POST', body: {} });
+    if (result.overview) {
+      state.pipeline = result.overview;
+      renderPipeline(result.overview);
+    }
+    status.textContent = `시도 ${result.attempted}건 · 발행 ${result.published}건 · 중복 ${result.duplicates}건 · 실패 ${result.failed}건`;
+    toast(`밀린 허브 발행 — 성공 ${result.published}건`);
+    await loadPipeline();
+  } catch (err) {
+    status.textContent = err.message;
+    showToastError(err);
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -1546,6 +1572,7 @@ function bindEvents() {
     $('pipeline-run').addEventListener('click', runPipelineNow);
     $('pipeline-hub-check').addEventListener('click', checkPipelineHub);
   }
+  if ($('pipeline-publish')) $('pipeline-publish').addEventListener('click', publishMissedEvents);
   if ($('pipeline-form')) $('pipeline-form').addEventListener('submit', savePipelineSettings);
   if ($('pipeline-test-link')) {
     $('pipeline-test-link').addEventListener('click', async () => {
