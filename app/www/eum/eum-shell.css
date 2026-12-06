@@ -400,3 +400,9 @@ button.eum-row { border-bottom: 1px solid var(--eum-line); }
 .eum-text-view mark { background: #fde68a; color: inherit; }
 .eum-text-view mark.cur { background: #f59e0b; }
 #eum-text:not(.eum-text-edit) .eum-tedit, #eum-text.eum-text-ro .eum-tmode { display: none; }
+
+/* ── iOS: 상태 표시줄·홈 표시줄 자리(안전 영역) ── */
+#eum-bar { height: calc(var(--eum-bar-h) + env(safe-area-inset-top)); box-sizing: border-box; }
+.eum-sbar { height: calc(var(--eum-bar-h) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+#studio-root { padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
+.eum-grid, .eum-office-view, .eum-pdf-view { scroll-padding-bottom: env(safe-area-inset-bottom); }

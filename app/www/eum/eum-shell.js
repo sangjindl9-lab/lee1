@@ -378,7 +378,12 @@
     }
   }
 
-  function showHome() { renderHome(); loadBanners(); $('eum-home').hidden = false; }
+  /** 홈이 떠 있는 동안에는 편집기의 숨은 입력 칸이 초점을 잡지 못하게 한다(iOS 에서 자판이 저절로 올라온다) */
+  function dropFocus() {
+    const a = document.activeElement;
+    if (a && a !== document.body && a.blur && !a.closest('#eum-home, #eum-ask')) a.blur();
+  }
+  function showHome() { renderHome(); loadBanners(); $('eum-home').hidden = false; dropFocus(); }
   function hideHome() { $('eum-home').hidden = true; refreshBar(); }
 
   // ── 더보기 메뉴 ───────────────────────────────────────────
@@ -690,6 +695,13 @@
       const b = e.target.closest && e.target.closest('button');
       if (b && b.textContent.trim() === '복구' && !b.closest('#eum-ask')) { armed = true; wantEditOnLoad = true; }
     }, true);
+
+    document.addEventListener('focusin', () => { const h = $('eum-home'); if (h && !h.hidden) dropFocus(); });
+    // iOS: 화면이 상태 표시줄 아래까지 차므로 안전 영역 값을 쓸 수 있게 한다
+    const vp = document.querySelector('meta[name=viewport]');
+    if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+    // 빌드 서버의 시뮬레이터 점검용: 앱을 "-eumDemo new" 로 띄우면 새 문서를 연다
+    window.addEventListener('eumDemo', (e) => { const b = [...document.querySelectorAll('#eum-home .eum-act')].find((x) => x.textContent === '새 문서'); if (e.detail === 'new' && b) b.click(); });
 
     window.addEventListener('eumBack', onBack);
     const sc = $('scroll-container');

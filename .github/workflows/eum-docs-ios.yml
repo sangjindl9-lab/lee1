@@ -52,6 +52,9 @@ jobs:
           mkdir -p shots
           xcrun simctl launch "$DEV" kr.eumsoft.docs; sleep 15
           xcrun simctl io "$DEV" screenshot shots/sim-home.png
+          xcrun simctl terminate "$DEV" kr.eumsoft.docs || true
+          xcrun simctl launch "$DEV" kr.eumsoft.docs -eumDemo new; sleep 25
+          xcrun simctl io "$DEV" screenshot shots/sim-hwp.png
           mkdir /tmp/pub && cp shots/*.png /tmp/pub/ && cd /tmp/pub
           git init -q -b eum-docs-ios-shots && git config user.name github-actions && git config user.email actions@github.com
           git add . && git commit -qm "iOS simulator ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" eum-docs-ios-shots
