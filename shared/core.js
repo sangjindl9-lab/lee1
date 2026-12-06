@@ -6,6 +6,15 @@ export const AGES = ['20대', '30대', '40대', '50대 이상'];
 export const CATS = ['자유', '고민', '유머', '동네'];
 export const TOPICS = ['수다', '취미', '운동', '게임', '음악', '맛집', '여행', '동네'];
 export const REPORT_REASONS = ['아동 안전 위협·미성년자', '욕설·비방', '음란·선정성', '광고·홍보', '사기·피싱 의심', '개인정보 요구', '기타'];
+// 결제 주문 상태: 받음 → 검증됨 → 지급됨(저장 완료) → 소모 대기 → 완료 / 실패 / 회수(환불)
+export const ORDER = { RECEIVED: 'RECEIVED', VERIFIED: 'VERIFIED', CREDITED: 'CREDITED', CONSUME_PENDING: 'CONSUME_PENDING', COMPLETED: 'COMPLETED', FAILED: 'FAILED', REVOKED: 'REVOKED' };
+// 포인트가 지급된 주문(예전 'paid' 포함)
+export const PAID_STATES = ['paid', ORDER.CREDITED, ORDER.CONSUME_PENDING, ORDER.COMPLETED];
+export const isPaidOrder = (o) => PAID_STATES.includes(o?.status);
+// VIP 로 인정하지 않는 구독 상태
+const SUB_OFF = ['SUBSCRIPTION_STATE_ON_HOLD', 'SUBSCRIPTION_STATE_PAUSED', 'SUBSCRIPTION_STATE_EXPIRED', 'SUBSCRIPTION_STATE_REVOKED', 'REVOKED'];
+// 가상 회원 소개글 중 만남·실제 활동을 암시하는 표현은 화면에 보이지 않게 바꾼다(저장된 데이터는 그대로).
+const MEET_WORDS = /(같이|만나|밥 먹|운동하실|모임|카페 아세요|가 보고 싶|놀러|직접)/;
 // 운영 설정 기본값 — 관리자 화면에서 바꿀 수 있다.
 export const DEFAULT_CONFIG = {
   startPoints: 100, attend: 10, bonus3: 20, bonus7: 50, pinCost: 30, pinMin: 30, requestCost: 10,
@@ -32,6 +41,10 @@ export const DEFAULT_CONFIG = {
   pickCount: 3, pickHour: 19, // 오늘의 추천 친구: 인원, 알림 시각(한국 시간)
   // 전체 쪽지: 1명당 비용, 하루 횟수, '전체' 선택 시 최대 인원, 다시 보내기까지 대기(분)
   massCost: 5, massDayMax: 3, massAllMax: 200, massCooldownMin: 10,
+  // 가상 회원: 사용, 화면 표시, 지역별 최소 인원(0=기존 무작위 목표), 자동 응답, 라운지 자동 글
+  virtualEnabled: true, virtualVisible: true, virtualPerRegion: 0, virtualAutoReply: true, virtualAutoPost: true,
+  // 신고: 1인 하루 최대 건수
+  reportDayMax: 10,
 
   // 수사 협조용 보관 기간(일). 관리자 화면에서 바꾸되 90일 아래로는 줄일 수 없다.
   keepLogsDays: 180, keepTrailDays: 180, keepReportsDays: 365,
@@ -50,9 +63,20 @@ const quietNow = () => { const h = new Date(Date.now() + 9 * 3600e3).getUTCHours
 const INVITE_ENTER_DAYS = 7; // 가입 후 초대 코드를 등록할 수 있는 기간
 const dayKey = (t) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10); // 한국 시간 기준 날짜
 
-export function createCore({ data, save = () => {}, hook = () => {}, adminPassword = '', verifyPurchase = null, verifySubscription = null, sendPush = null, pushKey = '' } = {}) {
+export function createCore({
+  data, save = () => {}, persist = null, hook = () => {}, adminPassword = '',
+  verifyPurchase = null, consumePurchase = null, verifySubscription = null, acknowledgeSubscription = null, paymentsEnabled = true,
+  sendPush = null, pushKey = '', serverStatus = null, log = () => {},
+  rawSend = false, // true: 전체 방송은 한 번만 JSON 으로 만들어 문자열로 넘긴다(서버용)
+  broadcastDelay = 0, // >0: 회원 목록·토크 목록 방송을 이 시간(ms) 동안 모아서 한 번에 보낸다
+} = {}) {
   const busy = new Set(); // 검증 중인 결제 토큰
-  const db = Object.assign({ users: {}, talks: [], convs: {}, rooms: {}, posts: [], reports: [], ledger: [], orders: [], logs: [], trail: [], holds: {}, disclosures: [], invites: [], coupons: [], notices: [], seq: 1 }, data || {});
+  const db = Object.assign({ users: {}, talks: [], convs: {}, rooms: {}, posts: [], reports: [], ledger: [], orders: [], logs: [], trail: [], holds: {}, disclosures: [], invites: [], coupons: [], notices: [], audit: [], seq: 1 }, data || {});
+  if (!Array.isArray(db.audit)) db.audit = [];
+  // 중요 작업(결제 지급 등)은 디스크 저장이 끝난 것을 확인한 뒤 다음 단계로 간다.
+  const persistNow = persist || (async () => { save(db); });
+  const recentRid = new Map(); // uid -> Map(rid -> at) 같은 요청 두 번 처리 방지
+  const adminFails = new Map(); // ip -> { n, at, until }
   db.config = { ...DEFAULT_CONFIG, ...(db.config || {}) };
   // 부스트 지속 시간 기본값을 30분 → 5분으로 바꿨다(2026-12-05). 예전 기본값(30)이 저장된 DB 는 한 번만 5분으로 옮긴다.
   if (!db.boostMin5) { if (Number(db.config.boostMin) === 30) db.config.boostMin = 5; db.boostMin5 = true; save(db); }
@@ -66,17 +90,28 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   const fail = (msg) => { throw new Error(msg); };
 
   // 가상 회원은 시간표(onlineUntil)에 따라 접속 중으로 보인다. 실제 접속 중인 회원은 sockets 로 판단한다.
-  const online = (u) => !!u && !u.gone && (socks.has(u.id) || (!!u.bot && (u.onlineUntil === undefined || (u.onlineUntil || 0) > Date.now())));
+  // 접속 중 표시는 실제로 연결된 회원만. 가상 회원은 접속 중으로 꾸미지 않는다.
+  const online = (u) => !!u && !u.gone && !u.bot && socks.has(u.id);
+  const botIntro = (u) => (!u.intro || MEET_WORDS.test(u.intro) ? '이음챗 가상 회원입니다. 자동 응답만 할 수 있어요.' : u.intro);
   const pub = (u) => ({
     id: u.id, nick: u.gone ? '(탈퇴한 회원)' : u.nick, gender: u.gender, age: u.age, region: u.region,
-    intro: u.gone ? '' : u.intro, online: online(u), lastSeen: u.lastSeen, gone: !!u.gone,
+    intro: u.gone ? '' : u.bot ? botIntro(u) : u.intro, online: online(u), lastSeen: u.bot ? 0 : u.lastSeen, gone: !!u.gone,
     vip: isVip(u), boostUntil: u.boostUntil || 0,
+    isVirtual: !!u.bot, accountType: u.bot ? 'virtual' : 'member',
   });
-  const isVip = (u) => !!u && (u.vip?.until || 0) > Date.now();
+  const isVip = (u) => !!u && !u.bot && (u.vip?.until || 0) > Date.now() && !SUB_OFF.includes(u.vip?.state);
+  const isBot = (id) => !!db.users[id]?.bot;
+  const showBots = () => cfg().virtualVisible !== false;
   const sendTo = (uid, m) => { const s = socks.get(uid); if (s) for (const f of s) f(m); };
-  const all = (m) => { for (const uid of socks.keys()) sendTo(uid, m); };
+  const all = (m) => { const out = rawSend ? JSON.stringify(m) : m; for (const uid of socks.keys()) sendTo(uid, out); };
+  const coalesce = (fn) => {
+    if (!broadcastDelay) return fn;
+    let t = null;
+    return () => { if (t) return; t = setTimeout(() => { t = null; fn(); }, broadcastDelay); t.unref?.(); };
+  };
 
-  const pushUsers = () => all({ t: 'users', users: Object.values(db.users).map(pub) });
+  const usersMsg = () => ({ t: 'users', users: Object.values(db.users).filter((u) => !u.bot || showBots()).map(pub) });
+  const pushUsers = coalesce(() => all(usersMsg()));
   const pushMe = (uid) => {
     const u = db.users[uid]; if (!u) return;
     const { token, subs, couponFails, visitors, vip, massLog, ...me } = u;
@@ -98,9 +133,9 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       const cs = Object.values(db.convs).filter((c) => c.batch === b.id);
       return { ...b, accepted: cs.filter((c) => c.status === 'open' || (c.status === 'closed' && c.msgs.some((x) => x.uid && x.uid !== uid))).length };
     });
-    sendTo(uid, { t: 'me', me: { notify: nf(u), pushOn: !!subs?.length, ...me, code: u.code, invite, visit, vipInfo, mass, massToday: (massLog || []).filter((b) => dayKey(b.at) === dayKey(now)).length, picks: u.picks?.day === dayKey(now) ? u.picks.ids.filter((id) => db.users[id] && !db.users[id].gone) : [], firstBuy: !db.orders.some((o) => o.uid === uid && o.status === 'paid'), ledger: db.ledger.filter((l) => l.uid === uid).slice(0, 50), orders: db.orders.filter((o) => o.uid === uid).slice(0, 20) } });
+    sendTo(uid, { t: 'me', me: { notify: nf(u), pushOn: !!subs?.length, ...me, payKey: accountKey(u), code: u.code, invite, visit, vipInfo, mass, massToday: (massLog || []).filter((b) => dayKey(b.at) === dayKey(now)).length, picks: u.picks?.day === dayKey(now) ? u.picks.ids.filter((id) => db.users[id] && !db.users[id].gone) : [], firstBuy: !db.orders.some((o) => o.uid === uid && isPaidOrder(o) && o.kind !== 'sub'), ledger: db.ledger.filter((l) => l.uid === uid).slice(0, 50), orders: db.orders.filter((o) => o.uid === uid).slice(0, 20).map(({ token, ...o }) => o) } });
   };
-  const pubConfig = () => { const { banWords, ...c } = cfg(); return c; };
+  const pubConfig = () => { const { banWords, ...c } = cfg(); return { ...c, paymentsEnabled: !!paymentsEnabled }; };
   const pushConfig = () => all({ t: 'config', config: pubConfig() });
   // 포인트 증감은 반드시 이 함수로 — 내역(ledger)이 함께 남는다.
   const addPoints = (u, delta, reason) => {
@@ -155,27 +190,125 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     }
     pushMe(by.id); toast(by.id, `${u.nick} 님이 첫 출석해서 초대 보상 ${c.inviteReward}P를 받았어요${extra}`);
   }
-  // 구독 확인: 새 결제 주기(주문번호)가 보이면 VIP 포인트를 지급한다.
+  // 구독 확인: 구독 상태를 저장하고, 새 결제 주기(주문번호)가 보이면 VIP 포인트를 한 번만 지급한다.
+  // 순서: 검증 → 지급·상태 저장(디스크) → 승인(acknowledge). 승인 실패는 tick 에서 다시 시도한다.
   async function checkVip(u, token) {
     const c = cfg();
     const r = await verifySubscription({ sku: c.vipSku, token });
     const was = isVip(u);
-    u.vip = { ...(u.vip || {}), token, until: r.expiry, checkedAt: Date.now(), active: r.active };
-    if (r.active && r.orderId && !(u.vip.orders || []).includes(r.orderId)) {
-      u.vip.orders = [...(u.vip.orders || []), r.orderId].slice(-36);
-      db.orders.unshift({ id: nid(), uid: u.id, productId: 'vip', sku: c.vipSku, name: 'VIP 월 구독', points: c.vipPoints, bonus: 0, price: c.vipPrice, token, orderId: r.orderId, test: !!r.test, status: 'paid', kind: 'sub', at: Date.now(), doneAt: Date.now() });
+    u.vip = { ...(u.vip || {}), token, until: r.expiry, checkedAt: Date.now(), active: r.active, state: r.state, autoRenew: !!r.autoRenew };
+    const orders = u.vip.orders || [];
+    // 같은 결제 주기는 다른 계정에서도 다시 지급하지 않는다.
+    const usedElsewhere = r.orderId && db.orders.some((o) => o.kind === 'sub' && o.orderId === r.orderId && o.uid !== u.id);
+    let credited = false;
+    if (r.active && r.orderId && !orders.includes(r.orderId) && !usedElsewhere) {
+      u.vip.orders = [...orders, r.orderId].slice(-36);
+      db.orders.unshift({ id: nid(), uid: u.id, productId: 'vip', sku: c.vipSku, name: 'VIP 월 구독', points: c.vipPoints, bonus: 0, price: c.vipPrice, token, orderId: r.orderId, test: !!r.test, status: ORDER.CREDITED, kind: 'sub', at: Date.now(), doneAt: Date.now() });
       if (c.vipPoints > 0) addPoints(u, c.vipPoints, 'VIP 월 구독 포인트');
-      toast(u.id, was ? `VIP가 연장되었습니다. ${c.vipPoints}P를 드렸어요.` : `VIP가 시작되었습니다! ${c.vipPoints}P를 드렸어요.`);
+      credited = true;
     }
+    if (!r.acknowledged) u.vip.ackPending = true;
+    await persistNow();
+    if (credited) toast(u.id, was ? `VIP가 연장되었습니다. ${c.vipPoints}P를 드렸어요.` : `VIP가 시작되었습니다! ${c.vipPoints}P를 드렸어요.`);
+    if (u.vip.ackPending && acknowledgeSubscription) {
+      try { await acknowledgeSubscription({ sku: c.vipSku, token }); u.vip.ackPending = false; } catch (e) { log(`구독 승인 대기(${u.id}): ${e.message}`); }
+    }
+    const o = db.orders.find((x) => x.kind === 'sub' && x.orderId === r.orderId && x.uid === u.id);
+    if (o && o.status === ORDER.CREDITED && !u.vip.ackPending) o.status = ORDER.COMPLETED;
     save(db); pushMe(u.id); if (was !== isVip(u)) pushUsers(); pushAdmin();
     return r.active;
   }
+  // 일회성 결제 처리. 상태는 매 단계 db.orders 에 남는다.
+  // RECEIVED → (Google 검증) VERIFIED → (포인트 지급 + 디스크 저장) CREDITED → CONSUME_PENDING → (소모) COMPLETED
+  async function processOrder(u, p, token, existing) {
+    const now = Date.now();
+    let o = existing;
+    if (!o) {
+      o = { id: nid(), uid: u.id, productId: p.id, sku: p.sku, name: p.name, points: p.points, bonus: p.bonus, price: p.price, token, orderId: '', test: false, status: ORDER.RECEIVED, tries: 0, at: now };
+      db.orders.unshift(o);
+    }
+    o.tries = (o.tries || 0) + 1; o.lastTry = now;
+    let r;
+    try {
+      r = await verifyPurchase({ sku: o.sku, token, uid: u.id });
+    } catch (e) {
+      o.status = e?.retry ? ORDER.RECEIVED : ORDER.FAILED; o.error = String(e?.code || e?.message || '').slice(0, 60);
+      save(db); pushAdmin();
+      sendTo(u.id, { t: 'iap.fail', token, keep: !!e?.retry }); toast(u.id, e?.message || '결제를 확인하지 못했습니다.');
+      return false;
+    }
+    // 같은 Google 주문번호를 두 번 지급하지 않는다.
+    if (r.orderId && db.orders.some((x) => x !== o && x.orderId === r.orderId && isPaidOrder(x))) {
+      o.status = ORDER.FAILED; o.error = 'duplicate-order'; save(db);
+      sendTo(u.id, { t: 'iap.fail', token }); toast(u.id, '이미 처리된 결제입니다.');
+      return false;
+    }
+    // 우리 기록이 없는데 이미 소모된 토큰 → 다른 경로로 처리된 결제. 지급하지 않고 운영자 확인으로 넘긴다.
+    if (r.consumed) {
+      o.status = ORDER.FAILED; o.error = 'already-consumed'; save(db); pushAdmin();
+      sendTo(u.id, { t: 'iap.fail', token }); toast(u.id, '이미 처리된 결제입니다. 포인트가 들어오지 않았다면 문의해 주세요.');
+      return false;
+    }
+    if (r.accountId && r.accountId !== accountKey(u)) {
+      o.status = ORDER.FAILED; o.error = 'account-mismatch'; save(db); pushAdmin();
+      sendTo(u.id, { t: 'iap.fail', token }); toast(u.id, '다른 계정에서 결제한 상품입니다.');
+      return false;
+    }
+    o.status = ORDER.VERIFIED; o.orderId = r.orderId || ''; o.test = !!r.test;
+    const first = !db.orders.some((x) => x !== o && x.uid === u.id && x.kind !== 'sub' && isPaidOrder(x));
+    const firstBonus = first && cfg().firstBuyPct > 0 ? Math.floor((p.points * cfg().firstBuyPct) / 100) : 0;
+    o.firstBonus = firstBonus;
+    addPoints(u, p.points + p.bonus, `포인트 충전 (${p.name})`);
+    if (firstBonus) addPoints(u, firstBonus, `첫 충전 보너스 (+${cfg().firstBuyPct}%)`);
+    o.status = ORDER.CREDITED; o.doneAt = Date.now();
+    let saved = true;
+    try { await persistNow(); } catch (e) {
+      // 메모리에는 지급됐지만 디스크 저장 실패 → 소모하지 않는다(Google 쪽 결제가 살아 있어 나중에 다시 처리 가능).
+      saved = false; log(`결제 지급 저장 실패(${o.id}): ${e.message}`);
+    }
+    pushMe(u.id); sendTo(u.id, { t: 'iap.done', token });
+    toast(u.id, `${(p.points + p.bonus + firstBonus).toLocaleString()}P가 충전되었습니다.${firstBonus ? ' (첫 충전 보너스 포함)' : ''}`);
+    pushAdmin();
+    if (saved) await finishOrder(o).catch(() => {});
+    return true;
+  }
+  // 지급이 저장된 주문만 소모한다. 실패하면 CONSUME_PENDING 으로 남겨 tick·재시작 때 다시 시도.
+  async function finishOrder(o) {
+    if (!consumePurchase || ![ORDER.CREDITED, ORDER.CONSUME_PENDING].includes(o.status)) return;
+    if (o.consuming) return;
+    o.consuming = true;
+    try {
+      if (o.status === ORDER.CREDITED) {
+        o.status = ORDER.CONSUME_PENDING;
+        try { await persistNow(); } catch (e) { o.status = ORDER.CREDITED; throw e; } // 저장이 안 되면 소모하지 않는다
+      }
+      o.consumeTries = (o.consumeTries || 0) + 1; o.lastConsume = Date.now();
+      await consumePurchase({ sku: o.sku, token: o.token });
+      o.status = ORDER.COMPLETED; o.completedAt = Date.now(); delete o.error;
+    } catch (e) {
+      o.error = String(e?.code || e?.message || '').slice(0, 60);
+    } finally { delete o.consuming; save(db); }
+  }
+  // 소모 대기 주문 재시도(서버 시작·주기 작업). 하루 지나도 안 되면 운영자 확인 대상으로만 남긴다.
+  async function retryPending() {
+    if (!consumePurchase) return 0;
+    const now = Date.now(); let n = 0;
+    for (const o of db.orders) {
+      if (![ORDER.CREDITED, ORDER.CONSUME_PENDING].includes(o.status) || o.kind === 'sub') continue;
+      if ((o.consumeTries || 0) >= 30 || now - (o.lastConsume || 0) < Math.min(3600e3, 60e3 * 2 ** (o.consumeTries || 0))) continue;
+      n += 1; await finishOrder(o);
+    }
+    return n;
+  }
+  // Google 결제에 함께 보낼 수 있는 계정 식별값(회원 ID 의 해시, 개인정보 아님)
+  const accountKey = (u) => { let h = 2166136261; for (const ch of `eum:${u.id}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return `u${(h >>> 0).toString(36)}${u.id.length}`; };
   // 전체 쪽지 받을 사람: 조건에 맞고, 최근 30일 안에 접속했고, 전체 쪽지 받기를 끄지 않았고, 이미 대화 중이 아닌 회원
   function massPool(u, m) {
     const region = REGIONS.includes(m.region) ? m.region : ''; const gender = ['M', 'F'].includes(m.gender) ? m.gender : '';
     const busyWith = new Set(Object.values(db.convs).filter((c) => (c.a === u.id || c.b === u.id) && c.status !== 'closed').map((c) => (c.a === u.id ? c.b : c.a)));
     const now = Date.now();
-    return Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !x.massOff && !busyWith.has(x.id) && !blockedEither(u.id, x.id)
+    // 가상 회원은 전체 쪽지 대상이 아니다(포인트를 써서 가상 회원에게 보내는 일이 없도록).
+    return Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !x.bot && !x.massOff && !busyWith.has(x.id) && !blockedEither(u.id, x.id)
       && now - (x.lastSeen || x.at) < 30 * 86400e3 && (!region || x.region === region) && (!gender || x.gender === gender));
   }
   // 오늘의 추천 친구: 같은 지역 → 같은 나이대 → 최근 접속 순으로, 이미 대화했거나 차단한 사람은 빼고
@@ -183,7 +316,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     const today = dayKey(Date.now());
     if (u.picks?.day === today && (u.picks.sent || u.picks.ids.length >= cfg().pickCount)) return u.picks.ids;
     const talked = new Set(Object.values(db.convs).filter((c) => c.a === u.id || c.b === u.id).map((c) => (c.a === u.id ? c.b : c.a)));
-    const pool = Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !talked.has(x.id) && !blockedEither(u.id, x.id) && Date.now() - (x.lastSeen || x.at) < 30 * 86400e3);
+    const pool = Object.values(db.users).filter((x) => x.id !== u.id && !x.gone && !x.banned && !x.bot && !talked.has(x.id) && !blockedEither(u.id, x.id) && Date.now() - (x.lastSeen || x.at) < 30 * 86400e3);
     const score = (x) => (x.region === u.region ? 4 : 0) + (x.age === u.age ? 2 : 0) + (x.gender !== u.gender ? 1 : 0) + Math.random() * 1.5;
     const ids = pool.sort((a, b) => score(b) - score(a)).slice(0, cfg().pickCount).map((x) => x.id);
     u.picks = { day: today, ids, sent: false };
@@ -210,28 +343,22 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       for (const u of Object.values(db.users)) {
         if (!u.vip?.token || u.gone) continue;
         const dueSoon = u.vip.until - now < 3600e3 && now - u.vip.until < 7 * 86400e3; // 만료 1시간 전 ~ 만료 후 7일
-        if (dueSoon && now - (u.vip.checkedAt || 0) > 6 * 3600e3 && !busy.has(u.vip.token)) {
+        const ack = u.vip.ackPending && now - (u.vip.checkedAt || 0) > 10 * 60e3;
+        if ((dueSoon && now - (u.vip.checkedAt || 0) > 6 * 3600e3 || ack) && !busy.has(u.vip.token)) {
           busy.add(u.vip.token); const t = u.vip.token;
           checkVip(u, t).catch(() => { u.vip.checkedAt = Date.now(); }).finally(() => busy.delete(t));
         }
       }
     }
-    // 가상 회원의 접속 상태를 이어 간다: 접속 시간이 끝나면 마지막 접속 시각을 남기고, 일부는 다시 접속한다.
-    for (const u of Object.values(db.users)) {
-      if (!u.bot || u.gone) continue;
-      const end = u.onlineUntil || 0;
-      if (end && end <= now) { u.lastSeen = Math.max(u.lastSeen || 0, end); u.onlineUntil = 0; changed = true; }
-      else if (!u.onlineUntil && Math.random() < 0.04) {
-        u.onlineUntil = now + (15 + Math.floor(Math.random() * 26)) * 60e3; u.lastSeen = now; changed = true;
-      }
-    }
+    retryPending().catch(() => {});
     if (changed) save(db);
   }
   const checkWords = (...texts) => { for (const w of cfg().banWords) if (w && texts.some((t) => t.includes(w))) fail('사용할 수 없는 단어가 포함되어 있습니다.'); };
   const talkList = () => {
     const now = Date.now();
     const top = (t) => t.pinUntil > now || (db.users[t.uid]?.boostUntil || 0) > now;
-    const list = db.talks.slice().sort((a, b) => (top(b) - top(a)) || b.at - a.at).slice(0, 200);
+    const list = db.talks.filter((t) => showBots() || !isBot(t.uid)).sort((a, b) => (top(b) - top(a)) || b.at - a.at).slice(0, 200)
+      .map((t) => (isBot(t.uid) ? { ...t, virtual: true } : t));
     // 부스트 중인데 아직 쓴 토크가 없어 목록에 안 뜨는 회원은 부스트 카드로 맨 위에 세운다.
     // (글을 쓴 적이 없어도 부스트를 쓰면 모두의 토크 목록 맨 위에 그 사람 프로필이 보이도록)
     const shown = new Set(list.map((t) => t.uid));
@@ -241,7 +368,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       .map((u) => ({ id: `boost-${u.id}`, uid: u.id, text: u.intro || '프로필을 보고 인사를 건네 보세요.', at: now, pinUntil: 0, boostCard: true, boostUntil: u.boostUntil }));
     return [...cards, ...list].slice(0, 200);
   };
-  const pushTalks = () => all({ t: 'talks', talks: talkList() });
+  const pushTalks = coalesce(() => all({ t: 'talks', talks: talkList() }));
   const convsOf = (uid) => Object.values(db.convs).filter((c) => (c.a === uid || c.b === uid) && !c.left.includes(uid));
   const pushConvs = (...uids) => uids.forEach((uid) => sendTo(uid, { t: 'convs', convs: convsOf(uid) }));
   const roomList = () => Object.values(db.rooms).map((r) => ({
@@ -249,7 +376,9 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   }));
   const pushRooms = () => all({ t: 'rooms', rooms: roomList() });
   const pushRoom = (r) => { const { pw, ...room } = r; r.members.forEach((uid) => sendTo(uid, { t: 'room', room })); };
-  const pushPosts = () => all({ t: 'posts', posts: db.posts });
+  // 가상 회원의 라운지 글은 '자동 생성 글'로 표시한다(auto: true). 숨김 설정이면 빼고 보낸다.
+  const postList = () => db.posts.filter((p) => showBots() || !isBot(p.uid)).map((p) => (p.seed || isBot(p.uid) ? { ...p, auto: true } : p));
+  const pushPosts = () => all({ t: 'posts', posts: postList() });
   const toast = (uid, msg) => sendTo(uid, { t: 'toast', msg });
   const nf = (u) => ({ ...DEFAULT_NOTIFY, ...(u.notify || {}) });
   const isVisible = (uid) => [...(socks.get(uid) || [])].some((f) => visible.get(f) !== false);
@@ -257,6 +386,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   function notify(uid, kind, { title, body, view, tag, from }) {
     const u = db.users[uid];
     if (!u || u.gone || u.banned || u.bot) return;
+    if (from && db.users[from]?.bot) title = `[가상 회원] ${title}`; // 가상 회원이 보낸 알림임을 항상 밝힌다
     if (from && (u.blocks.includes(from) || db.users[from]?.blocks.includes(uid))) return;
     const n = nf(u);
     if (!n[kind]) return;
@@ -313,7 +443,8 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       if (!c) {
         const text = multi(m.text, 200) || '안녕하세요! 대화 나눠요.';
         checkWords(text);
-        const cost = isVip(u) ? Math.floor((cfg().requestCost * (100 - cfg().vipRequestPct)) / 100) : cfg().requestCost;
+        // 가상 회원에게 보내는 대화 신청은 무료(포인트 차감 없음).
+        const cost = to.bot ? 0 : isVip(u) ? Math.floor((cfg().requestCost * (100 - cfg().vipRequestPct)) / 100) : cfg().requestCost;
         if (u.points < cost) fail(`포인트가 부족합니다. (대화 신청 ${cost}P)`);
         if (cost > 0) addPoints(u, -cost, `대화 신청 (${to.nick})`);
         c = { cost, id: nid(), a: u.id, b: to.id, status: 'pending', msgs: [{ id: nid(), uid: u.id, text, at: Date.now() }], read: { [u.id]: Date.now() }, left: [], at: Date.now() };
@@ -327,6 +458,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     'conv.accept'(u, m) {
       const c = db.convs[m.id];
       if (!c || c.b !== u.id || c.status !== 'pending') return;
+      if (blockedEither(c.a, c.b)) fail('차단 관계에서는 대화를 시작할 수 없습니다.');
       c.status = 'open'; c.msgs.push(sysMsg('대화가 시작되었습니다.')); pushConvs(c.a, c.b); if (c.mass) pushMe(c.a);
       notify(c.a, 'msg', { title: `${u.nick} 님이 대화를 수락했어요`, body: '지금 대화를 시작해 보세요.', view: { type: 'chat', id: c.id }, tag: `conv-${c.id}`, from: u.id });
     },
@@ -376,19 +508,39 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       u.friends = on ? [...u.friends, m.uid] : u.friends.filter((x) => x !== m.uid);
       pushMe(u.id); toast(u.id, on ? '친구로 등록했습니다.' : '친구를 해제했습니다.');
     },
-    'block.toggle'(u, m) {
-      if (!db.users[m.uid] || m.uid === u.id) return;
-      const on = !u.blocks.includes(m.uid);
-      u.blocks = on ? [...u.blocks, m.uid] : u.blocks.filter((x) => x !== m.uid);
-      if (on) u.friends = u.friends.filter((x) => x !== m.uid);
-      pushMe(u.id); toast(u.id, on ? '차단했습니다.' : '차단을 해제했습니다.');
+    // 차단은 '켜기/끄기'를 명시적으로 받는다(같은 요청이 두 번 와도 결과가 같다). 예전 앱의 block.toggle 도 받는다.
+    'block.set'(u, m) {
+      if (!db.users[m.uid] || m.uid === u.id) fail('차단할 수 없는 상대입니다.');
+      const on = m.on !== false;
+      const had = u.blocks.includes(m.uid);
+      u.blocks = on ? (had ? u.blocks : [...u.blocks, m.uid]) : u.blocks.filter((x) => x !== m.uid);
+      if (on) {
+        u.friends = u.friends.filter((x) => x !== m.uid);
+        // 대기 중인 대화 신청은 닫는다(차단한 사람에게서 새 메시지가 오지 않게).
+        for (const c of Object.values(db.convs)) {
+          if (c.status === 'pending' && [c.a, c.b].includes(u.id) && [c.a, c.b].includes(m.uid)) { c.status = 'closed'; c.msgs.push(sysMsg('차단으로 대화 신청이 닫혔습니다.')); }
+        }
+        pushConvs(u.id, m.uid);
+      }
+      pushMe(u.id); if (had !== on) toast(u.id, on ? '차단했습니다.' : '차단을 해제했습니다.');
     },
+    'block.toggle'(u, m) { handlers['block.set'](u, { ...m, on: !u.blocks.includes(m.uid) }); },
+    // 신고: 정해진 유형 중 하나 + '기타'는 내용 필수. 같은 사람·같은 유형은 처리 전까지 한 번만, 하루 건수 제한.
     report(u, m) {
-      if (!db.users[m.uid] || m.uid === u.id) return;
-      db.reports.push({ id: nid(), by: u.id, uid: m.uid, reason: line(m.reason, 30), memo: multi(m.memo, 300), ref: line(m.ref, 60), at: Date.now(), snapshot: snapshot(u.id, m.uid) });
-      if (!u.blocks.includes(m.uid)) u.blocks.push(m.uid);
-      u.friends = u.friends.filter((x) => x !== m.uid);
-      pushMe(u.id); toast(u.id, '신고가 접수되었습니다. 해당 사용자는 함께 차단됩니다.');
+      const target = db.users[m.uid];
+      if (!target || m.uid === u.id) fail('신고할 수 없는 상대입니다.');
+      const reason = line(m.reason, 30);
+      if (!REPORT_REASONS.includes(reason)) fail('신고 유형을 선택해 주세요.');
+      const memo = multi(m.memo, 300);
+      if (reason === '기타' && memo.length < 5) fail("'기타' 신고는 내용을 5자 이상 적어 주세요.");
+      const today = dayKey(Date.now());
+      const mine = db.reports.filter((r) => r.by === u.id && dayKey(r.at) === today).length;
+      if (cfg().reportDayMax > 0 && mine >= cfg().reportDayMax) fail(`신고는 하루 ${cfg().reportDayMax}건까지 접수할 수 있습니다.`);
+      const dup = db.reports.find((r) => r.by === u.id && r.uid === m.uid && r.reason === reason && !['done', 'rejected'].includes(r.status || (r.done ? 'done' : 'open')));
+      if (dup) { toast(u.id, '같은 내용의 신고가 이미 접수되어 검토 중입니다.'); return; }
+      db.reports.push({ id: nid(), by: u.id, uid: m.uid, reason, memo, ref: line(m.ref, 60), status: 'open', virtual: !!target.bot, urgent: reason === REPORT_REASONS[0], at: Date.now(), snapshot: snapshot(u.id, m.uid) });
+      handlers['block.set'](u, { uid: m.uid, on: true });
+      toast(u.id, '신고가 접수되었습니다. 해당 사용자는 함께 차단됩니다.');
     },
 
     'room.create'(u, m) {
@@ -477,26 +629,24 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       addPoints(u, gain, `출석체크 ${u.attend.streak}일째`); pushMe(u.id); toast(u.id, `출석 완료! ${gain}P 적립${extra}`);
       settleInvite(u);
     },
-    // 포인트 충전: 앱에서 Google Play 결제 → 결제 토큰을 서버가 Google 에 검증 → 자동 지급.
+    // 포인트 충전: 앱에서 Google Play 결제 → 서버가 Google 에 검증 → 지급을 디스크에 저장 → 그 다음에 소모(consume).
+    // 저장이 끝나기 전에는 절대 소모하지 않는다(서버가 꺼져도 '지급 안 됐는데 소모됨'이 생기지 않게).
     'iap.verify'(u, m) {
       const p = cfg().products.find((x) => x.id === m.productId);
       const token = String(m.token || '');
       if (!p || token.length < 10 || token.length > 2000) fail('결제 정보가 올바르지 않습니다.');
-      const done = db.orders.find((o) => o.token === token);
-      if (done) { if (done.uid !== u.id) fail('이미 사용된 결제입니다.'); return sendTo(u.id, { t: 'iap.done', token }); }
+      const done = db.orders.find((o) => o.token === token && o.kind !== 'sub');
+      if (done && (isPaidOrder(done) || done.status === ORDER.REVOKED || done.status === 'refunded')) {
+        if (done.uid !== u.id) fail('이미 사용된 결제입니다.');
+        if (done.status === ORDER.CONSUME_PENDING || done.status === ORDER.CREDITED) finishOrder(done).catch(() => {});
+        return sendTo(u.id, { t: 'iap.done', token });
+      }
+      if (done && done.uid !== u.id) fail('이미 사용된 결제입니다.');
       if (busy.has(token)) return;
-      if (!verifyPurchase) { sendTo(u.id, { t: 'iap.fail', token }); fail('서버에 Google 결제 검증이 설정되지 않았습니다.'); }
+      if (!paymentsEnabled) { sendTo(u.id, { t: 'iap.fail', token, keep: true }); fail('지금은 결제 확인이 잠시 중단되어 있습니다. 결제는 보관되며 나중에 다시 확인됩니다.'); }
+      if (!verifyPurchase) { sendTo(u.id, { t: 'iap.fail', token, keep: true }); fail('서버에 Google 결제 검증이 설정되지 않았습니다.'); }
       busy.add(token);
-      Promise.resolve().then(() => verifyPurchase({ sku: p.sku, token, uid: u.id })).then((r) => {
-        const first = !db.orders.some((o) => o.uid === u.id && o.status === 'paid');
-        const firstBonus = first && cfg().firstBuyPct > 0 ? Math.floor((p.points * cfg().firstBuyPct) / 100) : 0;
-        db.orders.unshift({ firstBonus, id: nid(), uid: u.id, productId: p.id, sku: p.sku, name: p.name, points: p.points, bonus: p.bonus, price: p.price, token, orderId: r?.orderId || '', test: !!r?.test, status: 'paid', at: Date.now(), doneAt: Date.now() });
-        addPoints(u, p.points + p.bonus, `포인트 충전 (${p.name})`);
-        if (firstBonus) addPoints(u, firstBonus, `첫 충전 보너스 (+${cfg().firstBuyPct}%)`);
-        pushMe(u.id); sendTo(u.id, { t: 'iap.done', token }); toast(u.id, `${(p.points + p.bonus + firstBonus).toLocaleString()}P가 충전되었습니다.${firstBonus ? ' (첫 충전 보너스 포함)' : ''}`);
-        save(db); pushAdmin();
-      }).catch((e) => { sendTo(u.id, { t: 'iap.fail', token }); toast(u.id, e?.message || '결제를 확인하지 못했습니다.'); })
-        .finally(() => busy.delete(token));
+      processOrder(u, p, token, done).finally(() => busy.delete(token));
     },
     // 전체 쪽지: 지역·성별 조건에 맞는 회원에게 한 번에 대화 신청을 보낸다(받는 사람이 수락해야 대화 시작).
     'mass.count'(u, m) { const pool = massPool(u, m); sendTo(u.id, { t: 'mass.count', n: pool.length, key: m.key }); },
@@ -548,6 +698,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     gift(u, m) {
       const c = cfg(); const to = db.users[m.to]; const amt = Math.floor(Number(m.amount) || 0);
       if (!to || to.gone || to.id === u.id) fail('선물할 수 없는 상대입니다.');
+      if (to.bot) fail('가상 회원에게는 선물할 수 없습니다.');
       if (blockedEither(u.id, to.id)) fail('차단 관계에서는 선물할 수 없습니다.');
       const conv = Object.values(db.convs).find((x) => [x.a, x.b].includes(u.id) && [x.a, x.b].includes(to.id) && x.status === 'open');
       if (!conv) fail('대화 중인 상대에게만 선물할 수 있습니다.');
@@ -584,7 +735,8 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       if (token.length < 10 || token.length > 2000) fail('결제 정보가 올바르지 않습니다.');
       const owner = Object.values(db.users).find((x) => x.vip?.token === token);
       if (owner && owner.id !== u.id) fail('다른 계정에서 사용 중인 구독입니다.');
-      if (!verifySubscription) { sendTo(u.id, { t: 'iap.fail', token }); fail('서버에 Google 결제 검증이 설정되지 않았습니다.'); }
+      if (!paymentsEnabled) { sendTo(u.id, { t: 'iap.fail', token, keep: true }); fail('지금은 결제 확인이 잠시 중단되어 있습니다. 결제는 보관되며 나중에 다시 확인됩니다.'); }
+      if (!verifySubscription) { sendTo(u.id, { t: 'iap.fail', token, keep: true }); fail('서버에 Google 결제 검증이 설정되지 않았습니다.'); }
       if (busy.has(token)) return;
       busy.add(token);
       checkVip(u, token).then((ok) => sendTo(u.id, { t: ok ? 'iap.done' : 'iap.fail', token }))
@@ -661,6 +813,12 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     db.trail.push({ id: nid(), uid, t: m.t, ...peerOf(uid, m), ...extra, data, ip: line(meta.ip, 64), at: Date.now() });
   };
   const held = (uid) => !!(uid && db.holds[uid]);
+  // 관리자 작업 기록(누가·언제·무엇을). 최근 2000건.
+  const audit = (t, meta = {}, target = {}) => {
+    const clean = Object.fromEntries(Object.entries(target).filter(([, v]) => v !== undefined));
+    db.audit.push({ id: nid(), t, ip: line(meta.ip, 64), at: Date.now(), ...clean });
+    if (db.audit.length > 2000) db.audit.splice(0, db.audit.length - 2000);
+  };
   let lastPrune = 0;
   function prune(force) {
     const now = Date.now();
@@ -688,9 +846,25 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     };
   }
 
+  // 같은 요청(rid)이 재연결·재전송으로 두 번 와도 한 번만 처리한다. 10분·회원당 300개 보관.
+  function seenRid(uid, rid) {
+    if (typeof rid !== 'string' || !rid || rid.length > 40) return false;
+    let mp = recentRid.get(uid);
+    if (!mp) { mp = new Map(); recentRid.set(uid, mp); }
+    const now = Date.now();
+    if (mp.has(rid) && now - mp.get(rid) < 10 * 60e3) return true;
+    mp.set(rid, now);
+    if (mp.size > 300) for (const [k, t] of mp) { if (mp.size <= 300 && now - t < 10 * 60e3) break; mp.delete(k); }
+    return false;
+  }
   function act(uid, m, meta = {}) {
     const u = db.users[uid];
     if (!u || u.gone) return;
+    if (m?.rid !== undefined) {
+      const dup = seenRid(uid, m.rid);
+      sendTo(uid, { t: 'ack', rid: m.rid });
+      if (dup) return;
+    }
     if (u.banned) return toast(uid, '이용이 정지된 계정입니다. 문의는 운영자에게 해 주세요.');
     const before = m?.t === 'msg.del' ? db.convs[m.id]?.msgs.find((x) => x.id === m.mid)?.text : undefined;
     try {
@@ -709,19 +883,24 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   function adminData() {
     const today = dayKey(Date.now()); const isToday = (t) => dayKey(t) === today;
     const real = Object.values(db.users).filter((u) => !u.bot);
-    const paid = db.orders.filter((o) => o.status === 'paid');
+    const paid = db.orders.filter(isPaidOrder);
     return {
       stats: {
         users: real.filter((u) => !u.gone).length, online: socks.size, banned: real.filter((u) => u.banned).length,
         virtual: Object.values(db.users).filter((u) => u.seed && !u.gone).length,
         joinedToday: real.filter((u) => !u.gone && isToday(u.at)).length, talksToday: db.talks.filter((t) => isToday(t.at)).length,
-        paidToday: paid.filter((o) => isToday(o.doneAt)).length, reportsOpen: db.reports.filter((r) => !r.done).length,
+        paidToday: paid.filter((o) => isToday(o.doneAt)).length, reportsOpen: db.reports.filter((r) => !['done', 'rejected'].includes(r.status || (r.done ? 'done' : 'open'))).length,
+        consumePending: db.orders.filter((o) => [ORDER.CREDITED, ORDER.CONSUME_PENDING].includes(o.status)).length,
+        ordersFailed: db.orders.filter((o) => o.status === ORDER.FAILED && isToday(o.at)).length,
         salesTotal: paid.reduce((n, o) => n + o.price, 0), salesToday: paid.filter((o) => isToday(o.doneAt)).reduce((n, o) => n + o.price, 0),
         pointsHeld: real.reduce((n, u) => n + u.points, 0),
       },
       config: cfg(),
-      orders: db.orders.slice(0, 200).map((o) => ({ ...o, nick: nickOf(o.uid) })),
-      reports: db.reports.slice(-200).reverse().map((r) => ({ ...r, byNick: nickOf(r.by), nick: nickOf(r.uid) })),
+      orders: db.orders.slice(0, 200).map(({ token, consuming, ...o }) => ({ ...o, tokenTail: token ? `…${String(token).slice(-6)}` : '', nick: nickOf(o.uid) })),
+      reports: db.reports.slice(-200).reverse().map((r) => ({ ...r, status: r.status || (r.done ? 'done' : 'open'), byNick: nickOf(r.by), nick: nickOf(r.uid) })),
+      audit: db.audit.slice(-100).reverse(),
+      server: serverStatus ? serverStatus() : null,
+      paymentsEnabled: !!paymentsEnabled,
       users: Object.values(db.users).filter((u) => !u.gone && !u.seed).sort((a, b) => !!a.bot - !!b.bot || b.at - a.at)
         .map((u) => ({ id: u.id, nick: u.nick, gender: u.gender, age: u.age, region: u.region, points: u.points, banned: !!u.banned, bot: !!u.bot, at: u.at, lastSeen: u.lastSeen, online: socks.has(u.id) })),
       talks: db.talks.slice(0, 100).map((t) => ({ id: t.id, nick: nickOf(t.uid), text: t.text, at: t.at })),
@@ -779,16 +958,18 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
         visitorCost: num(c.visitorCost, 100000), visitorHours: Math.max(1, num(c.visitorHours, 720)),
         pickCount: num(c.pickCount, 10), pickHour: Math.min(21, num(c.pickHour, 21)),
         massCost: num(c.massCost, 100000), massDayMax: num(c.massDayMax, 100), massAllMax: Math.max(1, num(c.massAllMax, 5000)), massCooldownMin: num(c.massCooldownMin, 1440),
+        virtualEnabled: c.virtualEnabled !== false, virtualVisible: c.virtualVisible !== false, virtualPerRegion: num(c.virtualPerRegion, 60),
+        virtualAutoReply: c.virtualAutoReply !== false, virtualAutoPost: c.virtualAutoPost !== false, reportDayMax: num(c.reportDayMax ?? 10, 1000),
         keepLogsDays: Math.max(KEEP_MIN_DAYS, num(c.keepLogsDays, 3650)), keepTrailDays: Math.max(KEEP_MIN_DAYS, num(c.keepTrailDays, 3650)), keepReportsDays: Math.max(KEEP_MIN_DAYS, num(c.keepReportsDays, 3650)),
       };
-      pushConfig();
+      pushConfig(); pushUsers(); pushTalks(); pushPosts();
     },
     // Google 에서 환불된 결제를 반영: 지급했던 포인트를 회수한다(보유분 한도).
     'admin.refund'(m) {
-      const o = db.orders.find((x) => x.id === m.id && x.status === 'paid');
+      const o = db.orders.find((x) => x.id === m.id && isPaidOrder(x));
       if (!o) fail('환불 처리할 수 없는 결제입니다.');
       const u = db.users[o.uid];
-      o.status = 'refunded'; o.doneAt = Date.now();
+      o.status = ORDER.REVOKED; o.revokedAt = Date.now();
       if (u) { const back = Math.min(u.points, o.points + o.bonus + (o.firstBonus || 0)); if (back > 0) addPoints(u, -back, `결제 환불 회수 (${o.name})`); pushMe(u.id); }
     },
     'admin.point'(m) {
@@ -815,7 +996,13 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       if (m.kind === 'posts') { const p = db.posts.find((x) => x.id === m.id); if (p) forgetSeedPost(p); db.posts = db.posts.filter((p) => p.id !== m.id); pushPosts(); }
       if (m.kind === 'rooms' && db.rooms[m.id]) { db.rooms[m.id].members.forEach((uid) => sendTo(uid, { t: 'room_gone', id: m.id })); delete db.rooms[m.id]; pushRooms(); }
     },
-    'admin.report'(m) { const r = db.reports.find((x) => x.id === m.id); if (r) r.done = !r.done; },
+    // 신고 처리: open(접수) → reviewing(검토 중) → done(조치 완료) / rejected(반려). 예전 화면의 토글도 받는다.
+    'admin.report'(m) {
+      const r = db.reports.find((x) => x.id === m.id); if (!r) return;
+      const cur = r.status || (r.done ? 'done' : 'open');
+      const next = ['open', 'reviewing', 'done', 'rejected'].includes(m.status) ? m.status : (cur === 'done' ? 'open' : 'done');
+      r.status = next; r.done = next === 'done' || next === 'rejected'; r.note = m.note !== undefined ? multi(m.note, 300) : r.note; r.handledAt = Date.now();
+    },
 
     // 회원 찾기: 탈퇴한 회원도 실제 닉네임·ID로 찾는다.
     'admin.lookup'(m, send) {
@@ -980,11 +1167,12 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     const t = deck[L.next % deck.length]; L.next = (L.next + 1) % deck.length; return t;
   }
 
-  function makeSeedPost(t, authorIds, at, now) {
+  // 자동 생성 글에는 꾸민 좋아요·댓글을 붙이지 않는다(engage=false). 예전에 만든 글은 그대로 둔다.
+  function makeSeedPost(t, authorIds, at, now, engage = false) {
     const uid = pickOne(authorIds);
     const others = authorIds.filter((id) => id !== uid);
-    const likes = sampleN(others, likeCount());
-    const n = commentCount();
+    const likes = engage ? sampleN(others, likeCount()) : [];
+    const n = engage ? commentCount() : 0;
     const pool = [...(LOUNGE_COMMENTS[t.cat] || []), ...(LOUNGE_COMMENTS.공통 || [])];
     const span = Math.max(60e3, now - at - 30e3);
     const comments = [];
@@ -1018,11 +1206,11 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     let seeds = db.posts.filter((p) => p.seed);
 
     // 1) 처음 한 번: 카테고리 고르게 기본 글을 깐다.
-    if (seeds.length < LOUNGE_MIN) {
+    if (seeds.length < LOUNGE_MIN && cfg().virtualAutoPost !== false && cfg().virtualEnabled !== false) {
       const made = [];
       const have = new Set([...seeds.map((p) => p.title), ...(L.dropped || [])]);
       const todo = deck.filter((t) => !have.has(t.title)).slice(0, LOUNGE_MIN - seeds.length);
-      todo.forEach((t, i) => { made.push(makeSeedPost(t, ids, now - loungeLag(i) * 60e3, now)); });
+      todo.forEach((t, i) => { made.push(makeSeedPost(t, ids, now - i * 1000, now)); });
       if (made.length) {
         db.posts = [...made, ...db.posts].sort((a, b) => b.at - a.at);
         seeds = db.posts.filter((p) => p.seed);
@@ -1032,26 +1220,13 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
       L.postedAt = now;
     }
 
-    // 2) 시간이 흘러 가장 새 글이 낡으면, 시드 글의 시간표를 통째로 지금 쪽으로 당긴다.
-    let refreshed = false;
-    const newest = seeds.reduce((n, p) => Math.max(n, p.at), 0);
-    if (newest && now - newest > LOUNGE_STALE) {
-      const delta = (now - LOUNGE_TOP) - newest;
-      for (const p of seeds) {
-        p.at += delta;
-        for (const c of p.comments) c.at = Math.min(now - 20e3, c.at + delta);
-      }
-      refreshed = true; changed = true;
-    }
+    // 2) (삭제) 예전에는 시드 글의 작성 시각을 주기적으로 '지금'으로 당겼다. 실제와 다른 시각을 보여 주므로 더 이상 하지 않는다.
+    const refreshed = false;
 
-    // 3) 20분마다 새 글을 한두 개 올려 피드가 계속 움직이게 한다(같은 글은 한 바퀴 돌고 나서 다시).
-    if (now - (L.postedAt || 0) > 20 * 60e3) {
-      const made = [];
-      const n = 1 + rndInt(2);
-      for (let i = 0; i < n; i++) {
-        const t = nextLoungeTemplate(deck, L, seeds);
-        made.push(makeSeedPost(t, ids, now - (2 + rndInt(34)) * 60e3, now));
-      }
+    // 3) 자동 글: 관리자 설정이 켜져 있을 때만, 20분마다 하나. 작성 시각은 실제 올린 시각.
+    if (cfg().virtualAutoPost !== false && cfg().virtualEnabled !== false && now - (L.postedAt || 0) > 20 * 60e3) {
+      const t = nextLoungeTemplate(deck, L, seeds);
+      const made = [makeSeedPost(t, ids, now, now)];
       L.postedAt = now;
       db.posts = [...made, ...db.posts].sort((a, b) => b.at - a.at);
       seeds = db.posts.filter((p) => p.seed);
@@ -1083,6 +1258,7 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   // 서버가 시작할 때·주기적으로 호출한다. 여러 번 호출해도 부족한 만큼만 채운다.
   function ensureNearby() {
     const now = Date.now();
+    if (cfg().virtualEnabled === false) return { added: 0, removed: 0, targets: { ...(db.nearby?.targets || {}) }, off: true };
     if (!db.nearby || typeof db.nearby !== 'object') db.nearby = { at: 0, targets: {}, talks: false };
     const nb = db.nearby;
     if (!nb.targets || typeof nb.targets !== 'object') nb.targets = {};
@@ -1093,7 +1269,9 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     let added = 0; let removed = 0; let changed = false;
     for (const region of REGIONS) {
       if (!nb.targets[region]) { nb.targets[region] = randomTarget(); changed = true; }
-      const target = Math.min(REGION_MAX, Math.max(REGION_MIN, nb.targets[region]));
+      // 관리자가 지역별 인원을 정하면 그 수까지 채우기만 한다(줄여도 한꺼번에 지우지 않는다).
+      const base = Math.min(REGION_MAX, Math.max(REGION_MIN, nb.targets[region]));
+      const target = cfg().virtualPerRegion > 0 ? Math.max(base, Math.min(REGION_MAX, cfg().virtualPerRegion)) : base;
       const all = Object.values(db.users).filter((u) => u.region === region && !u.gone);
       const real = all.filter((u) => !u.bot).length;
       const bots = all.filter((u) => u.bot && u.seed);
@@ -1128,9 +1306,9 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
   function connect(send, meta = {}) {
     let uid = null; let isAdmin = false; let tries = 0;
     const sync = () => {
-      pushUsers(); pushMe(uid); send({ t: 'config', config: pubConfig() }); send({ t: 'push.key', key: sendPush ? pushKey : '' });
+      send({ t: 'users', users: usersMsg().users }); pushUsers(); pushMe(uid); send({ t: 'config', config: pubConfig() }); send({ t: 'push.key', key: sendPush ? pushKey : '' });
       send({ t: 'talks', talks: talkList() }); send({ t: 'convs', convs: convsOf(uid) });
-      send({ t: 'rooms', rooms: roomList() }); send({ t: 'posts', posts: db.posts }); send({ t: 'notices', list: db.notices.slice(0, 20) });
+      send({ t: 'rooms', rooms: roomList() }); send({ t: 'posts', posts: postList() }); send({ t: 'notices', list: db.notices.slice(0, 20) });
       Object.values(db.rooms).forEach((r) => { if (r.members.includes(uid)) { const { pw, ...room } = r; send({ t: 'room', room }); } });
       send({ t: 'ready' });
     };
@@ -1140,11 +1318,23 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
         if (m.t === 'vis') { visible.set(send, m.v !== 'hidden'); return; }
         if (m.t === 'ping') { send({ t: 'pong' }); return; } // 연결 살아 있는지 확인
         if (m.t === 'admin.login') {
-          if (adminPassword && ++tries <= 5 && m.pw === adminPassword) { isAdmin = true; admins.add(send); addLog('admin.login', null, meta); send({ t: 'admin.ok' }); send({ t: 'admin.data', data: adminData() }); } else { addLog('admin.fail', null, meta); send({ t: 'admin.fail', off: !adminPassword }); }
+          // 같은 IP 에서 10분 안에 5번 틀리면 15분 잠금(연결을 새로 해도 유지)
+          const ip = String(meta.ip || '?'); const now = Date.now();
+          const f = adminFails.get(ip) || { n: 0, at: now, until: 0 };
+          if (now - f.at > 10 * 60e3) { f.n = 0; f.at = now; }
+          if (f.until > now) { addLog('admin.locked', null, meta); send({ t: 'admin.fail', locked: Math.ceil((f.until - now) / 60e3) }); save(db); return; }
+          if (adminPassword && ++tries <= 5 && typeof m.pw === 'string' && m.pw === adminPassword) {
+            adminFails.delete(ip); isAdmin = true; admins.add(send); addLog('admin.login', null, meta); audit('admin.login', meta); send({ t: 'admin.ok' }); send({ t: 'admin.data', data: adminData() });
+          } else {
+            f.n += 1; if (f.n >= 5) f.until = now + 15 * 60e3; adminFails.set(ip, f);
+            if (adminFails.size > 5000) adminFails.delete(adminFails.keys().next().value);
+            addLog('admin.fail', null, meta); send({ t: 'admin.fail', off: !adminPassword });
+          }
           save(db); return;
         }
         if (typeof m.t === 'string' && m.t.startsWith('admin.')) {
           if (!isAdmin) return;
+          if (adminHandlers[m.t]) audit(m.t, meta, { id: m.id || m.uid || m.code || undefined, status: m.status, on: m.on, delta: m.delta });
           Promise.resolve().then(() => adminHandlers[m.t]?.(m, send, meta))
             .then(() => { save(db); pushAdmin(); })
             .catch((e) => send({ t: 'toast', msg: e.message || '처리하지 못했습니다.' }));
@@ -1183,5 +1373,5 @@ export function createCore({ data, save = () => {}, hook = () => {}, adminPasswo
     };
   }
 
-  return { db, connect, act, addUser, tick, ensureNearby, ensureLounge };
+  return { db, connect, act, addUser, tick, ensureNearby, ensureLounge, retryPending, processOrder, finishOrder, accountKey, isBot, cfg, socks };
 }

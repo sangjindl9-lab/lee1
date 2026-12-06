@@ -36,8 +36,29 @@ export function connect(onMsg, onStatus) {
     const sock = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
     ws = sock;
     sock.onopen = () => { if (ws !== sock) return; retry = 0; lastMsg = Date.now(); onStatus(true); sock.send(JSON.stringify({ t: 'hello', token })); };
-    sock.onmessage = (e) => { if (ws !== sock) return; lastMsg = Date.now(); try { const m = JSON.parse(e.data); if (m.t !== 'pong') onMsg(m); } catch { /* 무시 */ } };
+    sock.onmessage = (e) => {
+      if (ws !== sock) return; lastMsg = Date.now();
+      try {
+        const m = JSON.parse(e.data);
+        if (m.t === 'pong') return;
+        if (m.t === 'ack') { outbox.delete(m.rid); return; }
+        if (m.t === 'ready') flush(); // 로그인 끝난 뒤 못 보낸 요청을 다시 보낸다(서버가 rid 로 중복을 걸러 준다)
+        if (m.t === 'server.restart') { setTimeout(reopen, 1500 + Math.random() * 2500); return; }
+        onMsg(m);
+      } catch { /* 무시 */ }
+    };
     sock.onclose = () => { if (ws !== sock) return; onStatus(false); if (!closed) timer = setTimeout(open, Math.min(8000, 800 * 2 ** retry++)); };
+  };
+  // 보낸 요청은 서버가 받았다고(ack) 할 때까지 보관했다가, 끊겼다 다시 연결되면 같은 rid 로 다시 보낸다.
+  const outbox = new Map(); // rid -> { m, at }
+  const NO_RID = new Set(['hello', 'ping', 'vis', 'admin.login']);
+  const newRid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const flush = () => {
+    const now = Date.now();
+    for (const [rid, o] of outbox) {
+      if (now - o.at > 5 * 60e3) { outbox.delete(rid); continue; } // 너무 오래된 요청은 버린다
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(o.m));
+    }
   };
   // 기존 연결을 버리고 즉시 새로 연결(새로고침)
   const reopen = () => { if (closed) return; const old = ws; ws = null; try { old && old.close(); } catch { /* 무시 */ } onStatus(false); retry = 0; open(); };
@@ -55,7 +76,12 @@ export function connect(onMsg, onStatus) {
   window.addEventListener('online', () => reopen());
   window.__eumResume = () => reopen(); // 앱(네이티브)이 다시 화면에 올라올 때 호출
   return {
-    send: (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m.t === 'hello' ? { ...m, token } : m)); },
+    send: (m) => {
+      if (m.t === 'hello') { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ ...m, token })); return; }
+      const out = NO_RID.has(m.t) || String(m.t).startsWith('admin.') ? m : { ...m, rid: m.rid || newRid() };
+      if (out.rid) { outbox.set(out.rid, { m: out, at: Date.now() }); if (outbox.size > 200) outbox.delete(outbox.keys().next().value); }
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(out));
+    },
     refresh: reopen,
     reset: () => { closed = true; store.del('eum_token'); ws && ws.close(); },
   };

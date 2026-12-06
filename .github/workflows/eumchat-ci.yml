@@ -1,0 +1,24 @@
+name: 이음챗 테스트 (CI)
+# 테스트만 한다. 배포·빌드 산출물 게시·Railway 호출은 하지 않는다.
+# (Railway 는 eumchat 브랜치 푸시로만 배포되며 이 워크플로와 무관)
+on:
+  push:
+    branches: [eumchat-stability]
+  pull_request:
+    branches: [eumchat]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: 부하 테스트(가벼운 단계만)
+        run: node scripts/loadtest.mjs 50,100,300

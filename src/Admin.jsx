@@ -4,7 +4,29 @@ import { REGIONS } from '../shared/core.js';
 
 const won = (n) => `${Number(n).toLocaleString()}원`;
 const dt = (t) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const STATUS = { paid: '결제 완료', refunded: '환불 처리' };
+const STATUS = { paid: '결제 완료', refunded: '환불 처리', RECEIVED: '확인 대기', VERIFIED: '검증됨', CREDITED: '지급 완료', CONSUME_PENDING: '지급 완료 · 소모 대기', COMPLETED: '결제 완료', FAILED: '확인 실패', REVOKED: '환불 회수' };
+const PAID = ['paid', 'CREDITED', 'CONSUME_PENDING', 'COMPLETED'];
+const RSTATUS = { open: '접수', reviewing: '검토 중', done: '조치 완료', rejected: '반려' };
+const mb = (n) => `${Math.round((n || 0) / 1048576)}MB`;
+const up = (s) => (s > 86400 ? `${Math.floor(s / 86400)}일 ` : '') + `${Math.floor((s % 86400) / 3600)}시간 ${Math.floor((s % 3600) / 60)}분`;
+const SStat = ({ label, value, hot }) => <div className={`a-stat ${hot ? 'hot' : ''}`}><span>{label}</span><b>{value}</b></div>;
+function ServerCard({ sv, payments }) {
+  if (!sv) return null;
+  const st = sv.storage || {};
+  return (
+    <section className="a-card"><h3>서버 상태</h3>
+      <div className="a-grid">
+        <SStat label="가동 시간" value={up(sv.uptime || 0)} /><SStat label="메모리(RSS)" value={mb(sv.memory?.rss)} />
+        <SStat label="CPU(1분 평균)" value={`${sv.load?.[0]?.toFixed?.(2) ?? '-'}`} /><SStat label="WebSocket 연결" value={`${sv.ws ?? 0}개`} />
+        <SStat label="DB 상태" value={st.healthy ? '정상' : '확인 필요'} hot={!st.healthy} /><SStat label="DB 크기" value={mb(st.bytes)} />
+        <SStat label="마지막 저장" value={st.lastSaveAt ? dt(st.lastSaveAt) : '-'} /><SStat label="백업" value={`${st.backups ?? 0}개${st.lastBackupAt ? ` · ${dt(st.lastBackupAt)}` : ''}`} />
+        <SStat label="결제 확인" value={payments ? '켜짐' : '꺼짐 (PAYMENTS_ENABLED)'} hot={!payments} /><SStat label="최근 오류" value={sv.errors ?? 0} hot={(sv.errors || 0) > 0} />
+      </div>
+      {st.lastError && <p className="a-memo">저장 오류: {st.lastError}</p>}
+      {st.recoveredFrom && <p className="a-memo">시작 시 백업에서 복구됨: {st.recoveredFrom}</p>}
+    </section>
+  );
+}
 const TABS = [['dash', '현황'], ['orders', '충전'], ['users', '회원'], ['reports', '신고'], ['content', '콘텐츠'], ['mkt', '마케팅'], ['push', '단체 알림'], ['legal', '수사협조'], ['config', '설정']];
 
 function Settings({ config, send }) {
@@ -33,6 +55,14 @@ function Settings({ config, send }) {
         {Num({ k: 'massCost', label: '전체 쪽지 1명당 가격' })}{Num({ k: 'massDayMax', label: '전체 쪽지 하루 횟수 (0 = 제한 없음)', unit: '회' })}
         {Num({ k: 'massAllMax', label: "전체 쪽지 '전체' 선택 시 최대 인원", unit: '명' })}{Num({ k: 'massCooldownMin', label: '전체 쪽지 재발송 대기', unit: '분' })}
         {Num({ k: 'pickCount', label: '오늘의 추천 친구 인원 (0 = 끔)', unit: '명' })}{Num({ k: 'pickHour', label: '추천 친구 알림 시각 (21시 이전)', unit: '시' })}
+      </section>
+      <section className="a-card"><h3>가상 회원</h3>
+        <p className="meta">가상 회원은 모든 화면에 '가상 회원'으로 표시되고, 대화 신청은 무료, 선물·전체 쪽지 대상에서 빠집니다. 끄거나 숨겨도 기존 가상 회원 데이터는 지우지 않습니다.</p>
+        {[['virtualEnabled', '가상 회원 사용 (새로 채우기·자동 응답)'], ['virtualVisible', '가상 회원을 화면에 표시'], ['virtualAutoReply', '자동 응답'], ['virtualAutoPost', '라운지 자동 글']].map(([k, label]) => (
+          <label key={k} className="a-num"><span>{label}</span><span className="a-in"><input type="checkbox" checked={c[k] !== false} onChange={(e) => set(k, e.target.checked)} /></span></label>
+        ))}
+        {Num({ k: 'virtualPerRegion', label: '지역별 최소 인원 (0 = 기존값, 줄여도 삭제 안 함)', unit: '명' })}
+        {Num({ k: 'reportDayMax', label: '1인 하루 신고 최대 건수', unit: '건' })}
       </section>
       <section className="a-card"><h3>마케팅 보상</h3>
         {Num({ k: 'inviteJoin', label: '초대받아 가입한 친구에게' })}{Num({ k: 'inviteReward', label: '초대한 사람에게 (친구 첫 출석 시)' })}
@@ -213,6 +243,8 @@ export default function Admin({ adm, send, onExit, demo }) {
               {d.revenue && <><Stat label="VIP 구독 중" value={`${d.revenue.vip}명`} /><Stat label="오늘 부스트" value={`${d.revenue.boostsToday}회`} />
               <Stat label="오늘 선물" value={`${d.revenue.giftsToday.toLocaleString()}P`} /><Stat label="방문자 보기 구매" value={`${d.revenue.visitOpens}회`} /><Stat label="오늘 전체 쪽지" value={`${d.revenue.massToday}회`} /></>}
             </div>
+            <ServerCard sv={d.server} payments={d.paymentsEnabled} />
+            {(s.consumePending > 0 || s.ordersFailed > 0) && <p className="a-memo">소모 대기 결제 {s.consumePending || 0}건 · 오늘 확인 실패 {s.ordersFailed || 0}건 (소모 대기는 서버가 자동으로 다시 시도합니다)</p>}
             <section className="a-card"><h3>최근 포인트 변동</h3>
               {d.ledger.length === 0 && <p className="meta">아직 내역이 없습니다.</p>}
               {d.ledger.slice(0, 30).map((l) => <div key={l.id} className="a-led"><span><b>{l.nick}</b> {l.reason}<br /><span className="meta">{dt(l.at)} · 잔액 {l.balance.toLocaleString()}P</span></span><b className={l.delta > 0 ? 'plus' : 'minus'}>{l.delta > 0 ? '+' : ''}{l.delta.toLocaleString()}P</b></div>)}
@@ -224,10 +256,10 @@ export default function Admin({ adm, send, onExit, demo }) {
             <p className="meta">Google Play 결제가 확인되면 포인트는 자동으로 지급됩니다. Google에서 환불된 결제는 여기서 환불 처리하면 지급한 포인트를 회수합니다.</p>
             {d.orders.length === 0 && <p className="empty">결제 내역이 없습니다.</p>}
             {d.orders.map((o) => (
-              <div key={o.id} className={`a-card a-row ${o.status === 'refunded' ? 'off' : ''}`}>
-                <div className="a-line"><b>{o.nick}</b><em className={`tag ${o.status === 'paid' ? 'soft' : ''}`}>{STATUS[o.status] || o.status}</em>{o.kind === 'sub' && <em className="tag soft">VIP 구독</em>}{o.test && <em className="tag">테스트 결제</em>}<span className="a-pts">{won(o.price)}</span></div>
-                <div className="meta">{o.name} · {(o.points + o.bonus).toLocaleString()}P · {dt(o.at)}{o.orderId ? ` · 주문 ${o.orderId}` : ''}</div>
-                {o.status === 'paid' && <div className="btn-row"><button className="btn sm ghost danger" onClick={() => send({ t: 'admin.refund', id: o.id })}>환불 처리 (포인트 회수)</button></div>}
+              <div key={o.id} className={`a-card a-row ${['refunded', 'REVOKED', 'FAILED'].includes(o.status) ? 'off' : ''}`}>
+                <div className="a-line"><b>{o.nick}</b><em className={`tag ${PAID.includes(o.status) ? 'soft' : ''}`}>{STATUS[o.status] || o.status}</em>{o.kind === 'sub' && <em className="tag soft">VIP 구독</em>}{o.test && <em className="tag">테스트 결제</em>}<span className="a-pts">{won(o.price)}</span></div>
+                <div className="meta">{o.name} · {(o.points + o.bonus).toLocaleString()}P · {dt(o.at)}{o.orderId ? ` · 주문 ${o.orderId}` : ''}{o.error ? ` · 오류 ${o.error}` : ''}</div>
+                {PAID.includes(o.status) && <div className="btn-row"><button className="btn sm ghost danger" onClick={() => send({ t: 'admin.refund', id: o.id })}>환불 처리 (포인트 회수)</button></div>}
               </div>
             ))}
           </div>
@@ -238,10 +270,11 @@ export default function Admin({ adm, send, onExit, demo }) {
             {d.reports.length === 0 && <p className="empty">접수된 신고가 없습니다.</p>}
             {d.reports.map((r) => (
               <div key={r.id} className={`a-card a-row ${r.done ? 'off' : ''}`}>
-                <div className="a-line"><b>{r.nick}</b><em className="tag">{r.reason}</em>{r.done && <em className="tag soft">처리 완료</em>}</div>
-                <div className="meta">신고자 {r.byNick} · {r.ref} · {dt(r.at)}</div>
+                <div className="a-line"><b>{r.nick}</b><em className="tag">{r.reason}</em>{r.urgent && <em className="tag">긴급</em>}{r.virtual && <em className="tag soft">가상 회원</em>}<em className="tag soft">{RSTATUS[r.status] || r.status}</em></div>
+                <div className="meta">신고자 {r.byNick} · {r.ref} · {dt(r.at)}{r.handledAt ? ` · 처리 ${dt(r.handledAt)}` : ''}</div>
                 {r.memo && <p className="a-memo">{r.memo}</p>}
-                <div className="btn-row"><button className="btn sm ghost" onClick={() => send({ t: 'admin.report', id: r.id })}>{r.done ? '미처리로 되돌리기' : '처리 완료'}</button><button className="btn sm ghost danger" onClick={() => send({ t: 'admin.ban', uid: r.uid, on: true })}>대상 이용 정지</button></div>
+                {r.note && <p className="a-memo">처리 메모: {r.note}</p>}
+                <div className="btn-row">{['reviewing', 'done', 'rejected', 'open'].filter((x) => x !== r.status).map((x) => <button key={x} className="btn sm ghost" onClick={() => { const note = x === 'open' ? undefined : (prompt('처리 메모 (선택)', r.note || '') ?? undefined); send({ t: 'admin.report', id: r.id, status: x, note }); }}>{RSTATUS[x]}</button>)}<button className="btn sm ghost danger" onClick={() => send({ t: 'admin.ban', uid: r.uid, on: true })}>대상 이용 정지</button></div>
               </div>
             ))}
           </div>
