@@ -18,7 +18,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       BUNDLE_ID: kr.eumsoft.eumtalk
-      APP_VERSION: 1.0.0
+      APP_VERSION: 0.9.6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -35,6 +35,7 @@ jobs:
           pip3 install --quiet --break-system-packages pyjwt cryptography pillow 2>/dev/null || pip3 install --quiet pyjwt cryptography pillow
           python3 eumtalk-ios/asc.py ensure-bundle "$BUNDLE_ID" "EumTalk iOS"
       - name: Flutter iOS 빌드
+        if: hashFiles('eumtalk-ios/SKIP_BUILD') == ''
         working-directory: eumtalk/mobile
         run: |
           EUMTALK_IOS_PUSH=off python3 tool/bootstrap.py
@@ -42,6 +43,7 @@ jobs:
           flutter build ios --release --no-codesign --build-name="$APP_VERSION" --build-number=$((1000 + ${{ github.run_number }})) \
             --dart-define=API_BASE_URL=https://eumtalk-api.onrender.com --dart-define=ALLOW_SERVER_OVERRIDE=false
       - name: 시뮬레이터 화면 확인용 빌드·촬영
+        if: hashFiles('eumtalk-ios/SKIP_BUILD') == ''
         working-directory: eumtalk/mobile
         continue-on-error: true
         run: |
@@ -55,6 +57,7 @@ jobs:
         if: always()
         with: { name: simshots, path: simshots, if-no-files-found: ignore }
       - name: App Store Connect 앱 레코드 기다리기 (없으면 웹에서 '새로운 앱' 생성 필요, 최대 40분)
+        if: hashFiles('eumtalk-ios/SKIP_BUILD') == ''
         run: |
           for i in $(seq 1 80); do
             if python3 eumtalk-ios/asc.py app "$BUNDLE_ID"; then exit 0; fi
@@ -62,6 +65,7 @@ jobs:
           done
           exit 1
       - name: 서명·TestFlight 업로드
+        if: hashFiles('eumtalk-ios/SKIP_BUILD') == ''
         working-directory: eumtalk/mobile/ios
         run: |
           mkdir -p ~/private_keys && echo "$ASC_KEY_P8" > ~/private_keys/AuthKey_$ASC_KEY_ID.p8
@@ -76,4 +80,6 @@ jobs:
           PLIST
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
       - name: App Store 정보 채우기 (설명·키워드·연령 등급·가격·판매 국가·빌드·심사 정보·스크린샷)
-        run: SHOT_DISPLAY=APP_IPHONE_67 python3 eumtalk-ios/asc_publish.py eumtalk-ios/metadata.json eumtalk-ios/shots
+        run: |
+          SHOT_DISPLAY=APP_IPHONE_67 python3 eumtalk-ios/asc_publish.py eumtalk-ios/metadata.json eumtalk-ios/shots
+          SHOT_DISPLAY=APP_IPAD_PRO_3GEN_129 python3 eumtalk-ios/asc_publish.py eumtalk-ios/metadata.json eumtalk-ios/ipad
