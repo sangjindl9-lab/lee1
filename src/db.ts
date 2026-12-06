@@ -3,7 +3,35 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { DEFAULT_KEYWORDS, SEED_APPS, type AppConfig } from './config.ts';
 import { DEMO_SEED } from './seed/demo-seed.ts';
+import { markdownToHtml } from './content/markdown.ts';
 import { kstDateString, storeUrl } from './util.ts';
+
+/** 배너 광고가 실제로 붙어 있는 앱 — "광고 없는" 문구를 바로잡을 대상. */
+export const NEEDS_AD_CLAIM_CLEANUP: string[] = [
+  'kr.eumsoft.viewer',
+  'kr.eumsoft.zip',
+  'kr.eumsoft.docs',
+  'kr.eumsoft.eumtalk',
+  'kr.eumsoft.eumchat',
+];
+
+/** 사실과 다른 '광고 없음' 문구를 중립 표현으로 바꿉니다. */
+export function rewriteAdClaims(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/광고\s*[·,/와과]\s*권한\s*(?:이|가|은|는)?\s*없는/g, '권한 부담 없는')
+    .replace(/광고\s*[·,/와과]\s*권한\s*(?:이|가|은|는)?\s*없음/g, '권한 부담 없음')
+    .replace(/광고\s*[·,/와과]\s*회원\s*가입\s*(?:이|가|은|는)?\s*없는/g, '회원가입 없이 바로 쓰는')
+    .replace(/광고\s*[·,/와과]\s*회원\s*가입\s*(?:이|가|은|는)?\s*없음/g, '회원가입 없이 바로 쓸 수 있음')
+    .replace(/광고\s*[·,/와과]\s*추적\s*(?:이|가|은|는)?\s*없음/g, '추적 없음')
+    .replace(/광고\s*없이\s*무료/g, '무료로 사용')
+    .replace(/광고\s*없이/g, '무료로')
+    .replace(/광고\s*없는/g, '무료로 쓰는')
+    .replace(/광고\s*없음/g, '무료 이용')
+    .replace(/광고가\s*(?:전혀\s*)?없으며/g, '무료이며')
+    .replace(/광고가\s*(?:전혀\s*)?없고/g, '무료이고')
+    .replace(/광고\s*(?:와|과)\s*불필요한\s*권한\s*요청이\s*없고/g, '권한 요청을 최소화하고');
+}
 
 export interface AppRow {
   id: number;
@@ -114,6 +142,26 @@ export interface ShortRow {
   created_at: string;
   updated_at: string;
   finished_at: string | null;
+}
+
+export interface PromoEventRow {
+  id: number;
+  app_id: number;
+  kind: string;
+  keyword: string | null;
+  signature: string;
+  title: string;
+  detail_json: string | null;
+  status: string;
+  draft_id: number | null;
+  short_id: number | null;
+  aso_plan_id: number | null;
+  hub_status: string | null;
+  hub_site: string | null;
+  hub_url: string | null;
+  hub_message: string | null;
+  created_at: string;
+  processed_at: string | null;
 }
 
 const SCHEMA = `
@@ -244,6 +292,27 @@ CREATE TABLE IF NOT EXISTS shorts (
   finished_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_shorts_created ON shorts (created_at DESC);
+CREATE TABLE IF NOT EXISTS promo_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  app_id INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  keyword TEXT,
+  signature TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  detail_json TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  draft_id INTEGER,
+  short_id INTEGER,
+  aso_plan_id INTEGER,
+  hub_status TEXT,
+  hub_site TEXT,
+  hub_url TEXT,
+  hub_message TEXT,
+  created_at TEXT NOT NULL,
+  processed_at TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_promo_events_sig ON promo_events (signature);
+CREATE INDEX IF NOT EXISTS idx_promo_events_created ON promo_events (created_at DESC);
 `;
 
 export class Store {
@@ -307,6 +376,19 @@ export class Store {
     this.setDefault('shorts_tts_voice', '');
     this.setDefault('shorts_mood', 'bright');
     this.setDefault('shorts_narration', 'true');
+    // 자동 홍보 파이프라인 — 감지·발행·연동
+    this.setDefault('auto_pipeline_enabled', 'true');
+    this.setDefault('auto_pipeline_scan_hours', '6');
+    this.setDefault('auto_pipeline_shorts', 'true');
+    this.setDefault('auto_pipeline_hub_enabled', 'true');
+    this.setDefault('auto_pipeline_max_publish', '3');
+    this.setDefault('auto_pipeline_developer', '이음소프트웨어');
+    this.setDefault('hub_base_url', 'https://web-production-bec9f1ef.up.railway.app');
+    this.setDefault('hub_api_token', '');
+    this.setDefault('hub_last_status', 'unknown');
+    this.setDefault('hub_last_message', '');
+    this.setDefault('hub_last_checked_at', '');
+    this.setDefault('ads_app_packages', NEEDS_AD_CLAIM_CLEANUP.join(','));
   }
 
   /** 시드 스냅샷을 원래 id 그대로 삽입한다 (빈 DB 전용). */
@@ -821,6 +903,151 @@ export class Store {
 
   deleteShort(id: number): void {
     this.db.prepare('DELETE FROM shorts WHERE id = ?').run(id);
+  }
+
+  // ---------- 작업 실행 기록 ----------
+  /** 특정 종류의 마지막 실행 시작 시각 (ISO). 스케줄러 중복 실행 방지용. */
+  lastJobStart(kind: string): string | null {
+    const row = this.db
+      .prepare('SELECT started_at FROM job_runs WHERE kind = ? ORDER BY started_at DESC LIMIT 1')
+      .get(kind) as { started_at: string } | undefined;
+    return row ? row.started_at : null;
+  }
+
+  /** 기간 내 실행 횟수 (오늘 몇 번 돌았는지 표시용) */
+  jobCountSince(kind: string | null, sinceIso: string): number {
+    const row = kind
+      ? (this.db
+          .prepare('SELECT COUNT(*) AS c FROM job_runs WHERE kind = ? AND started_at >= ?')
+          .get(kind, sinceIso) as { c: number })
+      : (this.db.prepare('SELECT COUNT(*) AS c FROM job_runs WHERE started_at >= ?').get(sinceIso) as { c: number });
+    return row ? row.c : 0;
+  }
+
+  // ---------- 자동 홍보 이벤트 ----------
+  /** 같은 signature 가 이미 있으면 아무 것도 하지 않고 null 을 돌려줍니다. */
+  insertPromoEvent(row: {
+    appId: number;
+    kind: string;
+    keyword?: string | null;
+    signature: string;
+    title: string;
+    detail?: unknown;
+  }): PromoEventRow | null {
+    const result = this.db
+      .prepare(
+        `INSERT OR IGNORE INTO promo_events (app_id, kind, keyword, signature, title, detail_json, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)`,
+      )
+      .run(
+        row.appId,
+        row.kind,
+        row.keyword ?? null,
+        row.signature,
+        row.title,
+        row.detail === undefined ? null : JSON.stringify(row.detail),
+        new Date().toISOString(),
+      );
+    if (!result.changes) return null;
+    return this.db.prepare('SELECT * FROM promo_events WHERE id = last_insert_rowid()').get() as unknown as PromoEventRow;
+  }
+
+  getPromoEvent(id: number): PromoEventRow | null {
+    return (this.db.prepare('SELECT * FROM promo_events WHERE id = ?').get(id) as unknown as PromoEventRow) ?? null;
+  }
+
+  promoEventBySignature(signature: string): PromoEventRow | null {
+    return (
+      (this.db.prepare('SELECT * FROM promo_events WHERE signature = ?').get(signature) as unknown as PromoEventRow
+        | undefined) ?? null
+    );
+  }
+
+  pendingPromoEvents(limit = 6): PromoEventRow[] {
+    return this.db
+      .prepare("SELECT * FROM promo_events WHERE status = 'pending' ORDER BY created_at ASC, id ASC LIMIT ?")
+      .all(limit) as unknown as PromoEventRow[];
+  }
+
+  listPromoEvents(limit = 20, appId?: number): PromoEventRow[] {
+    if (appId) {
+      return this.db
+        .prepare('SELECT * FROM promo_events WHERE app_id = ? ORDER BY created_at DESC, id DESC LIMIT ?')
+        .all(appId, limit) as unknown as PromoEventRow[];
+    }
+    return this.db
+      .prepare('SELECT * FROM promo_events ORDER BY created_at DESC, id DESC LIMIT ?')
+      .all(limit) as unknown as PromoEventRow[];
+  }
+
+  updatePromoEvent(
+    id: number,
+    patch: Partial<
+      Pick<
+        PromoEventRow,
+        'status' | 'draft_id' | 'short_id' | 'aso_plan_id' | 'hub_status' | 'hub_site' | 'hub_url' | 'hub_message' | 'processed_at'
+      >
+    >,
+  ): void {
+    const keys = Object.keys(patch).filter((key) => patch[key as keyof typeof patch] !== undefined);
+    if (keys.length === 0) return;
+    const sets = keys.map((key) => `${key} = ?`).join(', ');
+    const values = keys.map((key) => patch[key as keyof typeof patch] as never);
+    this.db.prepare(`UPDATE promo_events SET ${sets} WHERE id = ?`).run(...values, id);
+  }
+
+  countPromoEventsSince(sinceIso: string): number {
+    const row = this.db
+      .prepare('SELECT COUNT(*) AS c FROM promo_events WHERE created_at >= ?')
+      .get(sinceIso) as { c: number };
+    return row ? row.c : 0;
+  }
+
+  // ---------- 부정확한 광고 문구 정리 ----------
+  /**
+   * 배너 광고가 실제로 있는 앱의 기존 ASO 개편안·홍보 초안에서
+   * "광고 없는/광고·권한 없는" 같은 사실과 다른 문구를 중립 표현으로 바꿉니다.
+   * (한 번만 실행되고 setting 으로 기록합니다.)
+   */
+  cleanInaccurateAdClaims(packages: string[], force = false): { plans: number; drafts: number } {
+    const flag = 'claims_cleanup_v1';
+    if (!force && this.getSetting(flag) === 'done') return { plans: 0, drafts: 0 };
+    const targets = new Set(packages.map((p) => p.trim()).filter(Boolean));
+    const appIds = new Set(
+      this.listApps()
+        .filter((app) => targets.size === 0 || targets.has(app.package_id))
+        .map((app) => app.id),
+    );
+    let plans = 0;
+    let drafts = 0;
+    if (appIds.size > 0) {
+      for (const plan of this.db.prepare('SELECT * FROM aso_plans').all() as unknown as AsoPlanRow[]) {
+        if (!appIds.has(plan.app_id)) continue;
+        const title = rewriteAdClaims(plan.title);
+        const summary = rewriteAdClaims(plan.summary);
+        const head = rewriteAdClaims(plan.description_head);
+        const rationale = plan.rationale ? rewriteAdClaims(plan.rationale) : null;
+        if (title === plan.title && summary === plan.summary && head === plan.description_head && rationale === plan.rationale) {
+          continue;
+        }
+        this.db
+          .prepare('UPDATE aso_plans SET title = ?, summary = ?, description_head = ?, rationale = ? WHERE id = ?')
+          .run(title, summary, head, rationale, plan.id);
+        plans += 1;
+      }
+      for (const draft of this.db.prepare('SELECT * FROM content_drafts').all() as unknown as DraftRow[]) {
+        if (!appIds.has(draft.app_id)) continue;
+        const title = rewriteAdClaims(draft.title);
+        const bodyMd = rewriteAdClaims(draft.body_md);
+        if (title === draft.title && bodyMd === draft.body_md) continue;
+        this.db
+          .prepare('UPDATE content_drafts SET title = ?, body_md = ?, body_html = ? WHERE id = ?')
+          .run(title, bodyMd, markdownToHtml(bodyMd), draft.id);
+        drafts += 1;
+      }
+    }
+    if (!force) this.setSetting(flag, 'done');
+    return { plans, drafts };
   }
 
   counts(): { apps: number; keywords: number; drafts: number } {

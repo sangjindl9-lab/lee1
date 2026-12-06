@@ -17,13 +17,15 @@ import {
 } from './service.ts';
 import { CHANNELS, channelLabel, type Channel } from './content/templates.ts';
 import { sendTestWebhook, deliverDraft } from './webhook.ts';
-import { computeNextContentRun, computeNextRankRun, runContentJob, runRankJob, startScheduler } from './scheduler.ts';
+import { computeNextContentRun, computeNextPipelineRun, computeNextRankRun, runContentJob, runRankJob, startScheduler } from './scheduler.ts';
+import { PROMO_KIND_LABEL, processPromoEvents, runAutoPipeline, scanPlayStore } from './pipeline.ts';
+import { hubBaseUrl, hubEnabled, hubState, hubToken } from './seohub.ts';
 import { extractPackageId, isValidPackageId, kstDateString, kstDateTimeString } from './util.ts';
 import { createShortsRunner, shortToJson } from './shorts/index.ts';
 import { providerSettingsView, resolveProviders } from './shorts/providers.ts';
 import { MOODS, TTS_PROVIDERS, VIDEO_PROVIDERS, type Mood, type TtsProviderId, type VideoProviderId } from './shorts/types.ts';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const COOKIE_NAME = 'eum_promo_session';
 
 function signToken(secret: string, expiresAt: number): string {
@@ -82,6 +84,19 @@ export interface CreatedServer {
 export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer {
   const config = loadConfig(overrides);
   const store = new Store(config);
+  // 배너 광고가 있는 앱의 기존 초안·ASO 개편안에 남은 "광고 없는" 문구를 바로잡습니다. (1회)
+  try {
+    const packages = (store.getSetting('ads_app_packages') || '')
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const cleaned = store.cleanInaccurateAdClaims(packages);
+    if (cleaned.plans || cleaned.drafts) {
+      console.log(`[eum-promo] 부정확한 광고 문구 정리 — ASO ${cleaned.plans}건 · 초안 ${cleaned.drafts}건`);
+    }
+  } catch (err) {
+    console.error('[eum-promo] 광고 문구 정리 실패', err);
+  }
   const shorts = createShortsRunner(store, config, (message) => console.log(message));
   shorts.recover();
   const app = express();
@@ -567,6 +582,8 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
         ...settings,
         openai_api_key: maskSecret(resolveOpenAiKey(store, config)),
         openai_key_set: Boolean(resolveOpenAiKey(store, config)),
+        hub_api_token: maskSecret(hubToken(store)),
+        hub_token_set: Boolean(hubToken(store)),
         ...providerSettingsView(store, config),
       },
       env: {
@@ -609,6 +626,15 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
         'shorts_tts_voice',
         'shorts_mood',
         'shorts_narration',
+        'auto_pipeline_enabled',
+        'auto_pipeline_scan_hours',
+        'auto_pipeline_shorts',
+        'auto_pipeline_hub_enabled',
+        'auto_pipeline_max_publish',
+        'auto_pipeline_developer',
+        'hub_base_url',
+        'hub_api_token',
+        'ads_app_packages',
       ];
       for (const key of allowed) {
         if (!(key in body)) continue;
@@ -629,7 +655,23 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
         if (key === 'webhook_url' && text && !/^https?:\/\//.test(text)) {
           return res.status(400).json({ error: '웹훅 URL은 http(s)로 시작해야 합니다.' });
         }
+        if (key === 'hub_base_url' && text && !/^https?:\/\//.test(text)) {
+          return res.status(400).json({ error: 'SEO 허브 주소는 http(s)로 시작해야 합니다.' });
+        }
+        if (key === 'auto_pipeline_scan_hours') {
+          const hours = Number.parseFloat(text);
+          if (!Number.isFinite(hours) || hours < 0.25 || hours > 168) {
+            return res.status(400).json({ error: '자동 감지 주기는 0.25~168시간 사이여야 합니다.' });
+          }
+        }
+        if (key === 'auto_pipeline_max_publish') {
+          const count = Number.parseInt(text, 10);
+          if (!Number.isFinite(count) || count < 0 || count > 10) {
+            return res.status(400).json({ error: '회당 발행 한도는 0~10건 사이여야 합니다.' });
+          }
+        }
         if (key === 'openai_api_key' && text.includes('••••')) continue; // 마스킹된 값은 무시
+        if (key === 'hub_api_token' && text.includes('••••')) continue;
         if (key === 'shorts_video_api_key' && text.includes('••••')) continue;
         if (key === 'shorts_tts_api_key' && text.includes('••••')) continue;
         if (key === 'shorts_video_provider' && !VIDEO_PROVIDERS.some((p) => p.id === text)) {
@@ -654,12 +696,14 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
   app.get('/api/scheduler', (_req, res) => {
     const rank = computeNextRankRun(store);
     const content = computeNextContentRun(store);
+    const pipeline = computeNextPipelineRun(store);
     res.json({
       rank: {
         enabled: store.getSetting('rank_schedule_enabled') === 'true',
         time: store.getSetting('rank_schedule_time'),
         nextRun: rank ? rank.toISOString() : null,
         nextRunKst: rank ? kstDateTimeString(rank) : null,
+        lastRun: store.lastJobStart('rank_check'),
       },
       content: {
         enabled: store.getSetting('content_schedule_enabled') === 'true',
@@ -669,6 +713,13 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
         channels: store.getSetting('content_schedule_channels'),
         nextRun: content ? content.toISOString() : null,
         nextRunKst: content ? kstDateTimeString(content) : null,
+      },
+      pipeline: {
+        enabled: store.getSetting('auto_pipeline_enabled') === 'true',
+        scanHours: Number(store.getSetting('auto_pipeline_scan_hours') || 6),
+        nextRun: pipeline ? pipeline.toISOString() : null,
+        nextRunKst: pipeline ? kstDateTimeString(pipeline) : null,
+        lastRun: store.lastJobStart('auto_pipeline'),
       },
       jobs: store.recentJobs(10),
     });
@@ -680,6 +731,116 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
       const kind = String(req.body?.kind ?? 'rank');
       const result = kind === 'content' ? await runContentJob(store, config) : await runRankJob(store, config);
       return res.json(result);
+    }),
+  );
+
+  // ---------- 자동 홍보 파이프라인 ----------
+  const pipelineOverview = async (): Promise<Record<string, unknown>> => {
+    const now = new Date();
+    const todayStart = new Date(`${kstDateString(now)}T00:00:00+09:00`);
+    const events = store.listPromoEvents(12).map((event) => {
+      const app = store.getApp(event.app_id);
+      return {
+        id: event.id,
+        kind: event.kind,
+        kindLabel: PROMO_KIND_LABEL[event.kind] ?? event.kind,
+        title: event.title,
+        keyword: event.keyword,
+        status: event.status,
+        hubStatus: event.hub_status,
+        hubUrl: event.hub_url,
+        hubMessage: event.hub_message,
+        draftId: event.draft_id,
+        shortId: event.short_id,
+        asoPlanId: event.aso_plan_id,
+        appId: event.app_id,
+        appName: app ? app.label ?? store.latestAppSnapshot(app.id)?.title ?? app.package_id : '',
+        createdAt: event.created_at,
+        processedAt: event.processed_at,
+      };
+    });
+    const pipelineNext = computeNextPipelineRun(store);
+    return {
+      enabled: store.getSetting('auto_pipeline_enabled') === 'true',
+      scanHours: Number(store.getSetting('auto_pipeline_scan_hours') || 6),
+      shorts: store.getSetting('auto_pipeline_shorts') === 'true',
+      maxPublish: Number(store.getSetting('auto_pipeline_max_publish') || 3),
+      developer: store.getSetting('auto_pipeline_developer') || '',
+      nextRun: pipelineNext ? pipelineNext.toISOString() : null,
+      nextRunKst: pipelineNext ? kstDateTimeString(pipelineNext) : null,
+      lastRun: store.lastJobStart('auto_pipeline'),
+      lastRunMessage: (() => {
+        const jobs = store.recentJobs(30) as { kind: string; started_at: string; message: string | null; status: string }[];
+        const found = jobs.find((job) => job.kind === 'auto_pipeline');
+        return found ? { at: found.started_at, status: found.status, message: found.message ?? '' } : null;
+      })(),
+      rank: {
+        enabled: store.getSetting('rank_schedule_enabled') === 'true',
+        time: store.getSetting('rank_schedule_time'),
+        lastRun: store.lastJobStart('rank_check'),
+      },
+      counts: {
+        pending: store.pendingPromoEvents(50).length,
+        today: store.countPromoEventsSince(todayStart.toISOString()),
+      },
+      events,
+      hub: {
+        enabled: hubEnabled(store),
+        tokenSet: Boolean(hubToken(store)),
+        baseUrl: hubBaseUrl(store),
+        status: store.getSetting('hub_last_status') || 'unknown',
+        message: store.getSetting('hub_last_message') || '',
+        checkedAt: store.getSetting('hub_last_checked_at') || '',
+      },
+    };
+  };
+
+  app.get(
+    '/api/pipeline',
+    asyncRoute(async (_req, res) => {
+      res.json(await pipelineOverview());
+    }),
+  );
+
+  app.post(
+    '/api/pipeline/run',
+    asyncRoute(async (req, res) => {
+      const rankCheck = req.body?.rankCheck === undefined ? true : Boolean(req.body.rankCheck);
+      const scan = req.body?.scan === undefined ? true : Boolean(req.body.scan);
+      const result = await runAutoPipeline(store, config, { source: 'manual', rankCheck, scan });
+      return res.json({ ...result, overview: await pipelineOverview() });
+    }),
+  );
+
+  app.post(
+    '/api/pipeline/scan',
+    asyncRoute(async (_req, res) => {
+      const scan = await scanPlayStore(store, config);
+      const processed = await processPromoEvents(store, config);
+      return res.json({
+        scanned: scan.scanned,
+        newApps: scan.newApps.map((e) => e.title),
+        updates: scan.updates.map((e) => e.title),
+        errors: scan.errors,
+        processed,
+        overview: await pipelineOverview(),
+      });
+    }),
+  );
+
+  app.post(
+    '/api/pipeline/process',
+    asyncRoute(async (_req, res) => {
+      const processed = await processPromoEvents(store, config);
+      return res.json({ processed, overview: await pipelineOverview() });
+    }),
+  );
+
+  app.get(
+    '/api/pipeline/hub',
+    asyncRoute(async (_req, res) => {
+      const state = await hubState(store);
+      return res.json({ ...state, overview: await pipelineOverview() });
     }),
   );
 

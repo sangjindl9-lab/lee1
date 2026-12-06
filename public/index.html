@@ -69,6 +69,55 @@
             <div class="stat-card"><span class="stat-label">홍보 초안</span><strong id="stat-drafts">–</strong><span class="stat-hint">보관함 누적</span></div>
           </div>
 
+          <div class="panel pipeline-panel" id="pipeline-panel">
+            <div class="panel-head">
+              <div>
+                <h2>자동 홍보 파이프라인</h2>
+                <p class="muted small pipeline-lead">순위 변동·신작·업데이트를 스스로 감지해 ASO 개선안, 홍보 글, 쇼츠 대본을 만들고 SEO 허브로 자동 발행합니다.</p>
+              </div>
+              <div class="head-actions">
+                <span id="pipeline-state-badge" class="engine-badge">확인 중…</span>
+              </div>
+            </div>
+
+            <div class="pipeline-toggles">
+              <label class="switch-row"><input type="checkbox" id="pipeline-enabled" /><span>자동 감지 <span class="muted tiny">(앱·순위 변화를 주기적으로 확인)</span></span></label>
+              <label class="switch-row"><input type="checkbox" id="pipeline-hub" /><span>SEO 허브 자동 발행</span></label>
+              <label class="switch-row"><input type="checkbox" id="pipeline-shorts" /><span>쇼츠 대본 자동 생성</span></label>
+            </div>
+
+            <div class="pipeline-grid">
+              <div class="pipeline-card">
+                <span class="stat-label">다음 자동 확인</span>
+                <strong id="pipeline-next">–</strong>
+                <span class="stat-hint" id="pipeline-last">–</span>
+              </div>
+              <div class="pipeline-card">
+                <span class="stat-label">순위 자동 점검</span>
+                <strong id="pipeline-rank">–</strong>
+                <span class="stat-hint" id="pipeline-rank-last">–</span>
+              </div>
+              <div class="pipeline-card">
+                <span class="stat-label">SEO 허브 연동</span>
+                <strong id="pipeline-hub-state">–</strong>
+                <span class="stat-hint" id="pipeline-hub-msg">–</span>
+              </div>
+              <div class="pipeline-card">
+                <span class="stat-label">오늘 감지·생성</span>
+                <strong id="pipeline-events-count">–</strong>
+                <span class="stat-hint" id="pipeline-events-hint">대기 0건</span>
+              </div>
+            </div>
+
+            <div class="row pipeline-actions">
+              <button id="pipeline-run" class="btn primary">지금 전체 파이프라인 1회 실행</button>
+              <button id="pipeline-hub-check" class="btn ghost">허브 연결 확인</button>
+              <span id="pipeline-run-status" class="muted small"></span>
+            </div>
+
+            <div id="pipeline-events" class="pipeline-events">불러오는 중…</div>
+          </div>
+
           <div class="grid-2">
             <div class="panel">
               <div class="panel-head">
@@ -296,6 +345,37 @@
                 <button class="btn primary" type="submit">저장</button>
               </form>
             </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>SEO 허브 연동 · 자동 홍보</h2>
+              <span class="muted small">이음 SEO 허브 (eum-seo-hub)</span>
+            </div>
+            <form id="pipeline-form" class="stack">
+              <label class="field">
+                <span>SEO 허브 주소</span>
+                <input id="hub-base-url" placeholder="https://web-production-bec9f1ef.up.railway.app" />
+              </label>
+              <label class="field">
+                <span>연동 토큰 <span class="muted tiny">(허브의 HUB_API_TOKEN 또는 관리자 비밀번호)</span></span>
+                <input id="hub-api-token" type="password" autocomplete="off" placeholder="비워두면 연동 꺼짐" />
+              </label>
+              <div class="field-row">
+                <label class="field"><span>자동 감지 주기 (시간)</span><input id="pipeline-scan-hours" type="number" min="0.25" max="168" step="0.25" /></label>
+                <label class="field"><span>회당 허브 발행 한도 (건)</span><input id="pipeline-max-publish" type="number" min="0" max="10" /></label>
+              </div>
+              <label class="field">
+                <span>감지할 Play 개발자 이름</span>
+                <input id="pipeline-developer" placeholder="이음소프트웨어" />
+              </label>
+              <div class="row">
+                <button class="btn primary" type="submit">저장</button>
+                <button class="btn ghost" type="button" id="pipeline-test-link">연결 테스트</button>
+                <span id="pipeline-test-result" class="muted small"></span>
+              </div>
+              <p class="muted tiny">허브는 앱별 사이트를 자동으로 만들어 가이드를 발행합니다. Blogger 는 Google 제한 이의신청 기간이라 자동 발행에서 제외합니다.</p>
+            </form>
           </div>
 
           <div class="panel">

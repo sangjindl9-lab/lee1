@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-11-27T06:57:26.055Z",
-  "kstDate": "2026-11-27",
+  "ranAt": "2026-12-06T21:52:03.243Z",
+  "kstDate": "2026-12-07",
   "base": "http://127.0.0.1:3100",
   "steps": [
     {
@@ -14,9 +14,29 @@
       "detail": "이미 수집된 스냅샷 사용"
     },
     {
+      "step": "실시간 순위 점검(API)",
+      "ok": true,
+      "detail": "DWG 뷰어:14 · PDF 뷰어:권밖 · 캐드 뷰어:8 · 도면 뷰어:13 · PDF 편집:권밖 · 이음뷰어:1 · DXF 뷰어:29"
+    },
+    {
       "step": "대시보드 렌더링",
       "ok": true,
       "detail": "3개 앱 카드"
+    },
+    {
+      "step": "자동 홍보 파이프라인 섹션",
+      "ok": true,
+      "detail": "이벤트 카드 1개 · 자동 가동 중 · 6시간마다 확인"
+    },
+    {
+      "step": "파이프라인 ON/OFF · 실행 버튼",
+      "ok": true,
+      "detail": "자동감지 · 허브발행 · 지금 실행"
+    },
+    {
+      "step": "허브 연결 확인 버튼",
+      "ok": true,
+      "detail": "연동 토큰이 비어 있습니다. SEO 허브 관리 비밀번호(또는 HUB_API_TOKEN)를 입력하세요."
     },
     {
       "step": "앱·키워드 화면",
@@ -36,7 +56,7 @@
     {
       "step": "경쟁 분석 실행",
       "ok": true,
-      "detail": " 요약DWG 뷰어 · 경쟁 앱 5개 분석 경쟁 상위 앱들이 쓰는데 내 앱에는 없는 단어 70개를 찾았습니다. 상위 3개부터 제목/간단 설명에 넣"
+      "detail": " 요약DWG 뷰어 · 경쟁 앱 5개 분석 경쟁 상위 앱들이 쓰는데 내 앱에는 없는 단어 66개를 찾았습니다. 상위 3개부터 제목/간단 설명에 넣"
     },
     {
       "step": "홍보 글 생성 버튼",
@@ -46,12 +66,12 @@
     {
       "step": "블로그 초안 생성",
       "ok": true,
-      "detail": "DWG 뷰어 어떻게 하지? 이음뷰어 하나면 충분합니다"
+      "detail": "스마트폰으로 DWG 뷰어 하는 법 (이음뷰어 사용 후기)"
     },
     {
       "step": "보관함 목록",
       "ok": true,
-      "detail": "38건"
+      "detail": "12건"
     },
     {
       "step": "초안 상세 모달",
@@ -65,7 +85,7 @@
     {
       "step": "점검 일정 저장",
       "ok": true,
-      "detail": "다음 순위 점검: 2026-11-28 08:40 · 다음 초안 생성: 꺼짐"
+      "detail": "다음 순위 점검: 2026-12-07 08:40 · 다음 초안 생성: 꺼짐"
     },
     {
       "step": "모바일 레이아웃",
@@ -89,7 +109,7 @@
     {
       "step": "웹훅 발송 기록 저장",
       "ok": true,
-      "detail": "10건"
+      "detail": "1건"
     }
   ],
   "consoleErrors": [],
@@ -97,6 +117,7 @@
   "failedRequests": [],
   "screenshots": [
     "01-dashboard.png",
+    "01b-pipeline.png",
     "02-apps.png",
     "03-keyword-chart.png",
     "04-aso.png",
@@ -105,6 +126,13 @@
     "07-library.png",
     "08-draft-modal.png",
     "09-settings.png",
-    "10-mobile.png"
+    "10-mobile.png",
+    "11-mobile-apps.png",
+    "12-mobile-app-card.png",
+    "13-mobile-dashboard.png",
+    "14-mobile-pipeline.png",
+    "15-desktop-apps.png",
+    "16-live-mobile-viewport.png",
+    "17-live-mobile-filemanager2.png"
   ]
 }

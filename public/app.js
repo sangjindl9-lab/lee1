@@ -15,6 +15,8 @@ const state = {
   shorts: [],
   shortProviders: null,
   shortPoll: null,
+  pipeline: null,
+  pipelineBusy: false,
   view: 'dashboard',
 };
 
@@ -214,10 +216,164 @@ async function loadDetail(appId) {
   return data;
 }
 
+/* ---------------- 자동 홍보 파이프라인 ---------------- */
+const PIPELINE_KIND_CLASS = {
+  new_app: 'new',
+  app_update: 'update',
+  rank_drop: 'danger',
+  rank_out: 'danger',
+  rank_opportunity: 'opportunity',
+  manual: 'manual',
+};
+const PIPELINE_STATUS_LABEL = {
+  done: '처리 완료',
+  pending: '처리 대기',
+  partial: '일부 실패',
+  failed: '실패',
+  skipped: '건너뜀',
+};
+const HUB_STATUS_LABEL = {
+  published: '허브 발행됨',
+  duplicate: '이미 발행',
+  failed: '발행 실패',
+  off: '발행 꺼짐',
+  pending: '발행 대기',
+};
+
+async function loadPipeline() {
+  try {
+    const data = await api('/api/pipeline');
+    state.pipeline = data;
+    renderPipeline(data);
+    return data;
+  } catch (err) {
+    const box = $('pipeline-events');
+    if (box) box.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+    return null;
+  }
+}
+
+function renderPipeline(p) {
+  if (!p) return;
+  const badge = $('pipeline-state-badge');
+  if (badge) {
+    badge.textContent = p.enabled ? `자동 가동 중 · ${p.scanHours}시간마다 확인` : '자동 감지 꺼짐';
+    badge.classList.toggle('on', Boolean(p.enabled));
+  }
+  if ($('pipeline-enabled')) $('pipeline-enabled').checked = Boolean(p.enabled);
+  if ($('pipeline-hub')) $('pipeline-hub').checked = Boolean(p.hub && p.hub.enabled);
+  if ($('pipeline-shorts')) $('pipeline-shorts').checked = Boolean(p.shorts);
+
+  $('pipeline-next').textContent = p.enabled ? (p.nextRunKst || '곧') : '꺼짐';
+  $('pipeline-last').textContent = p.lastRunMessage
+    ? `최근 ${kst(p.lastRunMessage.at)} · ${esc(p.lastRunMessage.message || p.lastRunMessage.status)}`
+    : '아직 실행 기록 없음';
+
+  $('pipeline-rank').textContent = p.rank && p.rank.enabled ? `매일 ${p.rank.time || '09:00'}` : '꺼짐';
+  $('pipeline-rank-last').textContent = p.rank && p.rank.lastRun ? `최근 자동 점검 ${kst(p.rank.lastRun)}` : '자동 점검 기록 없음';
+
+  const hubState = p.hub && p.hub.tokenSet ? (p.hub.enabled ? '연결됨' : '발행 꺼짐') : '토큰 없음';
+  $('pipeline-hub-state').textContent = hubState;
+  $('pipeline-hub-msg').textContent = p.hub && p.hub.message ? p.hub.message : '허브 연결을 확인해 보세요.';
+
+  $('pipeline-events-count').textContent = `${p.counts.today}건`;
+  $('pipeline-events-hint').textContent = `처리 대기 ${p.counts.pending}건`;
+
+  const box = $('pipeline-events');
+  if (!box) return;
+  if (!p.events || p.events.length === 0) {
+    box.innerHTML = '<div class="empty">아직 감지된 홍보 이벤트가 없습니다. ‘지금 전체 파이프라인 1회 실행’으로 바로 확인해 보세요.</div>';
+    return;
+  }
+  box.innerHTML = p.events.map(renderPipelineEvent).join('');
+}
+
+function renderPipelineEvent(event) {
+  const kindClass = PIPELINE_KIND_CLASS[event.kind] || 'manual';
+  const statusLabel = PIPELINE_STATUS_LABEL[event.status] || event.status;
+  const hubLabel = event.hubStatus ? HUB_STATUS_LABEL[event.hubStatus] || event.hubStatus : '';
+  const assets = [
+    event.draftId ? '홍보 초안' : null,
+    event.shortId ? '쇼츠 대본' : null,
+    event.asoPlanId ? 'ASO 개선안' : null,
+  ].filter(Boolean);
+  return `
+    <article class="pipeline-event">
+      <div class="pe-head">
+        <span class="pill ${kindClass}">${esc(event.kindLabel || event.kind)}</span>
+        <span class="muted tiny">${kst(event.createdAt)}</span>
+      </div>
+      <strong class="pe-app">${esc(event.appName || '')}</strong>
+      <span class="pe-title">${esc(event.title || '')}</span>
+      <div class="pe-foot">
+        <span class="pe-status ${esc(event.status)}">${esc(statusLabel)}</span>
+        ${hubLabel ? `<span class="pe-hub ${esc(event.hubStatus || '')}">${esc(hubLabel)}</span>` : ''}
+        ${assets.length ? `<span class="muted tiny">${assets.join(' · ')}</span>` : ''}
+        ${event.draftId ? `<button class="btn ghost small" data-action="open-draft" data-draft="${event.draftId}">초안 보기</button>` : ''}
+        ${event.hubUrl ? `<a class="btn ghost small" href="${esc(event.hubUrl)}" target="_blank" rel="noopener">허브 글</a>` : ''}
+      </div>
+      ${event.hubMessage ? `<p class="muted tiny pe-message">${esc(event.hubMessage)}</p>` : ''}
+    </article>`;
+}
+
+async function togglePipelineSetting(key, value) {
+  try {
+    await api('/api/settings', { method: 'PUT', body: { [key]: value } });
+    toast(value ? '자동 홍보 설정을 켰습니다.' : '자동 홍보 설정을 껐습니다.');
+    await loadPipeline();
+  } catch (err) {
+    showToastError(err);
+    await loadPipeline();
+  }
+}
+
+async function runPipelineNow() {
+  if (state.pipelineBusy) return;
+  state.pipelineBusy = true;
+  const button = $('pipeline-run');
+  const status = $('pipeline-run-status');
+  button.disabled = true;
+  status.textContent = '순위 점검 · 앱 감지 · 초안 생성 · 허브 발행을 실행하는 중… (1~2분) ';
+  try {
+    const result = await api('/api/pipeline/run', { method: 'POST', body: { rankCheck: true, scan: true } });
+    if (result.overview) {
+      state.pipeline = result.overview;
+      renderPipeline(result.overview);
+    }
+    status.textContent = result.message || '완료했습니다.';
+    toast(result.ok ? `파이프라인 1회 실행 완료 — ${result.message}` : `파이프라인 오류: ${result.message}`, !result.ok);
+    if (result.overview) await loadDashboard();
+  } catch (err) {
+    status.textContent = err.message;
+    showToastError(err);
+  } finally {
+    state.pipelineBusy = false;
+    button.disabled = false;
+  }
+}
+
+async function checkPipelineHub() {
+  const status = $('pipeline-run-status');
+  status.textContent = 'SEO 허브에 연결하는 중…';
+  try {
+    const stateData = await api('/api/pipeline/hub');
+    if (stateData.overview) {
+      state.pipeline = stateData.overview;
+      renderPipeline(stateData.overview);
+    }
+    status.textContent = stateData.message || (stateData.ok ? '연결됨' : '연결 실패');
+    toast(stateData.ok ? `SEO 허브 연결됨 — 사이트 ${stateData.sites.length}곳` : stateData.message, !stateData.ok);
+  } catch (err) {
+    status.textContent = err.message;
+    showToastError(err);
+  }
+}
+
 /* ---------------- 대시보드 ---------------- */
 async function loadDashboard() {
   try {
     const overview = await loadOverview();
+    void loadPipeline();
     $('stat-apps').textContent = overview.counts.apps;
     $('stat-keywords').textContent = overview.counts.keywords;
     $('stat-drafts').textContent = overview.counts.drafts;
@@ -818,7 +974,9 @@ async function loadShortsList() {
 }
 
 function shortStatusLabel(status) {
-  return { queued: '대기', running: '생성 중', done: '완료', failed: '실패' }[status] || status;
+  return (
+    { queued: '대기', running: '생성 중', done: '완료', failed: '실패', script: '대본 준비' }[status] || status
+  );
 }
 
 function renderShortsList() {
@@ -992,6 +1150,7 @@ async function loadSettingsView() {
     $('openai-model').value = s.openai_model || 'gpt-4o-mini';
     $('utm-source').value = s.utm_source || '';
     $('utm-campaign').value = s.utm_campaign || '';
+    fillPipelineSettings(s);
     await loadProviderSettings(s);
 
     $('env-info').textContent = `포트 ${state.env.port} · 데이터 경로 ${state.env.dataDir} · 관리자 비밀번호 ${state.env.adminPasswordSet ? '설정됨' : '없음(누구나 접속 가능)'} · OpenAI 환경변수 ${state.env.openaiEnvKeySet ? '설정됨' : '없음'}`;
@@ -1099,6 +1258,35 @@ async function saveSchedule(event) {
   } catch (err) {
     showToastError(err);
   }
+}
+
+async function savePipelineSettings(event) {
+  event.preventDefault();
+  try {
+    const body = {
+      hub_base_url: $('hub-base-url').value.trim(),
+      auto_pipeline_scan_hours: Number($('pipeline-scan-hours').value),
+      auto_pipeline_max_publish: Number($('pipeline-max-publish').value),
+      auto_pipeline_developer: $('pipeline-developer').value.trim(),
+    };
+    const token = $('hub-api-token').value.trim();
+    if (token && !token.includes('••••')) body.hub_api_token = token;
+    await api('/api/settings', { method: 'PUT', body });
+    toast('SEO 허브 연동 설정을 저장했습니다.');
+    await loadSettingsView();
+  } catch (err) {
+    showToastError(err);
+  }
+}
+
+function fillPipelineSettings(s) {
+  if (!$('hub-base-url')) return;
+  $('hub-base-url').value = s.hub_base_url || '';
+  $('hub-api-token').value = s.hub_api_token || '';
+  $('pipeline-scan-hours').value = s.auto_pipeline_scan_hours || '6';
+  $('pipeline-max-publish').value = s.auto_pipeline_max_publish || '3';
+  $('pipeline-developer').value = s.auto_pipeline_developer || '';
+  $('pipeline-test-result').textContent = s.hub_last_message || '';
 }
 
 async function saveIntegrations(event) {
@@ -1221,6 +1409,8 @@ function bindEvents() {
         await loadAppsView();
       } else if (action === 'keyword-chart') {
         await showKeywordChart(Number(actionNode.dataset.keyword), actionNode.dataset.term);
+      } else if (action === 'open-draft') {
+        await openDraft(Number(actionNode.dataset.draft));
       } else if (action === 'deliver-draft') {
         const result = await api(`/api/drafts/${actionNode.dataset.draft}/deliver`, { method: 'POST', body: {} });
         toast(result.ok ? '웹훅으로 발송했습니다.' : `발송 실패: ${result.error || ''}`, !result.ok);
@@ -1343,6 +1533,34 @@ function bindEvents() {
   });
   $('schedule-form').addEventListener('submit', saveSchedule);
   $('integration-form').addEventListener('submit', saveIntegrations);
+  if ($('pipeline-enabled')) {
+    $('pipeline-enabled').addEventListener('change', (event) =>
+      togglePipelineSetting('auto_pipeline_enabled', event.target.checked),
+    );
+    $('pipeline-hub').addEventListener('change', (event) =>
+      togglePipelineSetting('auto_pipeline_hub_enabled', event.target.checked),
+    );
+    $('pipeline-shorts').addEventListener('change', (event) =>
+      togglePipelineSetting('auto_pipeline_shorts', event.target.checked),
+    );
+    $('pipeline-run').addEventListener('click', runPipelineNow);
+    $('pipeline-hub-check').addEventListener('click', checkPipelineHub);
+  }
+  if ($('pipeline-form')) $('pipeline-form').addEventListener('submit', savePipelineSettings);
+  if ($('pipeline-test-link')) {
+    $('pipeline-test-link').addEventListener('click', async () => {
+      const result = $('pipeline-test-result');
+      result.textContent = '확인 중…';
+      try {
+        const data = await api('/api/pipeline/hub');
+        result.textContent = data.ok ? `연결됨 · 사이트 ${data.sites.length}곳 · 가이드 ${data.guides ?? 0}편` : data.message;
+        toast(data.ok ? 'SEO 허브 연결에 성공했습니다.' : data.message, !data.ok);
+      } catch (err) {
+        result.textContent = err.message;
+        showToastError(err);
+      }
+    });
+  }
 
   $('webhook-test').addEventListener('click', async () => {
     const url = $('webhook-url').value.trim();

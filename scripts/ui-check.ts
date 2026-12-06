@@ -95,6 +95,21 @@ async function main() {
       record('실시간 순위 점검(API)', items.length > 0, items.map((i) => `${i.term}:${i.rank ?? '권밖'}`).join(' · '));
     }
 
+    // 자동 홍보 파이프라인 목록 UI 를 보기 위해 이벤트 1건을 심고 처리합니다 (외부 호출 없음: 허브 꺼짐)
+    try {
+      created.store.insertPromoEvent({
+        appId: apps.apps[0].id,
+        kind: 'app_update',
+        keyword: 'UI 검증 키워드',
+        signature: `ui_check:${apps.apps[0].id}:${Date.now()}`,
+        title: `${apps.apps[0].package_id} 업데이트 (UI 검증)`,
+        detail: { note: 'ui-check' },
+      });
+      await fetch(`${base}/api/pipeline/process`, { method: 'POST' });
+    } catch {
+      // 이벤트를 못 넣어도 나머지 검증은 계속합니다.
+    }
+
     browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
     const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     const page = await context.newPage();
@@ -105,6 +120,34 @@ async function main() {
     await page.waitForSelector('#dashboard-ranks table', { timeout: 20_000 });
     record('대시보드 렌더링', true, `${await page.locator('#dashboard-apps .app-row').count()}개 앱 카드`);
     await shot(page, '01-dashboard');
+
+    // 자동 홍보 파이프라인 섹션
+    await page.waitForSelector('#pipeline-panel', { timeout: 20_000 });
+    await page.waitForSelector('#pipeline-events .pipeline-event, #pipeline-events .empty', { timeout: 20_000 });
+    const pipelineVisible = await page.locator('#pipeline-panel').isVisible();
+    const pipelineEvents = await page.locator('#pipeline-events .pipeline-event').count();
+    record('자동 홍보 파이프라인 섹션', pipelineVisible, `이벤트 카드 ${pipelineEvents}개 · ${(await page.locator('#pipeline-state-badge').textContent()) ?? ''}`);
+    record(
+      '파이프라인 ON/OFF · 실행 버튼',
+      (await page.locator('#pipeline-enabled').count()) === 1 &&
+        (await page.locator('#pipeline-hub').count()) === 1 &&
+        (await page.locator('#pipeline-run').count()) === 1,
+      '자동감지 · 허브발행 · 지금 실행',
+    );
+    await page.locator('#pipeline-panel').screenshot({ path: path.join(outDir, '01b-pipeline.png') });
+    console.log(`  · screenshot ${path.relative(process.cwd(), path.join(outDir, '01b-pipeline.png'))}`);
+
+    await page.click('#pipeline-hub-check');
+    await page.waitForFunction(
+      () => {
+        const node = document.getElementById('pipeline-run-status');
+        return Boolean(node && (node.textContent ?? '').trim().length > 3 && !(node.textContent ?? '').includes('연결하는 중'));
+      },
+      undefined,
+      { timeout: 20_000 },
+    );
+    const hubCheckText = ((await page.locator('#pipeline-run-status').textContent()) ?? '').trim();
+    record('허브 연결 확인 버튼', hubCheckText.length > 0, hubCheckText.slice(0, 80));
 
     // 앱 · 키워드
     await page.click('.nav-item[data-view="apps"]');

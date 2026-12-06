@@ -54,6 +54,20 @@ async function main() {
   let browser;
   try {
     const apps = (await (await fetch(`${base}/api/apps`)).json()) as { apps: { id: number; package_id: string }[] };
+    // 파이프라인 이벤트 카드 UI 확인용 (허브 꺼짐 → 외부 호출 없이 로컬 생성만)
+    try {
+      created.store.insertPromoEvent({
+        appId: apps.apps[0].id,
+        kind: 'app_update',
+        keyword: '모바일 검증 키워드',
+        signature: `mobile_check:${apps.apps[0].id}:${Date.now()}`,
+        title: `${apps.apps[0].package_id} 업데이트 (모바일 검증)`,
+        detail: { note: 'mobile-check' },
+      });
+      await fetch(`${base}/api/pipeline/process`, { method: 'POST' });
+    } catch {
+      // 이벤트를 못 넣어도 나머지 검증은 계속합니다.
+    }
     browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -64,6 +78,40 @@ async function main() {
       timezoneId: 'Asia/Seoul',
     });
     const page = await context.newPage();
+    await page.goto(`${base}/#dashboard`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#pipeline-panel', { timeout: 20_000 });
+    await page.waitForSelector('#pipeline-events .pipeline-event, #pipeline-events .empty', { timeout: 20_000 });
+    await page.waitForTimeout(400);
+
+    const pipelineBox = await page.evaluate(() => {
+      const panel = document.getElementById('pipeline-panel');
+      const grid = panel?.querySelector('.pipeline-grid');
+      const cards = panel ? Array.from(panel.querySelectorAll('.pipeline-card')) : [];
+      const events = panel ? Array.from(panel.querySelectorAll('.pipeline-event')) : [];
+      const rect = (el: Element | null | undefined) => (el ? Math.round(el.getBoundingClientRect().width) : -1);
+      return {
+        panelWidth: rect(panel),
+        gridCols: grid ? window.getComputedStyle(grid).gridTemplateColumns.split(' ').length : -1,
+        cardMax: cards.length ? Math.max(...cards.map((c) => Math.round(c.getBoundingClientRect().width))) : -1,
+        cardMin: cards.length ? Math.min(...cards.map((c) => Math.round(c.getBoundingClientRect().width))) : -1,
+        cardOverflow: cards.some((c) => c.scrollWidth - c.clientWidth > 1),
+        eventCount: events.length,
+        eventOverflow: events.some((e) => e.scrollWidth - e.clientWidth > 1),
+        toggleDirection: panel ? window.getComputedStyle(panel.querySelector('.pipeline-toggles') as Element).flexDirection : '',
+        docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        runButtonWidth: rect(document.getElementById('pipeline-run')),
+      };
+    });
+    record('자동 홍보 파이프라인 섹션 렌더링(390px)', pipelineBox.panelWidth > 0, `패널 ${pipelineBox.panelWidth}px`);
+    record('파이프라인 카드가 화면 안에 들어옴', pipelineBox.cardMax > 0 && pipelineBox.cardMax <= pipelineBox.panelWidth, `최대 카드 ${pipelineBox.cardMax}px / 패널 ${pipelineBox.panelWidth}px`);
+    record('파이프라인 카드 내용 넘침 없음', pipelineBox.cardOverflow === false && pipelineBox.eventOverflow === false);
+    record('좁은 화면에서 카드가 1열로 쌓임', pipelineBox.gridCols === 1, `${pipelineBox.gridCols}열`);
+    record('ON/OFF 토글이 세로로 쌓임', pipelineBox.toggleDirection === 'column', pipelineBox.toggleDirection);
+    record('가로 스크롤 없음(파이프라인)', pipelineBox.docOverflow <= 0, `초과 ${pipelineBox.docOverflow}px`);
+    await shot(page, '13-mobile-dashboard');
+    await page.locator('#pipeline-panel').screenshot({ path: path.join(outDir, '14-mobile-pipeline.png'), timeout: 20_000 });
+    console.log(`  · screenshot ${path.relative(process.cwd(), path.join(outDir, '14-mobile-pipeline.png'))}`);
+
     await page.goto(`${base}/#apps`, { waitUntil: 'networkidle' });
     await page.waitForSelector('.app-card', { timeout: 20_000 });
     await page.waitForSelector(`#app-keywords-${apps.apps[0].id} table`, { timeout: 20_000 });

@@ -142,7 +142,7 @@ function fallbackFeatures(app: ContentAppInput): string[] {
   const features: string[] = [];
   if (summary) features.push(summary);
   if (app.genre) features.push(`${app.genre} 카테고리에서 필요한 기능만 담았습니다.`);
-  features.push('광고 없이 필요한 기능만 사용할 수 있습니다.');
+  features.push('필요한 기능만 담아 가볍게 동작합니다.');
   features.push('설치는 Play 스토어에서 한 번이면 끝납니다.');
   return features;
 }
@@ -270,7 +270,7 @@ function communityBody(input: GenerateInput): { title: string; body: string } {
     `**이런 분께 맞습니다**`,
     `- ${withJosa(primary, '이/가')} 자주 필요한 분`,
     `- 프로그램 설치 없이 바로 확인하고 싶은 분`,
-    `- 광고·회원가입 없는 앱을 찾는 분`,
+    `- 회원가입 없이 바로 쓰고 싶은 분`,
     '',
     `**솔직한 한계**`,
     `- 대용량 파일은 기기 성능에 따라 느릴 수 있습니다.`,
@@ -348,7 +348,7 @@ function instagramBody(input: GenerateInput): { title: string; body: string } {
     `${primary} 때문에 매번 PC 앞에 앉아 계셨다면, 이 앱 하나로 정리됩니다.`,
     `· ${features[0] ?? '필요한 기능만 담았습니다'}`,
     `· ${features[1] ?? '저장과 공유까지 한 번에'}`,
-    `· 광고 없이 무료`,
+    `· 무료로 사용`,
     ``,
     `프로필 링크에서 ${name} 설치하세요.`,
     `${link}`,
