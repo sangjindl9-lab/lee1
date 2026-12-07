@@ -148,24 +148,24 @@ async function main(): Promise<void> {
 
     // 설정 화면
     await page.goto(`${base}/#settings`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('#shorts-video-provider', { timeout: 15_000 });
+    await page.waitForSelector('#setting-video-provider', { timeout: 15_000 });
     await page.waitForFunction(
-      () => (document.querySelectorAll('#shorts-video-provider option') as unknown as unknown[]).length > 5,
+      () => (document.querySelectorAll('#setting-video-provider option') as unknown as unknown[]).length > 5,
       undefined,
       { timeout: 15_000 },
     );
     const settingsCatalog = await page.evaluate(() => {
       const options = (id: string) => [...(document.querySelectorAll(`#${id} option`) as unknown as { value: string }[])].map((o) => o.value);
       return {
-        script: options('shorts-script-provider'),
-        video: options('shorts-video-provider'),
-        tts: options('shorts-tts-provider'),
+        script: options('setting-script-provider'),
+        video: options('setting-video-provider'),
+        tts: options('setting-tts-provider'),
         videoDetail: document.getElementById('shorts-video-detail')?.textContent ?? '',
       };
     });
     check(settingsCatalog.video.includes('pexels') && settingsCatalog.video.includes('fal'), '설정 화면 영상 API 목록', settingsCatalog.video.slice(0, 6).join(','));
     check(settingsCatalog.script.includes('gemini'), '설정 화면 대본 AI 목록', settingsCatalog.script.join(','));
-    await page.selectOption('#shorts-video-provider', 'auto');
+    await page.selectOption('#setting-video-provider', 'auto');
     await page.click('#shorts-video-test');
     await page.waitForFunction(
       () => {
@@ -216,13 +216,13 @@ async function main(): Promise<void> {
     await shot(mpage, '08-mobile-completed-list', false);
 
     await mpage.goto(`${base}/#settings`, { waitUntil: 'networkidle' });
-    await mpage.waitForSelector('#shorts-tts-provider', { timeout: 15_000 });
+    await mpage.waitForSelector('#setting-tts-provider', { timeout: 15_000 });
     await mpage.waitForFunction(
-      () => (document.querySelectorAll('#shorts-tts-provider option') as unknown as unknown[]).length > 2,
+      () => (document.querySelectorAll('#setting-tts-provider option') as unknown as unknown[]).length > 2,
       undefined,
       { timeout: 15_000 },
     );
-    await mpage.selectOption('#shorts-tts-provider', 'google');
+    await mpage.selectOption('#setting-tts-provider', 'google');
     const ttsDetail = await mpage.textContent('#shorts-tts-detail');
     check(Boolean(ttsDetail && ttsDetail.length > 4), '모바일 설정 설명 표시', (ttsDetail ?? '').slice(0, 60));
     await shot(mpage, '09-mobile-settings-providers', false);

@@ -1379,7 +1379,7 @@ function providerCatalog(kind) {
 }
 
 function providerSelectId(kind) {
-  return kind === 'script' ? 'shorts-script-provider' : kind === 'video' ? 'shorts-video-provider' : 'shorts-tts-provider';
+  return `setting-${kind}-provider`;
 }
 
 function providerKeyId(kind) {
