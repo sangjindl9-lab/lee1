@@ -53,6 +53,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: eum-quick-apk
+          retention-days: 3
           path: eum-quick.apk
       - name: 다운로드 페이지(릴리스)에 올리기
         env:
