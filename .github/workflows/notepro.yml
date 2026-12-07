@@ -77,7 +77,7 @@ jobs:
           cp app-debug.apk notepro-internal-test.apk
           cp app/build/outputs/bundle/release/app-release.aab notepro-release-unsigned.aab
       - uses: actions/upload-artifact@v4
-        with: { name: apks, path: "app-debug*.apk" }
+        with: { name: apks, path: "app-debug*.apk", retention-days: 3 }
       - name: 스토어 배포용 AAB(서명 키가 저장소 비밀값에 있을 때만)
         if: ${{ env.HAS_KEY == 'true' }}
         env:
