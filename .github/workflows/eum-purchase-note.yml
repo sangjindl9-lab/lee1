@@ -73,7 +73,7 @@ jobs:
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app-debug-androidTest.apk
           cp app-debug.apk eum-purchase-note-internal-test.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apks, path: "app-debug*.apk" }
+        with: { name: apks, path: "app-debug*.apk", retention-days: 3 }
       - name: 사내 테스트 APK 올리기
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
