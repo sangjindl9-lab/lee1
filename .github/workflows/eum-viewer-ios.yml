@@ -87,3 +87,6 @@ jobs:
           <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/export "${AUTH[@]}"
+      - name: App Store 정보·스크린샷 채우고 심사 제출
+        if: steps.asc.outputs.ready == '1'
+        run: python3 ../.github/scripts/asc_viewer_publish.py ios/appstore/metadata.json ios/appstore/shots "$VERSION_NAME" submit

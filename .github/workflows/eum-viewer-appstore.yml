@@ -1,0 +1,30 @@
+name: 이음뷰어 App Store 정보 갱신
+on:
+  push:
+    branches: [eum-viewer]
+    paths: ['app/ios/appstore/**', '.github/scripts/asc_viewer_publish.py', '.github/workflows/eum-viewer-appstore.yml']
+  workflow_dispatch:
+    inputs:
+      submit: { description: '심사 제출까지', type: boolean, default: true }
+concurrency:
+  group: eum-viewer-appstore
+  cancel-in-progress: true
+jobs:
+  appstore:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip3 install --quiet pyjwt cryptography
+      - name: 앱 레코드 확인
+        id: asc
+        run: if python3 ../.github/scripts/asc.py app kr.eumsoft.viewer; then echo "ready=1" >> $GITHUB_OUTPUT; fi
+      - name: App Store 정보·스크린샷 (수동 실행이면 심사 제출까지)
+        if: steps.asc.outputs.ready == '1'
+        run: |
+          V=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
+          python3 ../.github/scripts/asc_viewer_publish.py ios/appstore/metadata.json ios/appstore/shots "$V" ${{ github.event.inputs.submit == 'true' && 'submit' || '' }}
