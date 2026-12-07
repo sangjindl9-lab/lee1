@@ -55,7 +55,7 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab eum-kids-coloring-release-unsigned.aab
           cp app/schemas/kr.eumsoft.kidscoloring.data.AppDb/1.json room-schema-v1.json
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: eum-kids-coloring.apk }
+        with: { name: apk, path: eum-kids-coloring.apk, retention-days: 3 }
       - name: 릴리스에 올리기
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
@@ -100,7 +100,7 @@ jobs:
           script: bash .github/emu/test.sh ${{ matrix.tag }} || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "emu-${{ matrix.tag }}", path: emu }
+        with: { name: "emu-${{ matrix.tag }}", path: emu, retention-days: 3 }
 
   emu-publish:
     needs: emulator
