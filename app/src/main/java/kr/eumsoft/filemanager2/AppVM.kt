@@ -154,8 +154,33 @@ class AppVM(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun rename(item: FItem, name: String) = runOp("이름 바꾸는 중…", "이름을 바꿨습니다") { FileOps.rename(item.file, name) }
-    fun newFolder(dir: File, name: String) = runOp("만드는 중…", "폴더를 만들었습니다") { FileOps.newFolder(dir, name) }
+    /**
+     * 빈 폴더 정리 전용 삭제. 재귀 삭제를 쓰지 않고, 삭제 직전에 숨김 파일까지 포함해
+     * 다시 비었는지 확인한 뒤 빈 디렉터리 하나만 지운다. 검사한 뒤 안에 파일이 생긴 폴더는
+     * 지우지 않고 건너뛰어 그대로 남긴다.
+     */
+    fun deleteEmptyFolders(items: List<FItem>, onDone: (deleted: List<String>, skipped: List<String>) -> Unit = { _, _ -> }) {
+        runOp("빈 폴더를 다시 확인하는 중…") {
+            val deleted = ArrayList<String>()
+            val skipped = ArrayList<String>()
+            for (it in items) {
+                if (FileOps.deleteIfEmpty(it.file)) {
+                    deleted += it.path
+                    if (prefs.isFav(it.path)) withContext(Dispatchers.Main) { prefs.toggleFav(it.path) }
+                } else skipped += it.path
+            }
+            withContext(Dispatchers.Main) {
+                onDone(deleted, skipped)
+                message = when {
+                    deleted.isEmpty() && skipped.isNotEmpty() -> "안에 파일이 생겨 지우지 않았습니다 (${skipped.size}개 그대로 유지)"
+                    skipped.isEmpty() -> "빈 폴더 ${deleted.size}개를 지웠습니다"
+                    else -> "빈 폴더 ${deleted.size}개를 지웠습니다. 안에 파일이 있던 ${skipped.size}개는 그대로 두었습니다"
+                }
+            }
+        }
+    }
+
+    fun rename(item: FItem, name: String) = runOp("이름 바꾸는 중…", "이름을 바꿨습니다") { FileOps.rename(item.file, name) }    fun newFolder(dir: File, name: String) = runOp("만드는 중…", "폴더를 만들었습니다") { FileOps.newFolder(dir, name) }
     fun newFile(dir: File, name: String) = runOp("만드는 중…", "파일을 만들었습니다") { FileOps.newFile(dir, name) }
 
     fun compress(items: List<FItem>, name: String) {

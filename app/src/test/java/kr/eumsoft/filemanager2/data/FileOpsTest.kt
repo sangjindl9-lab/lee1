@@ -98,6 +98,62 @@ class FileOpsTest {
     }
 
     @Test
+    fun `folder with only hidden files is never treated as empty`() {
+        val root = File(base, "storage").apply { mkdirs() }
+        File(root, "카메라").mkdirs(); File(root, "카메라/.nomedia").writeText("")
+        File(root, "동영상").mkdirs(); File(root, "동영상/.nomedia").writeText(""); File(root, "동영상/.thumb").writeText("t")
+        File(root, "숨김만든폴더/하위").mkdirs()
+        File(root, "진짜빈").mkdirs()
+
+        val found = FileOps.emptyFolders(root, showHidden = false).map { it.name }
+        assertFalse(found.contains("카메라"))
+        assertFalse(found.contains("동영상"))
+        assertFalse(found.contains("숨김만든폴더"))
+        assertTrue(found.contains("진짜빈"))
+
+        // 숨김 항목을 보이게 해도 숨김 파일이 든 폴더는 빈 폴더가 아니다.
+        val withHidden = FileOps.emptyFolders(root, showHidden = true).map { it.name }
+        assertFalse(withHidden.contains("카메라"))
+        assertFalse(withHidden.contains("동영상"))
+        assertTrue(withHidden.contains("진짜빈"))
+    }
+
+    @Test
+    fun `deleteIfEmpty refuses a folder that gained files after the scan`() {
+        val root = File(base, "storage").apply { mkdirs() }
+        val scanned = File(root, "다운로드").apply { mkdirs() }
+        assertTrue(FileOps.emptyFolders(root, showHidden = false).contains(scanned))
+
+        // 검사 뒤에 새 파일이 들어온 경우 — 지우지 않고 파일을 그대로 남긴다.
+        File(scanned, "중요.pdf").writeText("계약서")
+        assertFalse(FileOps.deleteIfEmpty(scanned))
+        assertTrue(scanned.exists())
+        assertEquals("계약서", File(scanned, "중요.pdf").readText())
+
+        // 검사 뒤 숨김 파일이 들어온 경우 — 영구 삭제하지 않는다.
+        val hiddenGain = File(root, "갤러리").apply { mkdirs() }
+        File(hiddenGain, ".nomedia").writeText("")
+        assertFalse(FileOps.deleteIfEmpty(hiddenGain))
+        assertTrue(File(hiddenGain, ".nomedia").exists())
+
+        // 검사 뒤 하위 폴더가 들어온 경우 — 폴더와 내용을 그대로 남긴다.
+        val dirGain = File(root, "문서함").apply { mkdirs() }
+        File(dirGain, "새폴더/메모.txt").apply { parentFile?.mkdirs(); writeText("내용") }
+        assertFalse(FileOps.deleteIfEmpty(dirGain))
+        assertEquals("내용", File(dirGain, "새폴더/메모.txt").readText())
+
+        // 파일이 아닌 대상은 건드리지 않는다.
+        val notEmptyFile = File(root, "파일.txt").apply { writeText("x") }
+        assertFalse(FileOps.deleteIfEmpty(notEmptyFile))
+        assertTrue(notEmptyFile.exists())
+
+        // 여전히 완전히 빈 폴더만 지운다.
+        val trulyEmpty = File(root, "완전빈").apply { mkdirs() }
+        assertTrue(FileOps.deleteIfEmpty(trulyEmpty))
+        assertFalse(trulyEmpty.exists())
+    }
+
+    @Test
     fun `zip and unzip round trip keeps korean names and content`() {
         val dir = File(base, "작업").apply { mkdirs() }
         val a = File(dir, "견적서 2026.txt").apply { writeText("견적 내용") }

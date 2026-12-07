@@ -12,6 +12,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.charset.Charset
+import java.nio.file.Files
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -293,6 +294,12 @@ object FileOps {
 
     /**
      * 안이 완전히 빈 폴더를 찾는다. (파일도 하위 폴더도 없는 폴더만)
+     *
+     * 빈 폴더 판정에는 숨김 파일·숨김 폴더를 포함한 모든 엔트리를 센다. 예전에는 숨김 항목을
+     * 빈 폴더 판정에서 빼 두어 `.nomedia` 같은 숨김 파일만 있는 폴더를 빈 폴더로 잘못 보여 주었고,
+     * 그 폴더를 지우면 숨김 파일까지 함께 사라졌다. `showHidden` 은 목록에 숨김 폴더를 보여 줄지의
+     * 여부일 뿐, 어떤 폴더가 비었는지를 바꾸지 않는다.
+     *
      * 깊은 폴더부터 정렬해 두어 지우면 상위 폴더가 새로 비는 경우를 사용자가 이어서 정리하기 쉽게 한다.
      */
     fun emptyFolders(rootDir: File = root, showHidden: Boolean = false, limit: Int = 3000): List<File> {
@@ -303,19 +310,32 @@ object FileOps {
         fun walk(d: File) {
             if (out.size >= limit) return
             val children = d.listFiles() ?: return
-            var empty = true
-            for (c in children) {
-                if (c.isDirectory) {
-                    if (!skip(c) && (showHidden || !c.name.startsWith("."))) walk(c)
-                    empty = false
-                } else {
-                    if (showHidden || !c.name.startsWith(".")) empty = false
+            // 숨김 항목까지 포함해 하나라도 들어 있으면 빈 폴더가 아니다.
+            val empty = children.isEmpty()
+            if (!empty) {
+                for (c in children) {
+                    if (c.isDirectory && !skip(c) && (showHidden || !c.name.startsWith("."))) walk(c)
                 }
             }
             if (empty && d.absolutePath != rootDir.absolutePath && (showHidden || !d.name.startsWith("."))) out += d
         }
         walk(rootDir)
         return out.sortedByDescending { it.absolutePath.count { ch -> ch == '/' } }
+    }
+
+    /**
+     * 안이 완전히 빈 폴더 하나만 지운다. 재귀 삭제는 절대 하지 않는다.
+     *
+     * 삭제 직전에 숨김 파일·숨김 폴더까지 포함해 안의 엔트리를 다시 세고, 0개일 때만 `delete()` 한다.
+     * 폴더를 찾은 뒤에 파일이 새로 들어왔더라도 여기서 걸러지므로, 안에 무엇이든 하나라도 있으면
+     * 지우지 않고 false 를 돌려준다. (`File.delete()` 자체도 비어 있지 않은 폴더는 지우지 못한다.)
+     */
+    fun deleteIfEmpty(dir: File): Boolean {
+        if (!dir.exists() || !dir.isDirectory) return false
+        if (Files.isSymbolicLink(dir.toPath())) return false
+        val children = dir.listFiles() ?: return false
+        if (children.isNotEmpty()) return false
+        return dir.delete()
     }
 
     /** MediaStore를 한 번 훑어 종류별 용량을 합산한다. */

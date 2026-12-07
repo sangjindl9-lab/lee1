@@ -106,6 +106,7 @@ fun AnalysisScreen(vm: AppVM) {
 
     var selected by remember { mutableStateOf(setOf<String>()) }
     var confirm by remember { mutableStateOf<List<FItem>?>(null) }
+    var confirmTab by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         vol = withContext(Dispatchers.IO) { FileOps.volumes(ctx).firstOrNull() }
@@ -193,7 +194,7 @@ fun AnalysisScreen(vm: AppVM) {
                         }
                         TextButton(onClick = { selected = emptySet() }) { Text("선택 해제") }
                         Button(
-                            onClick = { confirm = selItems },
+                            onClick = { confirmTab = tab; confirm = selItems },
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                             shape = RoundedCornerShape(14.dp),
                         ) {
@@ -314,7 +315,7 @@ fun AnalysisScreen(vm: AppVM) {
                         l == null -> DupIntroGeneric(
                             icon = Icons.Rounded.Folder,
                             title = "빈 폴더 찾기",
-                            desc = "파일이 하나도 없는 빈 폴더를 모아 한 번에 지웁니다. 사진·문서 앱을 지운 뒤 남은 껍데기 폴더 정리에 좋습니다.",
+                            desc = "파일이 하나도 없는 빈 폴더를 모아 한 번에 지웁니다. 숨김 파일이 든 폴더는 빈 폴더로 보지 않습니다. 사진·문서 앱을 지운 뒤 남은 껍데기 폴더 정리에 좋습니다.",
                             button = "빈 폴더 찾기",
                             onScan = { scanEmpty() },
                         )
@@ -382,6 +383,35 @@ fun AnalysisScreen(vm: AppVM) {
     }
 
     confirm?.let { items ->
+        if (confirmTab == 3) {
+            // 빈 폴더 정리: 삭제 직전에 숨김 파일까지 다시 확인하고, 안에 무엇이든 생긴 폴더는 건너뛴다.
+            AlertDialog(
+                onDismissRequest = { confirm = null },
+                title = { Text("빈 폴더 ${items.size}개 삭제") },
+                text = {
+                    Column {
+                        Text("파일이 하나도 없는 폴더만 지웁니다.")
+                        Text(
+                            "삭제 직전에 숨김 파일까지 다시 확인하고, 안에 파일이나 폴더가 하나라도 있으면 " +
+                                "그 폴더는 지우지 않고 그대로 둡니다. (휴지통을 거치지 않습니다)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirm = null
+                        vm.deleteEmptyFolders(items) { deleted, _ ->
+                            removeLocally(deleted.toSet())
+                            scope.launch { vol = withContext(Dispatchers.IO) { FileOps.volumes(ctx).firstOrNull() } }
+                        }
+                    }) { Text("삭제", color = MaterialTheme.colorScheme.error) }
+                },
+                dismissButton = { TextButton(onClick = { confirm = null }) { Text("취소") } },
+            )
+            return@let
+        }
         var permanent by remember(items) { mutableStateOf(true) }
         AlertDialog(
             onDismissRequest = { confirm = null },
