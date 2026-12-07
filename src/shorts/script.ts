@@ -158,6 +158,26 @@ export function shortLabel(text: string, max = 14): string {
   return out || [...clean].slice(0, max).join('');
 }
 
+/** 주제를 줄바꿈으로 나눕니다 (단어 경계, 최대 줄 수 제한) */
+export function wrapTopic(text: string, perLine = 12, maxLines = 2): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  const out: string[] = [];
+  let line = '';
+  for (const word of clean.split(' ')) {
+    const candidate = line ? `${line} ${word}` : word;
+    if ([...candidate].length > perLine && line) {
+      out.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) out.push(line);
+  if (out.length <= maxLines) return out.join('\n');
+  const head = out.slice(0, maxLines - 1);
+  return [...head, out.slice(maxLines - 1).join(' ')].join('\n');
+}
+
 export function clipText(text: string, max: number): string {
   return [...text].length <= max ? text : [...text].slice(0, max - 1).join('') + '…';
 }
@@ -502,11 +522,16 @@ export function buildTopicScript(input: TopicScriptInput): ShortScript {
   };
   const shortTopic = shortLabel(topic, 12);
   const kickerLabel = shortLabel(topic, 14);
+  const topicLines = wrapTopic(topic, 12, 2);
 
-  const hookHeadline = seededPick(
-    [`${shortTopic},\n이렇게 하세요`, `${shortTopic}\n고민 끝냅니다`, `${shortTopic}\n핵심만 뽑았습니다`],
-    `${seed}-hook`,
-  );
+  // 주제가 짧으면 문장형 훅, 길면 주제를 그대로 두 줄로 나눠 어색한 잘림을 막습니다.
+  const hookHeadline =
+    [...topic].length <= 12
+      ? seededPick(
+          [`${topic},\n이렇게 하세요`, `${topic}\n고민 끝냅니다`, `${topic}\n핵심만 뽑았습니다`],
+          `${seed}-hook`,
+        )
+      : topicLines;
   const hooks: Scene[] = [
     {
       index: 1,
