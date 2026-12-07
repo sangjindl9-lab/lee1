@@ -134,7 +134,7 @@ jobs:
           esac
           cat out/*.sha256; ls -la out
       - uses: actions/upload-artifact@v4
-        with: { name: 'fm2-pc-${{ matrix.plat }}', path: pc/out/* }
+        with: { name: 'fm2-pc-${{ matrix.plat }}', path: pc/out/*, retention-days: 3 }
 
   release:
     needs: build
