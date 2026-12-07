@@ -4,5 +4,9 @@
   "webDir": "www",
   "android": {
     "adjustMarginsForEdgeToEdge": "force"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#ffffff"
   }
 }

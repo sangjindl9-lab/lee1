@@ -2,7 +2,7 @@ name: 이음뷰어 APK 빌드
 on:
   push:
     branches: [eum-viewer]
-    paths: ['app/**', '.github/workflows/eum-viewer-apk.yml']
+    paths: ['app/**', '!app/ios/**', '.github/workflows/eum-viewer-apk.yml']
   workflow_dispatch:
 permissions:
   contents: write

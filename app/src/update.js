@@ -12,7 +12,7 @@ const PLAY_URL = 'market://details?id=kr.eumsoft.viewer';
 export async function checkUpdate(slot) {
   try {
     const me = await files.appVersion();
-    if (!me || !me.code) return;
+    if (!me || !me.code || me.ios) return; // 아이폰은 App Store 가 업데이트를 맡는다
     const r = await fetch(VERSION_URL + '&t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' });
     if (!r.ok) return;
     const v = await r.json();
