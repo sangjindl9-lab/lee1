@@ -1,0 +1,22 @@
+name: 이음과 문서 App Store 정보·빌드 연결 (빌드 없이)
+# 앱을 다시 빌드·업로드하지 않고, 처리 끝난 최신 빌드를 버전에 연결하고 스토어 정보를 맞춘 뒤 현재 상태를 출력한다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [eum-hwp]
+    paths: ['ci/appstore.run']   # 이 파일을 고치면 실행된다
+jobs:
+  appstore:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - name: 스토어 정보 맞추기 · 최신 빌드 연결
+        working-directory: app
+        run: python3 ../.github/scripts/asc_publish.py ios/appstore/metadata.json ../store/ios
+      - name: 현재 상태
+        run: python3 .github/scripts/asc.py status kr.eumsoft.docs
