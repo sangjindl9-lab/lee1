@@ -28,22 +28,26 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > build/sim.log 2>&1 || (tail -30 build/sim.log; exit 1)
       - name: 시뮬레이터 준비 (한국어 · 예제 파일 넣기 · 앱 설치)
+        timeout-minutes: 8
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           echo "DEV=$DEV" >> $GITHUB_ENV
+          # 켜기 전에 언어를 한국어로 맞춘다
+          PREF=~/Library/Developer/CoreSimulator/Devices/$DEV/data/Library/Preferences
+          mkdir -p "$PREF"; [ -f "$PREF/.GlobalPreferences.plist" ] || plutil -create xml1 "$PREF/.GlobalPreferences.plist"
+          plutil -replace AppleLanguages -json '["ko-KR"]' "$PREF/.GlobalPreferences.plist"
+          plutil -replace AppleLocale -string ko_KR "$PREF/.GlobalPreferences.plist"
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
-          xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLanguages -array ko-KR
-          xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLocale -string ko_KR
-          xcrun simctl shutdown "$DEV"; xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           # 파일 앱의 「나의 iPhone」 자리에 예제 문서를 넣는다
           xcrun simctl launch "$DEV" com.apple.DocumentsApp; sleep 8
-          FP=$(find ~/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Shared/AppGroup -type d -name "File Provider Storage" | head -1)
-          echo "File Provider Storage: $FP"
+          FP=$(find ~/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Shared/AppGroup -maxdepth 2 -type d -name "File Provider Storage" | head -1)
+          echo "File Provider Storage: $FP"; test -n "$FP"
           cp ios-demo/samples/* "$FP/"; ls -la "$FP"
           xcrun simctl terminate "$DEV" com.apple.DocumentsApp || true
           xcrun simctl install "$DEV" app/ios/App/build/sim/Build/Products/Debug-iphonesimulator/App.app
       - name: 조작 점검 실행 · 화면 녹화
+        timeout-minutes: 20
         working-directory: ios-demo
         run: |
           brew install xcodegen >/dev/null 2>&1
