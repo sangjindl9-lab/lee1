@@ -64,6 +64,66 @@ final class DemoTour: XCTestCase {
     }
     func goHome() { _ = tap(["‹", "홈"], timeout: 5, "홈으로") ; sleep(1) }
 
+    /// 실제 기기(원격 기기 서비스)용: 예제 파일 없이 되는 흐름 — 실행 → 새 한글 문서 → 입력 → 저장 → 홈 → 방금 저장한 문서 다시 열기 → 보기·편집 전환
+    func testDevice() {
+        continueAfterFailure = true
+        board.activate()
+        sleep(2)
+        let icon = board.icons["이음과 문서"]
+        for _ in 0..<4 where !(icon.exists && icon.isHittable) { board.swipeLeft(); sleep(1) }
+        if icon.exists && icon.isHittable { icon.tap(); note("OK   아이콘으로 실행") } else { app.launch(); note("MISS 아이콘 — 직접 실행") }
+        _ = app.wait(for: .runningForeground, timeout: 30)
+        sleep(3)
+
+        guard tap(["새 문서"], timeout: 90, "새 문서") else { note("END"); return }
+        sleep(6)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
+        sleep(2)
+        if app.keyboards.count > 0 {
+            for line in ["EUM Docs demo (2026)", "Inspection request - electrical work", "Date: 2026-12-10 10:00"] {
+                app.typeText(line); usleep(600_000)
+                app.typeText("\n"); usleep(600_000)
+            }
+            note("OK   글자 입력")
+        } else { note("MISS 자판이 뜨지 않음") }
+        sleep(2)
+        if tap(["저장"], "문서 저장") {
+            sleep(4)
+            // 저장할 곳 고르기 창의 「저장」: 이름으로 찾아 보고, 안 되면 오른쪽 위 자리를 누른다
+            let p = NSPredicate(format: "label IN %@", ["저장", "Save", "이동", "Move"])
+            let nav = app.navigationBars.buttons.matching(p).firstMatch
+            if nav.exists { nav.tap(); note("OK   저장 창의 저장(이름)") }
+            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.885, dy: 0.125)).tap(); note("     저장 창의 저장(좌표)") }
+            sleep(6)
+        }
+        _ = tap(["완료"], timeout: 4, "편집 끝내기")
+        sleep(2)
+        goHome()
+        sleep(2)
+        // 홈의 최근 문서 목록에서 방금 저장한 문서를 다시 연다
+        if tap(["새 문서.hwp", "새 문서"], contains: true, timeout: 6, "최근 문서에서 다시 열기") { sleep(6) }
+        _ = tap(["편집"], timeout: 5, "편집 모드")
+        sleep(2)
+        _ = tap(["완료"], timeout: 5, "보기 모드")
+        sleep(2)
+        goHome()
+        // 파일 고르기 창도 보여 준다
+        if tap(["문서 열기"], timeout: 8, "문서 열기") {
+            sleep(4)
+            let p = NSPredicate(format: "label CONTAINS %@", "새 문서")
+            let cell = app.cells.containing(p).firstMatch
+            if cell.waitForExistence(timeout: 5) { cell.tap(); note("OK   고르기 창에서 파일 누름"); sleep(6) }
+            else {
+                _ = tap(["둘러보기", "Browse"], timeout: 3, "둘러보기 탭")
+                _ = tap(["나의 iPhone", "On My iPhone"], timeout: 4, "나의 iPhone")
+                if cell.waitForExistence(timeout: 5) { cell.tap(); note("OK   고르기 창에서 파일 누름(둘러보기)"); sleep(6) }
+                else { note("MISS 고르기 창에 파일이 안 보임"); _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
+            }
+        }
+        sleep(3)
+        note("END")
+    }
+
     func testTour() {
         continueAfterFailure = true
         // 1) 홈 화면에서 아이콘을 눌러 실행

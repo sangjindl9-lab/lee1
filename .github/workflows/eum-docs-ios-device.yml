@@ -1,0 +1,99 @@
+name: 이음과 문서 iOS 실제 기기 점검·영상 (BrowserStack)
+# 원격 실제 아이폰에서 앱을 조작해 영상을 받는다. 저장소 Secrets 에 BROWSERSTACK_USERNAME · BROWSERSTACK_ACCESS_KEY 가 있어야 한다.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  device:
+    runs-on: macos-26
+    env:
+      BS_USER: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+    steps:
+      - name: 접속 정보 확인
+        run: |
+          if [ -z "$BS_USER" ] || [ -z "$BS_KEY" ]; then echo "::error::BROWSERSTACK_USERNAME / BROWSERSTACK_ACCESS_KEY 가 저장소 Secrets 에 없습니다."; exit 1; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - name: 앱을 실제 기기용으로 빌드 (서명은 기기 서비스가 다시 함)
+        working-directory: app
+        run: |
+          npm install >/dev/null 2>&1
+          npx cap sync ios >/dev/null
+          cd ios/App && mkdir -p build
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO build > build/dev.log 2>&1 || (grep -E "error:" build/dev.log | head -20; tail -20 build/dev.log; exit 1)
+          mkdir -p build/ipa/Payload && cp -R build/dev/Build/Products/Release-iphoneos/App.app build/ipa/Payload/
+          (cd build/ipa && zip -qr ../eum-docs.ipa Payload) && ls -la build/eum-docs.ipa
+      - name: 조작 스크립트를 실제 기기용으로 빌드
+        working-directory: ios-demo
+        run: |
+          brew install xcodegen >/dev/null 2>&1
+          xcodegen generate
+          xcodebuild build-for-testing -project DocsDemo.xcodeproj -scheme Demo -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || (grep -E "error:" build.log | head -20; tail -20 build.log; exit 1)
+          (cd build/Build/Products/Debug-iphoneos && zip -qr "$GITHUB_WORKSPACE/ios-demo/runner.zip" DocsUITests-Runner.app) && ls -la runner.zip
+      - name: 실제 아이폰에서 실행 · 영상 받기
+        working-directory: ios-demo
+        run: |
+          API=https://api-cloud.browserstack.com/app-automate
+          APP=$(curl -sS -u "$BS_USER:$BS_KEY" -X POST "$API/xcuitest/v2/app" -F "file=@../app/ios/App/build/eum-docs.ipa" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('app_url') or d)")
+          echo "app: ${APP:0:60}"
+          SUITE=$(curl -sS -u "$BS_USER:$BS_KEY" -X POST "$API/xcuitest/v2/test-suite" -F "file=@runner.zip" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('test_suite_url') or d)")
+          echo "suite: ${SUITE:0:60}"
+          # 가장 새 iOS 가 깔린 아이폰 하나를 고른다
+          DEVICE=$(curl -sS -u "$BS_USER:$BS_KEY" "$API/devices.json" | python3 -c "
+          import json,sys
+          ds=[d for d in json.load(sys.stdin) if d.get('os')=='ios' and d.get('device','').startswith('iPhone') and d.get('realMobile',True)]
+          def ver(d):
+              try: return tuple(int(x) for x in str(d['os_version']).split('.'))
+              except Exception: return (0,)
+          ds.sort(key=ver, reverse=True)
+          print(ds[0]['device']+'-'+str(ds[0]['os_version']))")
+          echo "device: $DEVICE"
+          BUILD=$(curl -sS -u "$BS_USER:$BS_KEY" -X POST "$API/xcuitest/v2/build" -H "Content-Type: application/json" \
+            -d "{\"app\":\"$APP\",\"testSuite\":\"$SUITE\",\"devices\":[\"$DEVICE\"],\"project\":\"eum-docs\",\"deviceLogs\":true,\"video\":true,\"language\":\"ko\",\"locale\":\"ko_KR\",\"only-testing\":[\"DocsUITests/DemoTour/testDevice\"]}")
+          echo "$BUILD" | cut -c1-300
+          BID=$(echo "$BUILD" | python3 -c "import json,sys;print(json.load(sys.stdin).get('build_id',''))")
+          test -n "$BID"
+          for i in $(seq 1 60); do
+            sleep 20
+            ST=$(curl -sS -u "$BS_USER:$BS_KEY" "$API/xcuitest/v2/builds/$BID")
+            S=$(echo "$ST" | python3 -c "import json,sys;print(json.load(sys.stdin).get('status',''))")
+            echo "status: $S"
+            case "$S" in passed|failed|error|timedout|done|skipped) break;; esac
+          done
+          mkdir -p out && echo "$ST" > out/build.json
+          SID=$(echo "$ST" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin); print(d['devices'][0]['sessions'][0]['id'])")
+          curl -sS -u "$BS_USER:$BS_KEY" "$API/xcuitest/v2/builds/$BID/sessions/$SID" > out/session.json
+          python3 - <<'PY'
+          import json,subprocess,os
+          d=json.load(open('out/session.json'))
+          def walk(o,key,acc):
+              if isinstance(o,dict):
+                  for k,v in o.items():
+                      if k==key and isinstance(v,str): acc.append(v)
+                      walk(v,key,acc)
+              elif isinstance(o,list):
+                  for v in o: walk(v,key,acc)
+              return acc
+          auth=os.environ['BS_USER']+':'+os.environ['BS_KEY']
+          for i,u in enumerate(dict.fromkeys(walk(d,'video',[]))):
+              subprocess.run(['curl','-sSL','-u',auth,u,'-o',f'out/device-{i}.mp4'])
+          for i,u in enumerate(dict.fromkeys(walk(d,'instrumentation_log',[])+walk(d,'instrumentationlogs',[]))):
+              subprocess.run(['curl','-sSL','-u',auth,u,'-o',f'out/test-{i}.log'])
+          PY
+          ls -la out; grep -h "DEMO:" out/*.log 2>/dev/null | cut -c1-300 | tail -40 || true
+      - name: 결과 올리기 (eum-docs-ios-device 브랜치)
+        if: always()
+        run: |
+          [ -d ios-demo/out ] || exit 0
+          cd ios-demo/out && git init -q -b eum-docs-ios-device && git config user.name github-actions && git config user.email actions@github.com
+          git add . && git commit -qm "iOS device ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" eum-docs-ios-device
