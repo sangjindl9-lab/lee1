@@ -28,7 +28,7 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > build/sim.log 2>&1 || (tail -30 build/sim.log; exit 1)
       - name: 시뮬레이터 준비 (한국어 · 예제 파일 넣기 · 앱 설치)
-        timeout-minutes: 8
+        timeout-minutes: 25
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           echo "DEV=$DEV" >> $GITHUB_ENV
