@@ -48,10 +48,11 @@ jobs:
         working-directory: native
         run: cargo metadata --format-version 1 | python3 -c "import json,sys;m=json.load(sys.stdin);print('\n'.join(sorted(set(p['name']+' '+p['version']+' — '+(p.get('license') or '?') for p in m['packages']))))" > ../rust-licenses.txt
       - uses: actions/upload-artifact@v4
-        with: { name: jnilibs, path: jniLibs }
+        with: { name: jnilibs, path: jniLibs, retention-days: 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: rust-logs
+          retention-days: 3
           path: |
             rust-abi.txt
             rust-licenses.txt
@@ -131,7 +132,7 @@ jobs:
           cp app/schemas/kr.eumsoft.securitypro.data.AppDb/1.json out/room-schema-v1.json || true
                     cp app/build/reports/lint-results-playDebug.txt out/lint.txt 2>/dev/null || cp app/build/reports/lint-results-playDebug.html out/lint.html 2>/dev/null || true
       - uses: actions/upload-artifact@v4
-        with: { name: apks, path: out }
+        with: { name: apks, path: out, retention-days: 3 }
       - name: 릴리스 올리기 (사내 테스트)
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
