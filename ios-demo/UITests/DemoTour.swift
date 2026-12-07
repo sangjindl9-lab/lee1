@@ -56,14 +56,21 @@ final class DemoTour: XCTestCase {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
             sleep(2)
             if app.keyboards.count > 0 {
-                app.typeText("검측 요청서\n\n공사명: OO빌딩 전기 통신 공사\n검측 일시: 2026년 12월 10일\n")
+                for line in ["검측 요청서", "공사명: OO빌딩 전기 통신 공사", "검측 일시: 2026년 12월 10일"] {
+                    app.typeText(line); usleep(500_000)
+                    app.typeText("\n"); usleep(500_000)
+                }
                 note("OK   한글 문서에 글자 입력")
             } else { note("MISS 자판이 뜨지 않음(한글 문서 입력)") }
             sleep(2)
             if tap(["저장"], "한글 문서 저장") {
                 sleep(3)
                 // 저장할 곳 고르기 창
-                if tap(["저장", "Save", "이동", "Move"], timeout: 6, "저장 위치 확인") { sleep(3) }
+                // 저장할 곳 고르기 창의 「저장」 — 앱 도구줄의 같은 이름 단추가 아니라 맨 위에 뜬 창의 것을 누른다
+                let p = NSPredicate(format: "label IN %@", ["저장", "Save", "이동", "Move"])
+                let all = app.buttons.matching(p).allElementsBoundByIndex
+                note("저장 단추 \(all.count)개")
+                if let b = all.last, b.exists { b.tap(); note("OK   저장 위치 확인"); sleep(4) } else { note("MISS 저장 위치 확인") }
             }
             sleep(2)
             _ = tap(["완료"], timeout: 3, "편집 끝내기")
