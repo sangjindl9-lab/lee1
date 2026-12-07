@@ -22,5 +22,8 @@
     "phone": "+82 70 7938 5027",
     "email": "pm999@naver.com",
     "notes": "[English]\nEUM Docs (이음과 문서) is an offline document viewer/editor for Korean HWP/HWPX, Excel (xlsx/csv), Word (docx), PowerPoint (pptx), PDF and text files. No account or sign-in is required.\n- Tap \"새 문서\" (New document) on the home screen to create a blank HWP document, or \"문서 열기\" (Open) to pick a file from the Files app.\n- All documents are processed on the device; nothing is uploaded.\n- The home screen may show a small in-house notice banner image; no personal data or identifiers are sent.\n\n[한국어]\n로그인 없이 모든 기능을 쓸 수 있습니다. 홈 화면의 「새 문서」로 빈 한글 문서를 만들거나 「문서 열기」로 파일 앱의 문서를 고르면 됩니다."
+  },
+  "ageRating": {
+    "advertising": true
   }
 }

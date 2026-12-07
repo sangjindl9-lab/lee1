@@ -82,6 +82,7 @@ try:
     # 값이 비어 있는 항목은 문자열(NONE)인지 참/거짓인지 모르므로 API 오류를 보고 맞춰 감
     for k in [k for k, v in attrs.items() if v is None]:
         attrs[k] = "NONE"
+    attrs.update(meta.get("ageRating", {}))  # 앱마다 다른 항목(예: 자체 배너 광고 있음)
     for _ in range(25):
         try:
             call("PATCH", f"/v1/ageRatingDeclarations/{ard['id']}", {"data": {"type": "ageRatingDeclarations", "id": ard["id"], "attributes": attrs}})
