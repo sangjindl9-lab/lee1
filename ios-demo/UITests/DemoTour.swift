@@ -47,10 +47,11 @@ final class DemoTour: XCTestCase {
         let icon = board.icons["이음과 문서"]
         if !icon.exists { board.swipeLeft(); sleep(1) }
         if icon.exists && icon.isHittable { icon.tap(); note("OK   아이콘으로 실행") } else { app.activate(); note("MISS 아이콘 — 직접 실행") }
-        sleep(6)
+        _ = app.wait(for: .runningForeground, timeout: 30)
+        sleep(3)
 
         // 2) 새 한글 문서 → 글자 입력 → 저장
-        if tap(["새 문서"], timeout: 15, "새 문서") {
+        if tap(["새 문서"], timeout: 90, "새 문서") {
             sleep(7)
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
             sleep(2)
@@ -90,12 +91,12 @@ final class DemoTour: XCTestCase {
         // 4) 워드 열기
         if tap(["문서 열기"], timeout: 10, "문서 열기") {
             sleep(3)
-            if pick("검측 요청서.docx") || pick("검측 요청서") { sleep(7); app.swipeUp(); sleep(2); goHome() } else { _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
+            if pick("검측요청서 워드") { sleep(7); app.swipeUp(); sleep(2); goHome() } else { _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
         }
         // 5) PDF 열기
         if tap(["문서 열기"], timeout: 10, "문서 열기") {
             sleep(3)
-            if pick("검측 요청서.pdf") { sleep(7); app.swipeUp(); sleep(2); goHome() } else { _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
+            if pick("검측요청서 PDF") { sleep(7); app.swipeUp(); sleep(2); goHome() } else { _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
         }
         sleep(2)
         note("END")

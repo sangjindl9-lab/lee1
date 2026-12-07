@@ -41,9 +41,13 @@ jobs:
           xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           # 파일 앱의 「나의 iPhone」 자리에 예제 문서를 넣는다
           xcrun simctl launch "$DEV" com.apple.DocumentsApp; sleep 8
-          FP=$(find ~/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Shared/AppGroup -maxdepth 2 -type d -name "File Provider Storage" | head -1)
-          echo "File Provider Storage: $FP"; test -n "$FP"
-          cp ios-demo/samples/* "$FP/"; ls -la "$FP"
+          find ~/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Shared/AppGroup -maxdepth 2 -type d -name "File Provider Storage" > /tmp/fp.txt
+          cat /tmp/fp.txt; test -s /tmp/fp.txt
+          while read -r FP; do cp ios-demo/samples/* "$FP/"; ls -la "$FP"; done < /tmp/fp.txt
+          # 파일 앱을 다시 띄워 새 파일을 알아보게 한다
+          xcrun simctl terminate "$DEV" com.apple.DocumentsApp || true
+          sleep 2; xcrun simctl launch "$DEV" com.apple.DocumentsApp; sleep 12
+          xcrun simctl io "$DEV" screenshot /tmp/files-app.png
           xcrun simctl terminate "$DEV" com.apple.DocumentsApp || true
           xcrun simctl install "$DEV" app/ios/App/build/sim/Build/Products/Debug-iphonesimulator/App.app
       - name: 조작 점검 실행 · 화면 녹화
@@ -62,9 +66,9 @@ jobs:
           grep -E "DEMO:|Test Case|error" test.log | cut -c1-400 | tail -80
           ls -la out
           xcrun simctl io "$DEV" screenshot out/last.png
-          FP=$(find ~/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Shared/AppGroup -type d -name "File Provider Storage" | head -1)
-          echo "== 점검 뒤 파일"; ls -la "$FP"
-          mkdir -p out/files && cp "$FP"/* out/files/ 2>/dev/null || true
+          echo "== 점검 뒤 파일"; mkdir -p out/files
+          while read -r FP; do ls -la "$FP"; cp "$FP"/* out/files/ 2>/dev/null || true; done < /tmp/fp.txt
+          cp /tmp/files-app.png out/ || true
       - name: 결과 올리기 (eum-docs-ios-demo 브랜치)
         if: always()
         run: |
