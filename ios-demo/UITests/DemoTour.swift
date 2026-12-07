@@ -1,0 +1,103 @@
+import XCTest
+
+/// 「이음과 문서」를 사람이 쓰듯이 조작한다: 실행 → 새 한글 문서 입력·저장 → 엑셀 열기·수정·저장 → 워드·PDF 열기.
+/// 단계가 실패해도 멈추지 않고 기록(DEMO: …)만 남긴다 — 어디까지 되는지 보는 것이 목적이다.
+final class DemoTour: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "kr.eumsoft.docs")
+    let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    func note(_ s: String) { print("DEMO: \(s)") }
+
+    /// 이름이 labels 중 하나인(또는 포함하는) 첫 요소
+    func find(_ labels: [String], in root: XCUIElement? = nil, contains: Bool = false, timeout: TimeInterval = 8) -> XCUIElement? {
+        let r = root ?? app
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            for label in labels {
+                let p = contains ? NSPredicate(format: "label CONTAINS %@", label) : NSPredicate(format: "label == %@", label)
+                for q in [r.buttons, r.staticTexts, r.cells, r.links, r.otherElements] {
+                    let e = q.matching(p).firstMatch
+                    if e.exists && e.isHittable { return e }
+                }
+            }
+            usleep(400_000)
+        } while Date() < deadline
+        return nil
+    }
+    @discardableResult
+    func tap(_ labels: [String], contains: Bool = false, timeout: TimeInterval = 8, _ what: String) -> Bool {
+        if let e = find(labels, contains: contains, timeout: timeout) { e.tap(); note("OK   \(what)"); usleep(900_000); return true }
+        note("MISS \(what) — 보이는 단추: " + app.buttons.allElementsBoundByIndex.prefix(30).map { $0.label }.filter { !$0.isEmpty }.joined(separator: ", "))
+        return false
+    }
+    /// 파일 고르기 창에서 파일 하나를 누른다. 안 보이면 「둘러보기 → 나의 iPhone」으로 간다.
+    func pick(_ name: String) -> Bool {
+        if tap([name], contains: true, timeout: 5, "파일 고르기: \(name)") { return true }
+        _ = tap(["둘러보기", "Browse"], timeout: 3, "둘러보기 탭")
+        _ = tap(["나의 iPhone", "On My iPhone"], timeout: 4, "나의 iPhone")
+        return tap([name], contains: true, timeout: 6, "파일 고르기(둘러보기): \(name)")
+    }
+    func goHome() { _ = tap(["‹", "홈"], timeout: 5, "홈으로") ; sleep(1) }
+
+    func testTour() {
+        continueAfterFailure = true
+        // 1) 홈 화면에서 아이콘을 눌러 실행
+        board.activate()
+        sleep(2)
+        let icon = board.icons["이음과 문서"]
+        if !icon.exists { board.swipeLeft(); sleep(1) }
+        if icon.exists && icon.isHittable { icon.tap(); note("OK   아이콘으로 실행") } else { app.activate(); note("MISS 아이콘 — 직접 실행") }
+        sleep(6)
+
+        // 2) 새 한글 문서 → 글자 입력 → 저장
+        if tap(["새 문서"], timeout: 15, "새 문서") {
+            sleep(7)
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
+            sleep(2)
+            if app.keyboards.count > 0 {
+                app.typeText("검측 요청서\n\n공사명: OO빌딩 전기 통신 공사\n검측 일시: 2026년 12월 10일\n")
+                note("OK   한글 문서에 글자 입력")
+            } else { note("MISS 자판이 뜨지 않음(한글 문서 입력)") }
+            sleep(2)
+            if tap(["저장"], "한글 문서 저장") {
+                sleep(3)
+                // 저장할 곳 고르기 창
+                if tap(["저장", "Save", "이동", "Move"], timeout: 6, "저장 위치 확인") { sleep(3) }
+            }
+            sleep(2)
+            _ = tap(["완료"], timeout: 3, "편집 끝내기")
+            goHome()
+        }
+
+        // 3) 엑셀 열기 → 셀 고치기 → 저장
+        if tap(["문서 열기"], timeout: 10, "문서 열기") {
+            sleep(3)
+            if pick("전기공사 내역서") {
+                sleep(7)
+                _ = tap(["편집"], "엑셀 편집 모드")
+                if tap(["120"], "셀 선택(수량 120)") {
+                    let fx = app.textFields.firstMatch
+                    if fx.exists { fx.tap(); usleep(600_000); fx.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "150"); note("OK   셀 값 입력") }
+                    _ = tap(["✓"], "입력 확정")
+                    sleep(2)
+                }
+                if tap(["저장"], "엑셀 저장") { _ = tap(["덮어쓰기"], timeout: 5, "덮어쓰기 확인"); sleep(3) }
+                _ = tap(["완료"], timeout: 3, "편집 끝내기")
+                goHome()
+            } else { _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
+        }
+
+        // 4) 워드 열기
+        if tap(["문서 열기"], timeout: 10, "문서 열기") {
+            sleep(3)
+            if pick("검측 요청서.docx") || pick("검측 요청서") { sleep(7); app.swipeUp(); sleep(2); goHome() } else { _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
+        }
+        // 5) PDF 열기
+        if tap(["문서 열기"], timeout: 10, "문서 열기") {
+            sleep(3)
+            if pick("검측 요청서.pdf") { sleep(7); app.swipeUp(); sleep(2); goHome() } else { _ = tap(["취소", "Cancel"], timeout: 3, "고르기 취소") }
+        }
+        sleep(2)
+        note("END")
+    }
+}

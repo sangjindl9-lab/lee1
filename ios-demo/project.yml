@@ -1,0 +1,31 @@
+# 시뮬레이터에서 「이음과 문서」를 실제 손짓(탭·입력)으로 조작해 보는 점검용 프로젝트. 앱 본체와는 별개이며 스토어에 올라가지 않는다.
+name: DocsDemo
+options:
+  bundleIdPrefix: kr.eumsoft.demo
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: kr.eumsoft.demo.host
+  DocsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Host
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: kr.eumsoft.demo.uitests
+schemes:
+  Demo:
+    build:
+      targets:
+        Host: all
+        DocsUITests: [test]
+    test:
+      targets: [DocsUITests]

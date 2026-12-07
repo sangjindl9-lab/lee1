@@ -1,0 +1,70 @@
+name: 이음과 문서 iOS 시뮬레이터 조작 점검·영상
+on:
+  push:
+    branches: [eum-hwp]
+    paths: ['ios-demo/**', '.github/workflows/eum-docs-ios-demo.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: eum-docs-ios-demo
+  cancel-in-progress: true
+jobs:
+  demo:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - name: 앱을 시뮬레이터용으로 빌드
+        working-directory: app
+        run: |
+          npm install >/dev/null 2>&1
+          npx cap sync ios >/dev/null
+          cd ios/App && mkdir -p build
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > build/sim.log 2>&1 || (tail -30 build/sim.log; exit 1)
+      - name: 시뮬레이터 준비 (한국어 · 예제 파일 넣기 · 앱 설치)
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "DEV=$DEV" >> $GITHUB_ENV
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLanguages -array ko-KR
+          xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLocale -string ko_KR
+          xcrun simctl shutdown "$DEV"; xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          # 파일 앱의 「나의 iPhone」 자리에 예제 문서를 넣는다
+          xcrun simctl launch "$DEV" com.apple.DocumentsApp; sleep 8
+          FP=$(find ~/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Shared/AppGroup -type d -name "File Provider Storage" | head -1)
+          echo "File Provider Storage: $FP"
+          cp ios-demo/samples/* "$FP/"; ls -la "$FP"
+          xcrun simctl terminate "$DEV" com.apple.DocumentsApp || true
+          xcrun simctl install "$DEV" app/ios/App/build/sim/Build/Products/Debug-iphonesimulator/App.app
+      - name: 조작 점검 실행 · 화면 녹화
+        working-directory: ios-demo
+        run: |
+          brew install xcodegen >/dev/null 2>&1
+          xcodegen generate
+          xcodebuild build-for-testing -project DocsDemo.xcodeproj -scheme Demo -destination "id=$DEV" -derivedDataPath build > build.log 2>&1 || (grep -E "error:" build.log | head -20; tail -20 build.log; exit 1)
+          mkdir -p out
+          xcrun simctl io "$DEV" recordVideo --codec h264 --force out/eum-docs-ios-demo.mp4 &
+          REC=$!
+          sleep 2
+          xcodebuild test-without-building -project DocsDemo.xcodeproj -scheme Demo -destination "id=$DEV" -derivedDataPath build > test.log 2>&1 || true
+          kill -INT $REC; wait $REC || true
+          grep -E "DEMO:|Test Case|error" test.log | cut -c1-400 | tail -80
+          ls -la out
+          xcrun simctl io "$DEV" screenshot out/last.png
+          FP=$(find ~/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Shared/AppGroup -type d -name "File Provider Storage" | head -1)
+          echo "== 점검 뒤 파일"; ls -la "$FP"
+          mkdir -p out/files && cp "$FP"/* out/files/ 2>/dev/null || true
+      - name: 결과 올리기 (eum-docs-ios-demo 브랜치)
+        if: always()
+        run: |
+          [ -d ios-demo/out ] || exit 0
+          cp ios-demo/test.log ios-demo/out/ 2>/dev/null || true
+          cd ios-demo/out && git init -q -b eum-docs-ios-demo && git config user.name github-actions && git config user.email actions@github.com
+          git add . && git commit -qm "iOS demo ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" eum-docs-ios-demo
