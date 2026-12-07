@@ -34,19 +34,22 @@ Google Play 앱의 **실시간 순위 추적 · 경쟁 앱 ASO 분석 · 홍보 
 
 ---
 
-### 4) 🎬 YouTube 쇼츠 풀오토 (Shorts Studio)
+### 4) 🎬 쇼츠 스튜디오 — 주제만 넣으면 대본·영상까지 (v1.2.0)
 
-버튼 한 번으로 **대본 → 이미지 → 음악·내레이션 → 1080×1920 MP4** 를 만듭니다. 외부 유료 API 키가 없어도 100% 동작합니다.
+**주제(키워드·문장) 한 줄**만 넣으면 대본 → 씬별 실사 영상/사진 → 자막·내레이션 → **1080×1920 MP4** 를 만듭니다. API 키가 하나도 없어도 동작합니다.
 
-- **대본**: 앱 메타/키워드/실제 스토어 문구 기반 5씬(훅 → 문제 → 해결 → 근거 → CTA) + 유튜브 제목·설명·해시태그 (`OPENAI_API_KEY`가 있으면 문장 고도화)
-- **이미지**: Play 스토어 아이콘·스크린샷 자동 다운로드 → 원형 마스크, 실패 시 폴백 아이콘 카드. 씬별 540×960 그라데이션 배경(3가지 분위기)을 순수 Node PNG로 생성 후 1080×1920으로 확대
-- **음악**: 저작권 걱정 없는 프로시저럴 BGM 합성기(밝은 테크 / 집중 업무 / 임팩트 숏폼, 44.1kHz 스테레오 WAV)
-- **내레이션**: 내장 무료 TTS(구글 번역 TTS) 시도 → 실패 시 자막+BGM으로 안전 폴백. OpenAI TTS·ElevenLabs 연결 가능
-- **영상**: FFmpeg zoompan(Ken Burns) + xfade 크로스페이드 + ASS 한글 타이포그래피 자막 + BGM·내레이션 믹싱 → `H.264/AAC, 30fps, +faststart`
-- **외부 AI 영상(선택)**: Higgsfield / Runway / Kling·커스텀 API 키를 설정하면 훅 장면을 생성형 영상으로 대체(`GET /api/shorts/providers` 로 상태 확인). 실패하면 자동으로 내장 엔진 폴백 + 경고 기록
-- 완성본은 `/data/shorts/videos/` 에 보관, 화면에서 `<video>` 미리보기 · MP4 다운로드 · 대본/제목·태그 복사 · 삭제
+- **주제 → 대본 자동 생성**: 후킹 도입부 → 문제 → 핵심 2~3 → 정리 → CTA 구조의 5~7씬 한국어 대본, 화면 자막, 내레이션, 해시태그, **씬별 영상 검색어(영문+한글)** 를 만듭니다. 대본 AI(Anthropic Claude · OpenAI · Gemini)를 연결하면 문장이 더 자연스러워지고, 키가 없거나 실패하면 내장 대본 엔진이 같은 형식으로 만들어 줍니다.
+- **무료 실사 스톡 배경**: **Pexels · Pixabay** 키를 넣으면 씬마다 세로 실사 영상(없으면 사진)을 검색·다운로드해 배경으로 씁니다. 키가 없으면 다크 그라데이션 카드 + 자막 모션으로 깔끔하게 만듭니다(기존의 기괴한 도형 렌더링 제거).
+- **대본 편집 → 원클릭 렌더**: 만들어진 대본의 제목·설명·씬 문장·내레이션·검색어를 화면에서 고친 뒤 `이 대본으로 영상 만들기` 한 번으로 렌더링합니다.
+- **영상/이미지 소스 선택**: Fal.ai(Flux·Kling·Wan) · Replicate · Luma · Google Veo/Imagen · Runway · Kling · Higgsfield · OpenAI · 커스텀 API. 생성형은 훅 장면을 AI 영상으로 만들고, 실패하면 자동 폴백합니다.
+- **음성(TTS)**: ElevenLabs · OpenAI TTS · Google Cloud TTS · 무료 내장 TTS. 무료 음성이 일부만 성공하면 일관성을 위해 자막+BGM으로 통일합니다.
+- **프로바이더 설정 화면**: 프로바이더별 키를 따로 마스킹 저장하고, **연결 테스트**로 실제 키를 확인합니다(`/api/shorts/providers/test`).
+- **음악**: 저작권 걱정 없는 프로시저럴 BGM(밝은 테크 / 집중 업무 / 임팩트 숏폼).
+- **영상**: FFmpeg Ken Burns(사진) · 루프 재생(영상) + xfade + ASS 한글 자막 + 스크림 + BGM·내레이션 믹싱 → `H.264/AAC, 30fps, +faststart`.
+- 완성본은 `/data/shorts/videos/` 에 보관, 화면에서 `<video>` 미리보기 · MP4 다운로드 · 대본/제목·태그 복사 · 삭제.
 
 필요 패키지: `ffmpeg`(+libass/libx264), 한글 폰트 `fonts-noto-cjk`. Dockerfile에는 기본 설치되어 있습니다.
+실화면 검증: `npm run shorts-check` (데스크톱 1440×900 + 모바일 390×844, 스크린샷은 `downloads/eum-promo/shorts-upgrade/`).
 
 ---
 
@@ -106,8 +109,10 @@ npm start
 | `FFMPEG_PATH` / `FFPROBE_PATH` | ffmpeg 경로 (Docker 이미지에는 설치되어 있어 비워둡니다) |
 | `SHORTS_DIR` | 완성 영상 보관 경로 (기본 `$DATA_DIR/shorts`) |
 | `SHORTS_FONT` | 한글 폰트 패밀리 (기본 `Noto Sans CJK KR`) |
-| `HIGGSFIELD_API_KEY` | 힉스필드 API 키 (`Key ID:Secret`) — 설정 화면에서도 저장 가능 |
-| `ELEVENLABS_API_KEY` | ElevenLabs TTS 키 |
+| `PEXELS_API_KEY` / `PIXABAY_API_KEY` | 무료 실사 스톡 영상·사진 (키가 없으면 타이포 모션) |
+| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | 대본 AI (없으면 내장 대본 엔진) |
+| `HIGGSFIELD_API_KEY` / `RUNWAY_API_KEY` / `FAL_KEY` / `REPLICATE_API_TOKEN` / `LUMA_API_KEY` | 생성형 영상 (선택) |
+| `ELEVENLABS_API_KEY` / `GOOGLE_TTS_API_KEY` | 음성 TTS (선택) |
 
 ### Docker
 ```bash
@@ -184,22 +189,26 @@ Slack Incoming Webhook 주소면 `text`/`blocks` 를 함께 보내 채널에 바
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
-| GET | `/api/shorts/providers` | 엔진·프로바이더 상태, 분위기 목록, ffmpeg 준비 상태 |
+| GET | `/api/shorts/providers` | 대본·영상·TTS 카탈로그, 키 상태, 분위기, ffmpeg 준비 상태 |
+| POST | `/api/shorts/script` | `{topic}` 또는 `{appId}` → 5~7씬 대본(씬별 검색어 포함) |
 | GET | `/api/shorts` | 생성 목록(상태·진행률·제목·대본) |
-| POST | `/api/shorts` | `{appId, mood, narration}` → 202 비동기 생성 시작 |
+| POST | `/api/shorts` | `{topic\|appId, script?, mood, narration, videoProvider, ttsProvider}` → 202 비동기 생성 |
+| PUT | `/api/shorts/providers` | 프로바이더 선택·모델/음성·키 저장(마스킹) |
+| POST | `/api/shorts/providers/test` | `{kind, provider}` 연결 테스트(실제 가벼운 API 호출) |
 | GET | `/api/shorts/:id` | 단건 상태(폴링용) |
 | GET | `/api/shorts/:id/video` | MP4 스트리밍(Range 지원) |
 | GET | `/api/shorts/:id/download` | MP4 다운로드 |
 | DELETE | `/api/shorts/:id` | 영상 파일 + 기록 삭제 |
 
-`PUT /api/settings` 에서 `shorts_video_provider`, `shorts_video_api_key`, `shorts_video_endpoint`, `shorts_video_model`, `shorts_tts_provider`, `shorts_tts_api_key`, `shorts_tts_voice` 를 저장합니다(키는 마스킹 저장).
+키는 `shorts_api_keys`(프로바이더별)·`shorts_provider_meta`(모델·엔드포인트·음성)에 저장되며 화면에는 마스킹되어 표시됩니다. 예전 단일 키(`shorts_video_api_key`, `shorts_tts_api_key`)와 환경변수도 계속 인식합니다.
 
 ## 5. 검증 결과
 
-### 자동 테스트 (90개, 모두 통과)
+### 자동 테스트 (105개, 모두 통과)
 ```bash
 npm test
 ```
+- 쇼츠 v1.2: 주제 대본(5~7씬·영문/한글 검색어), AI 응답 정규화, Anthropic·OpenAI·Gemini 스텁 호출, Pexels·Pixabay 검색·다운로드·캐시, 프로바이더별 키 마스킹·전환, DB 마이그레이션(app_id NULL + topic), 실제 MP4 렌더(타이포·스톡 배경)
 - 파서: 상세 페이지, 검색 결과(순위·다음 페이지 토큰), 개발자 페이지, 404
 - ASO: 토큰화·가중치·브랜드 필터, 30/80자 제한 검증
 - 콘텐츠: 4개 채널 생성물(링크·키워드·UTM 포함), 마크다운→HTML, OpenAI 성공/실패 폴백
@@ -207,6 +216,14 @@ npm test
 - 자동 홍보 파이프라인: 신호 감지(급락·30위권 이탈·신규 기회), 이벤트 중복 signature, 초안·쇼츠 대본·ASO 초안 생성, 허브 꺼짐 처리, "광고 없는" 문구 정리
 - 웹훅: 실제 로컬 HTTP 수신, Slack 페이로드, 발송 기록
 - API: 앱·키워드·설정 검증·초안·다운로드·내보내기·관리자 비밀번호 세션(위조 쿠키 차단)
+
+### 쇼츠 스튜디오 실화면 검증
+```bash
+npm run shorts-check
+```
+- 데스크톱 1440×900 · 모바일 390×844에서 `주제 입력 → 6씬 대본 → 대본 수정 → MP4 렌더 → 미리보기` 전 구간 확인
+- 대본 AI·영상 소스·음성 선택기와 설정 화면 연결 테스트 확인, 콘솔 에러 0건, 가로 스크롤 0px
+- 스크린샷: `downloads/eum-promo/shorts-upgrade/`
 
 ### 실제 Google Play 실측
 ```bash

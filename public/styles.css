@@ -417,3 +417,72 @@ pre.outline { background: var(--surface-2); border: 1px solid var(--border); bor
   .pipeline-card strong { font-size: 15px; }
   .pipeline-lead { font-size: 12.5px; }
 }
+
+/* ---------------- 쇼츠 스튜디오 v2 ---------------- */
+.mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--surface-2);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin: 10px 0 14px;
+}
+.mode-tab {
+  border: 0;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.mode-tab.on { background: var(--surface); color: var(--primary-dark); box-shadow: var(--shadow); }
+#shorts-topic { min-height: 60px; resize: vertical; }
+.shorts-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.shorts-options .field { margin: 0; }
+.shorts-options select { width: 100%; }
+.shorts-script-meta { margin-bottom: 12px; }
+.scene-list { display: grid; gap: 12px; }
+.scene-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface-2);
+  display: grid;
+  gap: 8px;
+}
+.scene-head { display: flex; align-items: center; gap: 8px; }
+.scene-head .btn { margin-left: auto; }
+.role-pill { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); }
+.role-hook { background: #eef1ff; color: #2f49b0; }
+.role-problem { background: #fdecea; color: #b42318; }
+.role-solution { background: #e6f6ef; color: #12805c; }
+.role-insight { background: #eef7ff; color: #0b6ba8; }
+.role-proof { background: #fef3e6; color: #b54708; }
+.role-cta { background: #f3e8ff; color: #6b21a8; }
+.scene-card .field { margin: 0; }
+.scene-card textarea, .scene-card input { font-size: 13.5px; }
+.shorts-render-row { margin-top: 12px; align-items: center; }
+.provider-group { border-top: 1px dashed var(--border); padding-top: 14px; }
+.provider-group:first-of-type { border-top: 0; padding-top: 0; }
+.provider-group h3 { font-size: 14px; margin-bottom: 8px; color: var(--primary-dark); }
+.provider-group .row { flex-wrap: wrap; }
+#shorts-hint { min-height: 18px; }
+#shorts-script-panel .panel-head, #view-shorts .panel-head { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 900px) {
+  .shorts-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .shorts-options { grid-template-columns: 1fr 1fr; }
+  .scene-card .field-row { grid-template-columns: 1fr; }
+  .mode-tabs { display: flex; width: 100%; }
+  .mode-tab { flex: 1; }
+  .short-actions .btn { flex: 1 1 auto; }
+}
+
+@media (max-width: 700px) {
+  .field-row { grid-template-columns: 1fr; }
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+}

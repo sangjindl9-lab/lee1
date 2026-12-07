@@ -226,31 +226,65 @@
         <section id="view-shorts" class="view hidden">
           <div class="panel shorts-hero">
             <div class="panel-head">
-              <h2>YouTube 쇼츠 풀오토</h2>
+              <h2>🎬 쇼츠 스튜디오</h2>
               <div class="head-actions">
                 <span id="shorts-engine-badge" class="engine-badge">엔진 확인 중…</span>
               </div>
             </div>
             <p class="muted small shorts-lead">
-              버튼 한 번이면 대본 → 이미지 → 음악·내레이션 → 1080×1920 MP4 영상까지 자동으로 만듭니다.
-              외부 AI(힉스필드·Runway·ElevenLabs 등)를 연결하면 훅 장면과 음성 퀄리티가 올라갑니다.
+              <strong>주제만 적으면</strong> 대본 → 씬별 실사 영상·사진(무료 Pexels·Pixabay) → 자막·내레이션 → 1080×1920 MP4까지 자동으로 만듭니다.
             </p>
-            <form id="shorts-form" class="shorts-form">
+            <div class="mode-tabs" role="tablist">
+              <button type="button" class="mode-tab on" data-shorts-mode="topic">주제로 만들기</button>
+              <button type="button" class="mode-tab" data-shorts-mode="app">앱 홍보</button>
+            </div>
+            <div id="shorts-topic-box">
+              <label class="field">
+                <span>주제 · 키워드 · 문장 무엇이든</span>
+                <textarea id="shorts-topic" rows="2" placeholder="예: 중고차 살 때 놓치기 쉬운 점검 3가지"></textarea>
+              </label>
+              <div id="shorts-examples" class="chip-select"></div>
+            </div>
+            <div id="shorts-app-box" class="hidden">
               <label class="field">
                 <span>앱</span>
                 <select id="shorts-app"></select>
               </label>
-              <label class="field">
-                <span>분위기 · BGM</span>
-                <select id="shorts-mood"></select>
-              </label>
-              <label class="switch-row shorts-narration">
-                <input type="checkbox" id="shorts-narration" checked />
-                <span>한국어 내레이션 넣기</span>
-              </label>
-              <button class="btn primary block" type="submit" id="shorts-submit">🎬 쇼츠 풀오토 만들기</button>
-            </form>
+            </div>
+            <div class="shorts-options">
+              <label class="field"><span>분위기</span><select id="shorts-mood"></select></label>
+              <label class="field"><span>씬 수</span><select id="shorts-scene-count"></select></label>
+              <label class="field"><span>대본 AI</span><select id="shorts-script-provider"></select></label>
+              <label class="field"><span>영상·이미지 소스</span><select id="shorts-video-source"></select></label>
+              <label class="field"><span>음성</span><select id="shorts-tts-source"></select></label>
+            </div>
+            <label class="switch-row shorts-narration">
+              <input type="checkbox" id="shorts-narration" checked />
+              <span>한국어 내레이션 넣기</span>
+            </label>
+            <button class="btn primary block" type="button" id="shorts-script-build">1) 대본 만들기</button>
             <p id="shorts-hint" class="muted small"></p>
+          </div>
+
+          <div id="shorts-script-panel" class="panel hidden">
+            <div class="panel-head">
+              <h2>2) 대본 확인 · 수정</h2>
+              <div class="head-actions">
+                <span id="shorts-script-badge" class="pill">대본</span>
+                <button class="btn ghost small" type="button" id="shorts-script-rebuild">대본 다시 만들기</button>
+              </div>
+            </div>
+            <p class="muted small">문장과 씬별 검색어를 고친 뒤 영상으로 만들 수 있습니다. 검색어(영문)는 실사 스톡을 찾는 데 쓰입니다.</p>
+            <div class="stack shorts-script-meta">
+              <label class="field"><span>제목</span><input id="shorts-script-title" /></label>
+              <label class="field"><span>설명</span><textarea id="shorts-script-description" rows="2"></textarea></label>
+              <label class="field"><span>해시태그</span><input id="shorts-script-hashtags" /></label>
+            </div>
+            <div id="shorts-scenes" class="scene-list"></div>
+            <div class="row shorts-render-row">
+              <button class="btn primary" type="button" id="shorts-render">🎬 이 대본으로 영상 만들기</button>
+              <span id="shorts-script-note" class="muted small"></span>
+            </div>
           </div>
 
           <div id="shorts-progress" class="panel hidden">
@@ -261,7 +295,7 @@
             <div class="progress-track"><div id="shorts-progress-bar" class="progress-fill"></div></div>
             <ol class="stage-list" id="shorts-stages">
               <li data-stage="script"><span class="dot"></span>대본 쓰기</li>
-              <li data-stage="visuals"><span class="dot"></span>이미지 · 스토어 자산</li>
+              <li data-stage="visuals"><span class="dot"></span>실사 스톡 · 씬 구성</li>
               <li data-stage="audio"><span class="dot"></span>음악 · 내레이션</li>
               <li data-stage="render"><span class="dot"></span>영상 렌더링 · 자막</li>
             </ol>
@@ -381,47 +415,62 @@
 
           <div class="panel">
             <div class="panel-head">
-              <h2>AI 영상 · 음성 프로바이더</h2>
-              <span class="muted small">쇼츠 스튜디오 엔진</span>
+              <h2>쇼츠 AI 설정</h2>
+              <span class="muted small">대본 · 영상 소스 · 음성</span>
             </div>
             <form id="providers-form" class="stack">
-              <label class="field">
-                <span>영상 생성 엔진</span>
-                <select id="shorts-video-provider"></select>
-              </label>
-              <p id="shorts-video-detail" class="muted small"></p>
-              <label class="field">
-                <span>영상 API 키 <span class="muted tiny">(힉스필드는 Key ID:Secret 형식)</span></span>
-                <input id="shorts-video-key" placeholder="비워두면 내장 엔진으로 동작" autocomplete="off" />
-              </label>
-              <label class="field">
-                <span>영상 엔드포인트 (선택)</span>
-                <input id="shorts-video-endpoint" placeholder="https://api.higgsfield.ai/bytedance/seedance-2.0/text-to-video" />
-              </label>
-              <label class="field">
-                <span>모델 ID (선택)</span>
-                <input id="shorts-video-model" placeholder="seedance-2.0" />
-              </label>
-              <hr />
-              <label class="field">
-                <span>음성(TTS) 엔진</span>
-                <select id="shorts-tts-provider"></select>
-              </label>
-              <p id="shorts-tts-detail" class="muted small"></p>
-              <label class="field">
-                <span>TTS API 키</span>
-                <input id="shorts-tts-key" placeholder="OpenAI / ElevenLabs 키" autocomplete="off" />
-              </label>
-              <label class="field">
-                <span>음성 ID (선택)</span>
-                <input id="shorts-tts-voice" placeholder="alloy / elevenlabs voice id" />
-              </label>
+              <div class="provider-group">
+                <h3>1. 대본 AI</h3>
+                <label class="field"><span>프로바이더</span><select id="shorts-script-provider"></select></label>
+                <p id="shorts-script-detail" class="muted small"></p>
+                <div class="field-row">
+                  <label class="field"><span>모델</span><input id="shorts-script-model" placeholder="claude-sonnet-4-5" /></label>
+                  <label class="field"><span>API 키</span><input id="shorts-script-key" autocomplete="off" placeholder="키가 없어도 내장 대본 엔진으로 동작" /></label>
+                </div>
+                <div class="row">
+                  <button class="btn ghost small" type="button" id="shorts-script-test">연결 테스트</button>
+                  <span id="shorts-script-test-result" class="muted small"></span>
+                </div>
+              </div>
+
+              <div class="provider-group">
+                <h3>2. 영상 · 이미지 소스</h3>
+                <label class="field"><span>프로바이더</span><select id="shorts-video-provider"></select></label>
+                <p id="shorts-video-detail" class="muted small"></p>
+                <label class="field">
+                  <span>API 키 <span class="muted tiny">(힉스필드·Fal 은 Key ID:Secret)</span></span>
+                  <input id="shorts-video-key" autocomplete="off" placeholder="Pexels / Pixabay / Fal / Runway 키" />
+                </label>
+                <div class="field-row">
+                  <label class="field"><span>모델 ID (선택)</span><input id="shorts-video-model" placeholder="fal-ai/kling-video/v2/master/text-to-video" /></label>
+                  <label class="field"><span>엔드포인트 (선택)</span><input id="shorts-video-endpoint" placeholder="https://fal.run" /></label>
+                </div>
+                <div class="row">
+                  <button class="btn ghost small" type="button" id="shorts-video-test">연결 테스트</button>
+                  <span id="shorts-video-test-result" class="muted small"></span>
+                </div>
+              </div>
+
+              <div class="provider-group">
+                <h3>3. 음성 (TTS)</h3>
+                <label class="field"><span>프로바이더</span><select id="shorts-tts-provider"></select></label>
+                <p id="shorts-tts-detail" class="muted small"></p>
+                <div class="field-row">
+                  <label class="field"><span>API 키</span><input id="shorts-tts-key" autocomplete="off" placeholder="ElevenLabs / OpenAI / Google TTS 키" /></label>
+                  <label class="field"><span>음성 ID (선택)</span><input id="shorts-tts-voice" placeholder="alloy / 21m00Tcm4TlvDq8ikWAM" /></label>
+                </div>
+                <div class="row">
+                  <button class="btn ghost small" type="button" id="shorts-tts-test">연결 테스트</button>
+                  <span id="shorts-tts-test-result" class="muted small"></span>
+                </div>
+              </div>
+
               <div class="row">
-                <button class="btn primary" type="submit">저장</button>
-                <button class="btn ghost small" type="button" id="shorts-key-clear">저장된 키 삭제</button>
+                <button class="btn primary" type="submit">AI 설정 저장</button>
+                <button class="btn ghost small" type="button" id="shorts-key-clear">현재 프로바이더 키 삭제</button>
                 <span id="providers-status" class="muted small"></span>
               </div>
-              <p class="muted tiny">저장된 키는 마스킹되어 표시됩니다. 키가 없거나 호출이 실패하면 내장 풀오토 엔진으로 자동 폴백합니다.</p>
+              <p class="muted tiny">키는 프로바이더별로 따로 저장되고 마스킹됩니다. 키가 없거나 호출이 실패하면 무료 엔진(내장 대본 · 타이포 모션 · 무료 TTS)으로 자동 폴백합니다.</p>
             </form>
           </div>
 

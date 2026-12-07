@@ -119,7 +119,8 @@ export interface DraftRow {
 
 export interface ShortRow {
   id: number;
-  app_id: number;
+  app_id: number | null;
+  topic: string | null;
   status: string;
   stage: string;
   progress: number;
@@ -267,7 +268,8 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 CREATE TABLE IF NOT EXISTS shorts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  app_id INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+  app_id INTEGER REFERENCES apps(id) ON DELETE CASCADE,
+  topic TEXT,
   status TEXT NOT NULL DEFAULT 'queued',
   stage TEXT NOT NULL DEFAULT 'script',
   progress INTEGER NOT NULL DEFAULT 0,
@@ -326,7 +328,67 @@ export class Store {
     this.db.exec('PRAGMA journal_mode = WAL;');
     this.db.exec('PRAGMA foreign_keys = ON;');
     this.db.exec(SCHEMA);
+    this.migrate();
     this.bootstrap();
+  }
+
+  /** 기존 DB 마이그레이션 — 자유 주제 쇼츠(app_id 없이)와 새 설정 키 */
+  private migrate(): void {
+    const columns = this.db.prepare('PRAGMA table_info(shorts)').all() as unknown as { name: string; notnull: number }[];
+    const appId = columns.find((column) => column.name === 'app_id');
+    const hasTopic = columns.some((column) => column.name === 'topic');
+    if (appId && appId.notnull === 1 && !hasTopic) {
+      // app_id NOT NULL → nullable + topic 컬럼 추가 (기존 행 보존)
+      this.db.exec('PRAGMA foreign_keys = OFF;');
+      this.db.exec('BEGIN');
+      try {
+        this.db.exec('DROP INDEX IF EXISTS idx_shorts_created');
+        this.db.exec('ALTER TABLE shorts RENAME TO shorts_legacy;');
+        this.db.exec(`
+          CREATE TABLE shorts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            app_id INTEGER REFERENCES apps(id) ON DELETE CASCADE,
+            topic TEXT,
+            status TEXT NOT NULL DEFAULT 'queued',
+            stage TEXT NOT NULL DEFAULT 'script',
+            progress INTEGER NOT NULL DEFAULT 0,
+            engine TEXT NOT NULL DEFAULT 'builtin',
+            video_provider TEXT NOT NULL DEFAULT 'builtin',
+            tts_provider TEXT NOT NULL DEFAULT 'builtin',
+            mood TEXT NOT NULL DEFAULT 'bright',
+            title TEXT NOT NULL DEFAULT '',
+            description TEXT NOT NULL DEFAULT '',
+            hashtags TEXT NOT NULL DEFAULT '',
+            script_json TEXT NOT NULL DEFAULT '{}',
+            file_path TEXT,
+            file_bytes INTEGER,
+            duration_sec REAL,
+            width INTEGER,
+            height INTEGER,
+            fps INTEGER,
+            warnings_json TEXT NOT NULL DEFAULT '[]',
+            error TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            finished_at TEXT
+          );
+        `);
+        this.db.exec(`
+          INSERT INTO shorts (id, app_id, status, stage, progress, engine, video_provider, tts_provider, mood, title, description, hashtags, script_json, file_path, file_bytes, duration_sec, width, height, fps, warnings_json, error, created_at, updated_at, finished_at)
+          SELECT id, app_id, status, stage, progress, engine, video_provider, tts_provider, mood, title, description, hashtags, script_json, file_path, file_bytes, duration_sec, width, height, fps, warnings_json, error, created_at, updated_at, finished_at FROM shorts_legacy;
+        `);
+        this.db.exec('DROP TABLE shorts_legacy;');
+        this.db.exec('CREATE INDEX IF NOT EXISTS idx_shorts_created ON shorts (created_at DESC);');
+        this.db.exec('COMMIT');
+      } catch (err) {
+        this.db.exec('ROLLBACK');
+        throw err;
+      } finally {
+        this.db.exec('PRAGMA foreign_keys = ON;');
+      }
+    } else if (!hasTopic) {
+      this.db.exec('ALTER TABLE shorts ADD COLUMN topic TEXT;');
+    }
   }
 
   close(): void {
@@ -367,7 +429,13 @@ export class Store {
     this.setDefault('utm_campaign', 'always_on');
     this.setDefault('rank_depth', String(this.config.rankDepth));
     // 쇼츠 스튜디오 — AI 프로바이더 (키가 비어 있으면 내장 엔진으로 동작)
-    this.setDefault('shorts_video_provider', 'builtin');
+    this.setDefault('shorts_script_provider', 'template');
+    this.setDefault('shorts_script_model', '');
+    this.setDefault('shorts_script_api_key', '');
+    this.setDefault('shorts_scene_count', '6');
+    this.setDefault('shorts_api_keys', '{}');
+    this.setDefault('shorts_provider_meta', '{}');
+    this.setDefault('shorts_video_provider', 'auto');
     this.setDefault('shorts_video_api_key', '');
     this.setDefault('shorts_video_endpoint', '');
     this.setDefault('shorts_video_model', '');
@@ -389,6 +457,12 @@ export class Store {
     this.setDefault('hub_last_message', '');
     this.setDefault('hub_last_checked_at', '');
     this.setDefault('ads_app_packages', NEEDS_AD_CLAIM_CLEANUP.join(','));
+    // v2 마이그레이션: 예전 기본값 'builtin'은 사용자가 고른 값이 아니므로,
+    // 스톡 키가 아직 없으면 'auto'(키가 생기면 실사 스톡, 없으면 타이포)로 한 번만 바꾼다.
+    if (!this.getSetting('shorts_provider_migrated_v2')) {
+      if (this.getSetting('shorts_video_provider') === 'builtin') this.setSetting('shorts_video_provider', 'auto');
+      this.setSetting('shorts_provider_migrated_v2', new Date().toISOString());
+    }
   }
 
   /** 시드 스냅샷을 원래 id 그대로 삽입한다 (빈 DB 전용). */
@@ -842,7 +916,8 @@ export class Store {
 
   // ---------- 쇼츠 ----------
   createShort(row: {
-    appId: number;
+    appId: number | null;
+    topic?: string | null;
     mood: string;
     engine: string;
     videoProvider: string;
@@ -851,10 +926,10 @@ export class Store {
     const now = new Date().toISOString();
     this.db
       .prepare(
-        `INSERT INTO shorts (app_id, status, stage, progress, engine, video_provider, tts_provider, mood, created_at, updated_at)
-         VALUES (?, 'queued', 'queued', 0, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO shorts (app_id, topic, status, stage, progress, engine, video_provider, tts_provider, mood, created_at, updated_at)
+         VALUES (?, ?, 'queued', 'queued', 0, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(row.appId, row.engine, row.videoProvider, row.ttsProvider, row.mood, now, now);
+      .run(row.appId, row.topic ?? null, row.engine, row.videoProvider, row.ttsProvider, row.mood, now, now);
     const created = this.db.prepare('SELECT * FROM shorts WHERE id = last_insert_rowid()').get() as unknown as ShortRow;
     return created;
   }

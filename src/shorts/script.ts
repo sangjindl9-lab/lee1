@@ -1,7 +1,7 @@
-/** 앱 정보 → 유튜브 쇼츠 대본(15~25초, 5씬) 생성 */
+/** 대본 생성 — 앱 홍보 대본(내장) + 자유 주제 대본(내장 폴백) + AI 응답 정규화 */
 import type { AppRow, AppSnapshotRow } from '../db.ts';
 import { seededPick } from '../util.ts';
-import type { Mood, Scene, SceneStat, ShortScript } from './types.ts';
+import type { MediaQuery, Mood, Scene, SceneRole, SceneStat, ShortScript } from './types.ts';
 
 interface AppProfile {
   name: string;
@@ -14,6 +14,7 @@ interface AppProfile {
   cta: string;
   thumb: string;
   hashtag: string;
+  media: MediaQuery[];
 }
 
 /** 이음소프트웨어 앱은 실측 정보를 그대로 쓰고, 그 밖의 앱은 키워드로 일반 대본을 만든다. */
@@ -33,6 +34,14 @@ const CURATED: Record<string, AppProfile> = {
     cta: '지금 무료로\n설치하세요',
     thumb: '도면, 폰에서 바로',
     hashtag: 'DWG뷰어',
+    media: [
+      { en: 'architect blueprint drawing desk', ko: '도면 설계 책상' },
+      { en: 'office worker laptop frustrated', ko: '노트북 업무' },
+      { en: 'smartphone document viewing hand', ko: '스마트폰 문서' },
+      { en: 'engineering plans close up', ko: '설계 도면' },
+      { en: 'construction site tablet worker', ko: '현장 작업자' },
+      { en: 'hand holding phone blueprint', ko: '폰으로 도면' },
+    ],
   },
   'kr.eumsoft.zip': {
     name: '이음ZIP',
@@ -49,6 +58,14 @@ const CURATED: Record<string, AppProfile> = {
     cta: '지금 무료로\n설치하세요',
     thumb: '압축, 한 번에 풀기',
     hashtag: '압축풀기',
+    media: [
+      { en: 'files folder computer screen', ko: '파일 폴더' },
+      { en: 'person confused laptop screen', ko: '노트북 화면' },
+      { en: 'smartphone file management', ko: '스마트폰 파일' },
+      { en: 'digital documents archive', ko: '문서 보관' },
+      { en: 'hard drive data transfer', ko: '데이터 전송' },
+      { en: 'hand tapping phone screen', ko: '폰 화면 터치' },
+    ],
   },
   'kr.eumsoft.docs': {
     name: '이음과 문서',
@@ -65,8 +82,25 @@ const CURATED: Record<string, AppProfile> = {
     cta: '지금 무료로\n설치하세요',
     thumb: '문서, 폰에서 끝내기',
     hashtag: '문서편집',
+    media: [
+      { en: 'business document signing desk', ko: '문서 작성' },
+      { en: 'person working late laptop', ko: '야근 업무' },
+      { en: 'mobile office paperwork', ko: '모바일 업무' },
+      { en: 'paper documents organized', ko: '종이 문서' },
+      { en: 'typing phone document', ko: '폰으로 작성' },
+      { en: 'professional finishing work', ko: '업무 마무리' },
+    ],
   },
 };
+
+const DEFAULT_MEDIA: MediaQuery[] = [
+  { en: 'cinematic b-roll city lights', ko: '도시 배경' },
+  { en: 'person thinking window light', ko: '생각하는 사람' },
+  { en: 'hands writing notebook desk', ko: '노트 정리' },
+  { en: 'close up detail texture', ko: '디테일 클로즈업' },
+  { en: 'checklist planner flat lay', ko: '체크리스트' },
+  { en: 'smiling person walking street', ko: '걷는 사람' },
+];
 
 function genericProfile(app: AppRow, keywords: string[], snapshot: AppSnapshotRow | null): AppProfile {
   const name = app.label || snapshot?.title || app.package_id.split('.').pop() || '이음 앱';
@@ -96,6 +130,14 @@ function genericProfile(app: AppRow, keywords: string[], snapshot: AppSnapshotRo
     cta: '지금 무료로\n설치하세요',
     thumb: `${mainKeyword}, 지금 시작`,
     hashtag: mainKeyword.replace(/\s+/g, ''),
+    media: [
+      { en: 'smartphone app in hand', ko: `${mainKeyword} 스마트폰` },
+      { en: 'person using mobile phone', ko: '휴대폰 사용' },
+      { en: 'app interface close up', ko: '앱 화면' },
+      { en: 'mobile productivity desk', ko: '모바일 작업' },
+      { en: 'convenient daily routine', ko: '일상 편의' },
+      { en: 'happy phone user', ko: '앱 사용자' },
+    ],
   };
 }
 
@@ -103,7 +145,20 @@ export function profileFor(app: AppRow, keywords: string[], snapshot: AppSnapsho
   return CURATED[app.package_id] ?? genericProfile(app, keywords, snapshot);
 }
 
-function clip(text: string, max: number): string {
+/** 말줄임표 없이 단어 경계에서 자르는 짧은 라벨 */
+export function shortLabel(text: string, max = 14): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if ([...clean].length <= max) return clean;
+  let out = '';
+  for (const word of clean.split(' ')) {
+    const candidate = out ? `${out} ${word}` : word;
+    if ([...candidate].length > max) break;
+    out = candidate;
+  }
+  return out || [...clean].slice(0, max).join('');
+}
+
+export function clipText(text: string, max: number): string {
   return [...text].length <= max ? text : [...text].slice(0, max - 1).join('') + '…';
 }
 
@@ -113,6 +168,10 @@ export interface ScriptInput {
   keywords: string[];
   mood: Mood;
   seed?: string;
+}
+
+function mediaAt(list: MediaQuery[], i: number): MediaQuery {
+  return list[i % list.length] ?? DEFAULT_MEDIA[0];
 }
 
 export function buildShortScript(input: ScriptInput): ShortScript {
@@ -134,13 +193,14 @@ export function buildShortScript(input: ScriptInput): ShortScript {
     {
       index: 1,
       role: 'hook',
-      kicker: `EUM · ${clip(profile.category, 18)}`,
+      kicker: `EUM · ${clipText(profile.category, 18)}`,
       headline: hookPick,
       sub: `${name} · 15초 요약`,
       bullets: [],
       stats: [],
       badge: '',
       narration: `${primary}, 아직도 막히시나요?`,
+      media: mediaAt(profile.media, 0),
       duration: 0,
     },
     {
@@ -153,6 +213,7 @@ export function buildShortScript(input: ScriptInput): ShortScript {
       stats: [],
       badge: 'BEFORE',
       narration: '파일은 안 열리고, 앱은 따로따로.',
+      media: mediaAt(profile.media, 1),
       duration: 0,
     },
     {
@@ -165,6 +226,7 @@ export function buildShortScript(input: ScriptInput): ShortScript {
       stats: [],
       badge: 'AFTER',
       narration: `${name} 하나면 끝납니다.`,
+      media: mediaAt(profile.media, 2),
       duration: 0,
     },
     {
@@ -177,6 +239,7 @@ export function buildShortScript(input: ScriptInput): ShortScript {
       stats: [s1, s2, s3].filter(Boolean),
       badge: '',
       narration: '설치는 1분, 비용은 무료입니다.',
+      media: mediaAt(profile.media, 4),
       duration: 0,
     },
     {
@@ -189,19 +252,16 @@ export function buildShortScript(input: ScriptInput): ShortScript {
       stats: [],
       badge: 'PLAY STORE',
       narration: '지금 Play 스토어에서 받으세요.',
+      media: mediaAt(profile.media, 5),
       duration: 0,
     },
   ];
 
   const titleCore = seededPick(
-    [
-      `${profile.thumb} | ${name}`,
-      `${primary} 이걸로 끝 | ${name}`,
-      `${name} 하나면 충분합니다 | ${primary}`,
-    ],
+    [`${profile.thumb} | ${name}`, `${primary} 이걸로 끝 | ${name}`, `${name} 하나면 충분합니다 | ${primary}`],
     `${seed}-title`,
   );
-  const title = clip(`${titleCore} #Shorts`, 100);
+  const title = clipText(`${titleCore} #Shorts`, 100);
 
   const tagSet = new Set<string>(['Shorts', '이음소프트웨어', '앱추천', profile.hashtag]);
   for (const term of kw.slice(0, 3)) tagSet.add(term.replace(/\s+/g, ''));
@@ -222,6 +282,7 @@ export function buildShortScript(input: ScriptInput): ShortScript {
   return {
     packageId: app.package_id,
     appName: name,
+    brand: name,
     mood,
     scenes,
     title,
@@ -233,69 +294,497 @@ export function buildShortScript(input: ScriptInput): ShortScript {
   };
 }
 
-/** OpenAI로 대본을 다듬습니다. 실패하면 원본 대본을 그대로 돌려줍니다. */
-export async function refineScriptWithAi(
-  script: ShortScript,
-  apiKey: string,
-  model: string,
-  timeoutMs = 25_000,
-): Promise<{ script: ShortScript; ok: boolean; error: string | null }> {
-  const prompt = {
-    role: 'system' as const,
-    content:
-      '너는 한국어 유튜브 쇼츠 카피라이터다. 주어진 5개 씬 대본을 15~25초 숏폼에 맞게 더 강한 훅과 짧은 문장으로 다듬는다. ' +
-      '각 씬 headline은 최대 2줄, 줄당 12자 이내, narration은 25자 이내로 쓴다. JSON만 출력한다.',
+/* ------------------------------------------------------------------ */
+/* 자유 주제 대본 (키 없이 도는 내장 엔진)                                  */
+/* ------------------------------------------------------------------ */
+
+interface TopicTheme {
+  match: RegExp;
+  media: MediaQuery[];
+  tags: string[];
+}
+
+/** 주제 → 실사 스톡 검색어. 영어 검색이 훨씬 잘 되기 때문에 장면별 영어 구를 준비합니다. */
+const TOPIC_THEMES: TopicTheme[] = [
+  {
+    match: /여행|관광|휴가|트립|여행지|숙소|호텔/,
+    media: [
+      { en: 'korea travel landscape sunset', ko: '여행 풍경' },
+      { en: 'traveler luggage airport', ko: '여행 짐' },
+      { en: 'map route planning travel', ko: '여행 지도' },
+      { en: 'camera travel photos hand', ko: '여행 사진' },
+      { en: 'travel checklist notebook', ko: '여행 준비물' },
+      { en: 'couple walking scenic street', ko: '여행 산책' },
+    ],
+    tags: ['여행', '국내여행', '여행팁'],
+  },
+  {
+    match: /카페|커피|라떼|디저트|베이킹/,
+    media: [
+      { en: 'coffee pouring latte art', ko: '라떼 아트' },
+      { en: 'messy kitchen counter coffee', ko: '커피 준비' },
+      { en: 'barista hands espresso machine', ko: '바리스타' },
+      { en: 'cozy cafe interior warm light', ko: '카페 인테리어' },
+      { en: 'coffee beans close up texture', ko: '원두' },
+      { en: 'person enjoying coffee window', ko: '커피 한 잔' },
+    ],
+    tags: ['카페', '커피', '홈카페'],
+  },
+  {
+    match: /요리|음식|레시피|맛집|식당|반찬/,
+    media: [
+      { en: 'korean food close up steam', ko: '한식' },
+      { en: 'cutting vegetables kitchen board', ko: '재료 손질' },
+      { en: 'cooking pan fire stir fry', ko: '요리 팬' },
+      { en: 'plating dish restaurant chef', ko: '플레이팅' },
+      { en: 'fresh ingredients market', ko: '신선 재료' },
+      { en: 'family eating table happy', ko: '식사' },
+    ],
+    tags: ['요리', '레시피', '집밥'],
+  },
+  {
+    match: /운동|헬스|다이어트|홈트|러닝|요가/,
+    media: [
+      { en: 'gym workout weights dark', ko: '헬스장' },
+      { en: 'tired person sitting gym', ko: '운동 포기' },
+      { en: 'home workout mat stretching', ko: '홈트' },
+      { en: 'running shoes street morning', ko: '러닝' },
+      { en: 'fitness tracker wrist', ko: '운동 기록' },
+      { en: 'stretching outdoor sunrise', ko: '스트레칭' },
+    ],
+    tags: ['운동', '다이어트', '홈트'],
+  },
+  {
+    match: /돈|재테크|투자|저축|적금|주식|부업/,
+    media: [
+      { en: 'money savings jar coins', ko: '저축' },
+      { en: 'person checking bills worried', ko: '지출 고민' },
+      { en: 'budget planner calculator desk', ko: '가계부' },
+      { en: 'laptop finance chart screen', ko: '재테크' },
+      { en: 'notebook plan checklist money', ko: '계획 노트' },
+      { en: 'calm person planning desk', ko: '계획 세우기' },
+    ],
+    tags: ['재테크', '돈관리', '저축'],
+  },
+  {
+    match: /중고차|자동차|차량|드라이브|세차/,
+    media: [
+      { en: 'car driving highway sunset', ko: '자동차' },
+      { en: 'used car inspection mechanic', ko: '차량 점검' },
+      { en: 'car interior dashboard close', ko: '차 실내' },
+      { en: 'tire brake check garage', ko: '타이어 점검' },
+      { en: 'car documents keys table', ko: '차량 서류' },
+      { en: 'happy driver new car', ko: '차 구매' },
+    ],
+    tags: ['중고차', '자동차', '차량관리'],
+  },
+  {
+    match: /공부|시험|자격증|영어|독서|책/,
+    media: [
+      { en: 'study desk books lamp night', ko: '공부' },
+      { en: 'person stressed studying', ko: '공부 고민' },
+      { en: 'notes handwriting close up', ko: '필기' },
+      { en: 'library books shelves', ko: '도서관' },
+      { en: 'planner schedule checklist', ko: '학습 계획' },
+      { en: 'student smiling graduation', ko: '합격' },
+    ],
+    tags: ['공부', '시험', '자격증'],
+  },
+  {
+    match: /인테리어|집|청소|정리|수납|살림/,
+    media: [
+      { en: 'cozy home interior sunlight', ko: '집 인테리어' },
+      { en: 'messy room clothes pile', ko: '어수선한 방' },
+      { en: 'organizing shelf storage boxes', ko: '수납 정리' },
+      { en: 'cleaning spray cloth hands', ko: '청소' },
+      { en: 'minimal desk organization', ko: '정리된 책상' },
+      { en: 'relaxing tidy living room', ko: '정돈된 집' },
+    ],
+    tags: ['인테리어', '정리', '살림'],
+  },
+  {
+    match: /앱|스마트폰|핸드폰|모바일|ai|챗gpt|프로그램/,
+    media: [
+      { en: 'smartphone screen app hand', ko: '스마트폰' },
+      { en: 'person scrolling phone tired', ko: '폰 보는 사람' },
+      { en: 'app interface typing mobile', ko: '앱 화면' },
+      { en: 'tech desk laptop phone', ko: '테크 데스크' },
+      { en: 'shortcut productivity phone', ko: '생산성' },
+      { en: 'smiling person using phone', ko: '앱 사용' },
+    ],
+    tags: ['앱추천', '스마트폰', '생산성'],
+  },
+  {
+    match: /강아지|고양이|반려|펫|동물/,
+    media: [
+      { en: 'dog running park happy', ko: '강아지' },
+      { en: 'pet mess home cleanup', ko: '반려동물 돌봄' },
+      { en: 'cat playing home cozy', ko: '고양이' },
+      { en: 'pet grooming hands', ko: '펫 케어' },
+      { en: 'pet supplies bowl toys', ko: '펫 용품' },
+      { en: 'person hugging dog couch', ko: '반려동물' },
+    ],
+    tags: ['반려동물', '강아지', '고양이'],
+  },
+  {
+    match: /건강|병원|영양제|수면|피로|스트레스/,
+    media: [
+      { en: 'healthy morning sunlight window', ko: '건강' },
+      { en: 'tired person office stress', ko: '피로' },
+      { en: 'water glass vitamins table', ko: '영양제' },
+      { en: 'walking park fresh air', ko: '산책' },
+      { en: 'sleep bedroom calm night', ko: '수면' },
+      { en: 'stretching relaxed smile', ko: '컨디션 회복' },
+    ],
+    tags: ['건강', '건강관리', '생활습관'],
+  },
+  {
+    match: /사업|창업|회사|업무|마케팅|홍보|매출/,
+    media: [
+      { en: 'startup team meeting office', ko: '회의' },
+      { en: 'business owner thinking window', ko: '사업 고민' },
+      { en: 'whiteboard strategy planning', ko: '전략 회의' },
+      { en: 'laptop analytics dashboard', ko: '데이터 분석' },
+      { en: 'checklist business plan desk', ko: '사업 계획' },
+      { en: 'handshake partnership office', ko: '파트너십' },
+    ],
+    tags: ['사업', '창업', '마케팅'],
+  },
+  {
+    match: /패션|옷|코디|스타일|쇼핑/,
+    media: [
+      { en: 'street fashion outfit walking', ko: '패션' },
+      { en: 'closet clothes choosing', ko: '옷장' },
+      { en: 'fabric detail close up', ko: '옷감' },
+      { en: 'mirror outfit check', ko: '코디 확인' },
+      { en: 'shopping bag street style', ko: '쇼핑' },
+      { en: 'confident person portrait', ko: '스타일' },
+    ],
+    tags: ['패션', '코디', '스타일'],
+  },
+];
+
+function topicTheme(topic: string): TopicTheme | null {
+  const lower = topic.toLowerCase();
+  return TOPIC_THEMES.find((theme) => theme.match.test(lower)) ?? null;
+}
+
+function englishFallback(topic: string): string {
+  const ascii = topic.replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return ascii.length >= 3 ? ascii.split(' ').slice(0, 3).join(' ') : 'modern daily lifestyle';
+}
+
+export interface TopicScriptInput {
+  topic: string;
+  mood: Mood;
+  sceneCount?: number;
+  keywords?: string[];
+  seed?: string;
+  brand?: string | null;
+}
+
+/**
+ * 키 없이 도는 주제 대본. hook → 문제 → 핵심(2~3) → 정리 → CTA 구조로
+ * 자연스러운 한국어 문장과 씬별 스톡 검색어를 만듭니다.
+ */
+export function buildTopicScript(input: TopicScriptInput): ShortScript {
+  const topic = input.topic.trim();
+  const mood = input.mood;
+  const seed = input.seed ?? `${topic}-${Date.now()}`;
+  const count = Math.min(7, Math.max(5, Math.round(input.sceneCount ?? 6)));
+  const theme = topicTheme(topic);
+  const mediaList = theme?.media ?? DEFAULT_MEDIA.map((m) => ({ ...m, ko: topic }));
+  const english = englishFallback(topic);
+  const mediaFor = (i: number): MediaQuery => {
+    const base = mediaList[i % mediaList.length] ?? DEFAULT_MEDIA[0];
+    if (theme) return base;
+    return { en: `${english} ${base.en}`.trim(), ko: base.ko };
   };
-  const user = {
-    role: 'user' as const,
-    content: JSON.stringify({
-      app: script.appName,
-      title: script.title,
-      scenes: script.scenes.map((s) => ({ role: s.role, headline: s.headline, sub: s.sub, narration: s.narration })),
-      output: { scenes: [{ headline: 'string', sub: 'string', narration: 'string' }], title: 'string', description: 'string' },
-    }),
+  const shortTopic = shortLabel(topic, 12);
+  const kickerLabel = shortLabel(topic, 14);
+
+  const hookHeadline = seededPick(
+    [`${shortTopic},\n이렇게 하세요`, `${shortTopic}\n고민 끝냅니다`, `${shortTopic}\n핵심만 뽑았습니다`],
+    `${seed}-hook`,
+  );
+  const hooks: Scene[] = [
+    {
+      index: 1,
+      role: 'hook',
+      kicker: kickerLabel,
+      headline: hookHeadline,
+      sub: '30초로 정리했습니다',
+      bullets: [],
+      stats: [],
+      badge: '',
+      narration: `${topic}. 핵심만 짧게 정리했습니다.`,
+      media: mediaFor(0),
+      duration: 0,
+    },
+    {
+      index: 2,
+      role: 'problem',
+      kicker: '이런 적 있죠',
+      headline: seededPick(['검색만 하다\n시간 다 갔죠', '정보는 많은데\n뭐가 맞는지\n모르겠죠'], `${seed}-problem`),
+      sub: '맞는 정보를 고르는 게 일',
+      bullets: [],
+      stats: [],
+      badge: 'BEFORE',
+      narration: '정보는 넘치는데, 뭐가 맞는지 모르겠죠.',
+      media: mediaFor(1),
+      duration: 0,
+    },
+  ];
+
+  const points: Scene[] = [
+    {
+      index: 3,
+      role: 'solution',
+      kicker: '첫 번째 · 기준',
+      headline: '기준을 먼저\n정하세요',
+      sub: '무엇이 중요한지 한 줄로',
+      bullets: [`${shortTopic}에서 중요한 것`, '가격보다 조건', '내 상황에 맞는지'],
+      stats: [],
+      badge: 'TIP 1',
+      narration: '첫째, 기준을 먼저 정하세요.',
+      media: mediaFor(2),
+      duration: 0,
+    },
+    {
+      index: 4,
+      role: 'insight',
+      kicker: '두 번째 · 비교',
+      headline: '두 개만\n놓고 보세요',
+      sub: '고르는 속도가 달라집니다',
+      bullets: ['장점·단점 한 줄씩', '실제 후기 세 개', '내 상황과 견주기'],
+      stats: [],
+      badge: 'TIP 2',
+      narration: '둘째, 딱 두 개만 놓고 비교하세요.',
+      media: mediaFor(3),
+      duration: 0,
+    },
+  ];
+
+  const summary: Scene = {
+    index: 5,
+    role: 'proof',
+    kicker: '정리',
+    headline: '핵심은\n세 가지입니다',
+    sub: '',
+    bullets: ['기준 세우기', '두 개 비교', '하루 안에 결정'],
+    stats: [
+      { value: '1', label: '기준' },
+      { value: '2', label: '비교' },
+      { value: '3', label: '결정' },
+    ],
+    badge: 'SUMMARY',
+    narration: '기준, 비교, 결정. 이 세 가지면 충분합니다.',
+    media: mediaFor(4),
+    duration: 0,
   };
-  try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        messages: [prompt, user],
-        temperature: 0.8,
-        response_format: { type: 'json_object' },
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) {
-      const text = await res.text();
-      return { script, ok: false, error: `OpenAI ${res.status}: ${clip(text, 120)}` };
-    }
-    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const raw = data.choices?.[0]?.message?.content ?? '';
-    const parsed = JSON.parse(raw) as {
-      scenes?: { headline?: string; sub?: string; narration?: string }[];
-      title?: string;
-      description?: string;
+
+  const cta: Scene = {
+    index: 6,
+    role: 'cta',
+    kicker: '저장해 두세요',
+    headline: '저장해 두고\n바로 써먹으세요',
+    sub: '팔로우하면 더 짧게 정리해 드립니다',
+    bullets: [],
+    stats: [],
+    badge: '저장 · 팔로우',
+    narration: '저장해 두고, 필요할 때 꺼내 보세요.',
+    media: mediaFor(5),
+    duration: 0,
+  };
+
+  let scenes = [...hooks, ...points, summary, cta];
+  if (count === 5) {
+    scenes = [hooks[0], hooks[1], points[0], summary, cta];
+  } else if (count === 7) {
+    const extra: Scene = {
+      index: 5,
+      role: 'insight',
+      kicker: '세 번째 · 기록',
+      headline: '결과를\n한 줄 적어두세요',
+      sub: '다음 선택이 빨라집니다',
+      bullets: ['좋았던 점 하나', '아쉬웠던 점 하나', '다음에 바꿀 점'],
+      stats: [],
+      badge: 'TIP 3',
+      narration: '셋째, 결과를 한 줄로 적어두세요.',
+      media: mediaFor(3),
+      duration: 0,
     };
-    const refined = parsed.scenes ?? [];
-    if (refined.length !== script.scenes.length) {
-      return { script, ok: false, error: 'AI 대본 씬 수가 맞지 않아 그대로 사용합니다.' };
-    }
-    const next: ShortScript = {
-      ...script,
-      generator: 'openai',
-      title: parsed.title ? clip(parsed.title, 100) : script.title,
-      description: parsed.description || script.description,
-      scenes: script.scenes.map((scene, i) => ({
-        ...scene,
-        headline: refined[i]?.headline?.trim() || scene.headline,
-        sub: refined[i]?.sub?.trim() || scene.sub,
-        narration: refined[i]?.narration?.trim() || scene.narration,
-      })),
-    };
-    return { script: next, ok: true, error: null };
-  } catch (err) {
-    return { script, ok: false, error: err instanceof Error ? err.message : String(err) };
+    scenes = [...hooks, points[0], points[1], extra, summary, cta];
   }
+  scenes = scenes.map((scene, i) => ({ ...scene, index: i + 1 }));
+
+  const tagBase = (theme?.tags ?? [shortTopic.replace(/\s+/g, '')]).concat(
+    (input.keywords ?? []).map((k) => k.replace(/\s+/g, '')).filter(Boolean),
+  );
+  const tagSet = new Set<string>(['Shorts', '쇼츠', ...tagBase]);
+  const hashtags = [...tagSet].filter(Boolean).slice(0, 8).map((tag) => `#${tag}`);
+
+  return {
+    packageId: '',
+    appName: shortTopic,
+    topic,
+    brand: input.brand ?? undefined,
+    footer: '#Shorts',
+    mood,
+    scenes,
+    title: clipText(`${topic} | 30초 정리 #Shorts`, 100),
+    description: [
+      `${topic} — 30초로 정리했습니다.`,
+      '',
+      '기준을 세우고, 두 개만 비교하고, 하루 안에 결정하세요.',
+      '',
+      hashtags.join(' '),
+    ].join('\n'),
+    hashtags,
+    keywords: [topic, ...(input.keywords ?? [])].slice(0, 6),
+    generator: 'template',
+    warnings: [],
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* AI 응답 정규화                                                        */
+/* ------------------------------------------------------------------ */
+
+const ROLE_ORDER: SceneRole[] = ['hook', 'problem', 'solution', 'insight', 'proof', 'cta'];
+
+function str(value: unknown, max: number): string {
+  if (typeof value !== 'string') return '';
+  return clipText(value.replace(/\r/g, '').trim(), max);
+}
+
+function lines(text: string, perLine: number, maxLines: number): string {
+  const parts = text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const out: string[] = [];
+  for (const part of parts) {
+    let current = '';
+    for (const word of part.split(/\s+/)) {
+      const candidate = current ? `${current} ${word}` : word;
+      if ([...candidate].length > perLine && current) {
+        out.push(current);
+        current = word;
+      } else {
+        current = candidate;
+      }
+    }
+    if (current) out.push(current);
+    if (out.length >= maxLines) break;
+  }
+  return out.slice(0, maxLines).join('\n');
+}
+
+function toStats(value: unknown): SceneStat[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const obj = item as Record<string, unknown>;
+      const v = str(obj.value, 10);
+      const label = str(obj.label, 12);
+      if (!v) return null;
+      return { value: v, label };
+    })
+    .filter((item): item is SceneStat => Boolean(item))
+    .slice(0, 3);
+}
+
+function toBullets(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => (typeof item === 'string' ? str(item, 24) : ''))
+    .filter(Boolean)
+    .slice(0, 3);
+}
+
+export interface NormalizeBase {
+  mood: Mood;
+  topic?: string | null;
+  appName?: string | null;
+  packageId?: string;
+  brand?: string | null;
+  sceneCount?: number;
+  fallbackMedia?: MediaQuery[];
+}
+
+/** AI(또는 사용자가 수정한) 대본을 안전한 ShortScript 로 정규화합니다. */
+export function normalizeScript(raw: unknown, base: NormalizeBase, generator: ShortScript['generator']): ShortScript | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const rawScenes = Array.isArray(obj.scenes) ? obj.scenes : null;
+  if (!rawScenes || rawScenes.length < 3) return null;
+  const targetCount = Math.min(7, Math.max(3, Math.round(base.sceneCount ?? rawScenes.length)));
+  const picked = rawScenes.slice(0, targetCount);
+  const fallbackMedia = base.fallbackMedia ?? DEFAULT_MEDIA;
+  const topic = (base.topic ?? '').trim();
+  const shortTopic = clipText(topic || (base.appName ?? ''), 16);
+
+  const scenes: Scene[] = picked.map((item, i) => {
+    const scene = (item ?? {}) as Record<string, unknown>;
+    let role = str(scene.role, 12).toLowerCase() as SceneRole;
+    const valid = ROLE_ORDER.includes(role);
+    if (!valid) role = i === 0 ? 'hook' : i === picked.length - 1 ? 'cta' : 'insight';
+    if (i === 0) role = 'hook';
+    if (i === picked.length - 1) role = 'cta';
+    const headlineRaw = str(scene.headline, 60) || `${shortTopic}\n이렇게 하세요`;
+    const mediaRaw = (scene.media ?? {}) as Record<string, unknown>;
+    const baseMedia = fallbackMedia[i % fallbackMedia.length] ?? DEFAULT_MEDIA[0];
+    const media: MediaQuery = {
+      en: str(mediaRaw.en, 80) || baseMedia.en,
+      ko: str(mediaRaw.ko, 40) || baseMedia.ko,
+    };
+    return {
+      index: i + 1,
+      role,
+      kicker: str(scene.kicker, 20),
+      headline: lines(headlineRaw, 14, 3),
+      sub: lines(str(scene.sub, 60), 22, 2),
+      bullets: toBullets(scene.bullets),
+      stats: toStats(scene.stats),
+      badge: str(scene.badge, 14),
+      narration: str(scene.narration, 80),
+      media,
+      duration: 0,
+    };
+  });
+  for (const scene of scenes) {
+    if (!scene.narration) scene.narration = scene.sub || clipText(scene.headline.replace(/\n/g, ' '), 40);
+  }
+
+  const hashtags = Array.isArray(obj.hashtags)
+    ? obj.hashtags
+        .map((tag) => (typeof tag === 'string' ? tag.trim() : ''))
+        .filter((tag) => tag.length > 1)
+        .map((tag) => (tag.startsWith('#') ? tag : `#${tag}`))
+        .slice(0, 10)
+    : [];
+  if (!hashtags.includes('#Shorts')) hashtags.unshift('#Shorts');
+  const topicTag = (base.topic ?? '').replace(/[^\p{L}\p{N}]+/gu, '');
+  if (topicTag && !hashtags.includes(`#${topicTag}`)) hashtags.push(`#${topicTag}`);
+
+  const fallbackTitle = topic ? `${topic} | 30초 정리 #Shorts` : `${base.appName ?? '쇼츠'} #Shorts`;
+  const title = str(obj.title, 100) || fallbackTitle;
+
+  return {
+    packageId: base.packageId ?? '',
+    appName: base.appName || shortTopic || '쇼츠',
+    topic: base.topic ?? undefined,
+    brand: base.brand ?? undefined,
+    footer: base.topic ? '#Shorts' : base.brand ? `${base.brand} · SHORTS` : 'EUM SHORTS',
+    mood: base.mood,
+    scenes,
+    title: title.includes('#Shorts') ? title : clipText(`${title} #Shorts`, 100),
+    description: str(obj.description, 1200) || `${topic || base.appName || '쇼츠'}\n\n${hashtags.join(' ')}`,
+    hashtags,
+    keywords: Array.isArray(obj.keywords) ? obj.keywords.map((k) => String(k)).slice(0, 6) : topic ? [topic] : [],
+    generator,
+    warnings: [],
+  };
 }

@@ -78,6 +78,31 @@ async function openaiTts(text: string, apiKey: string, voice: string, outFile: s
   return lastError || 'OpenAI TTS 실패';
 }
 
+async function googleCloudTts(text: string, apiKey: string, voiceId: string, outFile: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        input: { text: trimForTts(text, 600) },
+        voice: { languageCode: 'ko-KR', name: voiceId || 'ko-KR-Neural2-A' },
+        audioConfig: { audioEncoding: 'MP3', speakingRate: 1.05, pitch: 0 },
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) return `Google TTS ${res.status}: ${(await res.text()).slice(0, 160)}`;
+    const data = (await res.json()) as { audioContent?: string };
+    const base64 = data.audioContent;
+    if (!base64) return 'Google TTS 응답이 비어 있습니다.';
+    const buf = Buffer.from(base64, 'base64');
+    if (buf.length < 1000) return 'Google TTS 음성이 너무 짧습니다.';
+    fs.writeFileSync(outFile, buf);
+    return null;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  }
+}
+
 async function elevenLabsTts(text: string, apiKey: string, voiceId: string, outFile: string): Promise<string | null> {
   const voice = voiceId || '21m00Tcm4TlvDq8ikWAM';
   try {
@@ -110,7 +135,14 @@ export async function synthesizeNarration(options: {
   media: ShortsMedia;
 }): Promise<TtsOutcome> {
   const { text, provider, apiKey, voice, outFile, media } = options;
-  const label = provider === 'openai' ? 'OpenAI TTS' : provider === 'elevenlabs' ? 'ElevenLabs' : '내장 무료 TTS';
+  const label =
+    provider === 'openai'
+      ? 'OpenAI TTS'
+      : provider === 'elevenlabs'
+        ? 'ElevenLabs'
+        : provider === 'google'
+          ? 'Google Cloud TTS'
+          : '무료 내장 TTS';
 
   if (provider !== 'builtin' && !apiKey) {
     return { ok: false, file: null, seconds: null, provider, engine: label, warning: `${label} 키가 없어 내레이션 없이 만듭니다.` };
@@ -121,6 +153,8 @@ export async function synthesizeNarration(options: {
     warning = await openaiTts(text, apiKey, voice, outFile);
   } else if (provider === 'elevenlabs') {
     warning = await elevenLabsTts(text, apiKey, voice, outFile);
+  } else if (provider === 'google') {
+    warning = await googleCloudTts(text, apiKey, voice, outFile);
   } else {
     const done = await googleTts(text, outFile);
     if (!done) warning = '무료 TTS 응답이 없어 자막+BGM으로 대체합니다.';

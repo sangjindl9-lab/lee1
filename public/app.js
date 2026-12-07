@@ -14,6 +14,9 @@ const state = {
   scheduleChannels: new Set(),
   shorts: [],
   shortProviders: null,
+  shortsMode: 'topic',
+  pendingScript: null,
+  scriptMeta: null,
   shortPoll: null,
   pipeline: null,
   pipelineBusy: false,
@@ -957,28 +960,61 @@ async function openDraft(id) {
 const SHORTS_STAGES = ['script', 'visuals', 'audio', 'render'];
 const SHORTS_STAGE_LABEL = {
   script: '대본 쓰기',
-  visuals: '이미지 · 스토어 자산',
+  visuals: '실사 스톡 · 씬 구성',
   audio: '음악 · 내레이션',
   render: '영상 렌더링 · 자막',
   done: '완성',
   failed: '실패',
 };
+const SHORTS_ROLE_LABEL = { hook: '훅', problem: '문제', solution: '핵심', insight: '아이디어', proof: '정리', cta: 'CTA' };
+const SHORTS_EXAMPLES = [
+  '중고차 살 때 놓치기 쉬운 점검 3가지',
+  '가을에 가기 좋은 국내 여행지 3곳',
+  '홈카페 라떼 맛있게 만드는 법',
+  '운동 처음 시작할 때 흔한 실수',
+  '월급 관리, 처음이라면 이 순서',
+];
+
+function shortsProviders() {
+  return state.shortProviders || {};
+}
 
 async function loadShortsView() {
   try {
     if (state.apps.length === 0) await loadApps();
     const providers = await api('/api/shorts/providers');
     state.shortProviders = providers;
+    const settings = providers.providers || {};
     const moods = providers.moods || [];
     if (moods.length > 0) {
       const keep = $('shorts-mood').value;
       $('shorts-mood').innerHTML = moods
         .map((mood) => `<option value="${mood.id}">${esc(mood.label)} — ${esc(mood.hint)}</option>`)
         .join('');
-      const preferred = keep || providers.providers?.shorts_mood || 'bright';
+      const preferred = keep || settings.shorts_mood || 'bright';
       if ([...$('shorts-mood').options].some((o) => o.value === preferred)) $('shorts-mood').value = preferred;
     }
-    $('shorts-narration').checked = providers.providers?.shorts_narration !== 'false';
+    $('shorts-scene-count').innerHTML = [5, 6, 7]
+      .map((count) => `<option value="${count}">${count}씬${count === 6 ? ' (추천)' : ''}</option>`)
+      .join('');
+    $('shorts-scene-count').value = String(settings.shorts_scene_count || providers.sceneCount || 6);
+    $('shorts-script-provider').innerHTML = (providers.scriptProviders || [])
+      .map((p) => `<option value="${p.id}">${esc(p.label)}</option>`)
+      .join('');
+    $('shorts-script-provider').value = settings.shorts_script_provider || 'template';
+    $('shorts-video-source').innerHTML = (providers.videoProviders || [])
+      .map((p) => `<option value="${p.id}">${esc(p.label)}</option>`)
+      .join('');
+    $('shorts-video-source').value = settings.shorts_video_provider || 'auto';
+    $('shorts-tts-source').innerHTML = (providers.ttsProviders || [])
+      .map((p) => `<option value="${p.id}">${esc(p.label)}</option>`)
+      .join('');
+    $('shorts-tts-source').value = settings.shorts_tts_provider || 'builtin';
+    $('shorts-narration').checked = settings.shorts_narration !== 'false';
+    $('shorts-examples').innerHTML = SHORTS_EXAMPLES.map(
+      (topic) => `<span class="chip" data-shorts-example="${esc(topic)}">${esc(topic)}</span>`,
+    ).join('');
+    setShortsMode(state.shortsMode);
     renderEngineBadge();
     const media = providers.media || {};
     $('shorts-hint').textContent = media.available
@@ -990,6 +1026,16 @@ async function loadShortsView() {
   }
 }
 
+function setShortsMode(mode) {
+  state.shortsMode = mode === 'app' ? 'app' : 'topic';
+  document.querySelectorAll('[data-shorts-mode]').forEach((tab) => {
+    tab.classList.toggle('on', tab.dataset.shortsMode === state.shortsMode);
+  });
+  $('shorts-topic-box').classList.toggle('hidden', state.shortsMode !== 'topic');
+  $('shorts-app-box').classList.toggle('hidden', state.shortsMode !== 'app');
+  $('shorts-script-build').textContent = state.shortsMode === 'app' ? '1) 앱 홍보 대본 만들기' : '1) 대본 만들기';
+}
+
 function renderEngineBadge() {
   const badge = $('shorts-engine-badge');
   if (!badge) return;
@@ -998,10 +1044,14 @@ function renderEngineBadge() {
     badge.textContent = '엔진 확인 중…';
     return;
   }
-  const external = resolved.video.id !== 'builtin' && resolved.video.ready;
-  badge.textContent = external ? `${resolved.video.label} 연결됨` : '내장 풀오토 · 키 불필요';
-  badge.classList.toggle('on', external);
-  badge.title = `${resolved.video.detail}\n${resolved.tts.detail}`;
+  const video = resolved.video || {};
+  const script = resolved.script || {};
+  const parts = [];
+  parts.push(script.id === 'template' ? '내장 대본' : script.label);
+  parts.push(video.id === 'auto' ? '무료 스톡 자동' : video.label);
+  badge.textContent = parts.join(' · ');
+  badge.classList.toggle('on', video.id !== 'builtin');
+  badge.title = `${script.detail || ''}\n${video.detail || ''}\n${resolved.tts?.detail || ''}`;
 }
 
 async function loadShortsList() {
@@ -1011,16 +1061,14 @@ async function loadShortsList() {
 }
 
 function shortStatusLabel(status) {
-  return (
-    { queued: '대기', running: '생성 중', done: '완료', failed: '실패', script: '대본 준비' }[status] || status
-  );
+  return { queued: '대기', running: '생성 중', done: '완료', failed: '실패', script: '대본만' }[status] || status;
 }
 
 function renderShortsList() {
   const box = $('shorts-list');
   if (!box) return;
   if (!state.shorts.length) {
-    box.innerHTML = '<div class="empty">아직 만든 쇼츠가 없습니다. 위에서 앱을 고르고 <strong>쇼츠 풀오토 만들기</strong>를 누르면 1분 안에 완성됩니다.</div>';
+    box.innerHTML = '<div class="empty">아직 만든 쇼츠가 없습니다. 위에 주제를 적고 <strong>대본 만들기</strong>를 누르면 30초 안에 완성됩니다.</div>';
     return;
   }
   box.innerHTML = state.shorts.map((short) => renderShortCard(short)).join('');
@@ -1049,7 +1097,7 @@ function renderShortCard(short) {
       ${preview}
       <div class="short-body">
         <div class="short-head">
-          <strong>${esc(short.appName || short.title || '')}</strong>
+          <strong>${esc(short.appName || short.topic || short.title || '')}</strong>
           <span class="pill ${short.status}">${shortStatusLabel(short.status)}</span>
         </div>
         <p class="short-title">${esc(short.title || '제목 준비 중…')}</p>
@@ -1064,6 +1112,145 @@ function renderShortCard(short) {
         </div>
       </div>
     </article>`;
+}
+
+async function buildScriptFromForm(rebuild = false) {
+  const button = $('shorts-script-build');
+  const mode = state.shortsMode;
+  const body = {
+    mood: $('shorts-mood').value,
+    sceneCount: Number($('shorts-scene-count').value),
+    scriptProvider: $('shorts-script-provider').value,
+  };
+  if (mode === 'app') {
+    const appId = Number($('shorts-app').value);
+    if (!appId) return toast('앱을 먼저 선택하세요.', true);
+    body.appId = appId;
+  } else {
+    const topic = $('shorts-topic').value.trim();
+    if (!topic) return toast('주제를 먼저 적어 주세요.', true);
+    body.topic = topic;
+  }
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = '대본을 쓰는 중…';
+  $('shorts-script-note').textContent = '';
+  try {
+    const result = await api('/api/shorts/script', { method: 'POST', body });
+    state.pendingScript = result.script;
+    state.scriptMeta = {
+      topic: result.script.topic || (mode === 'app' ? null : body.topic),
+      appId: body.appId || null,
+      provider: result.provider,
+      model: result.model,
+    };
+    renderScriptEditor(result);
+    $('shorts-script-panel').classList.remove('hidden');
+    if (result.warnings?.length) toast(result.warnings[0], false);
+    else toast(result.provider === 'template' ? '내장 대본 엔진으로 대본을 만들었습니다.' : `${result.provider} 대본을 만들었습니다.`);
+    $('shorts-script-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (rebuild) $('shorts-script-note').textContent = '대본을 새로 만들었습니다.';
+  } catch (err) {
+    showToastError(err);
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+function renderScriptEditor(result) {
+  const script = result.script;
+  $('shorts-script-badge').textContent =
+    result.provider === 'template' ? `내장 엔진 · ${script.scenes.length}씬` : `${result.provider} ${result.model || ''} · ${script.scenes.length}씬`;
+  $('shorts-script-title').value = script.title || '';
+  $('shorts-script-description').value = script.description || '';
+  $('shorts-script-hashtags').value = (script.hashtags || []).join(' ');
+  $('shorts-scenes').innerHTML = script.scenes.map((scene, index) => renderSceneCard(scene, index)).join('');
+  const estimate = Math.round(script.scenes.length * 4.2);
+  $('shorts-script-note').textContent = `약 ${estimate}초 · 씬마다 스톡 검색어를 고칠 수 있습니다.`;
+}
+
+function renderSceneCard(scene, index) {
+  const role = scene.role || 'insight';
+  return `
+    <article class="scene-card" data-scene="${index}">
+      <div class="scene-head">
+        <span class="role-pill role-${esc(role)}">${esc(SHORTS_ROLE_LABEL[role] || role)}</span>
+        <span class="muted small">씬 ${index + 1}</span>
+        <button class="btn danger small" type="button" data-action="scene-remove">씬 삭제</button>
+      </div>
+      <label class="field"><span>화면 큰 글씨 (줄바꿈 가능)</span><textarea data-scene-field="headline" rows="2">${esc(scene.headline)}</textarea></label>
+      <label class="field"><span>보조 문장</span><input data-scene-field="sub" value="${esc(scene.sub || '')}" /></label>
+      <label class="field"><span>내레이션</span><textarea data-scene-field="narration" rows="2">${esc(scene.narration || '')}</textarea></label>
+      <label class="field"><span>포인트 (쉼표로 구분, 선택)</span><input data-scene-field="bullets" value="${esc((scene.bullets || []).join(', '))}" /></label>
+      <div class="field-row">
+        <label class="field"><span>스톡 검색어 (영문)</span><input data-scene-field="mediaEn" value="${esc(scene.media?.en || '')}" /></label>
+        <label class="field"><span>스톡 검색어 (한글)</span><input data-scene-field="mediaKo" value="${esc(scene.media?.ko || '')}" /></label>
+      </div>
+    </article>`;
+}
+
+function collectScriptFromEditor() {
+  const pending = state.pendingScript;
+  if (!pending) return null;
+  const cards = [...document.querySelectorAll('#shorts-scenes .scene-card')];
+  if (cards.length < 3) {
+    toast('씬은 최소 3개가 필요합니다.', true);
+    return null;
+  }
+  const scenes = cards.map((card, index) => {
+    const original = pending.scenes[index] || pending.scenes[pending.scenes.length - 1] || {};
+    const value = (field) => card.querySelector(`[data-scene-field="${field}"]`)?.value ?? '';
+    return {
+      ...original,
+      index: index + 1,
+      headline: value('headline').trim(),
+      sub: value('sub').trim(),
+      narration: value('narration').trim(),
+      bullets: value('bullets')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean),
+      media: { en: value('mediaEn').trim(), ko: value('mediaKo').trim() },
+    };
+  });
+  return {
+    ...pending,
+    title: $('shorts-script-title').value.trim(),
+    description: $('shorts-script-description').value.trim(),
+    hashtags: $('shorts-script-hashtags').value.split(/[\s,]+/).filter(Boolean),
+    scenes,
+  };
+}
+
+async function renderFromScript() {
+  const script = collectScriptFromEditor();
+  if (!script) return;
+  const meta = state.scriptMeta || {};
+  const button = $('shorts-render');
+  button.disabled = true;
+  button.textContent = '영상 만드는 중…';
+  try {
+    const body = {
+      script,
+      mood: $('shorts-mood').value,
+      narration: $('shorts-narration').checked,
+      videoProvider: $('shorts-video-source').value,
+      ttsProvider: $('shorts-tts-source').value,
+    };
+    if (meta.appId) body.appId = meta.appId;
+    else body.topic = meta.topic || script.topic;
+    const result = await api('/api/shorts', { method: 'POST', body });
+    showShortProgress(result.short);
+    toast(`${result.engine} 엔진으로 영상 생성을 시작했습니다.`);
+    pollShort(result.short.id);
+    $('shorts-progress').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    showToastError(err);
+  } finally {
+    button.disabled = false;
+    button.textContent = '🎬 이 대본으로 영상 만들기';
+  }
 }
 
 function showShortProgress(short) {
@@ -1091,33 +1278,6 @@ function updateShortProgress(short) {
         : '창을 닫아도 서버에서 계속 생성됩니다.';
 }
 
-async function startShort(event) {
-  event.preventDefault();
-  const appId = Number($('shorts-app').value);
-  if (!appId) return toast('앱을 먼저 선택하세요.', true);
-  const button = $('shorts-submit');
-  button.disabled = true;
-  button.textContent = '생성 준비 중…';
-  try {
-    const result = await api('/api/shorts', {
-      method: 'POST',
-      body: {
-        appId,
-        mood: $('shorts-mood').value,
-        narration: $('shorts-narration').checked,
-      },
-    });
-    showShortProgress(result.short);
-    toast(`${result.engine} 엔진으로 쇼츠를 만들기 시작했습니다.`);
-    pollShort(result.short.id);
-  } catch (err) {
-    button.disabled = false;
-    showToastError(err);
-  } finally {
-    button.textContent = '🎬 쇼츠 풀오토 만들기';
-  }
-}
-
 async function pollShort(id) {
   clearTimeout(state.shortPoll);
   try {
@@ -1126,13 +1286,13 @@ async function pollShort(id) {
     showShortProgress(short);
     await loadShortsList();
     if (short.status === 'done' || short.status === 'failed') {
-      $('shorts-submit').disabled = false;
+      $('shorts-render').disabled = false;
       toast(short.status === 'done' ? '쇼츠가 완성되었습니다 🎬' : `생성 실패: ${short.error || ''}`, short.status === 'failed');
       return;
     }
     state.shortPoll = setTimeout(() => pollShort(id), 2500);
   } catch (err) {
-    $('shorts-submit').disabled = false;
+    $('shorts-render').disabled = false;
     showToastError(err);
   }
 }
@@ -1147,6 +1307,7 @@ function shortScriptText(short) {
     if (scene.sub) lines.push(`보조: ${scene.sub}`);
     if (Array.isArray(scene.bullets) && scene.bullets.length) lines.push(`포인트: ${scene.bullets.join(' · ')}`);
     lines.push(`내레이션: ${scene.narration || ''}`);
+    if (scene.media?.en) lines.push(`영상 소재: ${scene.media.en} (${scene.media.ko || ''})`);
     lines.push('');
   }
   lines.push('설명:', script.description || short.description || '');
@@ -1210,33 +1371,88 @@ async function loadSettingsView() {
   }
 }
 
+function providerCatalog(kind) {
+  const providers = shortsProviders();
+  if (kind === 'script') return providers.scriptProviders || [];
+  if (kind === 'video') return providers.videoProviders || [];
+  return providers.ttsProviders || [];
+}
+
+function providerSelectId(kind) {
+  return kind === 'script' ? 'shorts-script-provider' : kind === 'video' ? 'shorts-video-provider' : 'shorts-tts-provider';
+}
+
+function providerKeyId(kind) {
+  return kind === 'script' ? 'shorts-script-key' : kind === 'video' ? 'shorts-video-key' : 'shorts-tts-key';
+}
+
+function providerDetailId(kind) {
+  return `shorts-${kind}-detail`;
+}
+
+function applyProviderFields(kind, settings, initial) {
+  const providerId = $(providerSelectId(kind)).value;
+  const meta = providerCatalog(kind).find((p) => p.id === providerId) || {};
+  const keyState = settings.keyStates?.[kind]?.[providerId] || { set: false, source: 'none', masked: '' };
+  const keyInput = $(providerKeyId(kind));
+  if (initial) keyInput.value = keyState.masked || '';
+  keyInput.placeholder =
+    keyState.source === 'env'
+      ? '환경변수 키 사용 중'
+      : meta.needsKey
+        ? meta.keyHint || 'API 키'
+        : '키가 필요 없습니다';
+  keyInput.disabled = !meta.needsKey;
+  const resolved = settings.resolved?.[kind];
+  $(providerDetailId(kind)).textContent =
+    resolved && resolved.id === providerId ? `${resolved.detail}${keyState.set ? ` · 키 ${keyState.source === 'db' ? '저장됨' : '환경변수'}` : ''}` : meta.hint || '';
+
+  if (kind === 'script') {
+    const modelInput = $('shorts-script-model');
+    if (initial) modelInput.value = resolved && resolved.id === providerId ? resolved.model || '' : '';
+    else modelInput.value = meta.defaultModel || '';
+    modelInput.placeholder = meta.defaultModel || '모델 이름';
+    modelInput.disabled = !meta.needsKey;
+  } else if (kind === 'video') {
+    const modelInput = $('shorts-video-model');
+    const endpointInput = $('shorts-video-endpoint');
+    if (initial) {
+      modelInput.value = resolved && resolved.id === providerId ? meta.defaultModel || '' : '';
+      endpointInput.value = resolved && resolved.id === providerId ? settings.shorts_video_endpoint || '' : '';
+    } else {
+      modelInput.value = meta.defaultModel || '';
+      endpointInput.value = meta.defaultEndpoint || '';
+    }
+    modelInput.placeholder = meta.defaultModel || '모델 ID (선택)';
+    endpointInput.placeholder = meta.defaultEndpoint || '엔드포인트 (선택)';
+    modelInput.disabled = meta.kind === 'stock' || meta.kind === 'builtin';
+    endpointInput.disabled = meta.kind === 'builtin';
+  } else {
+    const voiceInput = $('shorts-tts-voice');
+    if (initial) voiceInput.value = resolved && resolved.id === providerId ? resolved.voice || '' : '';
+    else voiceInput.value = meta.defaultVoice || '';
+    voiceInput.placeholder = meta.defaultVoice || '음성 ID (선택)';
+  }
+}
+
 async function loadProviderSettings(s) {
   try {
     const response = await api('/api/shorts/providers');
     state.shortProviders = response;
-    const videoProviders = response.videoProviders || [];
-    const ttsProviders = response.ttsProviders || [];
-    $('shorts-video-provider').innerHTML = videoProviders
-      .map((p) => `<option value="${p.id}">${esc(p.label)}</option>`)
-      .join('');
-    $('shorts-tts-provider').innerHTML = ttsProviders
-      .map((p) => `<option value="${p.id}">${esc(p.label)}</option>`)
-      .join('');
-    $('shorts-video-provider').value = s.shorts_video_provider || 'builtin';
-    $('shorts-tts-provider').value = s.shorts_tts_provider || 'builtin';
-    $('shorts-video-key').value = s.shorts_video_api_key || '';
-    $('shorts-video-key').placeholder =
-      s.shorts_video_key_set && s.shorts_video_key_source === 'env' ? '환경변수 키 사용 중' : '비워두면 내장 엔진으로 동작';
-    $('shorts-video-endpoint').value = s.shorts_video_endpoint || '';
-    $('shorts-video-model').value = s.shorts_video_model || '';
-    $('shorts-tts-key').value = s.shorts_tts_api_key || '';
-    $('shorts-tts-key').placeholder =
-      s.shorts_tts_key_set && s.shorts_tts_key_source === 'env' ? '환경변수 키 사용 중' : 'OpenAI / ElevenLabs 키';
-    $('shorts-tts-voice').value = s.shorts_tts_voice || '';
-    const resolved = s.resolved || {};
-    $('shorts-video-detail').textContent = resolved.video?.detail || '';
-    $('shorts-tts-detail').textContent = resolved.tts?.detail || '';
-    $('providers-status').textContent = resolved.video?.ready ? '키 설정됨' : '내장 엔진 사용';
+    const settings = { ...(response.providers || {}), ...(s || {}) };
+    state.settings = { ...state.settings, ...settings };
+    for (const kind of ['script', 'video', 'tts']) {
+      const select = $(providerSelectId(kind));
+      select.innerHTML = providerCatalog(kind)
+        .map((p) => `<option value="${p.id}">${esc(p.label)}</option>`)
+        .join('');
+      const preferred = settings[`shorts_${kind}_provider`];
+      if (preferred && [...select.options].some((o) => o.value === preferred)) select.value = preferred;
+    }
+    applyProviderFields('script', state.settings, true);
+    applyProviderFields('video', state.settings, true);
+    applyProviderFields('tts', state.settings, true);
+    $('providers-status').textContent = state.settings.resolved?.video?.ready || state.settings.resolved?.script?.ready ? '설정됨' : '내장 엔진 사용';
     renderEngineBadge();
   } catch (err) {
     $('providers-status').textContent = err.message;
@@ -1247,18 +1463,63 @@ async function saveProviders(event) {
   event.preventDefault();
   try {
     const body = {
-      shorts_video_provider: $('shorts-video-provider').value,
-      shorts_video_endpoint: $('shorts-video-endpoint').value.trim(),
-      shorts_video_model: $('shorts-video-model').value.trim(),
-      shorts_tts_provider: $('shorts-tts-provider').value,
-      shorts_tts_voice: $('shorts-tts-voice').value.trim(),
+      scriptProvider: $('shorts-script-provider').value,
+      scriptModel: $('shorts-script-model').value.trim(),
+      videoProvider: $('shorts-video-provider').value,
+      videoModel: $('shorts-video-model').value.trim(),
+      videoEndpoint: $('shorts-video-endpoint').value.trim(),
+      ttsProvider: $('shorts-tts-provider').value,
+      ttsVoice: $('shorts-tts-voice').value.trim(),
     };
-    const videoKey = $('shorts-video-key').value.trim();
-    if (videoKey && !videoKey.includes('••••')) body.shorts_video_api_key = videoKey;
-    const ttsKey = $('shorts-tts-key').value.trim();
-    if (ttsKey && !ttsKey.includes('••••')) body.shorts_tts_api_key = ttsKey;
-    await api('/api/settings', { method: 'PUT', body });
-    toast('AI 프로바이더 설정을 저장했습니다.');
+    const fresh = (id) => {
+      const value = $(id).value.trim();
+      return value && !value.includes('••••') ? value : null;
+    };
+    const scriptKey = fresh('shorts-script-key');
+    if (scriptKey) body.scriptKey = scriptKey;
+    const videoKey = fresh('shorts-video-key');
+    if (videoKey) body.videoKey = videoKey;
+    const ttsKey = fresh('shorts-tts-key');
+    if (ttsKey) body.ttsKey = ttsKey;
+    await api('/api/shorts/providers', { method: 'PUT', body });
+    toast('쇼츠 AI 설정을 저장했습니다.');
+    await loadSettingsView();
+  } catch (err) {
+    showToastError(err);
+  }
+}
+
+async function runProviderTest(kind) {
+  const providerId = $(providerSelectId(kind)).value;
+  const target = $(`shorts-${kind}-test-result`);
+  if (!target) return;
+  target.textContent = '연결 확인 중…';
+  target.classList.remove('error-text');
+  try {
+    const result = await api('/api/shorts/providers/test', { method: 'POST', body: { kind, provider: providerId } });
+    target.textContent = `${result.ok ? '✅' : '❌'} ${result.detail}`;
+    target.classList.toggle('error-text', !result.ok);
+  } catch (err) {
+    target.textContent = err.message;
+    target.classList.add('error-text');
+  }
+}
+
+async function clearCurrentKeys() {
+  const scriptId = $('shorts-script-provider')?.value;
+  const videoId = $('shorts-video-provider')?.value;
+  const ttsId = $('shorts-tts-provider')?.value;
+  if (!confirm('현재 선택한 대본 AI · 영상 소스 · 음성의 저장된 키를 모두 삭제할까요? (무료 엔진으로 동작합니다)')) return;
+  try {
+    for (const [kind, provider] of [
+      ['script', scriptId],
+      ['video', videoId],
+      ['tts', ttsId],
+    ]) {
+      if (!provider) continue;
+      await api('/api/shorts/providers', { method: 'PUT', body: { clearKey: { kind, provider } } });
+    }
+    toast('저장된 키를 삭제했습니다.');
     await loadSettingsView();
   } catch (err) {
     showToastError(err);
@@ -1462,6 +1723,14 @@ function bindEvents() {
       } else if (action === 'copy-short-title') {
         const short = shortById(actionNode.dataset.short);
         if (short) await copyText(`${short.title || ''}\n\n${short.description || ''}\n\n${short.hashtags || ''}`.trim(), '제목·태그를');
+      } else if (action === 'scene-remove') {
+        const card = actionNode.closest('.scene-card');
+        const cards = document.querySelectorAll('#shorts-scenes .scene-card');
+        if (cards.length <= 3) {
+          toast('씬은 최소 3개가 필요합니다.', true);
+          return;
+        }
+        if (card) card.remove();
       } else if (action === 'delete-short') {
         if (!confirm('이 쇼츠를 삭제할까요? MP4 파일도 함께 삭제됩니다.')) return;
         await api(`/api/shorts/${actionNode.dataset.short}`, { method: 'DELETE' });
@@ -1545,28 +1814,37 @@ function bindEvents() {
   $('studio-app').addEventListener('change', (event) => loadStudioKeywords(Number(event.target.value)));
   $('library-app').addEventListener('change', loadLibrary);
   $('library-refresh').addEventListener('click', loadLibrary);
-  $('shorts-form').addEventListener('submit', startShort);
+  $('shorts-script-build').addEventListener('click', () => buildScriptFromForm(false));
+  $('shorts-script-rebuild').addEventListener('click', () => buildScriptFromForm(true));
+  $('shorts-render').addEventListener('click', renderFromScript);
   $('shorts-refresh').addEventListener('click', () => loadShortsView());
+  document.querySelectorAll('[data-shorts-mode]').forEach((tab) => {
+    tab.addEventListener('click', () => setShortsMode(tab.dataset.shortsMode));
+  });
+  document.querySelectorAll('[data-shorts-example]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      $('shorts-topic').value = chip.dataset.shortsExample;
+      $('shorts-topic').focus();
+    });
+  });
+  // WB: 예시 칩은 다시 그려질 수 있어 위임으로도 처리한다.
+  $('shorts-examples').addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-shorts-example]');
+    if (!chip) return;
+    $('shorts-topic').value = chip.dataset.shortsExample;
+  });
   $('providers-form').addEventListener('submit', saveProviders);
-  $('shorts-key-clear').addEventListener('click', async () => {
-    if (!confirm('저장된 영상·TTS API 키를 삭제할까요? (내장 엔진으로 동작합니다)')) return;
-    try {
-      await api('/api/settings', { method: 'PUT', body: { shorts_video_api_key: '', shorts_tts_api_key: '' } });
-      toast('저장된 AI 키를 삭제했습니다.');
-      await loadSettingsView();
-    } catch (err) {
-      showToastError(err);
-    }
-  });
-  $('shorts-video-provider').addEventListener('change', () => {
-    const list = state.shortProviders?.videoProviders || [];
-    const found = list.find((p) => p.id === $('shorts-video-provider').value);
-    $('shorts-video-detail').textContent = found ? `${found.hint}${found.needsKey ? ' · API 키 필요' : ''}` : '';
-  });
-  $('shorts-tts-provider').addEventListener('change', () => {
-    const list = state.shortProviders?.ttsProviders || [];
-    const found = list.find((p) => p.id === $('shorts-tts-provider').value);
-    $('shorts-tts-detail').textContent = found ? `${found.hint}${found.needsKey ? ' · API 키 필요' : ''}` : '';
+  $('shorts-key-clear').addEventListener('click', clearCurrentKeys);
+  for (const kind of ['script', 'video', 'tts']) {
+    $(providerSelectId(kind))?.addEventListener('change', () => {
+      applyProviderFields(kind, state.settings || {}, false);
+      $(`shorts-${kind}-test-result`).textContent = '';
+    });
+    $(`shorts-${kind}-test`)?.addEventListener('click', () => runProviderTest(kind));
+  }
+  $('shorts-video-source').addEventListener('change', () => {
+    const meta = providerCatalog('video').find((p) => p.id === $('shorts-video-source').value);
+    $('shorts-hint').textContent = meta ? meta.hint : '';
   });
   $('schedule-form').addEventListener('submit', saveSchedule);
   $('integration-form').addEventListener('submit', saveIntegrations);

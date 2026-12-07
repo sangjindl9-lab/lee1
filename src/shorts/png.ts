@@ -1,4 +1,4 @@
-/** 순수 Node PNG 생성기 — 외부 라이브러리 없이 그라데이션 배경·폴백 아이콘을 그립니다. */
+/** 순수 Node PNG 생성기 — 외부 라이브러리 없이 그라데이션 배경·스크림·폴백 아이콘을 그립니다. */
 import zlib from 'node:zlib';
 import type { Mood } from './types.ts';
 
@@ -61,20 +61,20 @@ export interface Theme {
 
 export const THEMES: Record<Mood, Theme> = {
   bright: {
-    top: [13, 18, 46],
-    bottom: [22, 40, 96],
+    top: [10, 14, 32],
+    bottom: [20, 34, 74],
     accents: [
-      [34, 211, 238],
+      [56, 189, 248],
       [139, 92, 246],
       [59, 130, 246],
     ],
-    accentHex: '&H00EED322',
+    accentHex: '&H00F8BD38',
     textHex: '&H00FFFFFF',
     mutedHex: '&H00D9DEEB',
   },
   focus: {
-    top: [9, 15, 28],
-    bottom: [16, 34, 48],
+    top: [8, 14, 26],
+    bottom: [16, 36, 50],
     accents: [
       [45, 212, 191],
       [56, 189, 248],
@@ -85,8 +85,8 @@ export const THEMES: Record<Mood, Theme> = {
     mutedHex: '&H00C9D4DE',
   },
   impact: {
-    top: [26, 10, 20],
-    bottom: [58, 12, 40],
+    top: [24, 8, 18],
+    bottom: [54, 12, 38],
     accents: [
       [251, 146, 60],
       [244, 63, 94],
@@ -109,29 +109,48 @@ function hash2(x: number, y: number, seed: number): number {
 }
 
 /**
- * 씬 배경 — 세로 그라데이션 + 보케광 + 대각선 하이라이트 + 하단 스크림 + 미세 그레인.
+ * 씬 배경 — 다크 그라데이션 + 부드러운 액센트 광원 + 얇은 그리드 + 텍스트 패널 + 하단 스크림.
  * 1080×1920 출력을 위해 540×960 으로 그린 뒤 ffmpeg에서 확대합니다.
  */
-export function renderBackground(theme: Theme, sceneIndex: number, seed: number, dim = 0): Buffer {
+export type PanelPreset = 'hero' | 'text' | 'tall' | 'short' | 'center' | 'none';
+
+const PANELS: Record<PanelPreset, { x0: number; y0: number; x1: number; y1: number; radius: number } | null> = {
+  hero: { x0: 26, y0: 108, x1: 514, y1: 470, radius: 26 },
+  text: { x0: 26, y0: 108, x1: 514, y1: 500, radius: 26 },
+  tall: { x0: 26, y0: 108, x1: 514, y1: 560, radius: 26 },
+  short: { x0: 26, y0: 100, x1: 514, y1: 330, radius: 26 },
+  center: { x0: 40, y0: 300, x1: 500, y1: 640, radius: 28 },
+  none: null,
+};
+
+export function renderBackground(
+  theme: Theme,
+  sceneIndex: number,
+  seed: number,
+  dim = 0,
+  preset: PanelPreset = 'text',
+): Buffer {
   const width = 540;
   const height = 960;
   const rgba = new Uint8Array(width * height * 4);
   const accentA = theme.accents[sceneIndex % theme.accents.length];
   const accentB = theme.accents[(sceneIndex + 1) % theme.accents.length];
   const glowA = {
-    x: 0.18 + 0.55 * ((sceneIndex * 0.37) % 1),
-    y: 0.2 + 0.35 * ((sceneIndex * 0.61) % 1),
-    r: 0.55,
+    x: 0.16 + 0.5 * ((sceneIndex * 0.37) % 1),
+    y: sceneIndex % 2 === 0 ? 0.16 : 0.72,
+    r: 0.62,
   };
   const glowB = {
-    x: 0.85 - 0.5 * ((sceneIndex * 0.29) % 1),
-    y: 0.62 + 0.25 * ((sceneIndex * 0.47) % 1),
-    r: 0.45,
+    x: 0.86 - 0.4 * ((sceneIndex * 0.29) % 1),
+    y: sceneIndex % 2 === 0 ? 0.78 : 0.24,
+    r: 0.55,
   };
+  const panel = PANELS[preset];
+
   for (let y = 0; y < height; y += 1) {
     const ty = y / (height - 1);
     const base = smooth(ty);
-    const bottomMix = clamp01((ty - 0.5) / 0.5);
+    const bottomMix = clamp01((ty - 0.56) / 0.44);
     for (let x = 0; x < width; x += 1) {
       const tx = x / (width - 1);
       let r = lerp(theme.top[0], theme.bottom[0], base);
@@ -140,39 +159,61 @@ export function renderBackground(theme: Theme, sceneIndex: number, seed: number,
 
       const da = Math.hypot(tx - glowA.x, ty - glowA.y) / glowA.r;
       if (da < 1) {
-        const k = Math.pow(1 - da, 2.6) * 0.85;
-        r += accentA[0] * k * 0.55;
-        g += accentA[1] * k * 0.55;
-        b += accentA[2] * k * 0.55;
+        const k = Math.pow(1 - da, 2.4) * 0.75;
+        r += accentA[0] * k * 0.34;
+        g += accentA[1] * k * 0.34;
+        b += accentA[2] * k * 0.34;
       }
       const db = Math.hypot(tx - glowB.x, ty - glowB.y) / glowB.r;
       if (db < 1) {
-        const k = Math.pow(1 - db, 2.8) * 0.7;
-        r += accentB[0] * k * 0.42;
-        g += accentB[1] * k * 0.42;
-        b += accentB[2] * k * 0.42;
+        const k = Math.pow(1 - db, 2.6) * 0.6;
+        r += accentB[0] * k * 0.22;
+        g += accentB[1] * k * 0.22;
+        b += accentB[2] * k * 0.22;
       }
-      // 대각선 하이라이트 (테크 느낌)
-      const diagonal = Math.abs((tx * 1.35 + ty * 0.45) % 0.32 - 0.16);
-      if (diagonal < 0.006) {
-        const k = (1 - diagonal / 0.006) * 0.022;
+
+      // 얇은 그리드 — 배경에 깊이만 더하고 글자는 방해하지 않게
+      const gridY = y > 110 && y < 700 && y % 54 < 1;
+      const gridX = x % 54 < 1 && y > 110 && y < 700;
+      if (gridY || gridX) {
+        const k = 0.028;
         r += 255 * k;
         g += 255 * k;
         b += 255 * k;
       }
-      // 하단 스크림 — 텍스트 가독성
-      const scrim = bottomMix * bottomMix * 0.62 + dim * 0.35;
+
+      // 텍스트 뒤 소프트 패널 (둥근 사각형, 테두리 살짝)
+      if (panel) {
+        const cx = Math.max(panel.x0 + panel.radius - x, 0, x - (panel.x1 - panel.radius));
+        const cy = Math.max(panel.y0 + panel.radius - y, 0, y - (panel.y1 - panel.radius));
+        const panelDist = Math.hypot(cx, cy) - panel.radius;
+        if (panelDist < 1.6) {
+          const inside = clamp01(-panelDist / 1.6);
+          const edge = clamp01(1 - Math.abs(panelDist) / 1.1) * 0.5;
+          const fill = inside * 0.26;
+          r = lerp(r, 8, fill);
+          g = lerp(g, 12, fill);
+          b = lerp(b, 24, fill);
+          if (edge > 0) {
+            r = lerp(r, accentA[0], edge * 0.22);
+            g = lerp(g, accentA[1], edge * 0.22);
+            b = lerp(b, accentA[2], edge * 0.22);
+          }
+        }
+      }
+
+      const scrim = bottomMix * bottomMix * 0.72 + dim * 0.28;
       r *= 1 - scrim;
       g *= 1 - scrim;
       b *= 1 - scrim;
-      // 비네트
-      const vignette = Math.hypot(tx - 0.5, ty - 0.5) * 1.18;
-      const vk = clamp01((vignette - 0.45) / 0.6) * 0.35;
+
+      const vignette = Math.hypot(tx - 0.5, ty - 0.5) * 1.2;
+      const vk = clamp01((vignette - 0.48) / 0.62) * 0.3;
       r *= 1 - vk;
       g *= 1 - vk;
       b *= 1 - vk;
-      // 그레인
-      const grain = (hash2(x, y, seed) - 0.5) * 5;
+
+      const grain = (hash2(x, y, seed) - 0.5) * 3.2;
 
       const idx = (y * width + x) * 4;
       rgba[idx] = Math.max(0, Math.min(255, Math.round(r + grain)));
@@ -184,7 +225,26 @@ export function renderBackground(theme: Theme, sceneIndex: number, seed: number,
   return encodePng(width, height, rgba);
 }
 
-/** 스토어 아이콘을 못 받았을 때 쓰는 폴백 아이콘 카드 (그라데이션 + 기하 마크) */
+/** 실사 스톡 위에 덮는 반투명 스크림 (위·아래 어둡게, 가운데는 살짝만) */
+export function renderScrim(width = 540, height = 960): Buffer {
+  const rgba = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y += 1) {
+    const ty = y / (height - 1);
+    const top = clamp01((0.3 - ty) / 0.3) ** 1.6 * 0.5;
+    const bottom = clamp01((ty - 0.5) / 0.5) ** 1.35 * 0.86;
+    const alpha = Math.max(top, bottom, 0.1);
+    for (let x = 0; x < width; x += 1) {
+      const idx = (y * width + x) * 4;
+      rgba[idx] = 4;
+      rgba[idx + 1] = 6;
+      rgba[idx + 2] = 14;
+      rgba[idx + 3] = Math.round(alpha * 255);
+    }
+  }
+  return encodePng(width, height, rgba);
+}
+
+/** 스토어 아이콘을 못 받았을 때 쓰는 폴백 아이콘 — 둥근 사각형 + 재생 마크 */
 export function renderFallbackIcon(theme: Theme, seed = 1): Buffer {
   const size = 512;
   const rgba = new Uint8Array(size * size * 4);
@@ -194,25 +254,22 @@ export function renderFallbackIcon(theme: Theme, seed = 1): Buffer {
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const idx = (y * size + x) * 4;
-      // 둥근 사각형 마스크
       const cx = Math.max(radius - x, 0, x - (size - 1 - radius));
       const cy = Math.max(radius - y, 0, y - (size - 1 - radius));
       const dist = Math.hypot(cx, cy);
-      const inside = dist <= radius;
-      const alpha = inside ? 255 : Math.max(0, Math.min(255, Math.round((1 - (dist - radius) / 2) * 255)));
-      const t = (x / size) * 0.55 + (y / size) * 0.45;
+      const alpha = dist <= radius ? 255 : 0;
+      const t = (x / size) * 0.6 + (y / size) * 0.4;
       let r = lerp(accent[0], accent2[0], t);
       let g = lerp(accent[1], accent2[1], t);
       let b = lerp(accent[2], accent2[2], t);
-      // 가운데 흰 마크: 굵은 대각선 + 원
-      const mx = x - size / 2;
-      const my = y - size / 2;
-      const ring = Math.abs(Math.hypot(mx, my) - 118);
-      const bar = Math.abs(mx * 0.7 + my * 0.7) < 26 && Math.abs(mx) < 150 && Math.abs(my) < 150;
-      if (ring < 15 || bar) {
-        r = lerp(r, 255, 0.94);
-        g = lerp(g, 255, 0.94);
-        b = lerp(b, 255, 0.94);
+      // 재생 삼각형
+      const px = x - size * 0.46;
+      const py = y - size * 0.5;
+      const inTriangle = px > 0 && px < size * 0.26 && Math.abs(py) < (size * 0.26 - px) * 0.92;
+      if (inTriangle) {
+        r = lerp(r, 255, 0.95);
+        g = lerp(g, 255, 0.95);
+        b = lerp(b, 255, 0.95);
       }
       rgba[idx] = Math.round(r);
       rgba[idx + 1] = Math.round(g);

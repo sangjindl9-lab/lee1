@@ -22,10 +22,22 @@ import { PROMO_KIND_LABEL, processPromoEvents, republishMissedEvents, runAutoPip
 import { hubBaseUrl, hubEnabled, hubState, hubToken } from './seohub.ts';
 import { extractPackageId, isValidPackageId, kstDateString, kstDateTimeString } from './util.ts';
 import { createShortsRunner, shortToJson } from './shorts/index.ts';
-import { providerSettingsView, resolveProviders } from './shorts/providers.ts';
-import { MOODS, TTS_PROVIDERS, VIDEO_PROVIDERS, type Mood, type TtsProviderId, type VideoProviderId } from './shorts/types.ts';
+import { providerKey, providerSettingsView, resolveProviders, writeProviderKey, writeProviderMeta } from './shorts/providers.ts';
+import { testProvider } from './shorts/provider-test.ts';
+import { generateScriptWithAi } from './shorts/llm.ts';
+import { buildShortScript, buildTopicScript, normalizeScript } from './shorts/script.ts';
+import {
+  MOODS,
+  SCRIPT_PROVIDERS,
+  TTS_PROVIDERS,
+  VIDEO_PROVIDERS,
+  type Mood,
+  type ScriptProviderId,
+  type TtsProviderId,
+  type VideoProviderId,
+} from './shorts/types.ts';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const COOKIE_NAME = 'eum_promo_session';
 
 function signToken(secret: string, expiresAt: number): string {
@@ -468,6 +480,14 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
   });
 
   // ---------- 쇼츠 스튜디오 ----------
+  const clampSceneCount = (value: unknown): number => {
+    const n = Number(value ?? store.getSetting('shorts_scene_count') ?? 6);
+    if (!Number.isFinite(n)) return 6;
+    return Math.min(7, Math.max(5, Math.round(n)));
+  };
+
+  const sanitizeTopic = (value: unknown): string => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+
   app.get(
     '/api/shorts/providers',
     asyncRoute(async (_req, res) => {
@@ -475,53 +495,266 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
       res.json({
         ...status,
         moods: MOODS,
+        scriptProviders: SCRIPT_PROVIDERS,
         videoProviders: VIDEO_PROVIDERS,
         ttsProviders: TTS_PROVIDERS,
+        sceneCount: clampSceneCount(undefined),
+      });
+    }),
+  );
+
+  /** 주제(또는 앱) → 대본 생성. 실패하면 내장 엔진 대본으로 돌려줍니다. */
+  app.post(
+    '/api/shorts/script',
+    asyncRoute(async (req, res) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const topic = sanitizeTopic(body.topic);
+      const appRow = body.appId ? store.getApp(Number(body.appId)) : null;
+      if (!appRow && !topic) {
+        return res.status(400).json({ error: '주제를 입력하거나 앱을 선택하세요.' });
+      }
+      const mood = String(body.mood ?? store.getSetting('shorts_mood') ?? 'bright') as Mood;
+      if (!MOODS.some((m) => m.id === mood)) return res.status(400).json({ error: '지원하지 않는 분위기입니다.' });
+      const sceneCount = clampSceneCount(body.sceneCount);
+      const providers = resolveProviders(store, config);
+      const requested = String(body.scriptProvider ?? providers.script.id) as ScriptProviderId;
+      if (!SCRIPT_PROVIDERS.some((p) => p.id === requested)) {
+        return res.status(400).json({ error: '지원하지 않는 대본 AI입니다.' });
+      }
+      const model =
+        requested === providers.script.id
+          ? providers.script.model
+          : (store.getSetting('shorts_script_model') ?? '') ||
+            SCRIPT_PROVIDERS.find((p) => p.id === requested)?.defaultModel ||
+            '';
+      const apiKey = requested === providers.script.id ? providers.script.apiKey : providerKey(store, config, 'script', requested);
+      const keywords = appRow ? store.listKeywords(appRow.id, true).map((k) => k.term) : [];
+      const snapshot = appRow ? store.latestAppSnapshot(appRow.id) : null;
+      const appName = appRow?.label ?? snapshot?.title ?? null;
+      const category = (appRow?.notes ?? snapshot?.summary ?? '').split('—')[0]?.trim() || snapshot?.genre || null;
+      const scriptTopic = topic || [appName, category].filter(Boolean).join(' · ') || '이음 앱 소개';
+
+      const warnings: string[] = [];
+      let script = null as ReturnType<typeof buildTopicScript> | null;
+      let usedProvider: ScriptProviderId = 'template';
+      let usedModel = '';
+      let elapsedMs = 0;
+      if (requested !== 'template') {
+        const outcome = await generateScriptWithAi(
+          { topic: scriptTopic, appName, category, keywords, mood, sceneCount, audience: null },
+          { provider: requested, apiKey, model: apiKey ? model : '' },
+        );
+        elapsedMs = outcome.elapsedMs;
+        if (outcome.ok) {
+          const normalized = normalizeScript(
+            outcome.raw,
+            {
+              mood,
+              topic: topic || null,
+              appName: appName ?? scriptTopic,
+              packageId: appRow?.package_id ?? '',
+              brand: appRow ? appName : null,
+              sceneCount,
+            },
+            requested,
+          );
+          if (normalized) {
+            script = normalized;
+            usedProvider = requested;
+            usedModel = outcome.model;
+          } else {
+            warnings.push(`${outcome.provider} 응답 형식이 맞지 않아 내장 대본 엔진으로 만들었습니다.`);
+          }
+        } else if (outcome.error) {
+          warnings.push(`${outcome.provider} 대본 생성 실패 → 내장 엔진: ${outcome.error}`);
+        }
+      }
+      if (!script) {
+        if (appRow) {
+          script = buildShortScript({ app: appRow, snapshot, keywords, mood, seed: `${appRow.package_id}-${Date.now()}` });
+          script.footer = script.footer ?? 'EUM SOFTWORKS · SHORTS';
+        } else {
+          script = buildTopicScript({ topic: scriptTopic, mood, sceneCount, keywords });
+        }
+        script.warnings = [...script.warnings, ...warnings];
+      }
+      return res.json({
+        ok: true,
+        script,
+        provider: usedProvider,
+        model: usedModel,
+        elapsedMs,
+        warnings,
+        sceneCount: script.scenes.length,
       });
     }),
   );
 
   app.get('/api/shorts', (req, res) => {
     const limit = Math.min(100, Math.max(1, Number(req.query.limit ?? 30)));
-    const rows = store.listShorts(limit).map((row) => ({
-      ...shortToJson(row),
-      appName: store.getApp(row.app_id)?.label ?? store.getApp(row.app_id)?.package_id ?? '',
-    }));
+    const rows = store.listShorts(limit).map((row) => {
+      const owner = row.app_id ? store.getApp(row.app_id) : null;
+      return {
+        ...shortToJson(row),
+        appName: owner?.label ?? owner?.package_id ?? row.topic ?? '',
+      };
+    });
     res.json({ shorts: rows });
   });
 
   app.post(
     '/api/shorts',
     asyncRoute(async (req, res) => {
-      const appRow = store.getApp(Number(req.body?.appId));
-      if (!appRow) return res.status(404).json({ error: '앱을 찾을 수 없습니다.' });
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const appRow = body.appId ? store.getApp(Number(body.appId)) : null;
+      if (body.appId && !appRow) return res.status(404).json({ error: '앱을 찾을 수 없습니다.' });
+      const topic = sanitizeTopic(body.topic ?? (body.script as Record<string, unknown> | undefined)?.topic);
+      if (!appRow && !topic) return res.status(400).json({ error: '주제를 입력하거나 앱을 선택하세요.' });
       const providers = resolveProviders(store, config);
-      const mood = String(req.body?.mood ?? store.getSetting('shorts_mood') ?? 'bright') as Mood;
+      const mood = String(body.mood ?? store.getSetting('shorts_mood') ?? 'bright') as Mood;
       if (!MOODS.some((m) => m.id === mood)) {
         return res.status(400).json({ error: '지원하지 않는 분위기입니다.' });
       }
-      const narration = req.body?.narration === undefined ? store.getSetting('shorts_narration') !== 'false' : Boolean(req.body.narration);
-      const videoProvider = String(req.body?.videoProvider ?? providers.video.id) as VideoProviderId;
-      const ttsProvider = String(req.body?.ttsProvider ?? providers.tts.id) as TtsProviderId;
+      const narration = body.narration === undefined ? store.getSetting('shorts_narration') !== 'false' : Boolean(body.narration);
+      const videoProvider = String(body.videoProvider ?? providers.video.id) as VideoProviderId;
+      const ttsProvider = String(body.ttsProvider ?? providers.tts.id) as TtsProviderId;
       if (!VIDEO_PROVIDERS.some((p) => p.id === videoProvider)) {
-        return res.status(400).json({ error: '지원하지 않는 영상 프로바이더입니다.' });
+        return res.status(400).json({ error: '지원하지 않는 영상 소스입니다.' });
       }
       if (!TTS_PROVIDERS.some((p) => p.id === ttsProvider)) {
         return res.status(400).json({ error: '지원하지 않는 TTS 프로바이더입니다.' });
       }
-      const row = shorts.enqueue({ appId: appRow.id, mood, narration, videoProvider, ttsProvider });
-      return res.status(202).json({
-        short: { ...shortToJson(row), appName: appRow.label ?? appRow.package_id },
-        engine: providers.video.ready && videoProvider !== 'builtin' ? `${providers.video.label} 연결됨` : '내장 풀오토',
+      let script = null;
+      if (body.script && typeof body.script === 'object') {
+        const keywords = appRow ? store.listKeywords(appRow.id, true).map((k) => k.term) : [];
+        script = normalizeScript(
+          body.script,
+          {
+            mood,
+            topic: topic || null,
+            appName: appRow?.label ?? (topic || null),
+            packageId: appRow?.package_id ?? '',
+            brand: appRow ? appRow.label : null,
+            sceneCount: Array.isArray((body.script as Record<string, unknown>).scenes)
+              ? ((body.script as Record<string, unknown>).scenes as unknown[]).length
+              : undefined,
+            fallbackMedia: appRow
+              ? buildShortScript({ app: appRow, snapshot: null, keywords, mood, seed: 'media' }).scenes.map((s) => s.media)
+              : undefined,
+          },
+          'template',
+        );
+        if (!script) return res.status(400).json({ error: '대본 형식이 올바르지 않습니다. 대본을 다시 만들어 주세요.' });
+        if (topic) script.topic = topic;
+      }
+      const row = shorts.enqueue({
+        appId: appRow?.id ?? null,
+        topic: appRow ? null : topic,
+        script,
+        mood,
+        narration,
+        videoProvider,
+        ttsProvider,
       });
+      return res.status(202).json({
+        short: { ...shortToJson(row), appName: appRow?.label ?? topic },
+        engine: row.engine,
+      });
+    }),
+  );
+
+  /** 설정 화면의 프로바이더 저장 — 선택·모델·키(마스킹 저장) */
+  app.put(
+    '/api/shorts/providers',
+    asyncRoute((req, res) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const scriptProvider = body.scriptProvider === undefined ? undefined : String(body.scriptProvider);
+      const videoProvider = body.videoProvider === undefined ? undefined : String(body.videoProvider);
+      const ttsProvider = body.ttsProvider === undefined ? undefined : String(body.ttsProvider);
+      if (scriptProvider && !SCRIPT_PROVIDERS.some((p) => p.id === scriptProvider)) {
+        return res.status(400).json({ error: '지원하지 않는 대본 AI입니다.' });
+      }
+      if (videoProvider && !VIDEO_PROVIDERS.some((p) => p.id === videoProvider)) {
+        return res.status(400).json({ error: '지원하지 않는 영상 소스입니다.' });
+      }
+      if (ttsProvider && !TTS_PROVIDERS.some((p) => p.id === ttsProvider)) {
+        return res.status(400).json({ error: '지원하지 않는 TTS 프로바이더입니다.' });
+      }
+      const clean = (value: unknown, max = 400): string => String(value ?? '').trim().slice(0, max);
+      const current = resolveProviders(store, config);
+      if (scriptProvider) {
+        store.setSetting('shorts_script_provider', scriptProvider);
+        const model = clean(body.scriptModel, 120);
+        if (body.scriptModel !== undefined) {
+          store.setSetting('shorts_script_model', model);
+          writeProviderMeta(store, 'script', scriptProvider, { model });
+        }
+        if (typeof body.scriptKey === 'string' && !body.scriptKey.includes('••••')) {
+          writeProviderKey(store, 'script', scriptProvider, clean(body.scriptKey));
+        }
+      }
+      if (videoProvider) {
+        store.setSetting('shorts_video_provider', videoProvider);
+        if (body.videoModel !== undefined || body.videoEndpoint !== undefined) {
+          const model = clean(body.videoModel, 160);
+          const endpoint = clean(body.videoEndpoint, 300);
+          if (body.videoModel !== undefined) store.setSetting('shorts_video_model', model);
+          if (body.videoEndpoint !== undefined) store.setSetting('shorts_video_endpoint', endpoint);
+          writeProviderMeta(store, 'video', videoProvider, { model, endpoint });
+        }
+        if (typeof body.videoKey === 'string' && !body.videoKey.includes('••••')) {
+          writeProviderKey(store, 'video', videoProvider, clean(body.videoKey));
+        }
+      }
+      if (ttsProvider) {
+        store.setSetting('shorts_tts_provider', ttsProvider);
+        if (body.ttsVoice !== undefined) {
+          const voice = clean(body.ttsVoice, 120);
+          store.setSetting('shorts_tts_voice', voice);
+          writeProviderMeta(store, 'tts', ttsProvider, { voice });
+        }
+        if (typeof body.ttsKey === 'string' && !body.ttsKey.includes('••••')) {
+          writeProviderKey(store, 'tts', ttsProvider, clean(body.ttsKey));
+        }
+      }
+      if (body.clearKey && typeof body.clearKey === 'object') {
+        const target = body.clearKey as Record<string, unknown>;
+        const kind = String(target.kind ?? '');
+        const provider = String(target.provider ?? '');
+        if ((kind === 'script' || kind === 'video' || kind === 'tts') && provider) {
+          writeProviderKey(store, kind, provider, '');
+        }
+      }
+      if (typeof body.mood === 'string' && MOODS.some((m) => m.id === body.mood)) store.setSetting('shorts_mood', body.mood);
+      if (typeof body.narration === 'boolean' || typeof body.narration === 'string') {
+        store.setSetting('shorts_narration', String(body.narration === true || body.narration === 'true'));
+      }
+      if (body.sceneCount !== undefined) store.setSetting('shorts_scene_count', String(clampSceneCount(body.sceneCount)));
+      void current;
+      return res.json({ ok: true, providers: providerSettingsView(store, config) });
+    }),
+  );
+
+  /** 연결 테스트 — 실제로 가벼운 API를 호출합니다 */
+  app.post(
+    '/api/shorts/providers/test',
+    asyncRoute(async (req, res) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const kind = String(body.kind ?? '');
+      if (kind !== 'script' && kind !== 'video' && kind !== 'tts') {
+        return res.status(400).json({ error: 'kind 는 script / video / tts 중 하나입니다.' });
+      }
+      const provider = body.provider === undefined ? undefined : String(body.provider);
+      const result = await testProvider(store, config, { kind, provider });
+      return res.json(result);
     }),
   );
 
   app.get('/api/shorts/:id', (req, res) => {
     const row = store.getShort(Number(req.params.id));
     if (!row) return res.status(404).json({ error: '쇼츠를 찾을 수 없습니다.' });
-    const appRow = store.getApp(row.app_id);
-    return res.json({ short: { ...shortToJson(row), appName: appRow?.label ?? appRow?.package_id ?? '' } });
+    const appRow = row.app_id ? store.getApp(row.app_id) : null;
+    return res.json({ short: { ...shortToJson(row), appName: appRow?.label ?? appRow?.package_id ?? row.topic ?? '' } });
   });
 
   app.get('/api/shorts/:id/video', (req, res) => {
@@ -617,6 +850,9 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
         'utm_medium',
         'utm_campaign',
         'rank_depth',
+        'shorts_script_provider',
+        'shorts_script_model',
+        'shorts_scene_count',
         'shorts_video_provider',
         'shorts_video_api_key',
         'shorts_video_endpoint',
@@ -676,6 +912,15 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
         if (key === 'shorts_tts_api_key' && text.includes('••••')) continue;
         if (key === 'shorts_video_provider' && !VIDEO_PROVIDERS.some((p) => p.id === text)) {
           return res.status(400).json({ error: '지원하지 않는 영상 프로바이더입니다.' });
+        }
+        if (key === 'shorts_script_provider' && !SCRIPT_PROVIDERS.some((p) => p.id === text)) {
+          return res.status(400).json({ error: '지원하지 않는 대본 AI입니다.' });
+        }
+        if (key === 'shorts_scene_count') {
+          const count = Number.parseInt(text, 10);
+          if (!Number.isFinite(count) || count < 5 || count > 7) {
+            return res.status(400).json({ error: '씬 수는 5~7 사이여야 합니다.' });
+          }
         }
         if (key === 'shorts_tts_provider' && !TTS_PROVIDERS.some((p) => p.id === text)) {
           return res.status(400).json({ error: '지원하지 않는 TTS 프로바이더입니다.' });

@@ -1,6 +1,6 @@
 {
   "name": "eum-promo-aso-studio",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "",
   "main": "index.js",
   "directories": {
@@ -16,7 +16,8 @@
     "live-check": "node scripts/live-check.ts",
     "ui-check": "node scripts/ui-check.ts",
     "fixtures": "node scripts/make-fixtures.mjs",
-    "mobile-check": "node scripts/mobile-check.ts"
+    "mobile-check": "node scripts/mobile-check.ts",
+    "shorts-check": "node scripts/shorts-studio-check.ts"
   },
   "keywords": [],
   "author": "",

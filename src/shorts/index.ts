@@ -4,11 +4,14 @@ import type { AppConfig } from '../config.ts';
 import type { ShortRow, Store } from '../db.ts';
 import { buildShort, type BuildContext } from './render.ts';
 import { resolveMedia } from './ffmpeg.ts';
-import { providerSettingsView, resolveProviders } from './providers.ts';
-import type { Mood, TtsProviderId, VideoProviderId } from './types.ts';
+import { providerKey, providerSettingsView, resolveProviders } from './providers.ts';
+import type { Mood, ShortScript, TtsProviderId, VideoProviderId } from './types.ts';
+import { VIDEO_PROVIDERS } from './types.ts';
 
 export interface CreateShortInput {
-  appId: number;
+  appId: number | null;
+  topic?: string | null;
+  script?: ShortScript | null;
   mood?: Mood;
   narration?: boolean;
   videoProvider?: VideoProviderId;
@@ -22,8 +25,17 @@ export interface ShortsRunner {
 }
 
 const MOOD_SET = new Set(['bright', 'focus', 'impact']);
-const VIDEO_SET = new Set(['builtin', 'higgsfield', 'runway', 'kling', 'custom']);
-const TTS_SET = new Set(['builtin', 'openai', 'elevenlabs']);
+
+function parseScript(raw: string | null | undefined): ShortScript | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as ShortScript;
+    if (parsed && Array.isArray(parsed.scenes) && parsed.scenes.length > 0) return parsed;
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function createShortsRunner(store: Store, config: AppConfig, log: (message: string) => void = () => {}): ShortsRunner {
   let chain: Promise<void> = Promise.resolve();
@@ -40,31 +52,38 @@ export function createShortsRunner(store: Store, config: AppConfig, log: (messag
   const runJob = async (id: number): Promise<void> => {
     const row = store.getShort(id);
     if (!row) return;
-    const app = store.getApp(row.app_id);
-    if (!app) {
+    const app = row.app_id ? store.getApp(row.app_id) : null;
+    if (row.app_id && !app) {
       patch(id, { status: 'failed', stage: 'failed', error: '앱을 찾을 수 없습니다.', finished_at: new Date().toISOString() });
       return;
     }
     const providers = resolveProviders(store, config);
-    const openaiKey = providers.tts.apiKey && providers.tts.id === 'openai' ? providers.tts.apiKey : resolveOpenAi(store, config);
+    const stockKeys = {
+      pexels: providerKey(store, config, 'video', 'pexels'),
+      pixabay: providerKey(store, config, 'video', 'pixabay'),
+    };
     const context: BuildContext = {
       shortId: id,
       app,
-      snapshot: store.latestAppSnapshot(app.id),
-      keywords: store.listKeywords(app.id, true).map((k) => k.term),
+      topic: row.topic,
+      snapshot: app ? store.latestAppSnapshot(app.id) : null,
+      keywords: app ? store.listKeywords(app.id, true).map((k) => k.term) : [],
       mood: (row.mood as Mood) ?? 'bright',
       narration: row.tts_provider !== 'none',
       providers: {
-        videoProvider: (row.video_provider as VideoProviderId) ?? 'builtin',
-        videoApiKey: providers.video.apiKey,
-        videoEndpoint: providers.video.endpoint,
-        videoModel: providers.video.model,
+        videoProvider: (row.video_provider as VideoProviderId) ?? 'auto',
+        videoApiKey: providers.video.id === row.video_provider ? providers.video.apiKey : providerKey(store, config, 'video', row.video_provider),
+        videoEndpoint: providers.video.id === row.video_provider ? providers.video.endpoint : '',
+        videoModel: providers.video.id === row.video_provider ? providers.video.model : '',
         ttsProvider: (row.tts_provider as TtsProviderId) ?? 'builtin',
-        ttsApiKey: providers.tts.apiKey,
-        ttsVoice: providers.tts.voice,
+        ttsApiKey: providers.tts.id === row.tts_provider ? providers.tts.apiKey : providerKey(store, config, 'tts', row.tts_provider),
+        ttsVoice: providers.tts.id === row.tts_provider ? providers.tts.voice : '',
       },
-      aiKey: openaiKey,
+      stockKeys,
+      script: parseScript(row.script_json),
+      aiKey: null,
       aiModel: store.getSetting('openai_model') || config.openaiModel,
+      scriptProvider: { id: providers.script.id, apiKey: providers.script.apiKey, model: providers.script.model },
     };
 
     patch(id, { status: 'running', stage: 'script', progress: 3, error: null });
@@ -110,18 +129,34 @@ export function createShortsRunner(store: Store, config: AppConfig, log: (messag
   const enqueue = (input: CreateShortInput): ShortRow => {
     const providers = resolveProviders(store, config);
     const mood = (input.mood && MOOD_SET.has(input.mood) ? input.mood : (store.getSetting('shorts_mood') as Mood)) ?? 'bright';
-    const videoProvider = providers.video.id;
-    const ttsProvider = input.narration === false ? ('none' as TtsProviderId) : providers.tts.id;
+    const videoProvider = input.videoProvider ?? providers.video.id;
+    const videoMeta = VIDEO_PROVIDERS.find((p) => p.id === videoProvider);
+    const ttsProvider = input.narration === false ? ('none' as TtsProviderId) : (input.ttsProvider ?? providers.tts.id);
+    const engine =
+      videoMeta?.kind === 'stock'
+        ? `${videoMeta.label}`
+        : videoProvider === 'builtin'
+          ? '내장 타이포 모션'
+          : `${videoMeta?.label ?? videoProvider} 연결됨`;
     const row = store.createShort({
       appId: input.appId,
+      topic: input.topic ?? input.script?.topic ?? null,
       mood,
-      engine: videoProvider === 'builtin' ? '내장 풀오토' : `${providers.video.label} 연결됨`,
+      engine,
       videoProvider,
       ttsProvider,
     });
+    if (input.script) {
+      patch(row.id, {
+        title: input.script.title,
+        description: input.script.description,
+        hashtags: input.script.hashtags.join(' '),
+        script_json: JSON.stringify(input.script),
+      });
+    }
     active.add(row.id);
     chain = chain.then(() => runJob(row.id)).catch(() => undefined);
-    return row;
+    return store.getShort(row.id) ?? row;
   };
 
   const recover = (): void => {
@@ -163,19 +198,9 @@ function path_join(dir: string): string {
   return dir;
 }
 
-function resolveOpenAi(store: Store, config: AppConfig): string | null {
-  const key = (store.getSetting('openai_api_key') ?? '').trim();
-  return key || config.openaiApiKey;
-}
-
 /** 목록/상세 응답 변환 (스크립트 파싱 + 경고 배열) */
 export function shortToJson(row: ShortRow): Record<string, unknown> {
-  let script: unknown = null;
-  try {
-    script = row.script_json ? JSON.parse(row.script_json) : null;
-  } catch {
-    script = null;
-  }
+  const script = parseScript(row.script_json);
   let warnings: string[] = [];
   try {
     const parsed = JSON.parse(row.warnings_json || '[]');
@@ -186,6 +211,7 @@ export function shortToJson(row: ShortRow): Record<string, unknown> {
   return {
     id: row.id,
     appId: row.app_id,
+    topic: row.topic,
     status: row.status,
     stage: row.stage,
     progress: row.progress,

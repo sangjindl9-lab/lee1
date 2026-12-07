@@ -42,7 +42,7 @@ function assEscape(text: string): string {
 function wrap(text: string, maxChars: number): string {
   const out: string[] = [];
   for (const rawLine of text.split('\n')) {
-    const words = rawLine.split(' ');
+    const words = rawLine.split(' ').filter(Boolean);
     let line = '';
     for (const word of words) {
       const candidate = line ? `${line} ${word}` : word;
@@ -63,13 +63,15 @@ export function sceneOverlay(role: string, hasIcon: boolean, hasShot: boolean): 
   const icon = (size: number, x: number, y: number): SceneOverlay['icon'] => (hasIcon ? { size, x, y } : null);
   switch (role) {
     case 'hook':
-      return { icon: icon(196, 812, 176), shot: hasShot ? { height: 600, x: 0, y: 1000 } : null };
+      return { icon: null, shot: null };
     case 'solution':
-      return { icon: icon(176, 84, 1560), shot: null };
+      return { icon: icon(150, 84, 1500), shot: null };
+    case 'insight':
+      return { icon: null, shot: null };
     case 'proof':
-      return { icon: null, shot: hasShot ? { height: 900, x: 0, y: 700 } : null };
+      return { icon: null, shot: hasShot ? { height: 820, x: 0, y: 760 } : null };
     case 'cta':
-      return { icon: icon(320, 380, 430), shot: null };
+      return { icon: icon(280, 400, 400), shot: null };
     default:
       return { icon: null, shot: null };
   }
@@ -84,6 +86,15 @@ export interface AssOptions {
   fontFamily: string;
 }
 
+const ROLE_KICKER: Record<string, string> = {
+  hook: '한눈에 보기',
+  problem: '이런 적 있죠',
+  solution: '핵심 1',
+  insight: '핵심 2',
+  proof: '정리',
+  cta: '저장해 두세요',
+};
+
 export function buildAss(options: AssOptions): { content: string; overlays: SceneOverlay[] } {
   const { script, theme, timeline, hasIcon, hasShot, fontFamily } = options;
   const accent = theme.accents[0];
@@ -91,8 +102,9 @@ export function buildAss(options: AssOptions): { content: string; overlays: Scen
   const accentAss = assColor(accent);
   const accent2Ass = assColor(accent2);
   const white = '&H00FFFFFF';
-  const soft = assColor([217, 222, 235]);
-  const dim = assColor([150, 160, 180]);
+  const soft = assColor([214, 220, 234]);
+  const dim = assColor([156, 168, 190]);
+  const appMode = Boolean(script.packageId);
 
   const style = (
     name: string,
@@ -105,21 +117,23 @@ export function buildAss(options: AssOptions): { content: string; overlays: Scen
     spacing = 0,
     borderStyle = 1,
   ): string =>
-    `Style: ${name},${fontFamily},${size},${color},&H000000FF,&H00101014,&H96000000,${bold ? -1 : 0},0,0,0,100,100,${spacing},0,${borderStyle},${outline},${shadow},${alignment},70,70,60,1`;
+    `Style: ${name},${fontFamily},${size},${color},&H000000FF,&H00101014,&H8C000000,${bold ? -1 : 0},0,0,0,100,100,${spacing},0,${borderStyle},${outline},${shadow},${alignment},80,80,70,1`;
 
   const styles = [
-    style('Kicker', 36, accentAss, true, 2, 1, 7, 3),
-    style('Headline', 96, white, true, 7, 3, 7, -1),
-    style('HeadlineS', 80, white, true, 6, 3, 7, -1),
-    style('Cta', 84, white, true, 6, 3, 5, -1),
-    style('CtaSub', 38, soft, false, 3, 2, 5, 0),
-    style('Sub', 42, soft, false, 3, 2, 7, 0),
-    style('Bullet', 46, white, false, 3, 2, 7, 0),
-    style('StatValue', 78, accentAss, true, 3, 2, 7, -1),
-    style('StatLabel', 30, soft, false, 2, 1, 7, 1),
-    style('Brand', 44, white, true, 3, 2, 7, 0),
-    style('Badge', 30, white, true, 22, 0, 7, 2, 3),
-    style('Small', 28, dim, false, 2, 0, 7, 0),
+    style('Kicker', 38, accentAss, true, 2, 1, 7, 4),
+    style('Headline', 100, white, true, 8, 3, 7, -1),
+    style('HeadlineS', 84, white, true, 7, 3, 7, -1),
+    style('HeadlineM', 74, white, true, 6, 3, 7, -1),
+    style('Cta', 88, white, true, 7, 3, 5, -1),
+    style('CtaSub', 40, soft, false, 3, 2, 5, 0),
+    style('Sub', 44, soft, false, 3, 2, 7, 0),
+    style('Bullet', 48, white, false, 3, 2, 7, 0),
+    style('StatValue', 82, accentAss, true, 4, 3, 7, -1),
+    style('StatLabel', 32, soft, false, 2, 1, 7, 1),
+    style('Brand', 46, white, true, 3, 2, 5, 0),
+    style('Badge', 32, white, true, 24, 0, 7, 3, 3),
+    style('Small', 28, dim, false, 2, 0, 7, 1),
+    style('Credit', 22, dim, false, 1, 0, 1, 0),
   ];
 
   const events: string[] = [];
@@ -130,120 +144,148 @@ export function buildAss(options: AssOptions): { content: string; overlays: Scen
     if (!scene) return;
     const overlay = sceneOverlay(scene.role, hasIcon, hasShot);
     overlays.push(overlay);
-    const start = slot.start + 0.28;
-    const end = slot.start + slot.duration - 0.18;
-    const dur = Math.max(0.8, end - start);
+    const start = slot.start + 0.22;
+    const end = slot.start + slot.duration - 0.16;
     const fade = `\\fad(260,220)`;
     const push = (styleName: string, text: string, pos: string, extra = ''): void => {
       if (!text.trim()) return;
+      events.push(`Dialogue: 0,${timecode(start)},${timecode(end)},${styleName},,0,0,0,,{\\an7\\pos(${pos})${fade}${extra}}${assEscape(text)}`);
+    };
+    const kicker = (scene.kicker || ROLE_KICKER[scene.role] || '').trim();
+    const accentBar = (colorAss: string): void => {
       events.push(
-        `Dialogue: 0,${timecode(start)},${timecode(end)},${styleName},,0,0,0,,{\\an7\\pos(${pos})${fade}${extra}}${assEscape(text)}`,
+        `Dialogue: 0,${timecode(start)},${timecode(end)},Kicker,,0,0,0,,{\\an7\\pos(84,306)\\p1\\c${colorAss}${fade}}m 0 0 l 110 0 l 110 8 l 0 8`,
       );
     };
+    const bottomBadge = (fallback: string): string => scene.badge || fallback;
 
     switch (scene.role) {
       case 'hook': {
-        push('Kicker', scene.kicker.toUpperCase(), `84,236`);
-        events.push(
-          `Dialogue: 0,${timecode(start)},${timecode(end)},Kicker,,0,0,0,,{\\an7\\pos(84,292)\\p1\\c${accentAss}\\fad(260,220)}m 0 0 l 132 0 l 132 9 l 0 9`,
-        );
-        const hookText = wrap(scene.headline, 9);
+        push('Kicker', kicker.toUpperCase(), `84,252`);
+        accentBar(accentAss);
+        const hookText = wrap(scene.headline, 10);
         const hookLines = hookText.split('\n').length;
-        push('Headline', hookText, `76,372`, `\\move(76,392,76,372,0,420)`);
-        push('Sub', wrap(scene.sub, 20), `84,${372 + hookLines * 108 + 48}`);
+        push('Headline', hookText, `76,388`, `\\move(76,408,76,388,0,420)`);
+        push('Sub', wrap(scene.sub, 22), `84,${388 + hookLines * 118 + 54}`);
         events.push(
-          `Dialogue: 0,${timecode(start + 0.2)},${timecode(end)},Badge,,0,0,0,,{\\an7\\pos(84,1668)\\bord26\\3c${accent2Ass}\\4c&H00000000&\\fad(260,220)}15초 요약`,
+          `Dialogue: 0,${timecode(start + 0.25)},${timecode(end)},Badge,,0,0,0,,{\\an7\\pos(84,1600)\\bord24\\3c${accent2Ass}${fade}}${assEscape(bottomBadge(appMode ? '15초 요약' : '30초 정리'))}`,
         );
-        push('Small', 'EUM SOFTWORKS · SHORTS', `84,1792`);
+        push('Small', script.footer || (appMode ? 'EUM SOFTWORKS · SHORTS' : '#Shorts'), `84,1730`);
         break;
       }
       case 'problem': {
-        push('Kicker', 'PROBLEM', `84,236`);
-        events.push(
-          `Dialogue: 0,${timecode(start)},${timecode(end)},Kicker,,0,0,0,,{\\an7\\pos(84,292)\\p1\\c${assColor([240, 90, 90])}\\fad(260,220)}m 0 0 l 132 0 l 132 9 l 0 9`,
-        );
-        const problemText = wrap(scene.headline, 11);
+        push('Kicker', kicker.toUpperCase(), `84,252`);
+        accentBar(assColor([240, 96, 96]));
+        const problemText = wrap(scene.headline, 12);
         const problemLines = problemText.split('\n').length;
         push('HeadlineS', problemText, `76,420`, `\\move(76,440,76,420,0,420)`);
-        push('Sub', wrap(scene.sub, 22), `84,${420 + problemLines * 92 + 52}`);
+        push('Sub', wrap(scene.sub, 24), `84,${420 + problemLines * 100 + 52}`);
+        if (scene.bullets.length > 0) {
+          let y = 420 + problemLines * 100 + 120;
+          for (const bullet of scene.bullets.slice(0, 3)) {
+            push('Bullet', `·  ${wrap(bullet, 18)}`, `84,${y}`);
+            y += 92;
+          }
+        }
         events.push(
-          `Dialogue: 0,${timecode(start + 0.25)},${timecode(end)},Badge,,0,0,0,,{\\an7\\pos(84,1512)\\bord26\\3c&H00303030&\\fad(260,220)}BEFORE`,
+          `Dialogue: 0,${timecode(start + 0.25)},${timecode(end)},Badge,,0,0,0,,{\\an7\\pos(84,1600)\\bord24\\3c&H00404040&${fade}}${assEscape(bottomBadge('BEFORE'))}`,
         );
+        push('Small', script.footer || '', `84,1730`);
         break;
       }
-      case 'solution': {
-        push('Kicker', 'SOLUTION', `84,236`);
-        events.push(
-          `Dialogue: 0,${timecode(start)},${timecode(end)},Kicker,,0,0,0,,{\\an7\\pos(84,292)\\p1\\c${accentAss}\\fad(260,220)}m 0 0 l 132 0 l 132 9 l 0 9`,
-        );
-        const solutionText = wrap(scene.headline, 11);
-        const solutionLines = solutionText.split('\n').length;
-        push('HeadlineS', solutionText, `76,400`, `\\move(76,420,76,400,0,420)`);
-        let y = 400 + solutionLines * 92 + 70;
+      case 'solution':
+      case 'insight': {
+        push('Kicker', kicker.toUpperCase(), `84,252`);
+        accentBar(accentAss);
+        const headText = wrap(scene.headline, 12);
+        const headLines = headText.split('\n').length;
+        push('HeadlineS', headText, `76,400`, `\\move(76,420,76,400,0,420)`);
+        let y = 400 + headLines * 100 + 66;
+        if (scene.sub) {
+          push('Sub', wrap(scene.sub, 24), `84,${y - 8}`);
+          y += 78;
+        }
         for (const bullet of scene.bullets.slice(0, 3)) {
           events.push(
-            `Dialogue: 0,${timecode(start + 0.35)},${timecode(end)},Bullet,,0,0,0,,{\\an7\\pos(84,${y})\\fad(260,220)}${assEscape('✓  ' + wrap(bullet, 17))}`,
+            `Dialogue: 0,${timecode(start + 0.32)},${timecode(end)},Bullet,,0,0,0,,{\\an7\\pos(84,${y})${fade}}${assEscape('✓  ' + wrap(bullet, 18))}`,
           );
-          y += 108;
+          y += 92;
         }
         if (overlay.icon) {
-          push('Brand', script.appName, `${overlay.icon.x + overlay.icon.size + 32},${overlay.icon.y + 48}`);
-          push('Small', '무료 · 설치 1분', `${overlay.icon.x + overlay.icon.size + 32},${overlay.icon.y + 108}`);
+          push('Brand', script.appName, `${overlay.icon.x + overlay.icon.size + 30},${overlay.icon.y + 20}`);
+          push('Small', '무료 · 설치 1분', `${overlay.icon.x + overlay.icon.size + 30},${overlay.icon.y + 78}`);
         }
+        if (scene.badge) {
+          events.push(
+            `Dialogue: 0,${timecode(start + 0.3)},${timecode(end)},Badge,,0,0,0,,{\\an7\\pos(84,1600)\\bord24\\3c${accentAss}${fade}}${assEscape(scene.badge)}`,
+          );
+        }
+        push('Small', script.footer || '', `84,1730`);
         break;
       }
       case 'proof': {
-        push('Kicker', 'WHY EUM', `84,236`);
-        events.push(
-          `Dialogue: 0,${timecode(start)},${timecode(end)},Kicker,,0,0,0,,{\\an7\\pos(84,292)\\p1\\c${accentAss}\\fad(260,220)}m 0 0 l 132 0 l 132 9 l 0 9`,
-        );
-        push('HeadlineS', scene.headline, `76,380`);
-        const columns = 3;
-        const colWidth = W / columns;
-        scene.stats.slice(0, 3).forEach((stat, idx) => {
-          const cx = colWidth * idx + colWidth / 2;
-          events.push(
-            `Dialogue: 0,${timecode(start + 0.3 + idx * 0.12)},${timecode(end)},StatValue,,0,0,0,,{\\an5\\pos(${Math.round(cx)},1650)\\fad(240,200)}${assEscape(stat.value)}`,
-          );
-          events.push(
-            `Dialogue: 0,${timecode(start + 0.3 + idx * 0.12)},${timecode(end)},StatLabel,,0,0,0,,{\\an5\\pos(${Math.round(cx)},1722)\\fad(240,200)}${assEscape(stat.label)}`,
-          );
-        });
-        if (!overlay.shot) {
-          push('Sub', wrap(scene.sub || script.appName + ' 하나면 충분합니다', 22), `84,760`);
+        push('Kicker', kicker.toUpperCase(), `84,252`);
+        accentBar(accentAss);
+        push('HeadlineM', wrap(scene.headline, 14), `76,390`);
+        if (scene.stats.length > 0) {
+          const columns = Math.max(1, Math.min(3, scene.stats.length));
+          const colWidth = W / columns;
+          scene.stats.slice(0, 3).forEach((stat, idx) => {
+            const cx = colWidth * idx + colWidth / 2;
+            events.push(
+              `Dialogue: 0,${timecode(start + 0.3 + idx * 0.12)},${timecode(end)},StatValue,,0,0,0,,{\\an5\\pos(${Math.round(cx)},1560)${fade}}${assEscape(stat.value)}`,
+            );
+            events.push(
+              `Dialogue: 0,${timecode(start + 0.3 + idx * 0.12)},${timecode(end)},StatLabel,,0,0,0,,{\\an5\\pos(${Math.round(cx)},1630)${fade}}${assEscape(stat.label)}`,
+            );
+          });
+        } else if (scene.bullets.length > 0) {
+          let y = 560;
+          for (const bullet of scene.bullets.slice(0, 3)) {
+            events.push(
+              `Dialogue: 0,${timecode(start + 0.3)},${timecode(end)},Bullet,,0,0,0,,{\\an7\\pos(120,${y})${fade}}${assEscape('•  ' + wrap(bullet, 20))}`,
+            );
+            y += 110;
+          }
         }
+        if (scene.sub) push('Sub', wrap(scene.sub, 24), `84,${1480}`);
+        push('Small', script.footer || '', `84,1730`);
         break;
       }
       case 'cta': {
-        const iconBottom = overlay.icon ? overlay.icon.y + overlay.icon.size : 460;
-        if (overlay.icon) {
+        const iconBottom = overlay.icon ? overlay.icon.y + overlay.icon.size : 760;
+        const brandLine = script.brand || (appMode ? script.appName : '');
+        if (brandLine) {
           events.push(
-            `Dialogue: 0,${timecode(start)},${timecode(end)},Brand,,0,0,0,,{\\an5\\pos(540,${iconBottom + 54})\\fad(260,220)}${assEscape(script.appName)}`,
-          );
-        } else {
-          events.push(
-            `Dialogue: 0,${timecode(start)},${timecode(end)},Brand,,0,0,0,,{\\an5\\pos(540,${iconBottom + 54})\\fad(260,220)}${assEscape(script.appName)}`,
+            `Dialogue: 0,${timecode(start)},${timecode(end)},Brand,,0,0,0,,{\\an5\\pos(540,${iconBottom + 60})${fade}}${assEscape(brandLine)}`,
           );
         }
-        const ctaText = wrap(scene.headline, 10);
+        const ctaText = wrap(scene.headline, 11);
         const ctaLines = ctaText.split('\n').length;
-        const ctaTop = iconBottom + 190;
+        const ctaTop = (brandLine ? iconBottom + 170 : 820) + (scene.kicker ? 30 : 0);
+        if (scene.kicker) {
+          events.push(
+            `Dialogue: 0,${timecode(start)},${timecode(end)},Kicker,,0,0,0,,{\\an5\\pos(540,${ctaTop - 100})${fade}}${assEscape(scene.kicker)}`,
+          );
+        }
         events.push(
-          `Dialogue: 0,${timecode(start + 0.15)},${timecode(end)},Cta,,0,0,0,,{\\an5\\pos(540,${ctaTop})\\fad(260,220)}${assEscape(ctaText)}`,
+          `Dialogue: 0,${timecode(start + 0.15)},${timecode(end)},Cta,,0,0,0,,{\\an5\\pos(540,${ctaTop})${fade}}${assEscape(ctaText)}`,
         );
-        const pillY = ctaTop + ctaLines * 100 / 2 + 90;
+        const pillY = ctaTop + (ctaLines * 100) / 2 + 96;
         events.push(
-          `Dialogue: 0,${timecode(start + 0.3)},${timecode(end)},Badge,,0,0,0,,{\\an5\\pos(540,${pillY})\\bord26\\3c${accentAss}\\fad(260,220)}PLAY STORE`,
+          `Dialogue: 0,${timecode(start + 0.3)},${timecode(end)},Badge,,0,0,0,,{\\an5\\pos(540,${pillY})\\bord24\\3c${accentAss}${fade}}${assEscape(bottomBadge(appMode ? 'PLAY STORE' : '저장 · 팔로우'))}`,
         );
-        events.push(
-          `Dialogue: 0,${timecode(start + 0.35)},${timecode(end)},CtaSub,,0,0,0,,{\an5\pos(540,${pillY + 66})\fad(260,220)}${assEscape(wrap(scene.sub, 24))}`,
-        );
-        push('Small', 'eum softworks · 이음 앱 홍보센터', `84,1800`);        break;
+        if (scene.sub) {
+          events.push(
+            `Dialogue: 0,${timecode(start + 0.35)},${timecode(end)},CtaSub,,0,0,0,,{\\an5\\pos(540,${pillY + 74})${fade}}${assEscape(wrap(scene.sub, 24))}`,
+          );
+        }
+        push('Small', script.footer || '', `84,1800`);
+        break;
       }
       default:
         break;
     }
-    void dur;
   });
 
   const content = `[Script Info]
