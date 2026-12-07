@@ -1416,9 +1416,12 @@ function applyProviderFields(kind, settings, initial) {
   } else if (kind === 'video') {
     const modelInput = $('shorts-video-model');
     const endpointInput = $('shorts-video-endpoint');
-    if (initial) {
-      modelInput.value = resolved && resolved.id === providerId ? meta.defaultModel || '' : '';
-      endpointInput.value = resolved && resolved.id === providerId ? settings.shorts_video_endpoint || '' : '';
+    if (meta.kind === 'stock' || meta.kind === 'builtin') {
+      modelInput.value = '';
+      endpointInput.value = '';
+    } else if (initial) {
+      modelInput.value = resolved && resolved.id === providerId ? settings.shorts_video_model || meta.defaultModel || '' : meta.defaultModel || '';
+      endpointInput.value = resolved && resolved.id === providerId ? settings.shorts_video_endpoint || '' : meta.defaultEndpoint || '';
     } else {
       modelInput.value = meta.defaultModel || '';
       endpointInput.value = meta.defaultEndpoint || '';

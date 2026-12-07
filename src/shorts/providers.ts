@@ -204,13 +204,16 @@ export function resolveProviders(store: Store, config: AppConfig): ProviderConfi
 
   const videoKey = providerKey(store, config, 'video', videoId);
   const videoMetaMap = readMetaMap(store)[metaKey('video', videoId)] ?? {};
-  const videoEndpoint =
-    (videoMetaMap.endpoint ?? '').trim() ||
-    (store.getSetting('shorts_video_endpoint') ?? '').trim() ||
-    videoMeta?.defaultEndpoint ||
-    '';
-  const videoModel =
-    (videoMetaMap.model ?? '').trim() || (store.getSetting('shorts_video_model') ?? '').trim() || videoMeta?.defaultModel || '';
+  const noEndpoint = videoMeta?.kind === 'stock' || videoMeta?.kind === 'builtin';
+  const videoEndpoint = noEndpoint
+    ? ''
+    : (videoMetaMap.endpoint ?? '').trim() ||
+      (store.getSetting('shorts_video_endpoint') ?? '').trim() ||
+      videoMeta?.defaultEndpoint ||
+      '';
+  const videoModel = noEndpoint
+    ? ''
+    : (videoMetaMap.model ?? '').trim() || (store.getSetting('shorts_video_model') ?? '').trim() || videoMeta?.defaultModel || '';
 
   const ttsKey = providerKey(store, config, 'tts', ttsId);
   const ttsVoice =
