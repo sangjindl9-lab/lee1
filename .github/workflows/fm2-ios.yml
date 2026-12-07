@@ -67,7 +67,7 @@ jobs:
           git add . && git commit -qm "iOS screenshots ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" filemanager2-ios-shots
       - uses: actions/upload-artifact@v4
-        with: { name: fm2-ios, path: 'ios/out/*' }
+        with: { name: fm2-ios, path: 'ios/out/*', retention-days: 3 }
       - name: 앱 ID 등록·앱 레코드 확인
         id: asc
         if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
