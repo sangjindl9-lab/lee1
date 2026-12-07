@@ -45,7 +45,10 @@ final class DemoTour: XCTestCase {
         sleep(1)
         // 여러 방법으로 눌러 보고, 창이 닫히면(=파일이 골라지면) 성공
         let cell = app.cells.containing(p).firstMatch
+        let f = label.frame, win = app.frame
+        let iconSpot = app.coordinate(withNormalizedOffset: CGVector(dx: f.midX / win.width, dy: (f.minY - 40) / win.height))
         let tries: [(String, () -> Void)] = [
+            ("아이콘 좌표 누르기", { iconSpot.tap() }),
             ("칸 누르기", { if cell.exists { cell.tap() } }),
             ("아이콘 자리 누르기", { label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -2.5)).tap() }),
             ("이름 누르기", { label.tap() }),
@@ -78,7 +81,7 @@ final class DemoTour: XCTestCase {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
             sleep(2)
             if app.keyboards.count > 0 {
-                for line in ["검측 요청서", "공사명: OO빌딩 전기 통신 공사", "검측 일시: 2026년 12월 10일"] {
+                for line in ["검측 요청서 (2026)", "공사: OO빌딩 전기·통신 (1공구)", "일시: 2026-12-10 10:00"] {
                     app.typeText(line); usleep(500_000)
                     app.typeText("\n"); usleep(500_000)
                 }
@@ -88,11 +91,9 @@ final class DemoTour: XCTestCase {
             if tap(["저장"], "한글 문서 저장") {
                 sleep(3)
                 // 저장할 곳 고르기 창
-                // 저장할 곳 고르기 창의 「저장」 — 앱 도구줄의 같은 이름 단추가 아니라 맨 위에 뜬 창의 것을 누른다
-                let p = NSPredicate(format: "label IN %@", ["저장", "Save", "이동", "Move"])
-                let all = app.buttons.matching(p).allElementsBoundByIndex
-                note("저장 단추 \(all.count)개")
-                if let b = all.last, b.exists { b.tap(); note("OK   저장 위치 확인"); sleep(4) } else { note("MISS 저장 위치 확인") }
+                // 저장할 곳 고르기 창의 「저장」(오른쪽 위) — 창이 다른 프로세스라 화면 좌표로 누른다
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.885, dy: 0.125)).tap()
+                note("     저장 창의 저장 누름"); sleep(5)
             }
             sleep(2)
             _ = tap(["완료"], timeout: 3, "편집 끝내기")
