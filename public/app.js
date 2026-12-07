@@ -1077,7 +1077,7 @@ function renderShortsList() {
 function renderShortCard(short) {
   const done = short.status === 'done';
   const preview = done
-    ? `<video class="short-video" controls preload="metadata" playsinline src="${short.videoUrl}"></video>`
+    ? `<video class="short-video" controls preload="metadata" playsinline poster="${short.posterUrl || ''}" src="${short.videoUrl}"></video>`
     : `<div class="short-placeholder"><span>${esc(SHORTS_STAGE_LABEL[short.stage] || short.stage || '준비')} ${short.progress || 0}%</span></div>`;
   const warnings = (short.warnings || []).length
     ? `<ul class="short-warnings">${short.warnings.slice(0, 3).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>`

@@ -229,6 +229,7 @@ export function shortToJson(row: ShortRow): Record<string, unknown> {
     fps: row.fps,
     bytes: row.file_bytes,
     videoUrl: row.status === 'done' ? `/api/shorts/${row.id}/video` : null,
+    posterUrl: row.status === 'done' ? `/api/shorts/${row.id}/poster` : null,
     downloadUrl: row.status === 'done' ? `/api/shorts/${row.id}/download` : null,
     warnings,
     error: row.error,

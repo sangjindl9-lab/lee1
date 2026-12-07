@@ -22,6 +22,7 @@ import { PROMO_KIND_LABEL, processPromoEvents, republishMissedEvents, runAutoPip
 import { hubBaseUrl, hubEnabled, hubState, hubToken } from './seohub.ts';
 import { extractPackageId, isValidPackageId, kstDateString, kstDateTimeString } from './util.ts';
 import { createShortsRunner, shortToJson } from './shorts/index.ts';
+import { ffmpegEnv, resolveMedia, run } from './shorts/ffmpeg.ts';
 import { providerKey, providerSettingsView, resolveProviders, writeProviderKey, writeProviderMeta } from './shorts/providers.ts';
 import { testProvider } from './shorts/provider-test.ts';
 import { generateScriptWithAi } from './shorts/llm.ts';
@@ -784,6 +785,38 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
     return fs.createReadStream(row.file_path).pipe(res);
   });
 
+  /** 목록 미리보기용 포스터(첫 장면) — 없으면 ffmpeg로 한 장 뽑아 캐시합니다. */
+  app.get(
+    '/api/shorts/:id/poster',
+    asyncRoute(async (req, res) => {
+      const row = store.getShort(Number(req.params.id));
+      if (!row || !row.file_path || !fs.existsSync(row.file_path)) {
+        return res.status(404).json({ error: '영상 파일을 찾을 수 없습니다.' });
+      }
+      const dir = path.join(config.shortsDir, 'videos');
+      fs.mkdirSync(dir, { recursive: true });
+      const poster = path.join(dir, `${row.id}-poster.jpg`);
+      if (!fs.existsSync(poster) || fs.statSync(poster).size < 1000) {
+        const media = await resolveMedia(
+          { ffmpegPath: config.ffmpegPath, ffprobePath: config.ffprobePath, font: config.shortsFont },
+          dir,
+        );
+        if (!media.ffmpeg) return res.status(503).json({ error: '영상 엔진을 사용할 수 없습니다.' });
+        const made = await run(
+          media.ffmpeg,
+          ['-hide_banner', '-loglevel', 'error', '-y', '-ss', '1', '-i', row.file_path, '-frames:v', '1', '-vf', 'scale=540:-2', poster],
+          { timeoutMs: 30_000, env: ffmpegEnv(media) },
+        );
+        if (made.code !== 0 || !fs.existsSync(poster)) {
+          return res.status(500).json({ error: '포스터를 만들지 못했습니다.' });
+        }
+      }
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      return fs.createReadStream(poster).pipe(res);
+    }),
+  );
+
   app.get('/api/shorts/:id/download', (req, res) => {
     const row = store.getShort(Number(req.params.id));
     if (!row || !row.file_path || !fs.existsSync(row.file_path)) {
@@ -801,6 +834,14 @@ export function createServer(overrides: Partial<AppConfig> = {}): CreatedServer 
         fs.unlinkSync(row.file_path);
       } catch {
         // 파일이 이미 없으면 무시
+      }
+    }
+    const posterFile = path.join(config.shortsDir, 'videos', `${row.id}-poster.jpg`);
+    if (fs.existsSync(posterFile)) {
+      try {
+        fs.unlinkSync(posterFile);
+      } catch {
+        // 무시
       }
     }
     store.deleteShort(row.id);

@@ -714,6 +714,9 @@ describe('쇼츠 API', () => {
     assert.equal(video.status, 200);
     const bytes = Buffer.from(await video.arrayBuffer());
     assert.ok(bytes.length > 200_000, `MP4 이 너무 작습니다: ${bytes.length}`);
+    const poster = await fetch(`${harness.base}${last.posterUrl}`);
+    assert.equal(poster.status, 200);
+    assert.match(String(poster.headers.get('content-type')), /image\/jpeg/);
   });
 });
 
