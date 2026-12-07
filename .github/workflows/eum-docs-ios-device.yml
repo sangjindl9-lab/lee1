@@ -2,6 +2,9 @@ name: 이음과 문서 iOS 실제 기기 점검·영상 (BrowserStack)
 # 원격 실제 아이폰에서 앱을 조작해 영상을 받는다. 저장소 Secrets 에 BROWSERSTACK_USERNAME · BROWSERSTACK_ACCESS_KEY 가 있어야 한다.
 on:
   workflow_dispatch:
+  push:
+    branches: [eum-hwp]
+    paths: ['ios-demo/device.run']   # 이 파일을 고치면 실행된다
 permissions:
   contents: write
 jobs:
