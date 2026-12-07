@@ -72,6 +72,7 @@ import kr.eumsoft.filemanager2.data.Duplicates
 import kr.eumsoft.filemanager2.data.FItem
 import kr.eumsoft.filemanager2.data.FileOps
 import kr.eumsoft.filemanager2.data.FileType
+import kr.eumsoft.filemanager2.data.TypeUsage
 import kr.eumsoft.filemanager2.data.Volume
 import kr.eumsoft.filemanager2.data.fmtDate
 import kr.eumsoft.filemanager2.data.fmtSize
@@ -82,6 +83,8 @@ import kr.eumsoft.filemanager2.data.toItem
  *  - 큰 파일: 골라서 삭제
  *  - 중복 파일: 내용이 똑같은 파일을 찾아 원본 1개만 남기고 삭제
  *  - 폴더별 용량
+ *  - 빈 폴더: 남은 빈 폴더만 모아서 한 번에 삭제
+ *  - 종류별 용량: 사진·동영상·문서 등 종류별로 얼마나 쓰는지
  */
 @Composable
 fun AnalysisScreen(vm: AppVM) {
@@ -92,6 +95,9 @@ fun AnalysisScreen(vm: AppVM) {
 
     var large by remember { mutableStateOf<List<FItem>?>(null) }
     var folders by remember { mutableStateOf<List<Pair<FItem, Long>>?>(null) }
+    var emptyDirs by remember { mutableStateOf<List<FItem>?>(null) }
+    var emptyScanning by remember { mutableStateOf(false) }
+    var usage by remember { mutableStateOf<List<TypeUsage>?>(null) }
 
     // 중복 파일
     var dupGroups by remember { mutableStateOf<List<List<FItem>>?>(null) }
@@ -105,12 +111,29 @@ fun AnalysisScreen(vm: AppVM) {
         vol = withContext(Dispatchers.IO) { FileOps.volumes(ctx).firstOrNull() }
         large = withContext(Dispatchers.IO) { runCatching { FileOps.largestFiles(ctx, 150) }.getOrDefault(emptyList()) }
     }
+    fun scanEmpty() {
+        if (emptyScanning) return
+        emptyScanning = true
+        selected = emptySet()
+        scope.launch {
+            emptyDirs = withContext(Dispatchers.IO) {
+                runCatching { FileOps.emptyFolders(FileOps.root, vm.prefs.showHidden).map { it.toItem(false) } }
+                    .getOrDefault(emptyList())
+            }
+            emptyScanning = false
+        }
+    }
+
     LaunchedEffect(tab) {
         selected = emptySet()
         if (tab == 2 && folders == null) folders = withContext(Dispatchers.IO) {
             (FileOps.root.listFiles() ?: emptyArray()).filter { it.isDirectory }
                 .map { it.toItem() to runCatching { FileOps.dirSize(it) }.getOrDefault(0L) }
                 .sortedByDescending { it.second }
+        }
+        if (tab == 3 && emptyDirs == null) scanEmpty()
+        if (tab == 4 && usage == null) usage = withContext(Dispatchers.IO) {
+            runCatching { FileOps.typeUsage(ctx) }.getOrDefault(emptyList())
         }
     }
 
@@ -138,6 +161,7 @@ fun AnalysisScreen(vm: AppVM) {
     val currentItems: List<FItem> = when (tab) {
         0 -> large.orEmpty()
         1 -> dupGroups.orEmpty().flatten()
+        3 -> emptyDirs.orEmpty()
         else -> emptyList()
     }
     val selItems = currentItems.filter { it.path in selected }
@@ -149,6 +173,7 @@ fun AnalysisScreen(vm: AppVM) {
     fun removeLocally(paths: Set<String>) {
         large = large?.filter { it.path !in paths }
         dupGroups = dupGroups?.map { g -> g.filter { it.path !in paths } }?.filter { it.size > 1 }
+        emptyDirs = emptyDirs?.filter { it.path !in paths }
         selected = selected - paths
     }
 
@@ -185,6 +210,8 @@ fun AnalysisScreen(vm: AppVM) {
                 Tab(tab == 0, { tab = 0 }, text = { Text("큰 파일") })
                 Tab(tab == 1, { tab = 1 }, text = { Text("중복 파일") })
                 Tab(tab == 2, { tab = 2 }, text = { Text("폴더별 용량") })
+                Tab(tab == 3, { tab = 3 }, text = { Text("빈 폴더") })
+                Tab(tab == 4, { tab = 4 }, text = { Text("종류별 용량") })
             }
             when (tab) {
                 0 -> {
@@ -257,7 +284,7 @@ fun AnalysisScreen(vm: AppVM) {
                         }
                     }
                 }
-                else -> {
+                2 -> {
                     val l = folders
                     if (l == null) ScanProgress(null) else {
                         val max = (l.firstOrNull()?.second ?: 1L).coerceAtLeast(1L)
@@ -280,6 +307,76 @@ fun AnalysisScreen(vm: AppVM) {
                         }
                     }
                 }
+                3 -> {
+                    val l = emptyDirs
+                    when {
+                        emptyScanning -> ScanProgress(null)
+                        l == null -> DupIntroGeneric(
+                            icon = Icons.Rounded.Folder,
+                            title = "빈 폴더 찾기",
+                            desc = "파일이 하나도 없는 빈 폴더를 모아 한 번에 지웁니다. 사진·문서 앱을 지운 뒤 남은 껍데기 폴더 정리에 좋습니다.",
+                            button = "빈 폴더 찾기",
+                            onScan = { scanEmpty() },
+                        )
+                        l.isEmpty() -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            EmptyStateBox(Icons.Rounded.CheckCircle, "빈 폴더가 없습니다")
+                            OutlinedButton(onClick = { scanEmpty() }) { Text("다시 검사") }
+                        }
+                        else -> LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 40.dp)) {
+                            item {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                                        .clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(16.dp),
+                                ) {
+                                    Text("빈 폴더 ${l.size}개", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    Text("빈 폴더는 용량은 거의 없지만 목록을 지저분하게 만듭니다.", color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodySmall)
+                                    Spacer(Modifier.height(10.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = { selected = l.map { it.path }.toSet() }, shape = RoundedCornerShape(12.dp)) { Text("모두 선택") }
+                                        OutlinedButton(onClick = { scanEmpty() }, shape = RoundedCornerShape(12.dp)) { Text("다시 검사") }
+                                    }
+                                }
+                            }
+                            items(l, key = { it.path }) { item ->
+                                CleanRow(
+                                    item = item,
+                                    checked = item.path in selected,
+                                    sub = item.file.parent ?: "",
+                                    onToggle = { toggle(item.path) },
+                                    onOpen = { vm.push(Dest.Browse(item.path)) },
+                                )
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    val l = usage
+                    if (l == null) ScanProgress(null) else if (l.isEmpty()) {
+                        EmptyStateBox(Icons.Rounded.Info, "종류별 용량을 계산하지 못했습니다")
+                    } else {
+                        val total = l.sumOf { it.size }.coerceAtLeast(1L)
+                        LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) {
+                            item { Hint("사진·동영상·문서 등 종류별로 저장공간을 얼마나 쓰는지 보여줍니다.") }
+                            items(l, key = { it.type.name }) { u ->
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconBadge(typeIcon(u.type), typeColor(u.type), 36.dp)
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(u.label, fontWeight = FontWeight.Medium)
+                                            Text("${u.count}개 · ${((u.size.toDouble() / total) * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        Text(u.size.fmtSize(), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                                        Box(Modifier.fillMaxWidth((u.size.toFloat() / total).coerceIn(0.01f, 1f)).height(6.dp).clip(CircleShape).background(typeColor(u.type)))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -288,7 +385,7 @@ fun AnalysisScreen(vm: AppVM) {
         var permanent by remember(items) { mutableStateOf(true) }
         AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text("${items.size}개 파일 삭제") },
+            title = { Text("${items.size}개 항목 삭제") },
             text = {
                 Column {
                     Text("선택한 파일 ${items.sumOf { it.size }.fmtSize()}을(를) 삭제할까요?")
@@ -380,6 +477,27 @@ private fun ScanProgress(p: Pair<Int, Int>?) {
             LinearProgressIndicator(progress = { p.first.toFloat() / p.second }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape))
             Spacer(Modifier.height(8.dp))
             Text("크기가 같은 파일끼리 내용을 비교하고 있습니다", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun DupIntroGeneric(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    desc: String,
+    button: String,
+    onScan: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        IconBadge(icon, MaterialTheme.colorScheme.primary, 84.dp, round = true)
+        Spacer(Modifier.height(16.dp))
+        Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(6.dp))
+        Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(20.dp))
+        Button(onClick = onScan, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
+            Icon(Icons.Rounded.Search, null); Spacer(Modifier.width(8.dp)); Text(button)
         }
     }
 }

@@ -93,6 +93,37 @@ enum class Category(val label: String) {
 
 enum class SortMode(val label: String) { NAME("이름"), DATE("수정한 날짜"), SIZE("크기"), TYPE("종류") }
 
+/** 검색 결과 유형 필터 */
+enum class SearchKind(val label: String) {
+    ALL("전체"), IMAGE("사진"), VIDEO("동영상"), DOC("문서"), ARCHIVE("압축"), APK("설치 파일")
+}
+
+/** 검색 결과를 유형별로 걸러 준다. */
+fun filterSearch(list: List<FItem>, kind: SearchKind): List<FItem> = when (kind) {
+    SearchKind.ALL -> list
+    SearchKind.IMAGE -> list.filter { FileTypes.of(it) == FileType.IMAGE }
+    SearchKind.VIDEO -> list.filter { FileTypes.of(it) == FileType.VIDEO }
+    SearchKind.DOC -> list.filter {
+        FileTypes.of(it) in setOf(FileType.PDF, FileType.DOC, FileType.SHEET, FileType.SLIDE, FileType.TEXT, FileType.CODE)
+    }
+    SearchKind.ARCHIVE -> list.filter { FileTypes.of(it) == FileType.ARCHIVE }
+    SearchKind.APK -> list.filter { FileTypes.of(it) == FileType.APK }
+}
+
+/** 저장공간 종류별 사용량 (용량 큰 순) */
+data class TypeUsage(val type: FileType, val size: Long, val count: Int) {
+    val label: String get() = when (type) {
+        FileType.IMAGE -> "사진"
+        FileType.VIDEO -> "동영상"
+        FileType.AUDIO -> "오디오"
+        FileType.PDF, FileType.DOC, FileType.SHEET, FileType.SLIDE -> "문서"
+        FileType.ARCHIVE -> "압축 파일"
+        FileType.APK -> "설치 파일"
+        FileType.TEXT, FileType.CODE -> "텍스트·코드"
+        else -> "기타"
+    }
+}
+
 data class Volume(val name: String, val path: String, val total: Long, val free: Long, val removable: Boolean) {
     val used: Long get() = total - free
     val ratio: Float get() = if (total > 0) used.toFloat() / total else 0f
@@ -259,6 +290,72 @@ object FileOps {
     }
 
     fun dirSize(f: File): Long = if (f.isFile) f.length() else f.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    /**
+     * 안이 완전히 빈 폴더를 찾는다. (파일도 하위 폴더도 없는 폴더만)
+     * 깊은 폴더부터 정렬해 두어 지우면 상위 폴더가 새로 비는 경우를 사용자가 이어서 정리하기 쉽게 한다.
+     */
+    fun emptyFolders(rootDir: File = root, showHidden: Boolean = false, limit: Int = 3000): List<File> {
+        val out = ArrayList<File>()
+        fun skip(d: File): Boolean =
+            d.absolutePath.endsWith("/Android/data") || d.absolutePath.endsWith("/Android/obb")
+
+        fun walk(d: File) {
+            if (out.size >= limit) return
+            val children = d.listFiles() ?: return
+            var empty = true
+            for (c in children) {
+                if (c.isDirectory) {
+                    if (!skip(c) && (showHidden || !c.name.startsWith("."))) walk(c)
+                    empty = false
+                } else {
+                    if (showHidden || !c.name.startsWith(".")) empty = false
+                }
+            }
+            if (empty && d.absolutePath != rootDir.absolutePath && (showHidden || !d.name.startsWith("."))) out += d
+        }
+        walk(rootDir)
+        return out.sortedByDescending { it.absolutePath.count { ch -> ch == '/' } }
+    }
+
+    /** MediaStore를 한 번 훑어 종류별 용량을 합산한다. */
+    fun typeUsage(ctx: Context, limit: Int = 60000): List<TypeUsage> {
+        val sizes = HashMap<FileType, Long>()
+        val counts = HashMap<FileType, Int>()
+        val uri = MediaStore.Files.getContentUri("external")
+        val proj = arrayOf(MediaStore.Files.FileColumns.DATA, MediaStore.Files.FileColumns.SIZE)
+        ctx.contentResolver.query(uri, proj, "${MediaStore.Files.FileColumns.SIZE}>0", null, null)?.use { c ->
+            val di = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATA)
+            val si = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
+            var n = 0
+            while (c.moveToNext() && n < limit) {
+                val p = c.getString(di) ?: continue
+                val sz = c.getLong(si)
+                if (sz <= 0) continue
+                n++
+                val type = FileTypes.ofExt(p.substringAfterLast('.', "").lowercase())
+                sizes[type] = (sizes[type] ?: 0L) + sz
+                counts[type] = (counts[type] ?: 0) + 1
+            }
+        }
+        // 보기 좋게 같은 계열(문서·텍스트)을 묶는다.
+        val merged = LinkedHashMap<FileType, TypeUsage>()
+        fun add(key: FileType, t: FileType) {
+            val s = sizes[t] ?: return
+            val c = counts[t] ?: 0
+            val prev = merged[key]
+            merged[key] = if (prev == null) TypeUsage(key, s, c) else TypeUsage(key, prev.size + s, prev.count + c)
+        }
+        add(FileType.IMAGE, FileType.IMAGE)
+        add(FileType.VIDEO, FileType.VIDEO)
+        add(FileType.AUDIO, FileType.AUDIO)
+        listOf(FileType.PDF, FileType.DOC, FileType.SHEET, FileType.SLIDE).forEach { add(FileType.PDF, it) }
+        listOf(FileType.TEXT, FileType.CODE).forEach { add(FileType.TEXT, it) }
+        add(FileType.ARCHIVE, FileType.ARCHIVE)
+        add(FileType.APK, FileType.APK)
+        add(FileType.OTHER, FileType.OTHER)
+        return merged.values.sortedByDescending { it.size }
+    }
 
     fun countFiles(f: File): Int = f.walkTopDown().count { it.isFile }
 

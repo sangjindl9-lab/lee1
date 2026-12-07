@@ -5,3 +5,6 @@ local.properties
 .idea/
 ios/FileManager2.xcodeproj/
 ios/build/
+
+replay_pid*.log
+hs_err_pid*.log

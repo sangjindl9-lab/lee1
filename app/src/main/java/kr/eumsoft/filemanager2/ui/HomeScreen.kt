@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -239,6 +240,17 @@ private fun StorageHero(v: Volume, onOpen: () -> Unit, onAnalyze: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f))) {
                 Box(Modifier.fillMaxWidth(v.ratio.coerceIn(0.02f, 1f)).height(10.dp).clip(CircleShape).background(Coral))
+            }
+            if (v.ratio >= 0.85f) {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Warning, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("저장공간이 거의 가득 찼어요 · 정리하기로 비우세요", color = Color.White, fontSize = 12.sp)
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(

@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +64,8 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -117,7 +120,9 @@ import kr.eumsoft.filemanager2.Dest
 import kr.eumsoft.filemanager2.data.FItem
 import kr.eumsoft.filemanager2.data.FileOps
 import kr.eumsoft.filemanager2.data.FileType
+import kr.eumsoft.filemanager2.data.SearchKind
 import kr.eumsoft.filemanager2.data.TrashItem
+import kr.eumsoft.filemanager2.data.filterSearch
 import kr.eumsoft.filemanager2.data.fmtDate
 import kr.eumsoft.filemanager2.data.fmtSize
 import kr.eumsoft.filemanager2.data.toItem
@@ -252,6 +257,7 @@ fun PermissionScreen(onChanged: () -> Unit) {
 fun SearchScreen(vm: AppVM, root: String) {
     var q by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf(SearchKind.ALL) }
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }
     val rootFile = File(root)
@@ -259,32 +265,51 @@ fun SearchScreen(vm: AppVM, root: String) {
         vm,
         title = "검색",
         dir = null,
-        key = "search:$root:$submitted",
-        loader = { if (submitted.isBlank()) emptyList() else FileOps.search(rootFile, submitted, vm.prefs.showHidden) },
+        key = "search:$root:$submitted:$kind",
+        loader = {
+            if (submitted.isBlank()) emptyList()
+            else filterSearch(FileOps.search(rootFile, submitted, vm.prefs.showHidden), kind)
+        },
         emptyText = if (submitted.isBlank()) "검색어를 입력하세요" else "'$submitted' 검색 결과가 없습니다",
         showLocation = true,
         topSlot = {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f)) {
-                    if (q.isEmpty()) Text("${if (root == FileOps.root.absolutePath) "내부 저장소" else rootFile.name}에서 검색", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    BasicTextField(
-                        value = q, onValueChange = { q = it }, singleLine = true,
-                        textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { submitted = q.trim() }),
-                        modifier = Modifier.fillMaxWidth().focusRequester(fr),
-                    )
+            Column {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                        .clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(10.dp))
+                    Box(Modifier.weight(1f)) {
+                        if (q.isEmpty()) Text("${if (root == FileOps.root.absolutePath) "내부 저장소" else rootFile.name}에서 검색", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        BasicTextField(
+                            value = q, onValueChange = { q = it }, singleLine = true,
+                            textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { submitted = q.trim() }),
+                            modifier = Modifier.fillMaxWidth().focusRequester(fr),
+                        )
+                    }
+                    if (q.isNotEmpty()) IconButton(onClick = { q = ""; submitted = "" }, modifier = Modifier.size(28.dp)) { Icon(Icons.Rounded.Close, "지우기") }
+                    TextButton(onClick = { submitted = q.trim() }) { Text("검색") }
                 }
-                if (q.isNotEmpty()) IconButton(onClick = { q = ""; submitted = "" }, modifier = Modifier.size(28.dp)) { Icon(Icons.Rounded.Close, "지우기") }
-                TextButton(onClick = { submitted = q.trim() }) { Text("검색") }
+                if (submitted.isNotBlank()) Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SearchKind.entries.forEach { k ->
+                        FilterChip(
+                            selected = kind == k,
+                            onClick = { kind = k },
+                            label = { Text(k.label) },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = FilterChipDefaults.filterChipColors(),
+                        )
+                    }
+                }
             }
         },
     )
