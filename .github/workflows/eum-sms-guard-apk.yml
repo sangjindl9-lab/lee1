@@ -24,6 +24,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: eum-sms-guard-apk
+          retention-days: 3
           path: eum-sms-guard.apk
       - name: 다운로드 페이지(릴리스)에 올리기
         env:
