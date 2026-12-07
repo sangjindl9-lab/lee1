@@ -26,6 +26,7 @@ jobs:
         if: always()
         with:
           name: sim-test-log
+          retention-days: 3
           path: sim-test-log.txt
 
   license:
@@ -117,6 +118,7 @@ jobs:
         if: always()
         with:
           name: shots
+          retention-days: 3
           path: out
       - name: 스크린샷을 브랜치에 올리기
         if: always()
@@ -167,6 +169,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: RebuildCity-${{ matrix.targetPlatform }}
+          retention-days: 3
           path: build/${{ matrix.targetPlatform }}
 
   release:
