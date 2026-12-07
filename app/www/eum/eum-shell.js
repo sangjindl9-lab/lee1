@@ -638,7 +638,16 @@
       pickAndOpen();
     };
     const bNew = el('button', 'eum-act', '새 문서');
-    bNew.onclick = () => { if (!leaveViewer()) return; armed = true; wantEditOnLoad = true; run('file:new-doc'); };
+    bNew.onclick = async () => {
+      if (!leaveViewer()) return;
+      // 앱을 켜자마자 누르면 한글 편집기가 아직 준비되지 않았을 수 있다 — 준비될 때까지 기다렸다가 연다
+      if (!studio()) {
+        toast('편집기를 준비하는 중입니다…');
+        for (let i = 0; i < 150 && !studio(); i++) await new Promise((r) => setTimeout(r, 200));
+        if (!studio()) { toast('편집기를 불러오지 못했습니다. 앱을 다시 실행해 주세요.'); return; }
+      }
+      armed = true; wantEditOnLoad = true; run('file:new-doc');
+    };
     acts.append(bOpen, bNew);
     const sec = el('h2', null, '최근 문서');
     const list = el('div'); list.id = 'eum-recents';

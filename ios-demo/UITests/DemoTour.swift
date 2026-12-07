@@ -30,12 +30,34 @@ final class DemoTour: XCTestCase {
         note("MISS \(what) — 보이는 단추: " + app.buttons.allElementsBoundByIndex.prefix(30).map { $0.label }.filter { !$0.isEmpty }.joined(separator: ", "))
         return false
     }
+    /// 파일 고르기 창이 떠 있는가 (아래쪽 「둘러보기」 탭으로 판단)
+    func pickerOpen() -> Bool { app.buttons["둘러보기"].exists || app.buttons["Browse"].exists }
     /// 파일 고르기 창에서 파일 하나를 누른다. 안 보이면 「둘러보기 → 나의 iPhone」으로 간다.
     func pick(_ name: String) -> Bool {
-        if tap([name], contains: true, timeout: 5, "파일 고르기: \(name)") { return true }
-        _ = tap(["둘러보기", "Browse"], timeout: 3, "둘러보기 탭")
-        _ = tap(["나의 iPhone", "On My iPhone"], timeout: 4, "나의 iPhone")
-        return tap([name], contains: true, timeout: 6, "파일 고르기(둘러보기): \(name)")
+        let p = NSPredicate(format: "label CONTAINS %@", name)
+        var label = app.staticTexts.matching(p).firstMatch
+        if !label.waitForExistence(timeout: 5) {
+            _ = tap(["둘러보기", "Browse"], timeout: 3, "둘러보기 탭")
+            _ = tap(["나의 iPhone", "On My iPhone"], timeout: 4, "나의 iPhone")
+            label = app.staticTexts.matching(p).firstMatch
+            if !label.waitForExistence(timeout: 6) { note("MISS 파일이 보이지 않음: \(name)"); return false }
+        }
+        sleep(1)
+        // 여러 방법으로 눌러 보고, 창이 닫히면(=파일이 골라지면) 성공
+        let cell = app.cells.containing(p).firstMatch
+        let tries: [(String, () -> Void)] = [
+            ("칸 누르기", { if cell.exists { cell.tap() } }),
+            ("아이콘 자리 누르기", { label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -2.5)).tap() }),
+            ("이름 누르기", { label.tap() }),
+            ("두 번 누르기", { label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -2.5)).doubleTap() }),
+        ]
+        for (how, act) in tries {
+            act(); sleep(2)
+            if !pickerOpen() { note("OK   파일 고르기: \(name) (\(how))"); return true }
+            note("     \(how) → 창이 그대로")
+        }
+        note("MISS 파일 고르기: \(name)")
+        return false
     }
     func goHome() { _ = tap(["‹", "홈"], timeout: 5, "홈으로") ; sleep(1) }
 
