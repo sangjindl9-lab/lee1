@@ -31,6 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: todo-alarm-apk
+          retention-days: 3
           path: todo-alarm.apk
       - name: 다운로드 페이지(릴리스)에 올리기
         env:
