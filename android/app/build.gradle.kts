@@ -39,8 +39,8 @@ android {
         applicationId = "kr.eumsoft.balju"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.1.2"
 
         // 웹앱 주소를 앱 코드의 BuildConfig.APP_URL 로 넣는다.
         buildConfigField("String", "APP_URL", "\"$resolvedAppUrl\"")
@@ -108,4 +108,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("com.google.android.play:review:2.0.2")
+    testImplementation("junit:junit:4.13.2")
 }

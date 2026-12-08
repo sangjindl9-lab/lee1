@@ -237,6 +237,7 @@ class MainActivity : AppCompatActivity() {
             val chooser = Intent.createChooser(send, getString(R.string.pdf_share_title))
                 .putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(view))
             startActivity(chooser)
+            InAppReview.success(this) // 견적서·발주서를 PDF로 만들어 저장했다
         } catch (e: Exception) {
             Log.e(TAG, "PDF 저장 실패", e)
             Toast.makeText(this, R.string.error_pdf, Toast.LENGTH_LONG).show()
