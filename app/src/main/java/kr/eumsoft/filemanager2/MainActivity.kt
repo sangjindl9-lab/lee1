@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        InAppReview.attach(this) // 파일 작업이 끝났을 때 리뷰를 물어볼 수 있게 지금 화면을 기억해 둔다
         updateManager = runCatching { AppUpdateManagerFactory.create(this) }.getOrNull()
         openConnect.value = intent?.getBooleanExtra("openConnect", false) == true
         kr.eumsoft.filemanager2.connect.ConnectState.load(this)

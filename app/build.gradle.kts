@@ -12,8 +12,8 @@ android {
         applicationId = "kr.eumsoft.filemanager2"
         minSdk = 24
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.15"
+        versionCode = 17
+        versionName = "1.16"
     }
     buildTypes {
         release { isMinifyEnabled = false }
@@ -28,6 +28,7 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    implementation("com.google.android.play:review:2.0.2")
     val bom = platform("androidx.compose:compose-bom:2024.09.03")
     implementation(bom)
     implementation("androidx.core:core-ktx:1.13.1")

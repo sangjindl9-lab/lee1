@@ -68,7 +68,7 @@ class AppVM(app: Application) : AndroidViewModel(app) {
             busy = label
             try {
                 withContext(Dispatchers.IO) { block() }
-                if (done != null) message = done
+                if (done != null) { message = done; InAppReview.success() } // 파일 작업을 끝까지 해냈다
             } catch (e: Exception) {
                 message = "오류: ${e.message ?: e.javaClass.simpleName}"
             } finally {
