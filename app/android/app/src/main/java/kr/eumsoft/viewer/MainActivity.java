@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(EumFilesPlugin.class);
+        registerPlugin(EumReviewPlugin.class);
         super.onCreate(savedInstanceState);
         updates = AppUpdateManagerFactory.create(this);
         // 흰 상단·하단 바 위에 어두운 시계·배터리·내비게이션 아이콘

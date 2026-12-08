@@ -9,6 +9,7 @@ import { openCad } from './cadview.js';
 import { openModel3d } from './model3d.js';
 import { renderBanners } from './banners.js';
 import { checkUpdate } from './update.js';
+import { noteSuccess } from './review.js';
 
 const stage = createStage($('stage'), $('content'));
 let current = null; // 열린 문서 컨트롤러
@@ -80,6 +81,7 @@ async function openUri(uri, name) {
     current = is3d ? await openModel3d(bytes, ctx) : isCad ? await openCad(bytes, ctx) : await openPdf(bytes, ctx);
     $('save').hidden = current.type !== 'pdf';
     files.remember(uri, name);
+    noteSuccess(); // 문서를 열어 보는 데 성공했다
   } catch (e) {
     console.error(e);
     // 예전 버전에서 다른 앱(카카오톡 등)이 넘겨 준 주소는 그 앱 밖에서는 다시 열 수 없다.
@@ -113,14 +115,17 @@ $('open').onclick = pickAndOpen;
 $('open2').onclick = pickAndOpen;
 $('back').onclick = goBack;
 $('more').onclick = () => current && current.more();
-$('save').onclick = () => current && current.save && current.save();
+$('save').onclick = async () => {
+  if (!current || !current.save) return;
+  if (await current.save()) noteSuccess(); // 저장까지 해냈다
+};
 
 async function goBack() {
   if (!current) return showHome();
   if (current.dirty()) {
     const p = await menu([{ label: t('저장하고 닫기'), icon: '💾', id: 'save' }, { label: t('저장하지 않고 닫기'), icon: '✕', id: 'discard', danger: true }], t('변경 내용이 있습니다. 문서를 닫을까요?'));
     if (!p) return;
-    if (p.id === 'save' && !(await current.save())) return;
+    if (p.id === 'save') { if (!(await current.save())) return; noteSuccess(); }
   } else if (!(await confirmBox(t('문서를 닫고 홈으로 갈까요?'), t('닫기')))) return;
   current.destroy(); current = null;
   showHome();
