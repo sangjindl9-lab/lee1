@@ -130,6 +130,7 @@ public class EumFilesPlugin extends Plugin {
             o.put("data", Base64.encodeToString(readAll(in), Base64.NO_WRAP));
             o.put("name", displayName(uri));
             call.resolve(o);
+            InAppReview.success(getActivity()); // 문서를 읽어 열어 봤다
         } catch (Exception e) {
             call.reject("파일을 읽을 수 없습니다: " + e.getMessage());
         }
@@ -142,6 +143,7 @@ public class EumFilesPlugin extends Plugin {
         try (OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
             out.write(bytes);
             call.resolve();
+            InAppReview.success(getActivity()); // 문서를 저장했다
         } catch (Exception e) {
             call.reject("파일을 저장할 수 없습니다: " + e.getMessage());
         }
