@@ -18,8 +18,8 @@ android {
         applicationId = "kr.eumsoft.securitypro"
         minSdk = 29          // Android 10
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         // 위협 DB 업데이트 주소 (서명 검증 후에만 적용)
@@ -68,6 +68,7 @@ android {
 dependencies {
     val compose = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(compose)
+    implementation("com.google.android.play:review:2.0.2")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")

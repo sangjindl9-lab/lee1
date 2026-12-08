@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kr.eumsoft.securitypro.InAppReview
 import kr.eumsoft.securitypro.R
 import kr.eumsoft.securitypro.data.ScanFinding
 import kr.eumsoft.securitypro.data.ScanResult
@@ -32,9 +33,17 @@ fun verdictColor(v: String): Color = when (v) { "DANGER" -> Danger; "CAUTION" ->
 @Composable
 fun ScanScreen(vm: ScanVm = hiltViewModel(), openSession: (Long) -> Unit) {
     val p by vm.progress.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
     val sessions by vm.sessions.collectAsStateWithLifecycle()
     var lastRunning by remember { mutableStateOf(false) }
-    LaunchedEffect(p.running) { if (lastRunning && !p.running && p.sessionId > 0) openSession(p.sessionId); lastRunning = p.running }
+    LaunchedEffect(p.running) {
+        if (lastRunning && !p.running && p.sessionId > 0) {
+            openSession(p.sessionId)
+            kotlinx.coroutines.delay(1500) // 검사 결과 화면이 먼저 보이게
+            InAppReview.success(ctx) // 앱 전체 검사를 끝까지 마쳤다
+        }
+        lastRunning = p.running
+    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u: Uri? -> if (u != null) vm.file(u) }
     LazyColumn(Modifier.padding(horizontal = 16.dp)) {
         item {
