@@ -16,8 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://fm2.ieumerp.kr').replace(/\/$/, '');
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
-const ANDROID_TEST_URL = 'https://play.google.com/apps/testing/kr.eumsoft.filemanager2';
-const ANDROID_STORE_URL = 'https://play.google.com/store/apps/details?id=kr.eumsoft.filemanager2';
+const ANDROID_STORE_URL = 'https://play.google.com/store/apps/details?id=kr.eumsoft.filemanager2&hl=ko&gl=KR';
 const SESSION_DAYS = 90;
 
 const app = express();
@@ -463,7 +462,7 @@ app.get('/api/transfers', auth, wrap(async (req, res) => {
 
 // ---------------- 배포·다운로드 정보 ----------------
 app.get('/api/config', (req, res) => {
-  res.json({ publicUrl: PUBLIC_URL, downloadUrl: PUBLIC_URL + '/download', androidTestUrl: ANDROID_TEST_URL, androidStoreUrl: ANDROID_STORE_URL, mail: mailConfigured(), clouds: providerList().map(({ id, label, ready }) => ({ id, label, ready })) });
+  res.json({ publicUrl: PUBLIC_URL, downloadUrl: PUBLIC_URL + '/download', androidStoreUrl: ANDROID_STORE_URL, mail: mailConfigured(), clouds: providerList().map(({ id, label, ready }) => ({ id, label, ready })) });
 });
 
 app.get('/api/releases/latest', wrap(async (req, res) => {
