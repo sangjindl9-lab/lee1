@@ -1,6 +1,7 @@
 package kr.eumsoft.kidscoloring.ui
 
 import kr.eumsoft.kidscoloring.tr
+import kr.eumsoft.kidscoloring.InAppReview
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
@@ -116,12 +117,19 @@ fun ColoringScreen(vm: ColoringViewModel, speaker: Speaker, onExit: () -> Unit) 
     fun refresh() { canvas?.sync(); vm.edited() }
 
     val createDoc = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if (uri != null) vm.thumbBitmap(engine.w)?.let { b -> toast(if (Exporter.writeTo(ctx, uri, b)) tr("사진으로 저장했어요") else tr("저장하지 못했어요")); b.recycle() }
+        if (uri != null) vm.thumbBitmap(engine.w)?.let { b ->
+            val ok = Exporter.writeTo(ctx, uri, b)
+            toast(if (ok) tr("사진으로 저장했어요") else tr("저장하지 못했어요"))
+            if (ok) InAppReview.success(ctx) // 그림을 끝까지 그려 사진으로 내보냈다
+            b.recycle()
+        }
     }
     fun export() {
         if (Build.VERSION.SDK_INT >= 29) {
             val b = vm.thumbBitmap(engine.w) ?: return
-            toast(if (Exporter.saveToPictures(ctx, b, "EumColoring_${tr(art.title)}_${System.currentTimeMillis() / 1000}")) tr("사진첩(Pictures/EumKidsColoring)에 저장했어요") else tr("저장하지 못했어요. 저장 공간을 확인해 주세요"))
+            val ok = Exporter.saveToPictures(ctx, b, "EumColoring_${tr(art.title)}_${System.currentTimeMillis() / 1000}")
+            toast(if (ok) tr("사진첩(Pictures/EumKidsColoring)에 저장했어요") else tr("저장하지 못했어요. 저장 공간을 확인해 주세요"))
+            if (ok) InAppReview.success(ctx) // 그림을 끝까지 그려 사진첩에 저장했다
             b.recycle()
         } else createDoc.launch("EumColoring_${tr(art.title)}.png")
     }
