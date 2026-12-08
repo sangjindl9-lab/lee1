@@ -10,6 +10,10 @@
   let mode = 'system';
   let skin = 'default';
   try {
+    // 이음과 문서: 설정을 한 번도 저장하지 않았으면 앱 디자인(다크)에 맞춰 어두운 화면으로 시작한다
+    if (!localStorage.getItem('rhwp-settings')) {
+      localStorage.setItem('rhwp-settings', JSON.stringify({ version: 1, theme: { mode: 'dark', skin: 'default', skinChosen: false } }));
+    }
     const settings = JSON.parse(localStorage.getItem('rhwp-settings') || '{}');
     const storedMode = settings && settings.theme && settings.theme.mode;
     if (isThemeMode(storedMode)) mode = storedMode;

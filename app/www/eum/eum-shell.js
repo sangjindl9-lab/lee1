@@ -317,6 +317,11 @@
     return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
+  // 홈 검색·종류 거르기
+  const KINDS = { 한글: ['hwp', 'hwpx'], 엑셀: ['xlsx', 'xlsm', 'xls', 'csv'], 워드: ['docx', 'doc'], PPT: ['pptx', 'ppt'], PDF: ['pdf'] };
+  let homeQuery = '';
+  let homeKind = '';
+
   function renderHome() {
     const list = $('eum-recents');
     list.textContent = '';
@@ -327,7 +332,16 @@
       cur.onclick = hideHome;
       list.append(cur);
     }
-    const items = recents();
+    const all = recents();
+    const q = homeQuery.trim().toLowerCase();
+    const items = all.filter((r) => {
+      const ext = (r.name.split('.').pop() || '').toLowerCase();
+      return (!homeKind || KINDS[homeKind].includes(ext)) && (!q || r.name.toLowerCase().includes(q));
+    });
+    if (all.length && !items.length) {
+      list.append(el('p', 'eum-empty', '찾는 문서가 없습니다.'));
+      return;
+    }
     if (!items.length) {
       list.append(el('p', 'eum-empty', native
         ? '최근에 연 문서가 없습니다.\n「문서 열기」로 한글 · 엑셀 · 워드 · PPT · PDF · 텍스트 파일을 선택하세요.'
@@ -628,8 +642,22 @@
     const head = el('div', 'eum-home-head');
     const logo = el('img', 'eum-logo'); logo.src = 'eum/icon.png'; logo.alt = '';
     const headText = el('div');
-    headText.append(el('h1', null, '이음과 문서'), el('p', null, '한글 · 엑셀 · 워드 · PPT · PDF 보기 · 편집'));
+    headText.append(el('h1', null, '이음과 문서'), el('p', null, 'EUM DOCS'));
     head.append(logo, headText);
+    const search = el('label', 'eum-search');
+    const qIn = el('input'); qIn.type = 'search'; qIn.placeholder = '문서 이름으로 찾기';
+    qIn.oninput = () => { homeQuery = qIn.value; renderHome(); };
+    search.append(qIn);
+    const chips = el('div', 'eum-chips');
+    for (const k of ['', ...Object.keys(KINDS)]) {
+      const c = el('button', k ? '' : 'on', k || '전체');
+      c.onclick = () => {
+        homeKind = k;
+        for (const b of chips.children) b.classList.toggle('on', b === c);
+        renderHome();
+      };
+      chips.append(c);
+    }
     const acts = el('div', 'eum-home-acts');
     const bOpen = el('button', 'eum-act eum-act-primary', '문서 열기');
     bOpen.onclick = async () => {
@@ -648,12 +676,12 @@
       }
       armed = true; wantEditOnLoad = true; run('file:new-doc');
     };
-    acts.append(bOpen, bNew);
+    acts.append(bNew, bOpen);
     const sec = el('h2', null, '최근 문서');
     const list = el('div'); list.id = 'eum-recents';
     const adTop = el('div', 'eum-ad'); adTop.id = 'eum-ad-top'; adTop.hidden = true;
     const adBottom = el('div', 'eum-ad'); adBottom.id = 'eum-ad-bottom'; adBottom.hidden = true;
-    home.append(head, adTop, acts, sec, list, adBottom);
+    home.append(head, search, chips, adTop, sec, list, adBottom, acts);
     document.body.append(home);
 
     const about = el('div'); about.id = 'eum-about'; about.hidden = true;
