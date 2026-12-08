@@ -452,11 +452,11 @@ async function pageDelivery(id) {
         <li><b>관리 &gt; 회사 정보</b>에서 대표자·주소 등을 확인하고, <b>관리 &gt; 사용자</b>에서 직원 계정을 만듭니다.</li>
         <li>라이선스는 이미 등록되어 있으며, 연간 계약을 연장하면 자동으로 갱신됩니다.</li>
       </ol>
-      <p class="small muted" style="margin-top:20px">문의: 주식회사 이음소프트 · 이 안내서는 보안을 위해 첫 로그인 후 폐기해 주세요.</p>
+      <p class="small muted" style="margin-top:20px">문의: 주식회사 이음소프트 · <a href="tel:070-8983-7928">070-8983-7928</a> · 이 안내서는 보안을 위해 첫 로그인 후 폐기해 주세요.</p>
     </div></article>`);
   // 보안 설정(CSP)이 태그 안의 onclick 을 막으므로 여기서 연결한다
   document.getElementById('prt').onclick = () => window.print();
-  document.getElementById('cpall').onclick = () => copy(`[이음ERP 사용 안내] ${d.name}\n접속 주소: ${d.url}\n관리자 아이디: ${d.adminId}\n임시 비밀번호: ${d.tempPassword}\n첫 로그인 후 비밀번호를 바꿔 주세요.`, '납품 정보를 복사했습니다');
+  document.getElementById('cpall').onclick = () => copy(`[이음ERP 사용 안내] ${d.name}\n접속 주소: ${d.url}\n관리자 아이디: ${d.adminId}\n임시 비밀번호: ${d.tempPassword}\n첫 로그인 후 비밀번호를 바꿔 주세요.\n문의: 070-8983-7928`, '납품 정보를 복사했습니다');
 }
 
 // ── 발급 대화상자 ──────────────────────────────────────────────

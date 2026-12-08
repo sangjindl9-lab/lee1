@@ -1303,7 +1303,7 @@ function buildApp({ pool, privateKey, adminPassword, sessionSecret, railwayEndpo
     // 정식 고객인지 체험 중인지는 신청자에게 구분해 알려 주지 않는다 (사업자번호만으로 고객 여부를 알아내지 못하게). 판매자는 활동 기록으로 본다
     if (c?.license_id) {
       await q('insert into audit_log(action, summary, ip) values ($1,$2,$3)', ['TRIAL_REQUEST_DUP', `무료 체험 재신청 거절 (${c.lic_edition === TRIAL ? '체험 중' : '정식 고객'}) ${company} (${biz}) ${name} ${phone}`, ip]);
-      throw bad('이미 신청했거나 이음ERP를 쓰고 있는 회사입니다. 체험 연장·계약·사용 문의는 070-7938-5027 로 연락해 주세요', 409);
+      throw bad('이미 신청했거나 이음ERP를 쓰고 있는 회사입니다. 체험 연장·계약·사용 문의는 070-8983-7928 로 연락해 주세요', 409);
     }
     const users = Number.isFinite(Number(b.users)) ? Math.min(Math.max(Math.trunc(Number(b.users)), 1), 1000) : null;
     const [open] = (await q(`select id, phone, email from trial_request where biz_reg_no = $1 and status = 'NEW'`, [biz])).rows;
