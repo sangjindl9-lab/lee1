@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": 2026112201,
- "created": "2026-11-21T15:49:55Z",
- "payload": "threat-db-2026112201.json",
- "sha256": "236815998fc1677c4f55bb577adc01500c13217c07ff176f77e9824d6158fd9a",
- "size": 2745400
+ "version": 2026120904,
+ "created": "2026-12-09T04:53:42Z",
+ "payload": "threat-db-2026120904.json",
+ "sha256": "0fc9eb0f3bc97fb6bd4c173c0d19efcaf3dc5a6f970e9f57bdf86953662b3687",
+ "size": 2772752
 }
