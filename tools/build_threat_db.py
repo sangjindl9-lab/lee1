@@ -39,8 +39,8 @@ hashes = [
      'category': 'TEST', 'severity': 'HIGH', 'confidence': 100, 'source': 'EICAR 표준 테스트 파일 (TEST)', 'first_seen': None, 'last_seen': None},
 ]
 sources = [
-    {'code': 'eum_test', 'name': 'EUM 테스트 데이터 (운영 탐지 아님)', 'url': 'https://github.com/sangjindl9-lab/lee1/tree/eum-security-pro/db_src', 'license': 'Apache-2.0', 'test': True, 'checked': now},
-    {'code': 'eum_heur', 'name': 'EUM 자체 휴리스틱 규칙 v1 (주의 판정용)', 'url': 'https://github.com/sangjindl9-lab/lee1/tree/eum-security-pro/db_src', 'license': 'Apache-2.0', 'test': False, 'checked': now},
+    {'code': 'eum_test', 'name': 'EUM 테스트 데이터 (운영 탐지 아님)', 'url': 'https://security.ieumerp.kr', 'license': 'Apache-2.0', 'test': True, 'checked': now},
+    {'code': 'eum_heur', 'name': 'EUM 자체 휴리스틱 규칙 v1 (주의 판정용)', 'url': 'https://security.ieumerp.kr', 'license': 'Apache-2.0', 'test': False, 'checked': now},
 ]
 if a.bazaar and a.bazaar.endswith('.json'):
     # MalwareBazaar API (query=get_file_type&file_type=apk) 응답
