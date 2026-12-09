@@ -28,9 +28,22 @@ jobs:
         run: |
           ok=""
           for u in "https://mb-api.abuse.ch/v2/files/exports/$KEY/full.csv.zip" "https://bazaar.abuse.ch/export/csv/full/"; do
-            if curl -sS --fail -L --http1.1 --retry 4 --retry-all-errors --retry-delay 10 -H "Auth-Key: $KEY" "$u" -o full.zip && unzip -tq full.zip >/dev/null 2>&1; then ok=1; break; fi
+            if curl -sS --fail -L --http1.1 --retry 2 --retry-all-errors --retry-delay 10 --max-time 900 -H "Auth-Key: $KEY" "$u" -o full.zip && unzip -tq full.zip >/dev/null 2>&1; then ok=1; break; fi
           done
-          [ -n "$ok" ] || { echo "::error::전체 덤프를 받지 못함"; exit 1; }
+          if [ -z "$ok" ]; then
+            echo "::warning::전체 덤프를 받지 못해 최근 APK 1,000건(mb_apk.json)으로 대신합니다 (이전 DB 해시는 빌드 때 누적)"
+            python3 - <<'PY3'
+          import csv, json
+          rows = json.load(open('mb_apk.json'))['data']
+          with open('mb_full_apk.csv', 'w', newline='') as f:
+              w = csv.writer(f)
+              w.writerow(['first_seen_utc','sha256_hash','md5_hash','sha1_hash','reporter','file_name','file_type_guess','mime_type','signature'])
+              for r in rows:
+                  w.writerow([r.get('first_seen') or '', r['sha256_hash'], r.get('md5_hash') or '', r.get('sha1_hash') or '', r.get('reporter') or '', r.get('file_name') or '', 'apk', r.get('file_type_mime') or '', r.get('signature') or ''])
+          print('대체 데이터 APK', len(rows), '건')
+          PY3
+            gzip -kf mb_full_apk.csv && ls -la mb_full_apk.csv.gz; exit 0
+          fi
           ls -la full.zip
           python3 - <<'PY2'
           import csv, io, zipfile, re, collections
