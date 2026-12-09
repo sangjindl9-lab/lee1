@@ -28,7 +28,7 @@ jobs:
         run: |
           ok=""
           for u in "https://mb-api.abuse.ch/v2/files/exports/$KEY/full.csv.zip" "https://bazaar.abuse.ch/export/csv/full/"; do
-            if curl -sS --fail -L -H "Auth-Key: $KEY" "$u" -o full.zip && unzip -tq full.zip >/dev/null 2>&1; then ok=1; break; fi
+            if curl -sS --fail -L --http1.1 --retry 4 --retry-all-errors --retry-delay 10 -H "Auth-Key: $KEY" "$u" -o full.zip && unzip -tq full.zip >/dev/null 2>&1; then ok=1; break; fi
           done
           [ -n "$ok" ] || { echo "::error::전체 덤프를 받지 못함"; exit 1; }
           ls -la full.zip
