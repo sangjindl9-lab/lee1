@@ -176,6 +176,14 @@ public class EumFilesPlugin extends Plugin {
             send.setType("application/octet-stream");
             send.putExtra(Intent.EXTRA_STREAM, shared);
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            // app=kakao 이면 카카오톡으로 바로 보낸다. 카카오톡이 없으면 앱 고르는 창으로.
+            if ("kakao".equals(call.getString("app"))) {
+                try {
+                    getActivity().startActivity(new Intent(send).setPackage("com.kakao.talk"));
+                    call.resolve();
+                    return;
+                } catch (android.content.ActivityNotFoundException e) { /* 아래 고르는 창으로 */ }
+            }
             getActivity().startActivity(Intent.createChooser(send, name));
             call.resolve();
         } catch (Exception e) {

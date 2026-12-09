@@ -183,7 +183,7 @@
     if (holder) holder.textContent = '';
   }
   async function share() {
-    try { await native.share({ uri: S.uri, name: S.name }); } catch (e) { toast(String(e && e.message || e)); }
+    window.EumShell.shareSheet(S.uri, S.name);
   }
   function askPage() {
     const v = prompt(`이동할 쪽 번호 (1 ~ ${S.pages.length})`, String(currentPage() + 1));

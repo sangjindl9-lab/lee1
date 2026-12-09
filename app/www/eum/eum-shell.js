@@ -353,7 +353,13 @@
       const ext = (r.name.split('.').pop() || '').toLowerCase();
       const open = el('button', 'eum-row-open');
       open.append(el('span', 'eum-ext eum-ext-' + ext, ext.toUpperCase()), el('span', 'eum-row-main', r.name), el('span', 'eum-row-sub', fmtDate(r.t)));
-      open.onclick = () => { wantEditOnLoad = false; openUri(r.uri, r.name); };
+      // 길게 누르면 외부 공유 창. 길게 누른 뒤 손을 떼며 생기는 누름(click)은 열기로 치지 않는다.
+      let hold = 0, held = false;
+      const drop = () => clearTimeout(hold);
+      open.onpointerdown = () => { held = false; hold = setTimeout(() => { held = true; shareSheet(r.uri, r.name, r.copy); }, 550); };
+      open.onpointerup = open.onpointerleave = open.onpointercancel = drop;
+      open.oncontextmenu = (e) => e.preventDefault();
+      open.onclick = () => { if (held) { held = false; return; } wantEditOnLoad = false; openUri(r.uri, r.name); };
       const del = el('button', 'eum-row-del', '✕');
       del.title = '목록에서 지우기';
       del.onclick = () => { forget(r.uri); renderHome(); };
@@ -402,10 +408,34 @@
 
   // ── 더보기 메뉴 ───────────────────────────────────────────
   function closeMenu() { $('eum-menu').hidden = true; }
+  /** 외부 공유 창: 카카오톡으로 바로 보내기 / 다른 앱 고르기. 아이폰은 카카오톡을 바로 지정할 수 없어 시스템 공유 창을 연다. */
+  async function sendOut(uri, name, copy, app) {
+    try { await native.share({ uri, name, app }); } catch (e) {
+      if (!copy) { toast(String(e && e.message || e)); return; }
+      try { await native.share({ uri: copy, name, app }); } catch (e2) { toast(String(e2 && e2.message || e2)); }
+    }
+  }
+  function shareSheet(uri, name, copy) {
+    if (!native || !uri) return;
+    const cap = window.Capacitor;
+    if (cap && cap.getPlatform && cap.getPlatform() === 'ios') { sendOut(uri, name, copy); return; }
+    const pop = el('div', 'eum-pop eum-share');
+    const card = el('div', 'eum-share-card');
+    const close = () => pop.remove();
+    card.append(el('p', 'eum-share-name', name));
+    for (const [label, app, cls] of [['카카오톡으로 보내기', 'kakao', 'eum-share-kakao'], ['다른 앱으로 공유', '', ''], ['취소', null, 'eum-share-cancel']]) {
+      const b = el('button', cls, label);
+      b.onclick = () => { close(); if (app !== null) sendOut(uri, name, copy, app); };
+      card.append(b);
+    }
+    pop.append(card);
+    pop.onclick = (e) => { if (e.target === pop) close(); };
+    document.body.append(pop);
+  }
   async function share() {
     const h = window.__wasm && window.__wasm.currentFileHandle;
     if (!native || !h || !h.eumUri || isDirty()) { toast('먼저 문서를 저장해 주세요.'); return; }
-    try { await native.share({ uri: h.eumUri, name: h.name }); } catch (e) { toast(String(e && e.message || e)); }
+    shareSheet(h.eumUri, h.name);
   }
   const MENU = [
     ['다른 이름으로 저장', () => run('file:save-as')],
@@ -704,7 +734,7 @@
     setMode('view');
 
     if (native) {
-      window.EumShell = { native, toast, remember, el, blobToB64, b64ToBytes, showHome, progressBox, ask, choose, checklist, findBar };
+      window.EumShell = { native, toast, remember, el, blobToB64, b64ToBytes, showHome, progressBox, ask, choose, checklist, findBar, shareSheet };
       const load = (src) => new Promise((resolve) => {
         const js = document.createElement('script');
         js.src = src; js.onload = resolve;

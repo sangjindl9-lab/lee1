@@ -488,3 +488,12 @@ button.eum-row { border-bottom: 0; }
 .eum-text-note { background: #2A2412; color: #F5D78A; }
 .eum-text-view { background: #121722; }
 .eum-text-view textarea { background: #161C28; }
+
+/* ── 외부 공유 창(카카오톡 · 다른 앱) ── */
+.eum-share { z-index: 970; display: flex; align-items: flex-end; }
+.eum-share-card { width: 100%; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); border-radius: 20px 20px 0 0; background: var(--eum-surface); display: flex; flex-direction: column; gap: 8px; }
+.eum-share-name { margin: 0 4px 6px; color: var(--eum-sub); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eum-share-card button { height: 52px; border: 0; border-radius: 14px; background: #121722; color: var(--eum-ink); font: 600 16px system-ui, -apple-system, "Pretendard", "Noto Sans KR", sans-serif; }
+.eum-share-card .eum-share-kakao { background: #FEE500; color: #191919; }
+.eum-share-card .eum-share-cancel { background: none; color: var(--eum-sub); font-weight: 400; }
+.eum-row-open { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }

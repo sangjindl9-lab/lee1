@@ -294,7 +294,7 @@
   }
   async function share() {
     if (S.dirty) { toast('먼저 저장해 주세요.'); return; }
-    try { await native.share({ uri: S.uri, name: S.name }); } catch (e) { toast(String(e && e.message || e)); }
+    window.EumShell.shareSheet(S.uri, S.name);
   }
   function close() {
     if (root) root.hidden = true;
