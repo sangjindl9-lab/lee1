@@ -7,6 +7,11 @@ on:
     branches: [eum-security-pro]
     paths: [".github/workflows/eum-security-threatdata.yml"]
   workflow_dispatch:
+    inputs:
+      recent_only:
+        description: "전체 덤프 없이 최근 APK 1,000건만 (빠름)"
+        type: boolean
+        default: true
 permissions:
   contents: write
 jobs:
@@ -27,7 +32,7 @@ jobs:
         env: { KEY: "${{ secrets.ABUSECH_AUTH_KEY }}" }
         run: |
           ok=""
-          for u in "https://mb-api.abuse.ch/v2/files/exports/$KEY/full.csv.zip" "https://bazaar.abuse.ch/export/csv/full/"; do
+          [ "${{ inputs.recent_only }}" = "false" ] || [ "${{ github.event_name }}" != "workflow_dispatch" ] && for u in "https://mb-api.abuse.ch/v2/files/exports/$KEY/full.csv.zip" "https://bazaar.abuse.ch/export/csv/full/"; do
             if curl -sS --fail -L --http1.1 --retry 2 --retry-all-errors --retry-delay 10 --max-time 900 -H "Auth-Key: $KEY" "$u" -o full.zip && unzip -tq full.zip >/dev/null 2>&1; then ok=1; break; fi
           done
           if [ -z "$ok" ]; then
