@@ -1383,7 +1383,7 @@
 
     menu = el('div'); menu.id = 'eum-smenu'; menu.hidden = true;
     const sheet = el('div', 'eum-menu-sheet');
-    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['사진 넣기', addImage], ['글 상자 넣기', addTextBox], ['다른 이름으로 저장', saveAs], ['공유', share]]) {
+    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['사진 넣기', addImage], ['글 상자 넣기', addTextBox], ['다른 이름으로 저장', saveAs], ['PDF로 저장 · 인쇄', () => window.EumShell.printView(root, grid, S.name)], ['공유', share]]) {
       const b = el('button', null, label);
       b.onclick = () => { menu.hidden = true; fn(); };
       sheet.append(b);

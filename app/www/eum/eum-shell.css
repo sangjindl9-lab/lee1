@@ -417,24 +417,63 @@ button.eum-row { border-bottom: 1px solid var(--eum-line); }
   --eum-bg: #121722;
   --eum-surface: #1B2230;
   --eum-on-blue: #0A0D14;
+  --eum-bg0: #0A0D14;
+  --eum-hover: #232B3B;
+  --eum-line2: #2E384B;
+  --eum-deep: #0E131C;
+  --eum-accent: #8FB0FF;
+  --eum-sub2: #8D97AB;
+  --eum-sel: #22305A;
+  --eum-ok-bg: #183A2A;
+  --eum-ok: #3DD68C;
+  --eum-note-bg: #2A2412;
+  --eum-note-fg: #F5D78A;
+  --eum-danger: #FF8A8A;
+  --eum-toast-bg: rgba(232, 236, 244, 0.95);
+  --eum-toast-fg: #0A0D14;
 }
-html, body { background: #0A0D14; }
-#eum-bar, .eum-sbar { background: #121722; color: var(--eum-ink); }
+/* 밝은 화면(홈의 「밝게」 단추) — 같은 배치에 색만 바꾼다 */
+:root[data-eum-theme="light"] {
+  --eum-blue: #0038BB;
+  --eum-blue-press: #002A8C;
+  --eum-ink: #10182B;
+  --eum-sub: #4A5568;
+  --eum-line: #E1E6EF;
+  --eum-bg: #FFFFFF;
+  --eum-surface: #EEF2F9;
+  --eum-on-blue: #FFFFFF;
+  --eum-bg0: #F4F6FA;
+  --eum-hover: #DDE4F0;
+  --eum-line2: #CBD3DF;
+  --eum-deep: #E9ECF1;
+  --eum-accent: #0038BB;
+  --eum-sub2: #5A6478;
+  --eum-sel: #DCE6FB;
+  --eum-ok-bg: #E3F3EA;
+  --eum-ok: #167340;
+  --eum-note-bg: #FFF6D6;
+  --eum-note-fg: #6B5200;
+  --eum-danger: #C62828;
+  --eum-toast-bg: rgba(16, 24, 43, 0.92);
+  --eum-toast-fg: #FFFFFF;
+}
+html, body { background: var(--eum-bg0); }
+#eum-bar, .eum-sbar { background: var(--eum-bg); color: var(--eum-ink); }
 #eum-bar button:active, .eum-sbar button:active { background: var(--eum-surface); }
 #eum-bar .eum-primary, .eum-sbar .eum-primary,
 #eum-office.eum-office-docx .eum-primary, #eum-office.eum-office-pptx .eum-primary,
 #eum-pdf .eum-primary, #eum-text .eum-primary { background: var(--eum-blue); color: var(--eum-on-blue); }
-#eum-sheet, #eum-office, #eum-pdf, #eum-text { background: #121722; color: var(--eum-ink); }
+#eum-sheet, #eum-office, #eum-pdf, #eum-text { background: var(--eum-bg); color: var(--eum-ink); }
 
 /* 홈 */
 #eum-home { padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 100px); }
 .eum-logo { width: 44px; height: 44px; }
 .eum-home-head { gap: 12px; }
 .eum-home-head h1 { font-size: 21px; font-weight: 700; color: var(--eum-ink); line-height: 1.2; }
-.eum-home-head p { margin: 0; font-size: 10px; letter-spacing: 0.18em; color: #8FB0FF; }
+.eum-home-head p { margin: 0; font-size: 10px; letter-spacing: 0.18em; color: var(--eum-accent); }
 .eum-search { display: flex; align-items: center; height: 48px; margin: 18px 0 0; padding: 0 14px 0 42px; border-radius: 14px; background: var(--eum-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238D97AB' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 14px center no-repeat; }
 .eum-search input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: none; color: var(--eum-ink); font: 15px system-ui, -apple-system, "Pretendard", "Noto Sans KR", sans-serif; outline: none; }
-.eum-search input::placeholder { color: #8D97AB; }
+.eum-search input::placeholder { color: var(--eum-sub2); }
 .eum-chips { display: flex; gap: 8px; margin: 14px -20px 0; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
 .eum-chips::-webkit-scrollbar { display: none; }
 .eum-chips button { flex: 0 0 auto; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--eum-surface); color: var(--eum-ink); font: 13px system-ui, -apple-system, "Pretendard", "Noto Sans KR", sans-serif; }
@@ -448,52 +487,64 @@ button.eum-row { border-bottom: 0; }
 .eum-row-open:active, button.eum-row:active { background: var(--eum-surface); }
 .eum-ext { height: 40px; border-radius: 10px; }
 .eum-current .eum-ext { background: var(--eum-blue); color: var(--eum-on-blue); }
-.eum-row-sub, .eum-row-del { color: #8D97AB; }
+.eum-row-sub, .eum-row-del { color: var(--eum-sub2); }
 .eum-home-acts { position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 1; display: flex; gap: 10px; margin: 0; }
 .eum-act { height: 56px; padding: 0 20px; border: 0; border-radius: 18px; background: var(--eum-surface); color: var(--eum-ink); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); }
-.eum-act:active { background: #232B3B; }
+.eum-act:active { background: var(--eum-hover); }
 .eum-act-primary { background: var(--eum-blue); color: var(--eum-on-blue); }
 .eum-about-card .eum-act, .eum-ask-card .eum-act { box-shadow: none; }
 
 /* 메뉴·창 */
 .eum-menu-sheet, .eum-about-card, .eum-ask-card, .eum-edit-card { background: var(--eum-surface); color: var(--eum-ink); }
 .eum-menu-sheet button { color: var(--eum-ink); }
-.eum-menu-sheet button:active, .eum-choose-list button:active { background: #232B3B; }
-.eum-about-card h2 { color: #8FB0FF; }
+.eum-menu-sheet button:active, .eum-choose-list button:active { background: var(--eum-hover); }
+.eum-about-card h2 { color: var(--eum-accent); }
 #eum-menu, .eum-pop, #eum-smenu { background: rgba(0, 0, 0, 0.45); }
-.eum-edit-list textarea, .eum-edit-acts button, .eum-choose-cancel, .eum-choose-all, .eum-fmt button, .eum-edit-extra button { background: #121722; color: var(--eum-ink); border-color: #2E384B; }
+.eum-edit-list textarea, .eum-edit-acts button, .eum-choose-cancel, .eum-choose-all, .eum-fmt button, .eum-edit-extra button { background: var(--eum-bg); color: var(--eum-ink); border-color: var(--eum-line2); }
 .eum-edit-acts .eum-edit-ok { background: var(--eum-blue); border-color: var(--eum-blue); color: var(--eum-on-blue); }
-.eum-fmt button.on { background: #22305A; color: #8FB0FF; }
-.eum-edit-extra .eum-danger { color: #FF8A8A; }
-#eum-toast { background: rgba(232, 236, 244, 0.95); color: #0A0D14; }
+.eum-fmt button.on { background: var(--eum-sel); color: var(--eum-accent); }
+.eum-edit-extra .eum-danger { color: var(--eum-danger); }
+#eum-toast { background: var(--eum-toast-bg); color: var(--eum-toast-fg); }
 
 /* 엑셀·문서 화면 틀 */
-.eum-fx { background: #121722; }
-.eum-fx-addr { color: #8FB0FF; }
+.eum-fx { background: var(--eum-bg); }
+.eum-fx-addr { color: var(--eum-accent); }
 .eum-sheet-edit .eum-fx input { background: var(--eum-surface); }
 .eum-fx-ok { background: var(--eum-blue); color: var(--eum-on-blue); }
-.eum-grid, .eum-office-view, .eum-pdf-view { background: #0E131C; }
+.eum-grid, .eum-office-view, .eum-pdf-view { background: var(--eum-deep); }
 .eum-grid table { color: #1b2430; }
-.eum-tabs { background: #0E131C; }
+.eum-tabs { background: var(--eum-deep); }
 .eum-tabs button { color: var(--eum-sub); }
-.eum-tabs button.on { background: var(--eum-surface); color: #8FB0FF; box-shadow: inset 0 -3px 0 var(--eum-blue); }
-.eum-tools { background: #121722; }
-.eum-tools button { background: var(--eum-surface); border-color: #2E384B; color: var(--eum-ink); }
-.eum-tools button:active, .eum-tools button.on { background: #183A2A; border-color: #3DD68C; }
-.eum-sheet-loading { background: #121722; }
-.eum-prog { background: #232B3B; }
-.eum-find { background: #1E2433; }
-.eum-find-row input, .eum-find-row .eum-find-txt { background: #121722; color: var(--eum-ink); border-color: #2E384B; }
-.eum-find-row button:active { background: #2A3346; }
-.eum-text-note { background: #2A2412; color: #F5D78A; }
-.eum-text-view { background: #121722; }
-.eum-text-view textarea { background: #161C28; }
+.eum-tabs button.on { background: var(--eum-surface); color: var(--eum-accent); box-shadow: inset 0 -3px 0 var(--eum-blue); }
+.eum-tools { background: var(--eum-bg); }
+.eum-tools button { background: var(--eum-surface); border-color: var(--eum-line2); color: var(--eum-ink); }
+.eum-tools button:active, .eum-tools button.on { background: var(--eum-ok-bg); border-color: var(--eum-ok); }
+.eum-sheet-loading { background: var(--eum-bg); }
+.eum-prog { background: var(--eum-hover); }
+.eum-find { background: var(--eum-surface); }
+.eum-find-row input, .eum-find-row .eum-find-txt { background: var(--eum-bg); color: var(--eum-ink); border-color: var(--eum-line2); }
+.eum-find-row button:active { background: var(--eum-hover); }
+.eum-text-note { background: var(--eum-note-bg); color: var(--eum-note-fg); }
+.eum-text-view { background: var(--eum-bg); }
+.eum-text-view textarea { background: var(--eum-bg); }
 
 /* ── 외부 공유 창(카카오톡 · 다른 앱) ── */
 .eum-share { z-index: 970; display: flex; align-items: flex-end; }
 .eum-share-card { width: 100%; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); border-radius: 20px 20px 0 0; background: var(--eum-surface); display: flex; flex-direction: column; gap: 8px; }
 .eum-share-name { margin: 0 4px 6px; color: var(--eum-sub); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.eum-share-card button { height: 52px; border: 0; border-radius: 14px; background: #121722; color: var(--eum-ink); font: 600 16px system-ui, -apple-system, "Pretendard", "Noto Sans KR", sans-serif; }
+.eum-share-card button { height: 52px; border: 0; border-radius: 14px; background: var(--eum-bg); color: var(--eum-ink); font: 600 16px system-ui, -apple-system, "Pretendard", "Noto Sans KR", sans-serif; }
 .eum-share-card .eum-share-kakao { background: #FEE500; color: #191919; }
 .eum-share-card .eum-share-cancel { background: none; color: var(--eum-sub); font-weight: 400; }
 .eum-row-open { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+
+/* ── 즐겨찾기 · 화면 밝기 단추 ── */
+.eum-row-sub.eum-fav { color: var(--eum-accent); }
+.eum-theme { margin-left: auto; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--eum-surface); color: var(--eum-ink); font: 13px system-ui, -apple-system, "Pretendard", "Noto Sans KR", sans-serif; }
+
+/* ── 엑셀·워드·PPT 인쇄(PDF로 저장): 문서 부분만 종이에 ── */
+@media print {
+  body.eum-print-view > #eum-sheet.eum-printing, body.eum-print-view > #eum-office.eum-printing { display: block !important; position: static !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+  .eum-printing > *:not(.eum-print-keep) { display: none !important; }
+  .eum-printing > .eum-print-keep { display: block !important; position: static !important; height: auto !important; max-height: none !important; overflow: visible !important; background: #fff !important; }
+  .eum-printing .eum-grid th { position: static !important; }
+}

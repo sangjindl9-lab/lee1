@@ -10,10 +10,13 @@
   let mode = 'system';
   let skin = 'default';
   try {
-    // 이음과 문서: 설정을 한 번도 저장하지 않았으면 앱 디자인(다크)에 맞춰 어두운 화면으로 시작한다
-    if (!localStorage.getItem('rhwp-settings')) {
-      localStorage.setItem('rhwp-settings', JSON.stringify({ version: 1, theme: { mode: 'dark', skin: 'default', skinChosen: false } }));
-    }
+    // 이음과 문서: 홈의 「밝게/어둡게」 단추로 고른 화면(기본은 어두운 화면)을 편집기에도 똑같이 쓴다
+    const eumTheme = localStorage.getItem('eum.theme') === 'light' ? 'light' : 'dark';
+    root.dataset.eumTheme = eumTheme;
+    const eumSt = JSON.parse(localStorage.getItem('rhwp-settings') || '{}');
+    eumSt.version = eumSt.version || 1;
+    eumSt.theme = { skin: 'default', skinChosen: false, ...(eumSt.theme || {}), mode: eumTheme };
+    localStorage.setItem('rhwp-settings', JSON.stringify(eumSt));
     const settings = JSON.parse(localStorage.getItem('rhwp-settings') || '{}');
     const storedMode = settings && settings.theme && settings.theme.mode;
     if (isThemeMode(storedMode)) mode = storedMode;

@@ -629,7 +629,7 @@
     loading = progressBox('eum-sheet-loading');
     menu = el('div', 'eum-pop'); menu.hidden = true;
     const pop = el('div', 'eum-menu-sheet');
-    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['다른 이름으로 저장', saveAs], ['공유', share]]) {
+    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['다른 이름으로 저장', saveAs], ['PDF로 저장 · 인쇄', () => window.EumShell.printView(root, view, S.name)], ['공유', share]]) {
       const b = el('button', null, label);
       b.onclick = () => { menu.hidden = true; fn(); };
       pop.append(b);
