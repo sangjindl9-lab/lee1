@@ -202,9 +202,9 @@ print("연락처·메모")
 
 # ---------- 스크린샷 (6.9인치 아이폰) ----------
 step("스크린샷")
-display = os.environ.get("SHOT_DISPLAY", "APP_IPHONE_67")
-for loc, lid in loc_ids.items():
-    d = os.path.join(shots_dir, loc)
+displays = [(os.environ.get("SHOT_DISPLAY", "APP_IPHONE_67"), ""), ("APP_IPAD_PRO_3GEN_129", "-ipad")]
+for (display, suffix), (loc, lid) in [(dd, ll) for dd in displays for ll in loc_ids.items()]:
+    d = os.path.join(shots_dir, loc + suffix)
     files = sorted(f for f in os.listdir(d) if f.endswith(".png")) if os.path.isdir(d) else []
     if not files:
         continue

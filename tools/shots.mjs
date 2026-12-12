@@ -12,6 +12,7 @@ const pages = [
 ];
 const targets = [
   { dir: "out/ios", w: 430, h: 932, scale: 3, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 EumEsimApp/1.0" },
+  { dir: "out/ipad", w: 1024, h: 1366, scale: 2, ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 EumEsimApp/1.0" },
   { dir: "out/android", w: 360, h: 640, scale: 3, ua: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 EumEsimApp/1.0" },
 ];
 const b = await chromium.launch();
