@@ -8,13 +8,13 @@ permissions:
   contents: write
 jobs:
   shots:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          cd tools && npm init -y >/dev/null && npm i playwright@1.55.0 >/dev/null
+          cd tools && npm init -y >/dev/null && npm i playwright@latest >/dev/null
           npx playwright install --with-deps chromium >/dev/null
           sudo apt-get install -y fonts-noto-cjk >/dev/null 2>&1 || true
           node shots.mjs
