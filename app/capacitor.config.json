@@ -4,7 +4,7 @@
   "webDir": "www",
   "appendUserAgent": "EumEsimApp/1.0",
   "server": {
-    "url": "https://eum-esim.com",
+    "url": "https://eum-esim.com/app",
     "allowNavigation": ["*"],
     "errorPath": "offline.html"
   },

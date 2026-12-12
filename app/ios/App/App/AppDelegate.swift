@@ -55,6 +55,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(ExternalLinkPlugin())
+        // 화면 왼쪽 끝에서 밀어 이전 화면으로
+        webView?.allowsBackForwardNavigationGestures = true
     }
 }
 
