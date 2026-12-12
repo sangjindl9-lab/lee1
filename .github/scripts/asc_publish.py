@@ -241,6 +241,7 @@ if submit and build:
         except ApiErr as e:
             if e.code != 409:
                 raise
+            print("심사 항목 추가 409:", str(e)[:600])
         call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", obj("reviewSubmissions", sub["id"], {"submitted": True}))
         print("심사에 제출했습니다")
     except ApiErr as e:
