@@ -1,0 +1,20 @@
+{
+  "appId": "kr.eumsoft.esim",
+  "appName": "이음이심",
+  "webDir": "www",
+  "appendUserAgent": "EumEsimApp/1.0",
+  "server": {
+    "url": "https://eum-esim.com",
+    "allowNavigation": ["*"],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#ffffff",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

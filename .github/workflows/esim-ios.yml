@@ -1,0 +1,92 @@
+name: 이음이심 iOS 빌드·App Store
+on:
+  push:
+    branches: [eum-esim-app]
+    paths: ['app/**', '!app/android/**', '.github/scripts/asc*.py', '.github/workflows/esim-ios.yml']
+  workflow_dispatch:
+    inputs:
+      submit: { description: '심사 제출까지', type: boolean, default: true }
+permissions:
+  contents: write
+concurrency:
+  group: esim-ios
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-26
+    defaults: { run: { working-directory: app } }
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUNDLE: kr.eumsoft.esim
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: iOS 프로젝트에 반영
+        run: |
+          npm ci
+          npx cap sync ios
+          echo "VERSION_NAME=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)" >> $GITHUB_ENV
+      - name: 시뮬레이터용 빌드
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            MARKETING_VERSION=$VERSION_NAME CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || true
+          grep -E "error:" sim.log | sort -u | head -40 | sed 's/^/::error::/' || true
+          tail -3 sim.log
+          test -d build/sim/Build/Products/Debug-iphonesimulator/App.app
+      - name: 시뮬레이터에서 실행해 화면 찍기
+        working-directory: app/ios/App
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' in x['name']]
+          print(sorted(c,key=lambda x:x['name'])[-1]['udid'])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" build/sim/Build/Products/Debug-iphonesimulator/App.app
+          mkdir -p shots
+          xcrun simctl launch "$DEV" $BUNDLE; sleep 15
+          xcrun simctl io "$DEV" screenshot shots/1-home.png
+          xcrun simctl openurl "$DEV" "https://eum-esim.com/esim/japan" || true
+          xcrun simctl spawn "$DEV" log show --last 1m --predicate 'process == "App"' 2>/dev/null | grep -iE "error|⚡️" | tail -30 || true
+      - name: 화면 사진 올리기 (eum-esim-app-ios-shots 브랜치)
+        working-directory: app/ios/App
+        run: |
+          mkdir /tmp/pub && cp shots/*.png /tmp/pub/ && cd /tmp/pub
+          git init -q -b eum-esim-app-ios-shots
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add . && git commit -qm "iOS screenshots ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" eum-esim-app-ios-shots
+      - name: 앱 ID 등록·앱 레코드 확인
+        id: asc
+        if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || pip3 install --quiet pyjwt cryptography
+          python3 ../.github/scripts/asc.py ensure-bundle $BUNDLE "EumEsim iOS"
+          if python3 ../.github/scripts/asc.py app $BUNDLE; then echo "ready=1" >> $GITHUB_OUTPUT; fi
+      - name: TestFlight 업로드
+        if: steps.asc.outputs.ready == '1'
+        working-directory: app/ios/App
+        run: |
+          mkdir -p ~/private_keys && echo "$ASC_KEY_P8" > ~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$ASC_KEY_ID.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" MARKETING_VERSION=$VERSION_NAME \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO archive > archive.log 2>&1 || (grep -E "error:" archive.log | head -30; tail -20 archive.log; exit 1)
+          cat > build/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
+          <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/export "${AUTH[@]}"
+      - name: App Store 정보·스크린샷 채우고 심사 제출
+        if: steps.asc.outputs.ready == '1'
+        run: python3 ../.github/scripts/asc_publish.py ios/appstore/metadata.json ios/appstore/shots "$VERSION_NAME" ${{ (github.event_name == 'push' || github.event.inputs.submit == 'true') && 'submit' || '' }}

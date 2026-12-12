@@ -1,0 +1,37 @@
+name: 이음이심 Android 빌드
+on:
+  push:
+    branches: [eum-esim-app]
+    paths: ['app/**', '!app/ios/**', '.github/workflows/esim-android.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: esim-android
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: APK(테스트 설치용)·AAB(플레이 스토어용, 서명 전)
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease --no-daemon
+      - name: 다운로드 페이지(릴리스)에 올리기
+        working-directory: .
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk eum-esim.apk
+          cp app/android/app/build/outputs/bundle/release/app-release.aab eum-esim-unsigned.aab
+          gh release delete eum-esim-latest --yes --cleanup-tag || true
+          gh release create eum-esim-latest eum-esim.apk eum-esim-unsigned.aab --target "$GITHUB_SHA" \
+            --title "이음이심 앱 (최신)" --notes "eum-esim.apk: 휴대폰 테스트 설치용. eum-esim-unsigned.aab: 업로드 키로 서명해 플레이 콘솔에 올리는 번들."

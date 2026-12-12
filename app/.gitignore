@@ -1,0 +1,4 @@
+node_modules/
+android/app/release.properties
+android/app/*.jks
+android/app/*.keystore
