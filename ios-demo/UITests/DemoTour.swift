@@ -76,6 +76,7 @@ final class DemoTour: XCTestCase {
         sleep(3)
 
         guard tap(["새 문서"], timeout: 90, "새 문서") else { note("END"); return }
+        _ = tap(["한글 문서 (hwp)"], timeout: 8, "한글 문서 고르기")
         sleep(6)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
         sleep(2)
@@ -137,6 +138,7 @@ final class DemoTour: XCTestCase {
 
         // 2) 새 한글 문서 → 글자 입력 → 저장
         if tap(["새 문서"], timeout: 90, "새 문서") {
+            _ = tap(["한글 문서 (hwp)"], timeout: 8, "한글 문서 고르기")
             sleep(7)
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap()
             sleep(2)
