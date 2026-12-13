@@ -1,0 +1,21 @@
+name: 이음이심 iOS 심사만 다시 제출
+# 빌드·TestFlight 업로드 없이, 이미 올라간 최신 빌드로 스토어 정보·스크린샷을 채우고 심사에 넣는다.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: app } }
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip3 install --quiet pyjwt cryptography
+          V=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
+          python3 ../.github/scripts/asc_publish.py ios/appstore/metadata.json ios/appstore/shots "$V" submit

@@ -241,7 +241,10 @@ if submit and build:
         except ApiErr as e:
             if e.code != 409:
                 raise
-            print("심사 항목 추가 409:", str(e)[:600])
+            # 이미 들어 있는 경우만 넘어가고, 버전이 심사 불가 상태면 진짜 이유를 그대로 보여 주고 멈춘다
+            items = call("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion")["data"]
+            if not any((it.get("relationships", {}).get("appStoreVersion", {}).get("data") or {}).get("id") == vid for it in items):
+                raise ApiErr(409, "버전을 심사에 넣을 수 없음(빌드 문제 아님, 스토어 정보 보완 필요): " + str(e)[:1500])
         call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", obj("reviewSubmissions", sub["id"], {"submitted": True}))
         print("심사에 제출했습니다")
     except ApiErr as e:
