@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """App Store 정식 출시 정보를 App Store Connect API로 채웁니다 (빌드 서버용).
 환경변수: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
-  python3 asc_publish.py <metadata.json> <스크린샷 폴더>
-심사 제출(“심사에 추가”)은 하지 않습니다 — 사용자가 App Store Connect에서 직접 누릅니다.
+  python3 asc_publish.py <metadata.json> <스크린샷 폴더> [submit]
+submit 을 붙이면 마지막에 심사에 제출합니다(“심사에 추가” → 제출).
 """
 import base64, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 import jwt
@@ -10,6 +10,7 @@ import jwt
 API = "https://api.appstoreconnect.apple.com"
 meta = json.load(open(sys.argv[1], encoding="utf-8"))
 shots_dir = sys.argv[2]
+submit = len(sys.argv) > 3 and sys.argv[3] == "submit"
 
 
 def token():
@@ -215,6 +216,30 @@ if files:
             "uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
         print("올림:", fn)
 
-print("\n완료. 남은 일: App Store Connect의 '앱 개인정보 보호' 설문 확인 후 '심사에 추가'")
+# ---------- 심사 제출 ----------
+if submit and build:
+    step("심사 제출")
+    try:
+        subs = call("GET", "/v1/reviewSubmissions?" + urllib.parse.urlencode({"filter[app]": app_id, "filter[state]": "READY_FOR_REVIEW,UNRESOLVED_ISSUES"}))["data"]
+        sub = subs[0] if subs else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
+        try:
+            call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+                "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+                "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+        except ApiErr as e:
+            if e.code != 409:
+                raise
+            # 이미 들어 있으면 넘어가고, 버전을 넣을 수 없는 상태면 그 이유를 그대로 보여 주고 멈춘다
+            items = call("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion")["data"]
+            if not any((it.get("relationships", {}).get("appStoreVersion", {}).get("data") or {}).get("id") == vid for it in items):
+                raise ApiErr(409, "버전을 심사에 넣을 수 없음: " + str(e)[:1500])
+        call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+        print("심사에 제출했습니다")
+    except ApiErr as e:
+        warnings.append("심사 제출 " + str(e))
+
+print("\n완료" + ("" if submit else ". 심사 제출은 'iOS 심사 제출' 워크플로로"))
 for w in warnings:
     print("::warning::" + w.replace("\n", " ")[:900])
+sys.exit(1 if submit and (not build or any(w.startswith("심사 제출") for w in warnings)) else 0)

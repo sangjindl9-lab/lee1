@@ -1,0 +1,20 @@
+name: 이음과 문서 iOS 심사 제출
+# 빌드·업로드 없이, 이미 올라간 최신 빌드로 스토어 정보·스크린샷을 맞추고 심사에 제출한다.
+on:
+  workflow_dispatch: {}
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - name: 스토어 정보 맞추기 · 최신 빌드 연결 · 심사 제출
+        working-directory: app
+        run: python3 ../.github/scripts/asc_publish.py ios/appstore/metadata.json ../store/ios submit
+      - name: 현재 상태
+        if: always()
+        run: python3 .github/scripts/asc.py status kr.eumsoft.docs
