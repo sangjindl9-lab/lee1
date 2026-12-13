@@ -2,6 +2,9 @@ name: 이음과 문서 iOS 심사 제출
 # 빌드·업로드 없이, 이미 올라간 최신 빌드로 스토어 정보·스크린샷을 맞추고 심사에 제출한다.
 on:
   workflow_dispatch: {}
+  push:
+    branches: [eum-hwp]
+    paths: ['ci/ios-submit.run']   # 이 파일을 고치면 실행된다
 jobs:
   submit:
     runs-on: ubuntu-latest
