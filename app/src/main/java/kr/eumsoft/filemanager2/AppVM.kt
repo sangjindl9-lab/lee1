@@ -70,7 +70,7 @@ class AppVM(app: Application) : AndroidViewModel(app) {
                 withContext(Dispatchers.IO) { block() }
                 if (done != null) { message = done; InAppReview.success() } // 파일 작업을 끝까지 해냈다
             } catch (e: Exception) {
-                message = "오류: ${e.message ?: e.javaClass.simpleName}"
+                message = trf("오류: {0}", (e.message ?: e.javaClass.simpleName))
             } finally {
                 busy = null
                 version++
@@ -96,17 +96,17 @@ class AppVM(app: Application) : AndroidViewModel(app) {
             val i = Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uriOf(ctx, f), if (anyType) "*/*" else FileTypes.mime(f))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            if (anyType) ctx.startActivity(Intent.createChooser(i, "연결 프로그램 선택")) else ctx.startActivity(i)
+            if (anyType) ctx.startActivity(Intent.createChooser(i, tr("연결 프로그램 선택"))) else ctx.startActivity(i)
         } catch (e: ActivityNotFoundException) {
-            if (!anyType) openExternal(ctx, f, true) else message = "이 파일을 열 수 있는 앱이 없습니다"
+            if (!anyType) openExternal(ctx, f, true) else message = tr("이 파일을 열 수 있는 앱이 없습니다")
         } catch (e: Exception) {
-            message = "열 수 없습니다: ${e.message}"
+            message = trf("열 수 없습니다: {0}", (e.message))
         }
     }
 
     fun share(ctx: Context, items: List<FItem>) {
         val files = items.filter { !it.isDir }.map { it.file }
-        if (files.isEmpty()) { message = "폴더는 공유할 수 없습니다"; return }
+        if (files.isEmpty()) { message = tr("폴더는 공유할 수 없습니다"); return }
         try {
             val uris = ArrayList(files.map { uriOf(ctx, it) })
             val i = if (uris.size == 1) {
@@ -115,27 +115,27 @@ class AppVM(app: Application) : AndroidViewModel(app) {
                 Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*").putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             }
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            ctx.startActivity(Intent.createChooser(i, "공유"))
+            ctx.startActivity(Intent.createChooser(i, tr("공유")))
         } catch (e: Exception) {
-            message = "공유할 수 없습니다: ${e.message}"
+            message = trf("공유할 수 없습니다: {0}", (e.message))
         }
     }
 
     // ---------- 파일 작업 ----------
     fun setClip(items: List<FItem>, cut: Boolean) {
         clip = Clip(items.map { it.path }, cut)
-        message = "${items.size}개 항목을 ${if (cut) "잘라냈습니다" else "복사했습니다"} — 붙여넣을 폴더로 이동하세요"
+        message = trf("{0}개 항목을 {1} — 붙여넣을 폴더로 이동하세요", (items.size), (if (cut) tr("잘라냈습니다") else tr("복사했습니다")))
     }
 
     fun paste(dest: File) {
         val c = clip ?: return
-        runOp(if (c.cut) "이동하는 중…" else "복사하는 중…", if (c.cut) "이동했습니다" else "복사했습니다") {
+        runOp(if (c.cut) tr("이동하는 중…") else tr("복사하는 중…"), if (c.cut) tr("이동했습니다") else tr("복사했습니다")) {
             for (p in c.paths) {
                 val src = File(p)
                 if (!src.exists()) continue
                 val d = dest.absolutePath
                 if (src.isDirectory && (d == src.absolutePath || d.startsWith(src.absolutePath + "/")))
-                    throw IOException("폴더를 자기 자신 안으로 넣을 수 없습니다")
+                    throw IOException(tr("폴더를 자기 자신 안으로 넣을 수 없습니다"))
                 if (c.cut) FileOps.move(src, dest) else FileOps.copy(src, dest)
             }
             clip = null
@@ -143,11 +143,11 @@ class AppVM(app: Application) : AndroidViewModel(app) {
     }
 
     fun delete(items: List<FItem>, permanent: Boolean) {
-        runOp("삭제하는 중…", if (permanent) "완전히 삭제했습니다" else "휴지통으로 옮겼습니다") {
+        runOp(tr("삭제하는 중…"), if (permanent) tr("완전히 삭제했습니다") else tr("휴지통으로 옮겼습니다")) {
             for (it in items) {
                 val f = it.file
                 if (permanent || trash.isInTrash(f)) {
-                    if (!f.deleteRecursively()) throw IOException("${f.name} 을(를) 지우지 못했습니다")
+                    if (!f.deleteRecursively()) throw IOException(trf("{0} 을(를) 지우지 못했습니다", (f.name)))
                 } else trash.add(f)
                 if (prefs.isFav(it.path)) withContext(Dispatchers.Main) { prefs.toggleFav(it.path) }
             }
@@ -160,7 +160,7 @@ class AppVM(app: Application) : AndroidViewModel(app) {
      * 지우지 않고 건너뛰어 그대로 남긴다.
      */
     fun deleteEmptyFolders(items: List<FItem>, onDone: (deleted: List<String>, skipped: List<String>) -> Unit = { _, _ -> }) {
-        runOp("빈 폴더를 다시 확인하는 중…") {
+        runOp(tr("빈 폴더를 다시 확인하는 중…")) {
             val deleted = ArrayList<String>()
             val skipped = ArrayList<String>()
             for (it in items) {
@@ -172,27 +172,27 @@ class AppVM(app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.Main) {
                 onDone(deleted, skipped)
                 message = when {
-                    deleted.isEmpty() && skipped.isNotEmpty() -> "안에 파일이 생겨 지우지 않았습니다 (${skipped.size}개 그대로 유지)"
-                    skipped.isEmpty() -> "빈 폴더 ${deleted.size}개를 지웠습니다"
-                    else -> "빈 폴더 ${deleted.size}개를 지웠습니다. 안에 파일이 있던 ${skipped.size}개는 그대로 두었습니다"
+                    deleted.isEmpty() && skipped.isNotEmpty() -> trf("안에 파일이 생겨 지우지 않았습니다 ({0}개 그대로 유지)", (skipped.size))
+                    skipped.isEmpty() -> trf("빈 폴더 {0}개를 지웠습니다", (deleted.size))
+                    else -> trf("빈 폴더 {0}개를 지웠습니다. 안에 파일이 있던 {1}개는 그대로 두었습니다", (deleted.size), (skipped.size))
                 }
             }
         }
     }
 
-    fun rename(item: FItem, name: String) = runOp("이름 바꾸는 중…", "이름을 바꿨습니다") { FileOps.rename(item.file, name) }    fun newFolder(dir: File, name: String) = runOp("만드는 중…", "폴더를 만들었습니다") { FileOps.newFolder(dir, name) }
-    fun newFile(dir: File, name: String) = runOp("만드는 중…", "파일을 만들었습니다") { FileOps.newFile(dir, name) }
+    fun rename(item: FItem, name: String) = runOp(tr("이름 바꾸는 중…"), tr("이름을 바꿨습니다")) { FileOps.rename(item.file, name) }    fun newFolder(dir: File, name: String) = runOp(tr("만드는 중…"), tr("폴더를 만들었습니다")) { FileOps.newFolder(dir, name) }
+    fun newFile(dir: File, name: String) = runOp(tr("만드는 중…"), tr("파일을 만들었습니다")) { FileOps.newFile(dir, name) }
 
     fun compress(items: List<FItem>, name: String) {
         val dir = items.first().file.parentFile ?: return
         val zipName = if (name.endsWith(".zip", true)) name else "$name.zip"
-        runOp("압축하는 중…", "$zipName 으로 압축했습니다") {
+        runOp(tr("압축하는 중…"), trf("{0} 으로 압축했습니다", (zipName))) {
             FileOps.zip(items.map { it.file }, FileOps.uniqueTarget(dir, zipName))
         }
     }
 
     fun extract(item: FItem) {
         val dir = item.file.parentFile ?: return
-        runOp("압축 푸는 중…", "압축을 풀었습니다") { FileOps.unzip(item.file, dir) }
+        runOp(tr("압축 푸는 중…"), tr("압축을 풀었습니다")) { FileOps.unzip(item.file, dir) }
     }
 }

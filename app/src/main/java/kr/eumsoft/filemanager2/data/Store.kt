@@ -1,5 +1,8 @@
 package kr.eumsoft.filemanager2.data
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,7 +86,7 @@ class Trash(ctx: Context) {
 
     fun restore(item: TrashItem): File {
         val orig = File(item.original)
-        val parent = orig.parentFile ?: throw IOException("원래 위치를 알 수 없습니다")
+        val parent = orig.parentFile ?: throw IOException(tr("원래 위치를 알 수 없습니다"))
         parent.mkdirs()
         val target = FileOps.uniqueTarget(parent, orig.name)
         FileOps.moveTo(item.file, target)

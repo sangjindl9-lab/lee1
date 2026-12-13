@@ -2,6 +2,9 @@
 
 package kr.eumsoft.filemanager2.ui
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -103,11 +106,11 @@ fun HomeScreen(vm: AppVM) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("파일관리자2", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
-                    Text("내 파일을 한눈에", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("파일관리자2"), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
+                    Text(tr("내 파일을 한눈에"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = { vm.push(Dest.Search(FileOps.root.absolutePath)) }) { Icon(Icons.Rounded.Search, "검색") }
-                IconButton(onClick = { vm.push(Dest.Settings) }) { Icon(Icons.Rounded.Settings, "설정") }
+                IconButton(onClick = { vm.push(Dest.Search(FileOps.root.absolutePath)) }) { Icon(Icons.Rounded.Search, tr("검색")) }
+                IconButton(onClick = { vm.push(Dest.Settings) }) { Icon(Icons.Rounded.Settings, tr("설정")) }
             }
         }
 
@@ -125,7 +128,7 @@ fun HomeScreen(vm: AppVM) {
             ) {
                 Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(10.dp))
-                Text("파일 이름으로 검색", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("파일 이름으로 검색"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -141,7 +144,7 @@ fun HomeScreen(vm: AppVM) {
         item { AppsBanner { vm.push(Dest.Apps) } }
 
         // 카테고리
-        item { SectionTitle("카테고리") }
+        item { SectionTitle(tr("카테고리")) }
         item {
             Column(Modifier.padding(horizontal = 12.dp)) {
                 Category.entries.chunked(4).forEach { row ->
@@ -167,18 +170,18 @@ fun HomeScreen(vm: AppVM) {
         }
 
         // 도구
-        item { SectionTitle("도구") }
+        item { SectionTitle(tr("도구")) }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ToolCard("휴지통", Icons.Rounded.Delete, Color(0xFFEF4444), Modifier.weight(1f)) { vm.push(Dest.TrashBin) }
-                ToolCard("저장소 분석", Icons.Rounded.PieChart, Color(0xFF0EA5E9), Modifier.weight(1f)) { vm.push(Dest.Analysis) }
-                ToolCard("즐겨찾기", Icons.Rounded.Star, Coral, Modifier.weight(1f)) { vm.push(Dest.Favorites) }
+                ToolCard(tr("휴지통"), Icons.Rounded.Delete, Color(0xFFEF4444), Modifier.weight(1f)) { vm.push(Dest.TrashBin) }
+                ToolCard(tr("저장소 분석"), Icons.Rounded.PieChart, Color(0xFF0EA5E9), Modifier.weight(1f)) { vm.push(Dest.Analysis) }
+                ToolCard(tr("즐겨찾기"), Icons.Rounded.Star, Coral, Modifier.weight(1f)) { vm.push(Dest.Favorites) }
             }
         }
 
         // 즐겨찾기 빠른 이동
         if (favs.isNotEmpty()) {
-            item { SectionTitle("즐겨찾기") }
+            item { SectionTitle(tr("즐겨찾기")) }
             items(favs.take(8)) { path ->
                 val f = File(path)
                 QuickRow(
@@ -188,7 +191,7 @@ fun HomeScreen(vm: AppVM) {
                     sub = f.parent ?: "",
                 ) {
                     if (f.isDirectory) vm.push(Dest.Browse(path)) else if (f.exists()) vm.open(ctx, kr.eumsoft.filemanager2.data.FItem(path, f.name, false, f.length(), f.lastModified()))
-                    else vm.toast("파일이 없습니다")
+                    else vm.toast(tr("파일이 없습니다"))
                 }
             }
         }
@@ -196,12 +199,12 @@ fun HomeScreen(vm: AppVM) {
         // 최근 연 파일
         val recent = vm.prefs.recent.take(5)
         if (recent.isNotEmpty()) {
-            item { SectionTitle("최근 연 파일") }
+            item { SectionTitle(tr("최근 연 파일")) }
             items(recent) { path ->
                 val f = File(path)
                 QuickRow(Icons.Rounded.History, Color(0xFF64748B), f.name, f.parent ?: "") {
                     if (f.exists()) vm.open(ctx, kr.eumsoft.filemanager2.data.FItem(path, f.name, f.isDirectory, f.length(), f.lastModified()))
-                    else vm.toast("파일이 없습니다")
+                    else vm.toast(tr("파일이 없습니다"))
                 }
             }
         }
@@ -227,7 +230,7 @@ private fun StorageHero(v: Volume, onOpen: () -> Unit, onAnalyze: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(v.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text("${v.free.fmtSize()} 남음", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+                    Text(trf("{0} 남음", (v.free.fmtSize())), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
                 }
                 Icon(Icons.Rounded.ChevronRight, null, tint = Color.White)
             }
@@ -235,7 +238,7 @@ private fun StorageHero(v: Volume, onOpen: () -> Unit, onAnalyze: () -> Unit) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text("${(v.ratio * 100).toInt()}%", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.width(8.dp))
-                Text("사용 중 · ${v.used.fmtSize()} / ${v.total.fmtSize()}", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(bottom = 7.dp))
+                Text(trf("사용 중 · {0} / {1}", (v.used.fmtSize()), (v.total.fmtSize())), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(bottom = 7.dp))
             }
             Spacer(Modifier.height(10.dp))
             Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f))) {
@@ -249,7 +252,7 @@ private fun StorageHero(v: Volume, onOpen: () -> Unit, onAnalyze: () -> Unit) {
                 ) {
                     Icon(Icons.Rounded.Warning, null, tint = Color.White, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("저장공간이 거의 가득 찼어요 · 정리하기로 비우세요", color = Color.White, fontSize = 12.sp)
+                    Text(tr("저장공간이 거의 가득 찼어요 · 정리하기로 비우세요"), color = Color.White, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -259,7 +262,7 @@ private fun StorageHero(v: Volume, onOpen: () -> Unit, onAnalyze: () -> Unit) {
             ) {
                 Icon(Icons.Rounded.PieChart, null, tint = Color.White, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("공간 정리하기", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(tr("공간 정리하기"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -343,12 +346,12 @@ private fun PcConnectBanner(onClick: () -> Unit) {
         IconBadge(androidx.compose.material.icons.Icons.Rounded.Computer, Color(0xFF6366F1), 46.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text("PC 연결", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(tr("PC 연결"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Text(
                 when {
-                    pending > 0 -> "승인 대기 중인 요청 ${pending}건"
-                    on -> "켜짐 · PC에서 휴대폰 파일에 접속할 수 있습니다"
-                    else -> "PC에서 휴대폰 파일을 보고 주고받기"
+                    pending > 0 -> trf("승인 대기 중인 요청 {0}건", (pending))
+                    on -> tr("켜짐 · PC에서 휴대폰 파일에 접속할 수 있습니다")
+                    else -> tr("PC에서 휴대폰 파일을 보고 주고받기")
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (pending > 0) Coral else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -375,8 +378,8 @@ private fun CloudBanner(onClick: () -> Unit) {
         IconBadge(androidx.compose.material.icons.Icons.Rounded.Cloud, Color(0xFF0EA5E9), 46.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text("클라우드", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text("Google Drive·Dropbox 파일 보기·받기·올리기·공유", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("클라우드"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(tr("Google Drive·Dropbox 파일 보기·받기·올리기·공유"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -398,7 +401,7 @@ private fun NasBanner(onClick: () -> Unit) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text("NAS", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text("시놀로지·QNAP·ASUSTOR 등 집·회사 NAS 접속 (외부 접속 가능)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("시놀로지·QNAP·ASUSTOR 등 집·회사 NAS 접속 (외부 접속 가능)"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -419,8 +422,8 @@ private fun AppsBanner(onClick: () -> Unit) {
         IconBadge(androidx.compose.material.icons.Icons.Rounded.Apps, Color(0xFF10B981), 46.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text("앱 관리", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text("설치한 앱을 골라서 한 번에 삭제", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("앱 관리"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(tr("설치한 앱을 골라서 한 번에 삭제"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }

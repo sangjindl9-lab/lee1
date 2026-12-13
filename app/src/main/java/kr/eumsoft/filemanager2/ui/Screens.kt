@@ -2,6 +2,9 @@
 
 package kr.eumsoft.filemanager2.ui
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -168,20 +171,20 @@ fun Root(vm: AppVM, resumeTick: Int) {
                     FileListScreen(
                         vm, title = vol?.name ?: f.name, dir = f, key = d,
                         loader = { FileOps.list(f, vm.prefs.showHidden) },
-                        emptyText = "빈 폴더입니다",
+                        emptyText = tr("빈 폴더입니다"),
                     )
                 }
                 is Dest.Cat -> FileListScreen(
                     vm, title = d.cat.label, dir = null, key = d,
                     loader = { FileOps.category(ctx, d.cat, vm.prefs.showHidden) },
-                    emptyText = "${d.cat.label}이(가) 없습니다",
+                    emptyText = trf("{0}이(가) 없습니다", (d.cat.label)),
                     showLocation = d.cat != kr.eumsoft.filemanager2.data.Category.DOWNLOADS,
                     sortable = d.cat != kr.eumsoft.filemanager2.data.Category.RECENT,
                 )
                 Dest.Favorites -> FileListScreen(
-                    vm, title = "즐겨찾기", dir = null, key = d to vm.prefs.favorites,
+                    vm, title = tr("즐겨찾기"), dir = null, key = d to vm.prefs.favorites,
                     loader = { vm.prefs.favorites.map { File(it) }.filter { it.exists() }.map { it.toItem() } },
-                    emptyText = "즐겨찾기가 없습니다\n폴더를 길게 눌러 추가하세요",
+                    emptyText = tr("즐겨찾기가 없습니다\n폴더를 길게 눌러 추가하세요"),
                     showLocation = true,
                 )
                 is Dest.Search -> SearchScreen(vm, d.root)
@@ -205,7 +208,7 @@ fun Root(vm: AppVM, resumeTick: Int) {
 fun SimpleTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, "뒤로") } },
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, tr("뒤로")) } },
         title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         actions = { actions() },
     )
@@ -226,10 +229,10 @@ fun PermissionScreen(onChanged: () -> Unit) {
             Icon(Icons.Rounded.Folder, null, tint = Color.White, modifier = Modifier.size(58.dp))
         }
         Spacer(Modifier.height(28.dp))
-        Text("파일관리자2", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Text(tr("파일관리자2"), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(10.dp))
         Text(
-            "휴대폰의 사진, 문서, 다운로드 파일을 보여주고 정리하려면\n'모든 파일에 대한 접근' 권한이 필요합니다.",
+            tr("휴대폰의 사진, 문서, 다운로드 파일을 보여주고 정리하려면\n'모든 파일에 대한 접근' 권한이 필요합니다."),
             textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(32.dp))
@@ -247,7 +250,7 @@ fun PermissionScreen(onChanged: () -> Unit) {
             },
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().height(54.dp),
-        ) { Text("권한 허용하기", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+        ) { Text(tr("권한 허용하기"), fontSize = 16.sp, fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -263,14 +266,14 @@ fun SearchScreen(vm: AppVM, root: String) {
     val rootFile = File(root)
     FileListScreen(
         vm,
-        title = "검색",
+        title = tr("검색"),
         dir = null,
         key = "search:$root:$submitted:$kind",
         loader = {
             if (submitted.isBlank()) emptyList()
             else filterSearch(FileOps.search(rootFile, submitted, vm.prefs.showHidden), kind)
         },
-        emptyText = if (submitted.isBlank()) "검색어를 입력하세요" else "'$submitted' 검색 결과가 없습니다",
+        emptyText = if (submitted.isBlank()) tr("검색어를 입력하세요") else trf("'{0}' 검색 결과가 없습니다", (submitted)),
         showLocation = true,
         topSlot = {
             Column {
@@ -283,7 +286,7 @@ fun SearchScreen(vm: AppVM, root: String) {
                     Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(10.dp))
                     Box(Modifier.weight(1f)) {
-                        if (q.isEmpty()) Text("${if (root == FileOps.root.absolutePath) "내부 저장소" else rootFile.name}에서 검색", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (q.isEmpty()) Text(trf("{0}에서 검색", (if (root == FileOps.root.absolutePath) tr("내부 저장소") else rootFile.name)), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         BasicTextField(
                             value = q, onValueChange = { q = it }, singleLine = true,
                             textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp),
@@ -293,8 +296,8 @@ fun SearchScreen(vm: AppVM, root: String) {
                             modifier = Modifier.fillMaxWidth().focusRequester(fr),
                         )
                     }
-                    if (q.isNotEmpty()) IconButton(onClick = { q = ""; submitted = "" }, modifier = Modifier.size(28.dp)) { Icon(Icons.Rounded.Close, "지우기") }
-                    TextButton(onClick = { submitted = q.trim() }) { Text("검색") }
+                    if (q.isNotEmpty()) IconButton(onClick = { q = ""; submitted = "" }, modifier = Modifier.size(28.dp)) { Icon(Icons.Rounded.Close, tr("지우기")) }
+                    TextButton(onClick = { submitted = q.trim() }) { Text(tr("검색")) }
                 }
                 if (submitted.isNotBlank()) Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp),
@@ -326,28 +329,28 @@ fun TrashScreen(vm: AppVM) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            SimpleTopBar("휴지통", { vm.pop() }) {
-                if (!items.isNullOrEmpty()) TextButton(onClick = { confirmEmpty = true }) { Text("비우기", color = MaterialTheme.colorScheme.error) }
+            SimpleTopBar(tr("휴지통"), { vm.pop() }) {
+                if (!items.isNullOrEmpty()) TextButton(onClick = { confirmEmpty = true }) { Text(tr("비우기"), color = MaterialTheme.colorScheme.error) }
             }
         },
     ) { pad ->
         val list = items
         Column(Modifier.padding(pad).fillMaxSize()) {
             Text(
-                "삭제한 파일은 직접 비우기 전까지 여기에 보관됩니다.",
+                tr("삭제한 파일은 직접 비우기 전까지 여기에 보관됩니다."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
             when {
                 list == null -> Loading()
-                list.isEmpty() -> EmptyState(Icons.Rounded.Delete, "휴지통이 비어 있습니다")
+                list.isEmpty() -> EmptyState(Icons.Rounded.Delete, tr("휴지통이 비어 있습니다"))
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) {
                     items(list, key = { it.key }) { t ->
                         val shown = FItem(t.file.absolutePath, File(t.original).name, t.file.isDirectory, t.file.length(), t.deletedAt)
                         FileRow(
                             item = shown, selected = false, selectionMode = false, favorite = false,
                             onClick = { target = t }, onLongClick = { target = t },
-                            subtitle = "${t.deletedAt.fmtDate()} 삭제\n${File(t.original).parent}",
+                            subtitle = trf("{0} 삭제\n{1}", (t.deletedAt.fmtDate()), (File(t.original).parent)),
                         )
                     }
                 }
@@ -358,23 +361,23 @@ fun TrashScreen(vm: AppVM) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { target = null },
             title = { Text(File(t.original).name) },
-            text = { Text("원래 위치: ${File(t.original).parent}") },
+            text = { Text(trf("원래 위치: {0}", (File(t.original).parent))) },
             confirmButton = {
-                TextButton(onClick = { target = null; vm.runOp("복원하는 중…", "복원했습니다") { vm.trash.restore(t) } }) {
-                    Icon(Icons.Rounded.Restore, null); Spacer(Modifier.width(6.dp)); Text("복원")
+                TextButton(onClick = { target = null; vm.runOp(tr("복원하는 중…"), tr("복원했습니다")) { vm.trash.restore(t) } }) {
+                    Icon(Icons.Rounded.Restore, null); Spacer(Modifier.width(6.dp)); Text(tr("복원"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { target = null; vm.runOp("삭제하는 중…", "완전히 삭제했습니다") { vm.trash.deleteForever(t) } }) {
+                TextButton(onClick = { target = null; vm.runOp(tr("삭제하는 중…"), tr("완전히 삭제했습니다")) { vm.trash.deleteForever(t) } }) {
                     Icon(Icons.Rounded.DeleteForever, null, tint = MaterialTheme.colorScheme.error); Spacer(Modifier.width(6.dp))
-                    Text("완전히 삭제", color = MaterialTheme.colorScheme.error)
+                    Text(tr("완전히 삭제"), color = MaterialTheme.colorScheme.error)
                 }
             },
         )
     }
-    if (confirmEmpty) ConfirmDialog("휴지통 비우기", "휴지통의 모든 항목을 완전히 삭제할까요? 되돌릴 수 없습니다.", "비우기",
+    if (confirmEmpty) ConfirmDialog(tr("휴지통 비우기"), tr("휴지통의 모든 항목을 완전히 삭제할까요? 되돌릴 수 없습니다."), tr("비우기"),
         onDismiss = { confirmEmpty = false },
-        onConfirm = { confirmEmpty = false; vm.runOp("비우는 중…", "휴지통을 비웠습니다") { vm.trash.empty() } })
+        onConfirm = { confirmEmpty = false; vm.runOp(tr("비우는 중…"), tr("휴지통을 비웠습니다")) { vm.trash.empty() } })
 }
 
 // =================== 텍스트 편집기 ===================
@@ -391,8 +394,8 @@ fun TextEditorScreen(vm: AppVM, path: String) {
 
     LaunchedEffect(path) {
         withContext(Dispatchers.IO) {
-            if (f.length() > 2_000_000) { error = "파일이 너무 커서(2MB 초과) 편집할 수 없습니다"; return@withContext }
-            val bytes = runCatching { f.readBytes() }.getOrElse { error = "읽을 수 없습니다: ${it.message}"; return@withContext }
+            if (f.length() > 2_000_000) { error = tr("파일이 너무 커서(2MB 초과) 편집할 수 없습니다"); return@withContext }
+            val bytes = runCatching { f.readBytes() }.getOrElse { error = trf("읽을 수 없습니다: {0}", (it.message)); return@withContext }
             var s = String(bytes, Charsets.UTF_8)
             var cs: Charset = Charsets.UTF_8
             if (s.contains('�')) {
@@ -406,7 +409,7 @@ fun TextEditorScreen(vm: AppVM, path: String) {
         val t = text ?: return
         scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching { f.writeText(t, charset) }.isSuccess }
-            if (ok) { original = t; vm.toast("저장했습니다"); after() } else vm.toast("저장하지 못했습니다")
+            if (ok) { original = t; vm.toast(tr("저장했습니다")); after() } else vm.toast(tr("저장하지 못했습니다"))
         }
     }
     BackHandler(dirty) { askSave = true }
@@ -415,7 +418,7 @@ fun TextEditorScreen(vm: AppVM, path: String) {
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             SimpleTopBar((if (dirty) "● " else "") + f.name, { if (dirty) askSave = true else vm.pop() }) {
-                IconButton(onClick = { save() }, enabled = dirty) { Icon(Icons.Rounded.Save, "저장") }
+                IconButton(onClick = { save() }, enabled = dirty) { Icon(Icons.Rounded.Save, tr("저장")) }
             }
         },
     ) { pad ->
@@ -439,10 +442,10 @@ fun TextEditorScreen(vm: AppVM, path: String) {
     }
     if (askSave) androidx.compose.material3.AlertDialog(
         onDismissRequest = { askSave = false },
-        title = { Text("변경 내용 저장") },
-        text = { Text("저장하지 않은 변경 내용이 있습니다.") },
-        confirmButton = { TextButton(onClick = { askSave = false; save { vm.pop() } }) { Text("저장") } },
-        dismissButton = { TextButton(onClick = { askSave = false; text = original; vm.pop() }) { Text("저장 안 함") } },
+        title = { Text(tr("변경 내용 저장")) },
+        text = { Text(tr("저장하지 않은 변경 내용이 있습니다.")) },
+        confirmButton = { TextButton(onClick = { askSave = false; save { vm.pop() } }) { Text(tr("저장")) } },
+        dismissButton = { TextButton(onClick = { askSave = false; text = original; vm.pop() }) { Text(tr("저장 안 함")) } },
     )
 }
 
@@ -476,7 +479,7 @@ fun ImageViewerScreen(vm: AppVM, path: String) {
                     Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.45f)).statusBarsPadding().padding(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { vm.pop() }) { Icon(Icons.Rounded.ArrowBack, "뒤로", tint = Color.White) }
+                    IconButton(onClick = { vm.pop() }) { Icon(Icons.Rounded.ArrowBack, tr("뒤로"), tint = Color.White) }
                     Column(Modifier.weight(1f)) {
                         Text(cur.name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
                         Text("${pager.currentPage + 1} / ${list.size} · ${cur.length().fmtSize()}", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
@@ -486,10 +489,10 @@ fun ImageViewerScreen(vm: AppVM, path: String) {
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.45f)).navigationBarsPadding().padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    ViewerAction(Icons.Rounded.Share, "공유") { vm.share(ctx, listOf(cur.toItem())) }
-                    ViewerAction(Icons.Rounded.Star, if (vm.prefs.isFav(cur.absolutePath)) "즐겨찾기 해제" else "즐겨찾기") { vm.prefs.toggleFav(cur.absolutePath) }
-                    ViewerAction(Icons.Rounded.OpenInNew, "다른 앱") { vm.openExternal(ctx, cur, false) }
-                    ViewerAction(Icons.Rounded.Delete, "삭제") {
+                    ViewerAction(Icons.Rounded.Share, tr("공유")) { vm.share(ctx, listOf(cur.toItem())) }
+                    ViewerAction(Icons.Rounded.Star, if (vm.prefs.isFav(cur.absolutePath)) tr("즐겨찾기 해제") else tr("즐겨찾기")) { vm.prefs.toggleFav(cur.absolutePath) }
+                    ViewerAction(Icons.Rounded.OpenInNew, tr("다른 앱")) { vm.openExternal(ctx, cur, false) }
+                    ViewerAction(Icons.Rounded.Delete, tr("삭제")) {
                         vm.delete(listOf(cur.toItem()), false)
                         if (list.size <= 1) vm.pop() else images = list - cur
                     }
@@ -552,29 +555,29 @@ fun SettingsScreen(vm: AppVM) {
     val p = vm.prefs
     val ctx = LocalContext.current
     val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
-    Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = { SimpleTopBar("설정", { vm.pop() }) }) { pad ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = { SimpleTopBar(tr("설정"), { vm.pop() }) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize()) {
-            item { SectionTitle("보기") }
+            item { SectionTitle(tr("보기")) }
             item {
-                SettingRow("숨김 파일 보기", "이름이 . 으로 시작하는 파일과 폴더 표시", { p.setHidden(!p.showHidden) }) {
+                SettingRow(tr("숨김 파일 보기"), tr("이름이 . 으로 시작하는 파일과 폴더 표시"), { p.setHidden(!p.showHidden) }) {
                     Switch(checked = p.showHidden, onCheckedChange = { p.setHidden(it) })
                 }
             }
             item {
-                SettingRow("격자 보기", "파일을 큰 아이콘으로 표시", { p.changeGrid(!p.grid) }) {
+                SettingRow(tr("격자 보기"), tr("파일을 큰 아이콘으로 표시"), { p.changeGrid(!p.grid) }) {
                     Switch(checked = p.grid, onCheckedChange = { p.changeGrid(it) })
                 }
             }
-            item { SectionTitle("화면 테마") }
-            listOf("system" to "시스템 설정 따르기", "light" to "밝게", "dark" to "어둡게").forEach { (k, label) ->
+            item { SectionTitle(tr("화면 테마")) }
+            listOf("system" to tr("시스템 설정 따르기"), "light" to tr("밝게"), "dark" to tr("어둡게")).forEach { (k, label) ->
                 item {
                     SettingRow(label, null, { p.changeTheme(k) }) { RadioButton(selected = p.theme == k, onClick = { p.changeTheme(k) }) }
                 }
             }
-            item { SectionTitle("기록") }
-            item { SettingRow("최근 연 파일 기록 지우기", "${p.recent.size}개", { p.clearRecent(); vm.toast("기록을 지웠습니다") }) {} }
-            item { SectionTitle("정보") }
-            item { SettingRow("파일관리자2", "버전 $version · 이음소프트웨어", {}) {} }
+            item { SectionTitle(tr("기록")) }
+            item { SettingRow(tr("최근 연 파일 기록 지우기"), trf("{0}개", (p.recent.size)), { p.clearRecent(); vm.toast(tr("기록을 지웠습니다")) }) {} }
+            item { SectionTitle(tr("정보")) }
+            item { SettingRow(tr("파일관리자2"), trf("버전 {0} · 이음소프트웨어", (version)), {}) {} }
         }
     }
 }

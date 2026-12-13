@@ -1,5 +1,8 @@
 package kr.eumsoft.filemanager2.data
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import android.content.Context
 import android.os.Environment
 import android.os.StatFs
@@ -88,15 +91,15 @@ object FileTypes {
 }
 
 enum class Category(val label: String) {
-    IMAGES("이미지"), VIDEOS("동영상"), AUDIO("오디오"), DOCS("문서"),
-    DOWNLOADS("다운로드"), APKS("설치 파일"), ARCHIVES("압축 파일"), RECENT("최근 파일")
+    IMAGES(tr("이미지")), VIDEOS(tr("동영상")), AUDIO(tr("오디오")), DOCS(tr("문서")),
+    DOWNLOADS(tr("다운로드")), APKS(tr("설치 파일")), ARCHIVES(tr("압축 파일")), RECENT(tr("최근 파일"))
 }
 
-enum class SortMode(val label: String) { NAME("이름"), DATE("수정한 날짜"), SIZE("크기"), TYPE("종류") }
+enum class SortMode(val label: String) { NAME(tr("이름")), DATE(tr("수정한 날짜")), SIZE(tr("크기")), TYPE(tr("종류")) }
 
 /** 검색 결과 유형 필터 */
 enum class SearchKind(val label: String) {
-    ALL("전체"), IMAGE("사진"), VIDEO("동영상"), DOC("문서"), ARCHIVE("압축"), APK("설치 파일")
+    ALL(tr("전체")), IMAGE(tr("사진")), VIDEO(tr("동영상")), DOC(tr("문서")), ARCHIVE(tr("압축")), APK(tr("설치 파일"))
 }
 
 /** 검색 결과를 유형별로 걸러 준다. */
@@ -114,14 +117,14 @@ fun filterSearch(list: List<FItem>, kind: SearchKind): List<FItem> = when (kind)
 /** 저장공간 종류별 사용량 (용량 큰 순) */
 data class TypeUsage(val type: FileType, val size: Long, val count: Int) {
     val label: String get() = when (type) {
-        FileType.IMAGE -> "사진"
-        FileType.VIDEO -> "동영상"
-        FileType.AUDIO -> "오디오"
-        FileType.PDF, FileType.DOC, FileType.SHEET, FileType.SLIDE -> "문서"
-        FileType.ARCHIVE -> "압축 파일"
-        FileType.APK -> "설치 파일"
-        FileType.TEXT, FileType.CODE -> "텍스트·코드"
-        else -> "기타"
+        FileType.IMAGE -> tr("사진")
+        FileType.VIDEO -> tr("동영상")
+        FileType.AUDIO -> tr("오디오")
+        FileType.PDF, FileType.DOC, FileType.SHEET, FileType.SLIDE -> tr("문서")
+        FileType.ARCHIVE -> tr("압축 파일")
+        FileType.APK -> tr("설치 파일")
+        FileType.TEXT, FileType.CODE -> tr("텍스트·코드")
+        else -> tr("기타")
     }
 }
 
@@ -158,11 +161,11 @@ object FileOps {
 
     fun volumes(ctx: Context): List<Volume> {
         val out = mutableListOf<Volume>()
-        runCatching { out += vol("내부 저장소", root, false) }
+        runCatching { out += vol(tr("내부 저장소"), root, false) }
         runCatching {
             ctx.getExternalFilesDirs(null).drop(1).filterNotNull().forEach { d ->
                 val r = File(d.absolutePath.substringBefore("/Android/"))
-                if (r.exists()) out += vol("SD 카드", r, true)
+                if (r.exists()) out += vol(tr("SD 카드"), r, true)
             }
         }
         return out
@@ -207,27 +210,27 @@ object FileOps {
     fun moveTo(src: File, target: File) {
         if (src.renameTo(target)) return
         if (src.isDirectory) src.copyRecursively(target, overwrite = false) else src.copyTo(target, overwrite = false)
-        if (!src.deleteRecursively()) throw IOException("원본을 지우지 못했습니다: ${src.name}")
+        if (!src.deleteRecursively()) throw IOException(trf("원본을 지우지 못했습니다: {0}", (src.name)))
     }
 
     fun rename(src: File, newName: String): File {
         val t = File(src.parentFile, newName)
-        if (t.exists()) throw IOException("같은 이름이 이미 있습니다")
-        if (!src.renameTo(t)) throw IOException("이름을 바꾸지 못했습니다")
+        if (t.exists()) throw IOException(tr("같은 이름이 이미 있습니다"))
+        if (!src.renameTo(t)) throw IOException(tr("이름을 바꾸지 못했습니다"))
         return t
     }
 
     fun newFolder(dir: File, name: String): File {
         val f = File(dir, name)
-        if (f.exists()) throw IOException("같은 이름이 이미 있습니다")
-        if (!f.mkdirs()) throw IOException("폴더를 만들지 못했습니다")
+        if (f.exists()) throw IOException(tr("같은 이름이 이미 있습니다"))
+        if (!f.mkdirs()) throw IOException(tr("폴더를 만들지 못했습니다"))
         return f
     }
 
     fun newFile(dir: File, name: String): File {
         val f = File(dir, name)
-        if (f.exists()) throw IOException("같은 이름이 이미 있습니다")
-        if (!f.createNewFile()) throw IOException("파일을 만들지 못했습니다")
+        if (f.exists()) throw IOException(tr("같은 이름이 이미 있습니다"))
+        if (!f.createNewFile()) throw IOException(tr("파일을 만들지 못했습니다"))
         return f
     }
 
@@ -268,7 +271,7 @@ object FileOps {
             while (e != null) {
                 val out = File(dest, e.name)
                 val cp = out.canonicalPath
-                if (cp != canon && !cp.startsWith(canon + File.separator)) throw IOException("잘못된 압축 경로")
+                if (cp != canon && !cp.startsWith(canon + File.separator)) throw IOException(tr("잘못된 압축 경로"))
                 if (e.isDirectory) out.mkdirs() else {
                     out.parentFile?.mkdirs()
                     FileOutputStream(out).use { zis.copyTo(it) }

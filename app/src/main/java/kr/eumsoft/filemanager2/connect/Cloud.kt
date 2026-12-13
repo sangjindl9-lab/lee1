@@ -1,5 +1,8 @@
 package kr.eumsoft.filemanager2.connect
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
@@ -87,19 +90,19 @@ object CloudApi {
         val req = Request.Builder().url("${ConnectConfig.SERVER_URL}/api/cloud/$conn/download?id=${enc(item.id)}")
             .header("Authorization", "Bearer ${ConnectState.token(ctx)}").build()
         bigHttp.newCall(req).execute().use { r ->
-            if (!r.isSuccessful) throw ApiException("http_${r.code}", runCatching { JSONObject(r.body!!.string()).optString("message") }.getOrNull()?.ifBlank { null } ?: "받지 못했습니다 (${r.code})")
+            if (!r.isSuccessful) throw ApiException("http_${r.code}", runCatching { JSONObject(r.body!!.string()).optString("message") }.getOrNull()?.ifBlank { null } ?: trf("받지 못했습니다 ({0})", (r.code)))
             r.body!!.byteStream().use { input ->
                 part.outputStream().use { out ->
                     val buf = ByteArray(256 * 1024); var done = 0L
                     while (true) {
-                        if (canceled()) { out.close(); part.delete(); throw ApiException("canceled", "취소했습니다") }
+                        if (canceled()) { out.close(); part.delete(); throw ApiException("canceled", tr("취소했습니다")) }
                         val n = input.read(buf); if (n < 0) break
                         out.write(buf, 0, n); done += n; progress(done)
                     }
                 }
             }
         }
-        if (!part.renameTo(dest)) throw ApiException("io", "저장하지 못했습니다")
+        if (!part.renameTo(dest)) throw ApiException("io", tr("저장하지 못했습니다"))
         return dest
     }
 
@@ -112,7 +115,7 @@ object CloudApi {
                 ctx.contentResolver.openInputStream(uri)!!.use { input ->
                     val buf = ByteArray(256 * 1024); var done = 0L
                     while (true) {
-                        if (canceled()) throw java.io.IOException("취소했습니다")
+                        if (canceled()) throw java.io.IOException(tr("취소했습니다"))
                         val n = input.read(buf); if (n < 0) break
                         sink.write(buf, 0, n); done += n; progress(done)
                     }
@@ -122,7 +125,7 @@ object CloudApi {
         val req = Request.Builder().url("${ConnectConfig.SERVER_URL}/api/cloud/$conn/upload?parent=${enc(parent)}&name=${enc(name)}")
             .header("Authorization", "Bearer ${ConnectState.token(ctx)}").post(body).build()
         bigHttp.newCall(req).execute().use { r ->
-            if (!r.isSuccessful) throw ApiException("http_${r.code}", runCatching { JSONObject(r.body!!.string()).optString("message") }.getOrNull()?.ifBlank { null } ?: "올리지 못했습니다 (${r.code})")
+            if (!r.isSuccessful) throw ApiException("http_${r.code}", runCatching { JSONObject(r.body!!.string()).optString("message") }.getOrNull()?.ifBlank { null } ?: trf("올리지 못했습니다 ({0})", (r.code)))
         }
     }
 
@@ -139,7 +142,7 @@ object CloudApi {
 object CloudTransfers {
     data class T(val id: Long, val up: Boolean, val name: String, val size: Long) {
         var done by mutableStateOf(0L)
-        var status by mutableStateOf("대기")   // 대기·진행·완료·실패·취소
+        var status by mutableStateOf(tr("대기"))   // 대기·진행·완료·실패·취소
         var error by mutableStateOf<String?>(null)
         var savedPath by mutableStateOf<String?>(null)
         @Volatile var cancel = false
@@ -158,15 +161,15 @@ object CloudTransfers {
         val t = T(++seq, true, name, size); items.add(0, t)
         scope.launch {
             run(t) {
-                if (size < 0) throw ApiException("size", "파일 크기를 알 수 없어 올릴 수 없습니다")
+                if (size < 0) throw ApiException("size", tr("파일 크기를 알 수 없어 올릴 수 없습니다"))
                 CloudApi.upload(ctx.applicationContext, conn, parent, uri, name, size, { t.done = it }, { t.cancel })
             }
         }
     }
     private suspend fun run(t: T, block: suspend () -> Unit) {
-        withContext(Dispatchers.Main) { t.status = "진행" }
-        try { block(); withContext(Dispatchers.Main) { t.status = "완료"; t.done = t.size.coerceAtLeast(t.done) } }
-        catch (e: Exception) { withContext(Dispatchers.Main) { if (t.cancel) t.status = "취소" else { t.status = "실패"; t.error = e.message } } }
+        withContext(Dispatchers.Main) { t.status = tr("진행") }
+        try { block(); withContext(Dispatchers.Main) { t.status = tr("완료"); t.done = t.size.coerceAtLeast(t.done) } }
+        catch (e: Exception) { withContext(Dispatchers.Main) { if (t.cancel) t.status = tr("취소") else { t.status = tr("실패"); t.error = e.message } } }
         withContext(Dispatchers.Main) { onFinished?.invoke(t) }
     }
     /** NAS 등 다른 출처의 전송 */
@@ -179,10 +182,10 @@ object CloudTransfers {
         val t = T(++seq, true, name, size); items.add(0, t)
         scope.launch {
             run(t) {
-                if (size < 0) throw ApiException("size", "파일 크기를 알 수 없어 올릴 수 없습니다")
+                if (size < 0) throw ApiException("size", tr("파일 크기를 알 수 없어 올릴 수 없습니다"))
                 block(name, size, { t.done = it }, { t.cancel })
             }
         }
     }
-    fun clearFinished() { items.removeAll { it.status != "진행" && it.status != "대기" } }
+    fun clearFinished() { items.removeAll { it.status != tr("진행") && it.status != tr("대기") } }
 }

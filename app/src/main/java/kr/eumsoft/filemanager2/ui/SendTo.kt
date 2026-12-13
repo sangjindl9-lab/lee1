@@ -1,5 +1,8 @@
 package kr.eumsoft.filemanager2.ui
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +80,7 @@ fun SendToDialog(vm: AppVM, kind: SendKind, items: List<File>, onDismiss: () -> 
                 SendKind.Nas -> Nas.profiles(ctx).map { Target(it.name, it.url.removePrefix("https://").removePrefix("http://"), nas = it) }
             }
         } catch (e: Exception) {
-            err = if (kind == SendKind.Cloud) "클라우드 목록을 불러오지 못했습니다: ${e.message}\n(PC 연결 화면에서 로그인했는지 확인해 주세요)" else e.message
+            err = if (kind == SendKind.Cloud) trf("클라우드 목록을 불러오지 못했습니다: {0}\n(PC 연결 화면에서 로그인했는지 확인해 주세요)", (e.message)) else e.message
             emptyList()
         }
     }
@@ -101,30 +104,30 @@ fun SendToDialog(vm: AppVM, kind: SendKind, items: List<File>, onDismiss: () -> 
             if (t.cloud != null) CloudTransfers.upload(ctx, t.cloud.id, dir.ref, uri)
             else CloudTransfers.startUpload(ctx, uri) { name, size, prog, cancel -> Nas.upload(ctx, t.nas!!, dir.ref, uri, name, size, prog, cancel) }
         }
-        vm.toast("${files.size}개 파일을 ${t.label}(으)로 보내는 중입니다. 진행 상황은 ${if (kind == SendKind.Cloud) "클라우드" else "NAS"} 화면의 전송 목록에서 볼 수 있어요")
+        vm.toast(trf("{0}개 파일을 {1}(으)로 보내는 중입니다. 진행 상황은 {2} 화면의 전송 목록에서 볼 수 있어요", (files.size), (t.label), (if (kind == SendKind.Cloud) tr("클라우드") else "NAS")))
         onDismiss()
     }
 
-    val title = if (kind == SendKind.Cloud) "클라우드로 보내기" else "NAS로 보내기"
+    val title = if (kind == SendKind.Cloud) tr("클라우드로 보내기") else tr("NAS로 보내기")
     AlertDialog(onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (target != null) IconButton(onClick = { if (stack.size > 1) stack = stack.dropLast(1) else { target = null; stack = emptyList(); folders = null } }) { Icon(Icons.Rounded.ArrowBack, "뒤로") }
+                if (target != null) IconButton(onClick = { if (stack.size > 1) stack = stack.dropLast(1) else { target = null; stack = emptyList(); folders = null } }) { Icon(Icons.Rounded.ArrowBack, tr("뒤로")) }
                 Text(if (target == null) title else stack.joinToString(" / ") { it.name }, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(buildString {
-                    append(if (files.size == 1) files[0].name else "파일 ${files.size}개")
-                    if (skippedDirs > 0) append(" · 폴더 ${skippedDirs}개는 제외됩니다(ZIP으로 압축한 뒤 보내 주세요)")
+                    append(if (files.size == 1) files[0].name else trf("파일 {0}개", (files.size)))
+                    if (skippedDirs > 0) append(trf(" · 폴더 {0}개는 제외됩니다(ZIP으로 압축한 뒤 보내 주세요)", (skippedDirs)))
                 }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 when {
                     target == null && targets == null -> Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
                     target == null && targets!!.isEmpty() && err == null -> {
-                        Text(if (kind == SendKind.Cloud) "연결된 클라우드가 없습니다. 클라우드 화면에서 Google Drive나 Dropbox를 먼저 연결해 주세요." else "등록한 NAS가 없습니다. NAS 화면에서 먼저 추가해 주세요.")
-                        TextButton(onClick = { onDismiss(); vm.push(if (kind == SendKind.Cloud) Dest.Cloud else Dest.Nas) }) { Text(if (kind == SendKind.Cloud) "클라우드 연결하러 가기" else "NAS 추가하러 가기") }
+                        Text(if (kind == SendKind.Cloud) tr("연결된 클라우드가 없습니다. 클라우드 화면에서 Google Drive나 Dropbox를 먼저 연결해 주세요.") else tr("등록한 NAS가 없습니다. NAS 화면에서 먼저 추가해 주세요."))
+                        TextButton(onClick = { onDismiss(); vm.push(if (kind == SendKind.Cloud) Dest.Cloud else Dest.Nas) }) { Text(if (kind == SendKind.Cloud) tr("클라우드 연결하러 가기") else tr("NAS 추가하러 가기")) }
                     }
                     target == null -> LazyColumn(Modifier.heightIn(max = 360.dp)) {
                         items(targets!!) { t ->
@@ -140,9 +143,9 @@ fun SendToDialog(vm: AppVM, kind: SendKind, items: List<File>, onDismiss: () -> 
                     }
                     folders == null -> Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
                     else -> {
-                        Text("보낼 폴더를 고른 뒤 '여기에 보내기'를 누르세요.", style = MaterialTheme.typography.bodySmall)
+                        Text(tr("보낼 폴더를 고른 뒤 '여기에 보내기'를 누르세요."), style = MaterialTheme.typography.bodySmall)
                         LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                            if (folders!!.isEmpty()) item { Text("하위 폴더 없음", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp)) }
+                            if (folders!!.isEmpty()) item { Text(tr("하위 폴더 없음"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp)) }
                             items(folders!!) { f ->
                                 Row(Modifier.fillMaxWidth().clickable { stack = stack + f }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Rounded.Folder, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(12.dp)); Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -153,6 +156,6 @@ fun SendToDialog(vm: AppVM, kind: SendKind, items: List<File>, onDismiss: () -> 
                 }
             }
         },
-        confirmButton = { if (target != null) TextButton(enabled = files.isNotEmpty() && folders != null && err == null, onClick = { send() }) { Text("여기에 보내기") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } })
+        confirmButton = { if (target != null) TextButton(enabled = files.isNotEmpty() && folders != null && err == null, onClick = { send() }) { Text(tr("여기에 보내기")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("취소")) } })
 }

@@ -51,13 +51,13 @@ class MainActivity : ComponentActivity() {
                 pendingUpdate.value?.let { info ->
                     AlertDialog(
                         onDismissRequest = { pendingUpdate.value = null },
-                        title = { Text("새 버전이 있습니다", fontWeight = FontWeight.Bold) },
-                        text = { Text("파일관리자2의 새 버전이 나왔습니다.\n지금 업데이트하시겠어요?") },
+                        title = { Text(tr("새 버전이 있습니다"), fontWeight = FontWeight.Bold) },
+                        text = { Text(tr("파일관리자2의 새 버전이 나왔습니다.\n지금 업데이트하시겠어요?")) },
                         confirmButton = {
-                            TextButton(onClick = { pendingUpdate.value = null; startUpdate(info) }) { Text("업데이트") }
+                            TextButton(onClick = { pendingUpdate.value = null; startUpdate(info) }) { Text(tr("업데이트")) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { pendingUpdate.value = null }) { Text("나중에") }
+                            TextButton(onClick = { pendingUpdate.value = null }) { Text(tr("나중에")) }
                         },
                     )
                 }

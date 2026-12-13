@@ -2,6 +2,9 @@
 
 package kr.eumsoft.filemanager2.ui
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -133,7 +136,7 @@ fun FileThumb(item: FItem, size: Dp) {
 }
 
 fun itemSubtitle(item: FItem): String =
-    if (item.isDir) "${if (item.childCount >= 0) "${item.childCount}개 항목 · " else ""}${item.modified.fmtDate()}"
+    if (item.isDir) "${if (item.childCount >= 0) trf("{0}개 항목 · ", (item.childCount)) else ""}${item.modified.fmtDate()}"
     else "${item.size.fmtSize()} · ${item.modified.fmtDate()}"
 
 @Composable
@@ -252,7 +255,7 @@ fun BusyDialog(label: String) {
 fun InputDialog(
     title: String,
     initial: String,
-    confirm: String = "확인",
+    confirm: String = tr("확인"),
     selectBaseName: Boolean = false,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
@@ -274,7 +277,7 @@ fun InputDialog(
             LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }
         },
         confirmButton = { TextButton(enabled = valid, onClick = { onConfirm(value.text.trim()) }) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("취소")) } },
     )
 }
 
@@ -290,7 +293,7 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onDismiss: () ->
             }
         },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirm, color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("취소")) } },
     )
 }
 
@@ -307,20 +310,20 @@ fun PropertiesDialog(items: List<FItem>, onDismiss: () -> Unit) {
     val single = items.singleOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (single != null) "속성" else "${items.size}개 항목 속성") },
+        title = { Text(if (single != null) tr("속성") else trf("{0}개 항목 속성", (items.size))) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (single != null) {
-                    Prop("이름", single.name)
-                    Prop("위치", single.file.parent ?: "")
-                    Prop("종류", if (single.isDir) "폴더" else (single.ext.uppercase().ifEmpty { "파일" }))
-                    Prop("수정한 날짜", single.modified.fmtDate())
+                    Prop(tr("이름"), single.name)
+                    Prop(tr("위치"), single.file.parent ?: "")
+                    Prop(tr("종류"), if (single.isDir) tr("폴더") else (single.ext.uppercase().ifEmpty { tr("파일") }))
+                    Prop(tr("수정한 날짜"), single.modified.fmtDate())
                 }
-                Prop("크기", size?.let { "${it.fmtSize()} (${"%,d".format(it)} 바이트)" } ?: "계산 중…")
-                Prop("파일 수", count?.let { "%,d개".format(it) } ?: "계산 중…")
+                Prop(tr("크기"), size?.let { trf("{0} ({1} 바이트)", (it.fmtSize()), ("%,d".format(it))) } ?: tr("계산 중…"))
+                Prop(tr("파일 수"), count?.let { tr("%,d개").format(it) } ?: tr("계산 중…"))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("닫기") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("닫기")) } },
     )
 }
 

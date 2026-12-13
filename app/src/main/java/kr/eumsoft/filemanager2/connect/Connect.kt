@@ -1,5 +1,8 @@
 package kr.eumsoft.filemanager2.connect
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import android.content.Context
 import android.os.Build
 import android.os.Environment
@@ -41,7 +44,7 @@ object ConnectState {
     var deviceId by mutableStateOf<String?>(null)
     var enabled by mutableStateOf(false)          // 사용자가 '연결 켜기'를 눌렀는지
     var online by mutableStateOf(false)           // 서버와 실시간 연결됨
-    var statusText by mutableStateOf("꺼짐")
+    var statusText by mutableStateOf(tr("꺼짐"))
     val pendingRequests = mutableStateListOf<PermInfo>()
     var activeTransfers by mutableStateOf(0)
     var lastActivity by mutableStateOf<String?>(null)
@@ -85,7 +88,7 @@ object ConnectState {
     fun clear(ctx: Context) {
         val iid = installId(ctx)
         ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit().clear().putString("installId", iid).apply()
-        email = null; deviceId = null; enabled = false; online = false; statusText = "꺼짐"; pendingRequests.clear()
+        email = null; deviceId = null; enabled = false; online = false; statusText = tr("꺼짐"); pendingRequests.clear()
     }
 }
 
@@ -104,7 +107,7 @@ object ConnectApi {
             val rb = (body ?: JSONObject()).toString().toRequestBody(JSON_T)
             when (method) { "POST" -> b.post(rb); "DELETE" -> b.delete(rb); else -> b.get() }
             val res = try { http.newCall(b.build()).execute() } catch (e: Exception) {
-                throw ApiException("network", "서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요")
+                throw ApiException("network", tr("서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요"))
             }
             res.use {
                 val text = it.body?.string().orEmpty()
@@ -112,7 +115,7 @@ object ConnectApi {
                 if (!it.isSuccessful) {
                     val o = parsed as? JSONObject
                     if (it.code == 401 && auth) { ConnectState.clear(ctx) }
-                    throw ApiException(o?.optString("error") ?: "http_${it.code}", o?.optString("message")?.takeIf { m -> m.isNotBlank() } ?: "요청을 처리하지 못했습니다 (${it.code})")
+                    throw ApiException(o?.optString("error") ?: "http_${it.code}", o?.optString("message")?.takeIf { m -> m.isNotBlank() } ?: trf("요청을 처리하지 못했습니다 ({0})", (it.code)))
                 }
                 parsed
             }
@@ -195,22 +198,22 @@ object FolderPresets {
     fun list(): List<Pair<String, String>> {
         fun pub(t: String) = Environment.getExternalStoragePublicDirectory(t).absolutePath
         return listOf(
-            "카메라 사진·동영상" to pub(Environment.DIRECTORY_DCIM),
-            "사진" to pub(Environment.DIRECTORY_PICTURES),
-            "다운로드" to pub(Environment.DIRECTORY_DOWNLOADS),
-            "문서" to pub(Environment.DIRECTORY_DOCUMENTS),
-            "동영상" to pub(Environment.DIRECTORY_MOVIES),
-            "음악" to pub(Environment.DIRECTORY_MUSIC),
-            "내부 저장소 전체" to Environment.getExternalStorageDirectory().absolutePath,
+            tr("카메라 사진·동영상") to pub(Environment.DIRECTORY_DCIM),
+            tr("사진") to pub(Environment.DIRECTORY_PICTURES),
+            tr("다운로드") to pub(Environment.DIRECTORY_DOWNLOADS),
+            tr("문서") to pub(Environment.DIRECTORY_DOCUMENTS),
+            tr("동영상") to pub(Environment.DIRECTORY_MOVIES),
+            tr("음악") to pub(Environment.DIRECTORY_MUSIC),
+            tr("내부 저장소 전체") to Environment.getExternalStorageDirectory().absolutePath,
         )
     }
     fun label(path: String): String = list().firstOrNull { it.second == path }?.first ?: path.substringAfterLast('/')
 }
 
 fun actionLabel(a: String): String = when (a) {
-    "login" -> "로그인"; "login_failed" -> "로그인 실패"; "register" -> "회원가입"
-    "pair_request" -> "PC 연결 요청"; "pair_approved" -> "연결 승인"; "pair_rejected" -> "연결 거절"; "pair_revoked" -> "연결 해제"
-    "pair_code_used" -> "연결 코드로 연결"; "device_revoked" -> "기기 로그아웃"; "password_reset" -> "비밀번호 재설정"
-    "remote_delete" -> "PC에서 삭제"; "remote_rename" -> "PC에서 이름 변경"; "remote_mkdir" -> "PC에서 폴더 생성"
+    "login" -> tr("로그인"); "login_failed" -> tr("로그인 실패"); "register" -> tr("회원가입")
+    "pair_request" -> tr("PC 연결 요청"); "pair_approved" -> tr("연결 승인"); "pair_rejected" -> tr("연결 거절"); "pair_revoked" -> tr("연결 해제")
+    "pair_code_used" -> tr("연결 코드로 연결"); "device_revoked" -> tr("기기 로그아웃"); "password_reset" -> tr("비밀번호 재설정")
+    "remote_delete" -> tr("PC에서 삭제"); "remote_rename" -> tr("PC에서 이름 변경"); "remote_mkdir" -> tr("PC에서 폴더 생성")
     else -> a
 }

@@ -2,6 +2,9 @@
 
 package kr.eumsoft.filemanager2.ui
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -105,7 +108,7 @@ fun FileListScreen(
     dir: File?,
     key: Any,
     loader: suspend () -> List<FItem>,
-    emptyText: String = "비어 있습니다",
+    emptyText: String = tr("비어 있습니다"),
     showLocation: Boolean = false,
     sortable: Boolean = true,
     topSlot: (@Composable () -> Unit)? = null,
@@ -149,35 +152,35 @@ fun FileListScreen(
             if (selMode) {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    navigationIcon = { IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Rounded.Close, "선택 해제") } },
-                    title = { Text("${selected.size}개 선택", fontWeight = FontWeight.Bold) },
+                    navigationIcon = { IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Rounded.Close, tr("선택 해제")) } },
+                    title = { Text(trf("{0}개 선택", (selected.size)), fontWeight = FontWeight.Bold) },
                     actions = {
-                        IconButton(onClick = { vm.setClip(selItems, false); selected = emptySet() }) { Icon(Icons.Rounded.ContentCopy, "복사") }
-                        IconButton(onClick = { vm.setClip(selItems, true); selected = emptySet() }) { Icon(Icons.Rounded.ContentCut, "잘라내기") }
-                        IconButton(onClick = { dlg = Dlg.Delete(selItems) }) { Icon(Icons.Rounded.Delete, "삭제") }
+                        IconButton(onClick = { vm.setClip(selItems, false); selected = emptySet() }) { Icon(Icons.Rounded.ContentCopy, tr("복사")) }
+                        IconButton(onClick = { vm.setClip(selItems, true); selected = emptySet() }) { Icon(Icons.Rounded.ContentCut, tr("잘라내기")) }
+                        IconButton(onClick = { dlg = Dlg.Delete(selItems) }) { Icon(Icons.Rounded.Delete, tr("삭제")) }
                         Box {
-                            IconButton(onClick = { selMenu = true }) { Icon(Icons.Rounded.MoreVert, "더 보기") }
+                            IconButton(onClick = { selMenu = true }) { Icon(Icons.Rounded.MoreVert, tr("더 보기")) }
                             DropdownMenu(selMenu, { selMenu = false }) {
-                                DropdownMenuItem(text = { Text("모두 선택") }, onClick = { selMenu = false; selected = shown?.map { it.path }?.toSet() ?: emptySet() })
-                                if (selItems.size == 1) DropdownMenuItem(text = { Text("이름 변경") }, onClick = { selMenu = false; dlg = Dlg.Rename(selItems[0]) })
-                                DropdownMenuItem(text = { Text("압축하기 (ZIP)") }, onClick = { selMenu = false; dlg = Dlg.Compress(selItems) })
-                                DropdownMenuItem(text = { Text("공유") }, onClick = { selMenu = false; vm.share(ctx, selItems) })
-                                DropdownMenuItem(text = { Text("클라우드로 보내기") }, onClick = { selMenu = false; dlg = Dlg.SendTo(SendKind.Cloud, selItems) })
-                                DropdownMenuItem(text = { Text("NAS로 보내기") }, onClick = { selMenu = false; dlg = Dlg.SendTo(SendKind.Nas, selItems) })
+                                DropdownMenuItem(text = { Text(tr("모두 선택")) }, onClick = { selMenu = false; selected = shown?.map { it.path }?.toSet() ?: emptySet() })
+                                if (selItems.size == 1) DropdownMenuItem(text = { Text(tr("이름 변경")) }, onClick = { selMenu = false; dlg = Dlg.Rename(selItems[0]) })
+                                DropdownMenuItem(text = { Text(tr("압축하기 (ZIP)")) }, onClick = { selMenu = false; dlg = Dlg.Compress(selItems) })
+                                DropdownMenuItem(text = { Text(tr("공유")) }, onClick = { selMenu = false; vm.share(ctx, selItems) })
+                                DropdownMenuItem(text = { Text(tr("클라우드로 보내기")) }, onClick = { selMenu = false; dlg = Dlg.SendTo(SendKind.Cloud, selItems) })
+                                DropdownMenuItem(text = { Text(tr("NAS로 보내기")) }, onClick = { selMenu = false; dlg = Dlg.SendTo(SendKind.Nas, selItems) })
                                 if (selItems.size == 1 && !selItems[0].isDir) {
-                                    DropdownMenuItem(text = { Text("다른 앱으로 열기") }, onClick = { selMenu = false; vm.openExternal(ctx, selItems[0].file, true) })
+                                    DropdownMenuItem(text = { Text(tr("다른 앱으로 열기")) }, onClick = { selMenu = false; vm.openExternal(ctx, selItems[0].file, true) })
                                 }
                                 if (selItems.size == 1) {
                                     val it = selItems[0]
                                     DropdownMenuItem(
-                                        text = { Text(if (p.isFav(it.path)) "즐겨찾기 해제" else "즐겨찾기 추가") },
+                                        text = { Text(if (p.isFav(it.path)) tr("즐겨찾기 해제") else tr("즐겨찾기 추가")) },
                                         onClick = { selMenu = false; p.toggleFav(it.path); selected = emptySet() },
                                     )
-                                    if (showLocation) DropdownMenuItem(text = { Text("파일 위치 열기") }, onClick = {
+                                    if (showLocation) DropdownMenuItem(text = { Text(tr("파일 위치 열기")) }, onClick = {
                                         selMenu = false; selected = emptySet(); it.file.parent?.let { d -> vm.push(Dest.Browse(d)) }
                                     })
                                 }
-                                DropdownMenuItem(text = { Text("속성") }, onClick = { selMenu = false; dlg = Dlg.Props(selItems) })
+                                DropdownMenuItem(text = { Text(tr("속성")) }, onClick = { selMenu = false; dlg = Dlg.Props(selItems) })
                             }
                         }
                     },
@@ -185,12 +188,12 @@ fun FileListScreen(
             } else {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                    navigationIcon = { IconButton(onClick = { vm.pop() }) { Icon(Icons.Rounded.ArrowBack, "뒤로") } },
+                    navigationIcon = { IconButton(onClick = { vm.pop() }) { Icon(Icons.Rounded.ArrowBack, tr("뒤로")) } },
                     title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) },
                     actions = {
-                        if (dir != null) IconButton(onClick = { vm.push(Dest.Search(dir.absolutePath)) }) { Icon(Icons.Rounded.Search, "검색") }
+                        if (dir != null) IconButton(onClick = { vm.push(Dest.Search(dir.absolutePath)) }) { Icon(Icons.Rounded.Search, tr("검색")) }
                         if (sortable) Box {
-                            IconButton(onClick = { sortMenu = true }) { Icon(Icons.Rounded.Sort, "정렬") }
+                            IconButton(onClick = { sortMenu = true }) { Icon(Icons.Rounded.Sort, tr("정렬")) }
                             DropdownMenu(sortMenu, { sortMenu = false }) {
                                 SortMode.entries.forEach { m ->
                                     DropdownMenuItem(
@@ -201,33 +204,33 @@ fun FileListScreen(
                                 }
                                 HorizontalDivider()
                                 DropdownMenuItem(
-                                    text = { Text(if (p.asc) "오름차순" else "내림차순") },
+                                    text = { Text(if (p.asc) tr("오름차순") else tr("내림차순")) },
                                     leadingIcon = { Icon(if (p.asc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward, null) },
                                     onClick = { p.setSort(p.sort, !p.asc); sortMenu = false },
                                 )
                             }
                         }
                         IconButton(onClick = { p.changeGrid(!p.grid) }) {
-                            Icon(if (p.grid) Icons.Rounded.ViewList else Icons.Rounded.GridView, "보기 전환")
+                            Icon(if (p.grid) Icons.Rounded.ViewList else Icons.Rounded.GridView, tr("보기 전환"))
                         }
                         Box {
-                            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "더 보기") }
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, tr("더 보기")) }
                             DropdownMenu(menu, { menu = false }) {
                                 if (dir != null) {
-                                    DropdownMenuItem(text = { Text("새 폴더") }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) }, onClick = { menu = false; dlg = Dlg.NewFolder })
-                                    DropdownMenuItem(text = { Text("새 텍스트 파일") }, leadingIcon = { Icon(Icons.Rounded.NoteAdd, null) }, onClick = { menu = false; dlg = Dlg.NewFile })
+                                    DropdownMenuItem(text = { Text(tr("새 폴더")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) }, onClick = { menu = false; dlg = Dlg.NewFolder })
+                                    DropdownMenuItem(text = { Text(tr("새 텍스트 파일")) }, leadingIcon = { Icon(Icons.Rounded.NoteAdd, null) }, onClick = { menu = false; dlg = Dlg.NewFile })
                                     DropdownMenuItem(
-                                        text = { Text(if (p.isFav(dir.absolutePath)) "즐겨찾기 해제" else "이 폴더 즐겨찾기") },
+                                        text = { Text(if (p.isFav(dir.absolutePath)) tr("즐겨찾기 해제") else tr("이 폴더 즐겨찾기")) },
                                         onClick = { menu = false; p.toggleFav(dir.absolutePath) },
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("숨김 파일 보기") },
+                                    text = { Text(tr("숨김 파일 보기")) },
                                     trailingIcon = { Checkbox(checked = p.showHidden, onCheckedChange = null) },
                                     onClick = { p.setHidden(!p.showHidden) },
                                 )
-                                DropdownMenuItem(text = { Text("새로 고침") }, onClick = { menu = false; vm.refresh() })
-                                DropdownMenuItem(text = { Text("홈으로") }, leadingIcon = { Icon(Icons.Rounded.Home, null) }, onClick = { menu = false; vm.goHome() })
+                                DropdownMenuItem(text = { Text(tr("새로 고침")) }, onClick = { menu = false; vm.refresh() })
+                                DropdownMenuItem(text = { Text(tr("홈으로")) }, leadingIcon = { Icon(Icons.Rounded.Home, null) }, onClick = { menu = false; vm.goHome() })
                             }
                         }
                     },
@@ -241,7 +244,7 @@ fun FileListScreen(
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = MaterialTheme.colorScheme.onSecondary,
                     shape = RoundedCornerShape(18.dp),
-                ) { Icon(Icons.Rounded.CreateNewFolder, "새 폴더") }
+                ) { Icon(Icons.Rounded.CreateNewFolder, tr("새 폴더")) }
             }
         },
         bottomBar = {
@@ -251,9 +254,9 @@ fun FileListScreen(
                     Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.ContentPaste, null)
                         Spacer(Modifier.width(10.dp))
-                        Text("${c.paths.size}개 ${if (c.cut) "이동" else "복사"} 대기", Modifier.weight(1f), fontWeight = FontWeight.Medium)
-                        TextButton(onClick = { vm.clip = null }) { Text("취소", color = MaterialTheme.colorScheme.onPrimary) }
-                        TextButton(onClick = { vm.paste(dir) }) { Text("여기에 붙여넣기", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
+                        Text(trf("{0}개 {1} 대기", (c.paths.size), (if (c.cut) tr("이동") else tr("복사"))), Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                        TextButton(onClick = { vm.clip = null }) { Text(tr("취소"), color = MaterialTheme.colorScheme.onPrimary) }
+                        TextButton(onClick = { vm.paste(dir) }) { Text(tr("여기에 붙여넣기"), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -294,32 +297,32 @@ fun FileListScreen(
 
     when (val d = dlg) {
         null -> {}
-        is Dlg.Rename -> InputDialog("이름 변경", d.item.name, "변경", selectBaseName = !d.item.isDir, onDismiss = { dlg = null }) {
+        is Dlg.Rename -> InputDialog(tr("이름 변경"), d.item.name, tr("변경"), selectBaseName = !d.item.isDir, onDismiss = { dlg = null }) {
             dlg = null; selected = emptySet(); vm.rename(d.item, it)
         }
-        Dlg.NewFolder -> InputDialog("새 폴더", "새 폴더", "만들기", onDismiss = { dlg = null }) {
+        Dlg.NewFolder -> InputDialog(tr("새 폴더"), tr("새 폴더"), tr("만들기"), onDismiss = { dlg = null }) {
             dlg = null; dir?.let { dd -> vm.newFolder(dd, it) }
         }
-        Dlg.NewFile -> InputDialog("새 텍스트 파일", "새 문서.txt", "만들기", selectBaseName = true, onDismiss = { dlg = null }) {
+        Dlg.NewFile -> InputDialog(tr("새 텍스트 파일"), tr("새 문서.txt"), tr("만들기"), selectBaseName = true, onDismiss = { dlg = null }) {
             dlg = null; dir?.let { dd -> vm.newFile(dd, it) }
         }
         is Dlg.Compress -> InputDialog(
-            "압축하기", (if (d.items.size == 1) d.items[0].file.nameWithoutExtension else (d.items[0].file.parentFile?.name ?: "압축")) + ".zip",
-            "압축", selectBaseName = true, onDismiss = { dlg = null },
+            tr("압축하기"), (if (d.items.size == 1) d.items[0].file.nameWithoutExtension else (d.items[0].file.parentFile?.name ?: tr("압축"))) + ".zip",
+            tr("압축"), selectBaseName = true, onDismiss = { dlg = null },
         ) { dlg = null; selected = emptySet(); vm.compress(d.items, it) }
         is Dlg.Delete -> {
             val inTrash = d.items.all { vm.trash.isInTrash(it.file) }
             var permanent by remember(d) { mutableStateOf(false) }
             ConfirmDialog(
-                "삭제",
-                "${if (d.items.size == 1) "'${d.items[0].name}'" else "${d.items.size}개 항목"}을(를) ${if (permanent || inTrash) "완전히 삭제할까요? 되돌릴 수 없습니다." else "휴지통으로 옮길까요?"}",
-                "삭제",
+                tr("삭제"),
+                trf("{0}을(를) {1}", (if (d.items.size == 1) "'${d.items[0].name}'" else trf("{0}개 항목", (d.items.size))), (if (permanent || inTrash) tr("완전히 삭제할까요? 되돌릴 수 없습니다.") else tr("휴지통으로 옮길까요?"))),
+                tr("삭제"),
                 onDismiss = { dlg = null },
                 onConfirm = { dlg = null; selected = emptySet(); vm.delete(d.items, permanent) },
                 extra = if (inTrash) null else ({
                     Row(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).clickable { permanent = !permanent }, verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = permanent, onCheckedChange = { permanent = it })
-                        Text("휴지통을 거치지 않고 바로 삭제")
+                        Text(tr("휴지통을 거치지 않고 바로 삭제"))
                     }
                 }),
             )
@@ -340,9 +343,9 @@ private fun ZipDialog(name: String, onDismiss: () -> Unit, onExtract: () -> Unit
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        text = { Text("압축 파일을 어떻게 할까요?") },
-        confirmButton = { TextButton(onClick = onExtract) { Text("여기에 압축 풀기") } },
-        dismissButton = { TextButton(onClick = onOpen) { Text("다른 앱으로 열기") } },
+        text = { Text(tr("압축 파일을 어떻게 할까요?")) },
+        confirmButton = { TextButton(onClick = onExtract) { Text(tr("여기에 압축 풀기")) } },
+        dismissButton = { TextButton(onClick = onOpen) { Text(tr("다른 앱으로 열기")) } },
     )
 }
 

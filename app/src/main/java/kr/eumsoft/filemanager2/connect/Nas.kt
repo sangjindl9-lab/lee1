@@ -1,5 +1,8 @@
 package kr.eumsoft.filemanager2.connect
 
+import kr.eumsoft.filemanager2.tr
+import kr.eumsoft.filemanager2.trf
+
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
@@ -70,9 +73,9 @@ object Nas {
         val bound = sp.getString("pwroot_${p.id}", null)
         if (bound == null) sp.edit().putString("pwroot_${p.id}", p.root).apply()   // 1.8 이전 저장분: 현재 주소에 묶음
         else if (!sameOrigin(bound, p.root) || !p.root.toHttpUrl().encodedPath.startsWith(bound.toHttpUrl().encodedPath))
-            throw ApiException("password_bound", "NAS 주소가 바뀌어 저장된 비밀번호를 쓰지 않습니다. 비밀번호를 다시 입력해 주세요")
+            throw ApiException("password_bound", tr("NAS 주소가 바뀌어 저장된 비밀번호를 쓰지 않습니다. 비밀번호를 다시 입력해 주세요"))
         return sp.getString("pw_${p.id}", null)?.let { SecureStore.decrypt(it) ?: decrypt(it) }
-            ?: throw ApiException("no_password", "저장된 NAS 비밀번호가 없습니다. NAS 설정에서 다시 입력해 주세요")
+            ?: throw ApiException("no_password", tr("저장된 NAS 비밀번호가 없습니다. NAS 설정에서 다시 입력해 주세요"))
     }
 
     // ---- 주소 범위 검사: 비밀번호는 등록한 NAS(같은 scheme·호스트·포트, 등록 경로 아래)에만 보냅니다 ----
@@ -88,7 +91,7 @@ object Nas {
             !up.contains("%2e%2e", true) && !up.contains("%2f", true) && !up.contains("%5c", true)
     }.getOrDefault(false)
     private fun guard(p: NasProfile, url: String) {
-        if (!inScope(p, url)) throw ApiException("forbidden", "등록한 NAS 주소 밖으로는 요청하지 않습니다")
+        if (!inScope(p, url)) throw ApiException("forbidden", tr("등록한 NAS 주소 밖으로는 요청하지 않습니다"))
     }
     /** http(암호화 없음)와 '인증서 확인 안 함'은 내부망 주소에서만 허용합니다. */
     fun isPrivateHost(host: String): Boolean {
@@ -103,11 +106,11 @@ object Nas {
         return false
     }
     fun transportProblem(url: String, insecure: Boolean): String? {
-        val u = runCatching { url.toHttpUrl() }.getOrNull() ?: return "주소 형식이 올바르지 않습니다"
-        if (u.username.isNotEmpty()) return "주소에 아이디를 넣지 마세요"
+        val u = runCatching { url.toHttpUrl() }.getOrNull() ?: return tr("주소 형식이 올바르지 않습니다")
+        if (u.username.isNotEmpty()) return tr("주소에 아이디를 넣지 마세요")
         if (isPrivateHost(u.host)) return null
-        if (u.scheme == "http") return "외부(인터넷) 주소는 HTTPS만 쓸 수 있습니다. http는 비밀번호가 그대로 노출됩니다"
-        if (insecure) return "'인증서 확인 안 함'은 내부망 주소(192.168.x.x 등)에서만 쓸 수 있습니다"
+        if (u.scheme == "http") return tr("외부(인터넷) 주소는 HTTPS만 쓸 수 있습니다. http는 비밀번호가 그대로 노출됩니다")
+        if (insecure) return tr("'인증서 확인 안 함'은 내부망 주소(192.168.x.x 등)에서만 쓸 수 있습니다")
         return null
     }
 
@@ -149,16 +152,16 @@ object Nas {
     }
 
     private fun fail(code: Int, what: String): Nothing = throw ApiException("http_$code", when (code) {
-        401 -> "NAS 로그인에 실패했습니다 (아이디·비밀번호 확인)"
-        403 -> "권한이 없습니다 (NAS의 공유 폴더·WebDAV 권한 확인)"
-        404 -> "경로를 찾을 수 없습니다 (주소 확인)"
-        in 300..399 -> "NAS가 다른 주소로 이동을 요청했습니다. 보안을 위해 따라가지 않습니다 (주소·포트·https 확인)"
-        405 -> "WebDAV가 꺼져 있거나 주소가 다릅니다"
-        else -> "$what 실패 ($code)"
+        401 -> tr("NAS 로그인에 실패했습니다 (아이디·비밀번호 확인)")
+        403 -> tr("권한이 없습니다 (NAS의 공유 폴더·WebDAV 권한 확인)")
+        404 -> tr("경로를 찾을 수 없습니다 (주소 확인)")
+        in 300..399 -> tr("NAS가 다른 주소로 이동을 요청했습니다. 보안을 위해 따라가지 않습니다 (주소·포트·https 확인)")
+        405 -> tr("WebDAV가 꺼져 있거나 주소가 다릅니다")
+        else -> trf("{0} 실패 ({1})", (what), (code))
     })
     private fun net(e: Exception): Nothing = throw ApiException("network", when {
-        e is javax.net.ssl.SSLException || e.cause is java.security.cert.CertificateException -> "인증서를 확인할 수 없습니다. 자체 서명 인증서라면 '인증서 확인 안 함'을 켜 주세요"
-        else -> "NAS에 연결할 수 없습니다: ${e.message}"
+        e is javax.net.ssl.SSLException || e.cause is java.security.cert.CertificateException -> tr("인증서를 확인할 수 없습니다. 자체 서명 인증서라면 '인증서 확인 안 함'을 켜 주세요")
+        else -> trf("NAS에 연결할 수 없습니다: {0}", (e.message))
     })
 
     fun list(ctx: Context, p: NasProfile, url: String, pw: String? = null): List<NasItem> {
@@ -167,7 +170,7 @@ object Nas {
             client(p).newCall(req(ctx, p, url, pw).header("Depth", "1").method("PROPFIND", body.toRequestBody("application/xml; charset=utf-8".toMediaType())).build()).execute()
         } catch (e: Exception) { net(e) }
         r.use {
-            if (!it.isSuccessful) fail(it.code, "목록")
+            if (!it.isSuccessful) fail(it.code, tr("목록"))
             return parse(url, it.body!!.string()).filter { item -> inScope(p, item.url) }
         }
     }
@@ -213,11 +216,11 @@ object Nas {
         val r = try { client(p).newCall(b.build()).execute() } catch (e: Exception) { net(e) }
         r.use { if (!it.isSuccessful) fail(it.code, what) }
     }
-    fun mkdir(ctx: Context, p: NasProfile, dirUrl: String, name: String) = simple(ctx, p, "MKCOL", dirUrl + enc(name) + "/", what = "폴더 만들기")
-    fun delete(ctx: Context, p: NasProfile, it: NasItem) = simple(ctx, p, "DELETE", it.url, what = "삭제")
+    fun mkdir(ctx: Context, p: NasProfile, dirUrl: String, name: String) = simple(ctx, p, "MKCOL", dirUrl + enc(name) + "/", what = tr("폴더 만들기"))
+    fun delete(ctx: Context, p: NasProfile, it: NasItem) = simple(ctx, p, "DELETE", it.url, what = tr("삭제"))
     fun rename(ctx: Context, p: NasProfile, it: NasItem, newName: String) {
         val parent = it.url.trimEnd('/').substringBeforeLast('/') + "/"
-        simple(ctx, p, "MOVE", it.url, parent + enc(newName) + if (it.dir) "/" else "", "이름 변경")
+        simple(ctx, p, "MOVE", it.url, parent + enc(newName) + if (it.dir) "/" else "", tr("이름 변경"))
     }
 
     fun download(ctx: Context, p: NasProfile, item: NasItem, progress: (Long) -> Unit, canceled: () -> Boolean): File {
@@ -227,19 +230,19 @@ object Nas {
         val part = File(dir, ".${dest.name}.fm2part")
         val r = try { client(p).newCall(req(ctx, p, item.url).get().build()).execute() } catch (e: Exception) { net(e) }
         r.use {
-            if (!it.isSuccessful) fail(it.code, "받기")
+            if (!it.isSuccessful) fail(it.code, tr("받기"))
             it.body!!.byteStream().use { input ->
                 part.outputStream().use { out ->
                     val buf = ByteArray(256 * 1024); var done = 0L
                     while (true) {
-                        if (canceled()) { out.close(); part.delete(); throw ApiException("canceled", "취소했습니다") }
+                        if (canceled()) { out.close(); part.delete(); throw ApiException("canceled", tr("취소했습니다")) }
                         val n = input.read(buf); if (n < 0) break
                         out.write(buf, 0, n); done += n; progress(done)
                     }
                 }
             }
         }
-        if (!part.renameTo(dest)) throw ApiException("io", "저장하지 못했습니다")
+        if (!part.renameTo(dest)) throw ApiException("io", tr("저장하지 못했습니다"))
         return dest
     }
 
@@ -251,7 +254,7 @@ object Nas {
                 ctx.contentResolver.openInputStream(uri)!!.use { input ->
                     val buf = ByteArray(256 * 1024); var done = 0L
                     while (true) {
-                        if (canceled()) throw java.io.IOException("취소했습니다")
+                        if (canceled()) throw java.io.IOException(tr("취소했습니다"))
                         val n = input.read(buf); if (n < 0) break
                         sink.write(buf, 0, n); done += n; progress(done)
                     }
@@ -259,6 +262,6 @@ object Nas {
             }
         }
         val r = try { client(p).newCall(req(ctx, p, dirUrl + enc(name)).put(body).build()).execute() } catch (e: Exception) { net(e) }
-        r.use { if (!it.isSuccessful) fail(it.code, "올리기") }
+        r.use { if (!it.isSuccessful) fail(it.code, tr("올리기")) }
     }
 }
