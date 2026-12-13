@@ -37,6 +37,7 @@ import org.apache.commons.compress.archivers.sevenz.SevenZFile;
 import org.apache.commons.compress.archivers.sevenz.SevenZMethod;
 import org.apache.commons.compress.archivers.sevenz.SevenZMethodConfiguration;
 import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile;
+import org.apache.commons.compress.archivers.sevenz.PPMdOptions;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
@@ -948,6 +949,8 @@ public final class Engine {
         public char[] password;
         /** true: AES-256, false: ZipCrypto(호환) */
         public boolean aes = true;
+        /** 7z 압축 방식: "lzma2"(기본), "lzma", "ppmd" */
+        public String method7z = "lzma2";
         public File tempDir;
     }
 
@@ -1165,9 +1168,16 @@ public final class Engine {
             SevenZOutputFile sz = new SevenZOutputFile(tmp);
             try {
                 int preset = co.level == 0 ? 1 : co.level == 1 ? 4 : 6;
+                // PPMd: 빠르게 4MB·차수4 / 보통 16MB·차수6 / 최대 32MB·차수16
+                final int ppmdOrder = co.level == 0 ? 4 : co.level == 1 ? 6 : 16;
+                final int ppmdMem = (co.level == 0 ? 4 : co.level == 1 ? 16 : 32) << 20;
+                final boolean ppmd = "ppmd".equals(co.method7z);
+                final SevenZMethod lzMethod = "lzma".equals(co.method7z) ? SevenZMethod.LZMA : SevenZMethod.LZMA2;
                 LZMA2Options lo = new LZMA2Options(preset);
                 final int presetDict = lo.getDictSize();
-                sz.setContentMethods(Collections.singletonList(new SevenZMethodConfiguration(SevenZMethod.LZMA2, lo)));
+                sz.setContentMethods(Collections.singletonList(ppmd
+                        ? new SevenZMethodConfiguration(SevenZMethod.PPMD, new PPMdOptions(ppmdOrder, ppmdMem))
+                        : new SevenZMethodConfiguration(lzMethod, lo)));
                 for (Item it : items) {
                     ctx.check();
                     if (ctx.l != null) ctx.l.onItem(it.path());
@@ -1177,14 +1187,19 @@ public final class Engine {
                     e.setName(p);
                     e.setDirectory(it.isDir());
                     if (it.mtime() > 0) e.setLastModifiedDate(new Date(it.mtime()));
-                    if (!it.isDir() && it.size() >= 0 && it.size() < presetDict) {
+                    if (ppmd && !it.isDir() && it.size() >= 0 && it.size() * 16 < ppmdMem) {
+                        // 작은 파일은 모델 메모리를 줄여 파일마다 큰 메모리를 잡지 않게 한다
+                        int m = 1 << 20;
+                        while (m < it.size() * 16) m <<= 1;
+                        if (m < ppmdMem) e.setContentMethods(Collections.singletonList(new SevenZMethodConfiguration(SevenZMethod.PPMD, new PPMdOptions(ppmdOrder, m))));
+                    } else if (!ppmd && !it.isDir() && it.size() >= 0 && it.size() < presetDict) {
                         // 작은 파일은 사전을 파일 크기에 맞춰 메모리 할당 시간을 줄인다
                         int d = 4096;
                         while (d < it.size()) d <<= 1;
                         if (d < presetDict) {
                             LZMA2Options small = new LZMA2Options(preset);
                             small.setDictSize(d);
-                            e.setContentMethods(Collections.singletonList(new SevenZMethodConfiguration(SevenZMethod.LZMA2, small)));
+                            e.setContentMethods(Collections.singletonList(new SevenZMethodConfiguration(lzMethod, small)));
                         }
                     }
                     sz.putArchiveEntry(e);

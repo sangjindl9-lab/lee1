@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 다크 모드: 대화상자·입력칸·체크박스 등 기본 위젯도 어두운 테마로 -->
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/primary</item>
+        <item name="android:colorPrimaryDark">#D94A00</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:statusBarColor">#D94A00</item>
+        <item name="android:windowBackground">#16110D</item>
+    </style>
+</resources>

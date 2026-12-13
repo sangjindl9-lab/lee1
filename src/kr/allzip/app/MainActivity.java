@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -57,16 +58,29 @@ public class MainActivity extends Activity {
 
     private static final int REQ_ARCHIVE = 1, REQ_FILES = 2, REQ_FOLDER = 3, REQ_DEST = 4, REQ_CREATE = 5;
 
-    // 로고(이음ZIP)의 노랑→주황 색감에 맞춘 색
+    // 로고(이음ZIP)의 노랑→주황 색감에 맞춘 색. 다크 모드면 applyColors 가 어두운 색으로 바꾼다.
     private static final int C_PRIMARY = 0xFFF26A00;
-    private static final int C_LINK = 0xFFC24100;        // 흰 바탕 위 글자용 진한 주황
-    private static final int C_PRIMARY_SOFT = 0xFFFFEFD2;
     private static final int C_YELLOW = 0xFFFFE04A;
-    private static final int C_BG = 0xFFFFF7EC;
-    private static final int C_TEXT = 0xFF35200F;
-    private static final int C_SUB = 0xFF86695A;
-    private static final int C_LINE = 0xFFF5DDBF;
-    private static final int C_DANGER = 0xFFD32F2F;
+    private static int C_LINK, C_PRIMARY_SOFT, C_BG, C_TEXT, C_SUB, C_LINE, C_DANGER;
+    private static int C_SURFACE;   // 카드·목록·아래 막대 바탕
+    private static int C_FIELD;     // 선택 상자 바탕
+    private boolean night;
+
+    private static void applyColors(boolean dark) {
+        C_LINK = dark ? 0xFFFF9C52 : 0xFFC24100;        // 바탕 위 글자용 주황
+        C_PRIMARY_SOFT = dark ? 0xFF3D2817 : 0xFFFFEFD2;
+        C_BG = dark ? 0xFF16110D : 0xFFFFF7EC;
+        C_TEXT = dark ? 0xFFF4E8DC : 0xFF35200F;
+        C_SUB = dark ? 0xFFBBA594 : 0xFF86695A;
+        C_LINE = dark ? 0xFF3B2D22 : 0xFFF5DDBF;
+        C_DANGER = dark ? 0xFFFF7070 : 0xFFD32F2F;
+        C_SURFACE = dark ? 0xFF221A14 : Color.WHITE;
+        C_FIELD = dark ? 0xFF2B2119 : 0xFFFFFBF5;
+    }
+
+    private boolean isNight(Configuration c) {
+        return (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
 
     private static final String[] ARCHIVE_EXTS = {
             "zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "lzma", "tlz", "z", "lz4", "sz", "br",
@@ -108,7 +122,9 @@ public class MainActivity extends Activity {
     private EditText coName, coPw;
     private CheckBox coCompat;
     private View coPwBox;
-    private int fmtIdx, levelIdx = 1;
+    private int fmtIdx, levelIdx = 1, method7zIdx;
+    private View coMethodBox;
+    private static final String[] METHOD7Z_IDS = {"lzma2", "lzma", "ppmd"};
     private Engine.CompressOptions pendingCo;
     private String pendingOutName;
 
@@ -139,17 +155,19 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        night = isNight(getResources().getConfiguration());
+        applyColors(night);
         root = new FrameLayout(this);
         root.setBackgroundColor(C_BG);
         // 안드로이드 15 이상은 화면이 상태 표시줄·내비게이션 바 밑까지 그려지므로
         // 그 높이만큼 위(주황)·아래(흰색) 띠를 직접 넣어 내용이 가려지지 않게 한다.
         final LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
-        shell.setBackgroundColor(Color.WHITE);
+        shell.setBackgroundColor(C_SURFACE);
         final View topStrip = new View(this);
         topStrip.setBackgroundColor(0xFFD94A00);
         final View bottomStrip = new View(this);
-        bottomStrip.setBackgroundColor(Color.WHITE);
+        bottomStrip.setBackgroundColor(C_SURFACE);
         shell.addView(topStrip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         shell.addView(root, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         shell.addView(bottomStrip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
@@ -346,7 +364,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout card() {
         LinearLayout l = column();
-        l.setBackground(shape(Color.WHITE, 14, C_LINE));
+        l.setBackground(shape(C_SURFACE, 14, C_LINE));
         l.setPadding(dp(16), dp(14), dp(16), dp(14));
         return l;
     }
@@ -390,7 +408,7 @@ public class MainActivity extends Activity {
 
         LinearLayout bottom = column();
         bottom.setPadding(dp(16), dp(10), dp(16), dp(14));
-        bottom.setBackgroundColor(Color.WHITE);
+        bottom.setBackgroundColor(C_SURFACE);
         page.addView(bottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         root.removeAllViews();
@@ -404,7 +422,7 @@ public class MainActivity extends Activity {
         ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         sp.setAdapter(ad);
         sp.setSelection(sel, false);
-        sp.setBackground(shape(0xFFFFFBF5, 10, C_LINE));
+        sp.setBackground(shape(C_FIELD, 10, C_LINE));
         sp.setPadding(dp(6), dp(6), dp(6), dp(6));
         sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) { cb.on(position); }
@@ -513,7 +531,7 @@ public class MainActivity extends Activity {
         LinearLayout b = column();
         b.setPadding(dp(18), dp(18), dp(18), dp(18));
         GradientDrawable bg = primary ? gradient(GradientDrawable.Orientation.TL_BR, 0xFFF98F00, 0xFFDC4700, 18)
-                : shape(Color.WHITE, 18, C_LINE);
+                : shape(C_SURFACE, 18, C_LINE);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22000000), bg, null));
         b.setElevation(dp(primary ? 4 : 1));
         TextView tt = text(title, 19, primary ? Color.WHITE : C_TEXT, true);
@@ -883,7 +901,7 @@ public class MainActivity extends Activity {
         page.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         LinearLayout head = column();
-        head.setBackgroundColor(Color.WHITE);
+        head.setBackgroundColor(C_SURFACE);
         head.setPadding(dp(16), dp(12), dp(16), dp(12));
         TextView sum = text("✅ " + brSummary, 13, C_SUB, false);
         sum.setLineSpacing(dp(2), 1f);
@@ -907,7 +925,7 @@ public class MainActivity extends Activity {
             ListView lv = new ListView(this);
             lv.setDivider(new ColorDrawable(C_LINE));
             lv.setDividerHeight(dp(1));
-            lv.setBackgroundColor(Color.WHITE);
+            lv.setBackgroundColor(C_SURFACE);
             lv.setAdapter(new BaseAdapter() {
                 @Override public int getCount() { return items.size(); }
                 @Override public Object getItem(int position) { return items.get(position); }
@@ -960,7 +978,7 @@ public class MainActivity extends Activity {
 
         LinearLayout bottom = column();
         bottom.setPadding(dp(16), dp(8), dp(16), dp(12));
-        bottom.setBackgroundColor(Color.WHITE);
+        bottom.setBackgroundColor(C_SURFACE);
         View resultAd = Ads.slot(this, "result");
         resultAd.setPadding(0, 0, 0, dp(6));
         bottom.addView(resultAd);
@@ -1108,6 +1126,13 @@ public class MainActivity extends Activity {
         oc.addView(spinner(new String[]{L.t("빠르게"), L.t("보통 (권장)"), L.t("최대 압축 (느림)")}, levelIdx, new IntCallback() {
             @Override public void on(int v) { levelIdx = v; }
         }), lp(6));
+        LinearLayout mb = column();
+        mb.addView(text(L.t("7Z 압축 방식"), 13, C_SUB, false), lp(12));
+        mb.addView(spinner(new String[]{L.t("LZMA2 (권장)"), "LZMA", L.t("PPMd · 문서·텍스트에 강함")}, method7zIdx, new IntCallback() {
+            @Override public void on(int v) { method7zIdx = v; }
+        }), lp(6));
+        coMethodBox = mb;
+        oc.addView(mb);
         oc.addView(text(L.t("압축 파일 이름 (확장자는 자동으로 붙습니다)"), 13, C_SUB, false), lp(12));
         coName = new EditText(this);
         coName.setSingleLine(true);
@@ -1162,6 +1187,7 @@ public class MainActivity extends Activity {
 
     private void updatePwBox() {
         if (coPwBox != null) coPwBox.setVisibility("zip".equals(FMT_IDS[fmtIdx]) ? View.VISIBLE : View.GONE);
+        if (coMethodBox != null) coMethodBox.setVisibility("7z".equals(FMT_IDS[fmtIdx]) ? View.VISIBLE : View.GONE);
     }
 
     private void refreshSources() {
@@ -1212,6 +1238,7 @@ public class MainActivity extends Activity {
         Engine.CompressOptions co = new Engine.CompressOptions();
         co.format = fmt;
         co.level = levelIdx;
+        co.method7z = METHOD7Z_IDS[method7zIdx];
         co.tempDir = getCacheDir();
         if ("zip".equals(fmt) && coPw != null) {
             String p = coPw.getText().toString();
@@ -1328,6 +1355,13 @@ public class MainActivity extends Activity {
     }
 
     // ================================================================ 작업(진행 표시)
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        // 다크 모드를 켜고 끄면 화면을 새로 그린다(작업 중이면 끝난 뒤 다음 실행 때 반영)
+        if (isNight(c) != night && job == null) recreate();
+    }
 
     private abstract class Job implements Engine.Listener, Runnable {
         final String title;

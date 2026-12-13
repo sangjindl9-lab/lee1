@@ -1,3 +1,6 @@
 build/
 third/
 signing-key.pem
+lib-classes/
+tools/
+dist/
