@@ -71,7 +71,7 @@ fun SettingsScreen(openLicenses: () -> Unit, openPrivacy: () -> Unit, vm: Settin
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 RadioButton(s.theme == k, { vm.update { it.copy(theme = k) } }); Text(stringResource(l)) } } }
         Section(stringResource(R.string.set_language))
-        InfoCard { listOf("" to R.string.set_lang_system, "ko" to R.string.lang_ko, "en" to R.string.lang_en, "ja" to R.string.lang_ja, "zh-CN" to R.string.lang_zh, "es" to R.string.lang_es).forEach { (tag, l) ->
+        InfoCard { listOf("" to R.string.set_lang_system, "ko" to R.string.lang_ko, "en" to R.string.lang_en, "ja" to R.string.lang_ja, "zh-CN" to R.string.lang_zh, "fr" to R.string.lang_fr, "de" to R.string.lang_de, "pt-PT" to R.string.lang_pt_pt, "pt-BR" to R.string.lang_pt_br, "hi" to R.string.lang_hi, "es" to R.string.lang_es).forEach { (tag, l) ->
             TextButton({ AppCompatDelegate.setApplicationLocales(if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)) }) { Text(stringResource(l)) } } }
         Section(stringResource(R.string.set_privacy))
         InfoCard {
