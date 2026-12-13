@@ -68,7 +68,9 @@ data class InstalledApp(
     val version: String, val icon: ImageBitmap?,
 )
 
-private enum class AppSort(val label: String) { Name(tr("이름")), Size(tr("크기")), Date(tr("설치일")) }
+private enum class AppSort(private val ko: String) { Name("이름"), Size("크기"), Date("설치일");
+    val label: String get() = tr(ko)
+}
 
 /** 휴대폰에 설치된 앱(사용자가 설치한 앱) 목록. 시스템 앱은 지울 수 없어 빼고 보여줍니다. */
 private fun loadApps(ctx: Context): List<InstalledApp> {

@@ -5,6 +5,7 @@ plugins {
 }
 
 android {
+    testOptions { unitTests.all { it.jvmArgs("-Duser.language=ko", "-Duser.country=KR") } }
     testOptions { unitTests.isReturnDefaultValues = true }
     namespace = "kr.eumsoft.filemanager2"
     compileSdk = 36

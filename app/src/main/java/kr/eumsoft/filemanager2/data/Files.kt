@@ -90,16 +90,20 @@ object FileTypes {
     }
 }
 
-enum class Category(val label: String) {
-    IMAGES(tr("이미지")), VIDEOS(tr("동영상")), AUDIO(tr("오디오")), DOCS(tr("문서")),
-    DOWNLOADS(tr("다운로드")), APKS(tr("설치 파일")), ARCHIVES(tr("압축 파일")), RECENT(tr("최근 파일"))
+enum class Category(private val ko: String) {
+    IMAGES("이미지"), VIDEOS("동영상"), AUDIO("오디오"), DOCS("문서"),
+    DOWNLOADS("다운로드"), APKS("설치 파일"), ARCHIVES("압축 파일"), RECENT("최근 파일");
+    val label: String get() = tr(ko)
 }
 
-enum class SortMode(val label: String) { NAME(tr("이름")), DATE(tr("수정한 날짜")), SIZE(tr("크기")), TYPE(tr("종류")) }
+enum class SortMode(private val ko: String) { NAME("이름"), DATE("수정한 날짜"), SIZE("크기"), TYPE("종류");
+    val label: String get() = tr(ko)
+}
 
 /** 검색 결과 유형 필터 */
-enum class SearchKind(val label: String) {
-    ALL(tr("전체")), IMAGE(tr("사진")), VIDEO(tr("동영상")), DOC(tr("문서")), ARCHIVE(tr("압축")), APK(tr("설치 파일"))
+enum class SearchKind(private val ko: String) {
+    ALL("전체"), IMAGE("사진"), VIDEO("동영상"), DOC("문서"), ARCHIVE("압축"), APK("설치 파일");
+    val label: String get() = tr(ko)
 }
 
 /** 검색 결과를 유형별로 걸러 준다. */

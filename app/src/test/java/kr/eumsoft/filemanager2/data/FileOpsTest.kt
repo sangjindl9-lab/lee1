@@ -14,6 +14,9 @@ class FileOpsTest {
     private lateinit var base: File
 
     @Before
+    fun koLocale() { java.util.Locale.setDefault(java.util.Locale.KOREAN) }
+
+    @Before
     fun setUp() {
         base = Files.createTempDirectory("fm2-test").toFile()
     }
