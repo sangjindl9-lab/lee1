@@ -62,7 +62,9 @@ app.get('/api/banners', (req, res) => {
   const d = today();
   const list = load().banners
     .filter((b) => b.active && (b.apps || ['eum-viewer']).includes(appId) && (!b.start || b.start <= d) && (!b.end || b.end >= d))
-    .sort((a, b) => (a.order || 0) - (b.order || 0))
+    .map((b) => ({ b, r: Math.random() }))
+    .sort((x, y) => (x.b.order || 0) - (y.b.order || 0) || x.r - y.r) // 같은 순서·같은 자리면 실행할 때마다 번갈아 보이게
+    .map((x) => x.b)
     .map((b) => ({ id: b.id, slot: b.slot, title: b.title, image: '/img/' + b.image, link: b.link, bg: b.bg || '' }));
   res.set('Cache-Control', 'private, max-age=60'); // 길게 캐시하면 실행 집계가 빠진다
   res.json(list);
