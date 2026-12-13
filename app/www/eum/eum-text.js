@@ -13,7 +13,7 @@
   function loadCfb() {
     return cfbLib || (cfbLib = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'eum/lib/xlsx.full.min.js'; s.onload = resolve; s.onerror = () => reject(new Error('구형 파일 엔진 불러오기 실패'));
+      s.src = 'eum/lib/xlsx.full.min.js'; s.onload = resolve; s.onerror = () => reject(new Error(tr('구형 파일 엔진 불러오기 실패')));
       document.head.append(s);
     }));
   }
@@ -38,17 +38,17 @@
   function docText(bytes) {
     const cfb = XLSX.CFB.read(bytes, { type: 'array' });
     const wd = stream(cfb, 'WordDocument');
-    if (!wd || wd.length < 0x1AA) throw new Error('워드 문서 구조를 찾지 못했습니다.');
+    if (!wd || wd.length < 0x1AA) throw new Error(tr('워드 문서 구조를 찾지 못했습니다.'));
     const w = dv(wd), flags = w.getUint16(0x0A, true);
-    if (flags & 0x0100) throw new Error('암호가 걸린 문서는 열 수 없습니다.');
+    if (flags & 0x0100) throw new Error(tr('암호가 걸린 문서는 열 수 없습니다.'));
     const table = stream(cfb, flags & 0x0200 ? '1Table' : '0Table');
-    if (!table) throw new Error('워드 문서 구조를 찾지 못했습니다.');
+    if (!table) throw new Error(tr('워드 문서 구조를 찾지 못했습니다.'));
     const ccpText = w.getInt32(0x4C, true), fcClx = w.getUint32(0x1A2, true), lcbClx = w.getUint32(0x1A6, true);
     const t = dv(table);
     let pos = fcClx;
     const end = fcClx + lcbClx;
     while (pos < end && table[pos] === 0x01) pos += 3 + t.getUint16(pos + 1, true); // 서식 묶음은 건너뛴다
-    if (table[pos] !== 0x02) throw new Error('워드 문서 구조를 읽지 못했습니다.');
+    if (table[pos] !== 0x02) throw new Error(tr('워드 문서 구조를 읽지 못했습니다.'));
     const lcb = t.getUint32(pos + 1, true), plc = pos + 5, n = (lcb - 4) / 12;
     const latin = new TextDecoder('windows-1252'), wide = new TextDecoder('utf-16le');
     let out = '';
@@ -70,7 +70,7 @@
   function pptBlocks(bytes) {
     const cfb = XLSX.CFB.read(bytes, { type: 'array' });
     const doc = stream(cfb, 'PowerPoint Document');
-    if (!doc) throw new Error('파워포인트 문서 구조를 찾지 못했습니다.');
+    if (!doc) throw new Error(tr('파워포인트 문서 구조를 찾지 못했습니다.'));
     const d = dv(doc);
     const head = (p) => ({ ver: d.getUint16(p, true) & 0xF, inst: d.getUint16(p, true) >> 4, type: d.getUint16(p + 2, true), len: d.getUint32(p + 4, true) });
     const wide = new TextDecoder('utf-16le');
@@ -129,11 +129,11 @@
     const out = slides.map((s, i) => {
       const at = where.get(s.ref);
       if (at != null && at + 8 <= doc.length && head(at).type === 0x03EE) texts(at + 8, at + 8 + head(at).len, s.lines);
-      return { title: `슬라이드 ${i + 1}`, text: s.lines.join('\n') };
+      return { title: tr('슬라이드 {n}', { n: i + 1 }), text: s.lines.join('\n') };
     });
     if (out.length) return out;
     const all = texts(0, doc.length, []); // 구조를 못 따라가면 있는 글자를 모두
-    if (!all.length) throw new Error('이 파일에서 글자를 찾지 못했습니다.');
+    if (!all.length) throw new Error(tr('이 파일에서 글자를 찾지 못했습니다.'));
     return [{ title: '', text: all.join('\n') }];
   }
 
@@ -210,7 +210,7 @@
     if (on && find.isOpen()) find.close();
     S.edit = on;
     root.classList.toggle('eum-text-edit', on);
-    modeBtn.textContent = on ? '완료' : '편집';
+    modeBtn.textContent = on ? tr('완료') : tr('편집');
     render();
     if (on) area.focus();
   }
@@ -230,9 +230,9 @@
     root.className = 'eum-loading' + (kind === 'txt' ? '' : ' eum-text-ro');
     titleEl.textContent = name;
     try {
-      await loading.set(10, '파일을 읽는 중');
+      await loading.set(10, tr('파일을 읽는 중'));
       const bytes = opts && opts.bytes ? opts.bytes : b64ToBytes((await native.read({ uri })).data);
-      await loading.set(50, '글자를 푸는 중');
+      await loading.set(50, tr('글자를 푸는 중'));
       let blocks, bom = false, eol = '\n';
       if (kind === 'txt') {
         const t = decodeText(bytes);
@@ -245,17 +245,17 @@
       }
       Object.assign(S, { open: true, kind, uri, name, blocks, bom, eol, edit: false, q: '', cur: -1 });
       note.hidden = kind === 'txt';
-      note.textContent = kind === 'txt' ? '' : `구형 ${kind} 파일은 글자만 보여 줍니다(표·그림·서식 제외). 고치려면 ${kind}x 로 저장한 파일을 열어 주세요.`;
-      modeBtn.textContent = '편집';
+      note.textContent = kind === 'txt' ? '' : tr('구형 {k} 파일은 글자만 보여 줍니다(표·그림·서식 제외). 고치려면 {k}x 로 저장한 파일을 열어 주세요.', { k: kind });
+      modeBtn.textContent = tr('편집');
       setDirty(!!(opts && opts.bytes));
       render();
       view.scrollTo(0, 0);
-      await loading.set(100, '완료');
+      await loading.set(100, tr('완료'));
       remember(uri, name);
       return true;
     } catch (e) {
       close();
-      toast('파일을 열지 못했습니다: ' + (e && e.message || e));
+      toast(tr('파일을 열지 못했습니다: ') + (e && e.message || e));
       return false;
     } finally {
       root.classList.remove('eum-loading');
@@ -267,9 +267,9 @@
     try {
       await writeTo(S.uri, fileBytes());
       setDirty(false);
-      toast('저장했습니다.');
+      toast(tr('저장했습니다.'));
     } catch (e) {
-      toast('원본 위치에는 저장할 수 없어 저장할 곳을 선택합니다.');
+      toast(tr('원본 위치에는 저장할 수 없어 저장할 곳을 선택합니다.'));
       await saveAs();
     }
   }
@@ -289,11 +289,11 @@
         const text = S.blocks.map((b) => (b.title ? `[${b.title}]\n` : '') + b.text).join('\n\n');
         await writeTo(r.uri, new TextEncoder().encode(text));
       }
-      toast('저장했습니다.');
-    } catch (e) { toast('저장하지 못했습니다: ' + (e && e.message || e)); }
+      toast(tr('저장했습니다.'));
+    } catch (e) { toast(tr('저장하지 못했습니다: ') + (e && e.message || e)); }
   }
   async function share() {
-    if (S.dirty) { toast('먼저 저장해 주세요.'); return; }
+    if (S.dirty) { toast(tr('먼저 저장해 주세요.')); return; }
     window.EumShell.shareSheet(S.uri, S.name);
   }
   function close() {
@@ -306,11 +306,11 @@
   function build() {
     root = el('div'); root.id = 'eum-text'; root.hidden = true;
     const bar = el('header', 'eum-sbar');
-    const back = el('button', 'eum-ic', '‹'); back.title = '홈'; back.onclick = () => window.EumShell.showHome();
+    const back = el('button', 'eum-ic', '‹'); back.title = tr('홈'); back.onclick = () => window.EumShell.showHome();
     titleEl = el('span', 'eum-stitle');
-    const bSave = el('button', 'eum-txt eum-tedit', '저장'); bSave.onclick = save;
-    modeBtn = el('button', 'eum-txt eum-primary eum-tmode', '편집'); modeBtn.onclick = () => setEdit(!S.edit);
-    const more = el('button', 'eum-ic', '⋮'); more.title = '더보기'; more.onclick = () => { menu.hidden = !menu.hidden; };
+    const bSave = el('button', 'eum-txt eum-tedit', tr('저장')); bSave.onclick = save;
+    modeBtn = el('button', 'eum-txt eum-primary eum-tmode', tr('편집')); modeBtn.onclick = () => setEdit(!S.edit);
+    const more = el('button', 'eum-ic', '⋮'); more.title = tr('더보기'); more.onclick = () => { menu.hidden = !menu.hidden; };
     bar.append(back, titleEl, bSave, modeBtn, more);
 
     find = findBar(finder);
@@ -319,13 +319,13 @@
     loading = progressBox('eum-sheet-loading');
     menu = el('div', 'eum-pop'); menu.hidden = true;
     const pop = el('div', 'eum-menu-sheet');
-    const bFind = el('button', null, '찾기 · 바꾸기'); bFind.onclick = () => { menu.hidden = true; find.open(); };
-    const bAs = el('button', null, '다른 이름으로 저장'); bAs.onclick = () => { menu.hidden = true; saveAs(); };
-    const bShare = el('button', null, '공유'); bShare.onclick = () => { menu.hidden = true; share(); };
+    const bFind = el('button', null, tr('찾기 · 바꾸기')); bFind.onclick = () => { menu.hidden = true; find.open(); };
+    const bAs = el('button', null, tr('다른 이름으로 저장')); bAs.onclick = () => { menu.hidden = true; saveAs(); };
+    const bShare = el('button', null, tr('공유')); bShare.onclick = () => { menu.hidden = true; share(); };
     pop.append(bFind, bAs, bShare);
     menu.append(pop);
     menu.onclick = (e) => { if (e.target === menu) menu.hidden = true; };
-    more.addEventListener('click', () => { bAs.textContent = editable() ? '다른 이름으로 저장' : '글자를 txt 로 저장'; });
+    more.addEventListener('click', () => { bAs.textContent = editable() ? tr('다른 이름으로 저장') : tr('글자를 txt 로 저장'); });
 
     root.append(bar, find.el, note, view, loading, menu);
     document.body.append(root);

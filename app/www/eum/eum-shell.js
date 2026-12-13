@@ -36,7 +36,7 @@
       r.readAsDataURL(blob);
     });
   }
-  const abort = () => new DOMException('취소됨', 'AbortError');
+  const abort = () => new DOMException(tr('취소됨'), 'AbortError');
 
   // ── 최근 문서 ──────────────────────────────────────────────
   const RECENT_KEY = 'eum.recents';
@@ -107,7 +107,7 @@
   /** 다른 문서로 넘어가기 전에, 저장 안 한 엑셀·워드·PPT 가 있으면 물어본다. */
   function leaveViewer() {
     const v = openViewer();
-    return !v || !v.isDirty() || confirm('저장하지 않은 변경 내용이 있습니다. 버리고 계속할까요?');
+    return !v || !v.isDirty() || confirm(tr('저장하지 않은 변경 내용이 있습니다. 버리고 계속할까요?'));
   }
   /** 엑셀·워드·PPT 면 해당 화면으로 보내고 true. 한글 문서면 false. */
   function routeOther(uri, name) {
@@ -177,7 +177,7 @@
     try {
       const d = await drafts.get();
       if (!d || !d.data || !window[d.viewer]) return false;
-      if (await ask(`저장하지 않고 닫힌 문서가 있습니다.\n\n「${d.name}」 (${fmtDate(d.t)})\n\n고치던 내용을 되살릴까요?`, '되살리기')) {
+      if (await ask(tr('저장하지 않고 닫힌 문서가 있습니다.\n\n「{name}」 ({date})\n\n고치던 내용을 되살릴까요?', { name: d.name, date: fmtDate(d.t) }), tr('되살리기'))) {
         return !!(await openIn(d.viewer, d.uri, d.name, { bytes: d.data }));
       }
       return false;
@@ -188,13 +188,13 @@
     if (typeof native.canRead === 'function' && !(await native.canRead({ uri })).ok) {
       const saved = recents().find((r) => r.uri === uri);
       if (saved && saved.copy && (await native.canRead({ uri: saved.copy })).ok) {
-        toast('원본에 접근할 수 없어 앱 안에 보관한 복사본을 엽니다.');
+        toast(tr('원본에 접근할 수 없어 앱 안에 보관한 복사본을 엽니다.'));
         forget(uri);
         return openUri(saved.copy, name);
       }
       forget(uri);
       renderHome();
-      if (await ask(`「${name}」에 지금은 접근할 수 없습니다.\n다른 앱에서 잠시 열어 준 파일은 앱을 다시 켜면 권한이 사라집니다.\n\n파일을 다시 선택할까요?`, '파일 선택')) pickAndOpen();
+      if (await ask(tr('「{name}」에 지금은 접근할 수 없습니다.\n다른 앱에서 잠시 열어 준 파일은 앱을 다시 켜면 권한이 사라집니다.\n\n파일을 다시 선택할까요?', { name }), tr('파일 선택'))) pickAndOpen();
       return;
     }
     if (copy) remember(uri, name, copy);
@@ -213,7 +213,7 @@
       return [makeHandle(r.uri, r.name)];
     };
     window.showSaveFilePicker = async (opts) => {
-      const suggested = (opts && opts.suggestedName) || '문서.hwp';
+      const suggested = (opts && opts.suggestedName) || tr('문서.hwp');
       const r = await native.pickSave({ name: suggested });
       if (!r || !r.uri) throw abort();
       const ext = suggested.slice(suggested.lastIndexOf('.')).toLowerCase();
@@ -249,8 +249,8 @@
         const r = await native.pickSave({ name });
         if (!r || !r.uri) return;
         await native.write({ uri: r.uri, data: await blobToB64(blob) });
-        toast('저장했습니다: ' + (r.name || name));
-      }).catch((err) => toast('저장하지 못했습니다: ' + (err && err.message || err)));
+        toast(tr('저장했습니다: ') + (r.name || name));
+      }).catch((err) => toast(tr('저장하지 못했습니다: ') + (err && err.message || err)));
     };
   }
 
@@ -262,7 +262,7 @@
     try { return a.execute(id, {}, { allowDialog: true }); } catch (e) { toast(String(e && e.message || e)); }
   }
   const ctx = () => (studio() ? studio().getContext() : {});
-  const fileName = () => (window.__wasm && window.__wasm.fileName) || '문서';
+  const fileName = () => (window.__wasm && window.__wasm.fileName) || tr('문서');
   const isDirty = () => !!(window.__documentState && window.__documentState.isDirty());
 
   // ── 상태 ──────────────────────────────────────────────────
@@ -305,7 +305,7 @@
       if (mode === 'view') { ae.setAttribute('inputmode', 'none'); ae.blur(); } else ae.removeAttribute('inputmode');
     }
     const b = $('eum-mode');
-    if (b) b.textContent = mode === 'view' ? '편집' : '완료';
+    if (b) b.textContent = mode === 'view' ? tr('편집') : tr('완료');
     window.dispatchEvent(new Event('resize'));
   }
 
@@ -332,7 +332,7 @@
     const other = openViewer();
     if (docOpened || other) {
       const cur = el('button', 'eum-row eum-current');
-      cur.append(el('span', 'eum-ext', '열림'), el('span', 'eum-row-main', other ? other.name() : fileName()), el('span', 'eum-row-sub', '열어 둔 문서로 돌아가기'));
+      cur.append(el('span', 'eum-ext', tr('열림')), el('span', 'eum-row-main', other ? other.name() : fileName()), el('span', 'eum-row-sub', tr('열어 둔 문서로 돌아가기')));
       cur.onclick = hideHome;
       list.append(cur);
     }
@@ -343,32 +343,32 @@
       return (!homeKind || KINDS[homeKind].includes(ext)) && (!q || r.name.toLowerCase().includes(q));
     }).sort((a, b) => !!b.fav - !!a.fav); // 즐겨찾기를 위로(같은 묶음 안에서는 최근 순 그대로)
     if (all.length && !items.length) {
-      list.append(el('p', 'eum-empty', '찾는 문서가 없습니다.'));
+      list.append(el('p', 'eum-empty', tr('찾는 문서가 없습니다.')));
       return;
     }
     if (!items.length) {
       list.append(el('p', 'eum-empty', native
-        ? '최근에 연 문서가 없습니다.\n「문서 열기」로 한글 · 엑셀 · 워드 · PPT · PDF · 텍스트 파일을 선택하세요.'
-        : '「문서 열기」로 hwp · hwpx 파일을 선택하세요.'));
+        ? tr('최근에 연 문서가 없습니다.\n「문서 열기」로 한글 · 엑셀 · 워드 · PPT · PDF · 텍스트 파일을 선택하세요.')
+        : tr('「문서 열기」로 hwp · hwpx 파일을 선택하세요.')));
       return;
     }
     for (const r of items) {
       const row = el('div', 'eum-row');
       const ext = (r.name.split('.').pop() || '').toLowerCase();
       const open = el('button', 'eum-row-open');
-      open.append(el('span', 'eum-ext eum-ext-' + ext, ext.toUpperCase()), el('span', 'eum-row-main', r.name), el('span', 'eum-row-sub' + (r.fav ? ' eum-fav' : ''), (r.fav ? '★ 즐겨찾기 · ' : '') + fmtDate(r.t)));
+      open.append(el('span', 'eum-ext eum-ext-' + ext, ext.toUpperCase()), el('span', 'eum-row-main', r.name), el('span', 'eum-row-sub' + (r.fav ? ' eum-fav' : ''), (r.fav ? tr('★ 즐겨찾기 · ') : '') + fmtDate(r.t)));
       // 길게 누르면 외부 공유 창. 길게 누른 뒤 손을 떼며 생기는 누름(click)은 열기로 치지 않는다.
       let hold = 0, held = false;
       const drop = () => clearTimeout(hold);
       open.onpointerdown = () => { held = false; hold = setTimeout(() => { held = true; shareSheet(r.uri, r.name, r.copy, [
-        [r.fav ? '즐겨찾기 해제' : '즐겨찾기에 추가', () => { toggleFav(r.uri); renderHome(); }],
-        ['목록에서 지우기', () => { forget(r.uri); renderHome(); }],
+        [r.fav ? tr('즐겨찾기 해제') : tr('즐겨찾기에 추가'), () => { toggleFav(r.uri); renderHome(); }],
+        [tr('목록에서 지우기'), () => { forget(r.uri); renderHome(); }],
       ]); }, 550); };
       open.onpointerup = open.onpointerleave = open.onpointercancel = drop;
       open.oncontextmenu = (e) => e.preventDefault();
       open.onclick = () => { if (held) { held = false; return; } wantEditOnLoad = false; openUri(r.uri, r.name); };
       const del = el('button', 'eum-row-del', '✕');
-      del.title = '목록에서 지우기';
+      del.title = tr('목록에서 지우기');
       del.onclick = () => { forget(r.uri); renderHome(); };
       row.append(open, del);
       list.append(row);
@@ -393,7 +393,7 @@
       box.textContent = '';
       box.hidden = !(b && b.image);
       if (box.hidden) continue;
-      const img = el('img'); img.alt = b.title || '광고';
+      const img = el('img'); img.alt = b.title || tr('광고');
       img.src = /^https?:/.test(b.image) ? b.image : ADS_BASE + b.image;
       img.onerror = () => { box.hidden = true; };
       img.onload = () => { fetch(ADS_BASE + '/api/banners/' + b.id + '/imp', { method: 'POST' }).catch(() => {}); };
@@ -428,7 +428,7 @@
     const card = el('div', 'eum-share-card');
     const close = () => pop.remove();
     card.append(el('p', 'eum-share-name', title));
-    for (const [label, fn, cls] of [...buttons, ['취소', null, 'eum-share-cancel']]) {
+    for (const [label, fn, cls] of [...buttons, [tr('취소'), null, 'eum-share-cancel']]) {
       const b = el('button', cls || '', label);
       b.onclick = () => { close(); if (fn) fn(); };
       card.append(b);
@@ -444,27 +444,27 @@
     const ios = cap && cap.getPlatform && cap.getPlatform() === 'ios';
     if (ios && !extra) { sendOut(uri, name, copy); return; }
     pickSheet(name, [
-      ...(ios ? [['공유', () => sendOut(uri, name, copy)]] : [
-        ['카카오톡으로 보내기', () => sendOut(uri, name, copy, 'kakao'), 'eum-share-kakao'],
-        ['다른 앱으로 공유', () => sendOut(uri, name, copy, '')],
+      ...(ios ? [[tr('공유'), () => sendOut(uri, name, copy)]] : [
+        [tr('카카오톡으로 보내기'), () => sendOut(uri, name, copy, 'kakao'), 'eum-share-kakao'],
+        [tr('다른 앱으로 공유'), () => sendOut(uri, name, copy, '')],
       ]),
       ...(extra || []),
     ]);
   }
   async function share() {
     const h = window.__wasm && window.__wasm.currentFileHandle;
-    if (!native || !h || !h.eumUri || isDirty()) { toast('먼저 문서를 저장해 주세요.'); return; }
+    if (!native || !h || !h.eumUri || isDirty()) { toast(tr('먼저 문서를 저장해 주세요.')); return; }
     shareSheet(h.eumUri, h.name);
   }
   const MENU = [
-    ['다른 이름으로 저장', () => run('file:save-as')],
-    ['PDF로 저장 · 인쇄', () => run('file:print-to-pdf')],
-    ['공유', share],
-    ['찾기', () => run('edit:find')],
-    ['폭 맞춤', () => run('view:zoom-fit-width')],
-    ['쪽 맞춤', () => run('view:zoom-fit-page')],
-    ['편집 용지', () => run('file:page-setup')],
-    ['프로그램 정보', () => { $('eum-about').hidden = false; }],
+    [tr('다른 이름으로 저장'), () => run('file:save-as')],
+    [tr('PDF로 저장 · 인쇄'), () => run('file:print-to-pdf')],
+    [tr('공유'), share],
+    [tr('찾기'), () => run('edit:find')],
+    [tr('폭 맞춤'), () => run('view:zoom-fit-width')],
+    [tr('쪽 맞춤'), () => run('view:zoom-fit-page')],
+    [tr('편집 용지'), () => run('file:page-setup')],
+    [tr('프로그램 정보'), () => { $('eum-about').hidden = false; }],
   ];
 
   // ── 인쇄: 편집기가 숨은 iframe 에 만든 인쇄용 쪽들을 본 화면으로 옮겨 안드로이드 인쇄 창에 넘긴다 ──
@@ -484,7 +484,7 @@
     try {
       await native.print({ name: fileName().replace(/\.(hwp|hwpx|hml)$/i, '') });
     } catch (e) {
-      toast('인쇄 창을 열지 못했습니다: ' + (e && e.message || e));
+      toast(tr('인쇄 창을 열지 못했습니다: ') + (e && e.message || e));
     }
     // 인쇄 창이 내용을 읽어 갈 시간을 준 뒤, 앱으로 돌아오면 치운다.
     const cleanup = () => { if (!document.hidden) { root.remove(); document.removeEventListener('visibilitychange', cleanup); } };
@@ -495,7 +495,7 @@
   async function printView(rootEl, keepEl, name) {
     const marks = [[document.body, 'eum-print-view'], [rootEl, 'eum-printing'], [keepEl, 'eum-print-keep']];
     for (const [n, c] of marks) n.classList.add(c);
-    try { await native.print({ name: name.replace(/\.[^.]+$/, '') }); } catch (e) { toast('인쇄 창을 열지 못했습니다: ' + (e && e.message || e)); }
+    try { await native.print({ name: name.replace(/\.[^.]+$/, '') }); } catch (e) { toast(tr('인쇄 창을 열지 못했습니다: ') + (e && e.message || e)); }
     const cleanup = () => { if (!document.hidden) { for (const [n, c] of marks) n.classList.remove(c); document.removeEventListener('visibilitychange', cleanup); } };
     setTimeout(() => document.addEventListener('visibilitychange', cleanup), 1500);
   }
@@ -518,26 +518,26 @@
       parts: {
         '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
         '_rels/.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
-        'word/document.xml': '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>여기를 눌러 내용을 입력하세요</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
+        'word/document.xml': '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>' + tr('여기를 눌러 내용을 입력하세요') + '</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
       },
     },
   };
   async function newOffice(kind) {
-    if (!native) { toast('휴대폰 앱에서만 만들 수 있습니다.'); return; }
+    if (!native) { toast(tr('휴대폰 앱에서만 만들 수 있습니다.')); return; }
     if (!leaveViewer()) return;
     try {
       if (!window.JSZip) {
-        await new Promise((resolve, reject) => { const js = el('script'); js.src = 'eum/lib/jszip.min.js'; js.onload = resolve; js.onerror = () => reject(new Error('준비하지 못했습니다')); document.head.append(js); });
+        await new Promise((resolve, reject) => { const js = el('script'); js.src = 'eum/lib/jszip.min.js'; js.onload = resolve; js.onerror = () => reject(new Error(tr('준비하지 못했습니다'))); document.head.append(js); });
       }
       const zip = new window.JSZip();
       for (const [path, xml] of Object.entries(BLANK[kind].parts)) zip.file(path, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + xml);
       const blob = await zip.generateAsync({ type: 'blob' });
-      const suggested = '새 문서.' + kind;
+      const suggested = tr('새 문서.') + kind;
       const r = await native.pickSave({ name: suggested, mime: BLANK[kind].mime });
       if (!r || !r.uri) return;
       await native.write({ uri: r.uri, data: await blobToB64(blob) });
       openUri(r.uri, r.name && r.name.toLowerCase().endsWith('.' + kind) ? r.name : suggested);
-    } catch (e) { toast('새 문서를 만들지 못했습니다: ' + (e && e.message || e)); }
+    } catch (e) { toast(tr('새 문서를 만들지 못했습니다: ') + (e && e.message || e)); }
   }
 
   // ── 밝은 화면 / 어두운 화면 ────────────────────────────────
@@ -587,7 +587,7 @@
       box.textContent = '';
       const card = el('div', 'eum-ask-card');
       const acts = el('div', 'eum-edit-acts');
-      const cancel = el('button', null, '취소'), ok = el('button', 'eum-edit-ok', okLabel);
+      const cancel = el('button', null, tr('취소')), ok = el('button', 'eum-edit-ok', okLabel);
       askClose = (v) => { box.hidden = true; askClose = null; resolve(v); };
       cancel.onclick = () => askClose(false);
       ok.onclick = () => askClose(true);
@@ -612,7 +612,7 @@
         b.onclick = () => askClose(value);
         list.append(b);
       }
-      const cancel = el('button', 'eum-choose-cancel', '취소');
+      const cancel = el('button', 'eum-choose-cancel', tr('취소'));
       cancel.onclick = () => askClose(false);
       card.append(el('h3', null, title), list, cancel);
       box.append(card);
@@ -631,14 +631,14 @@
       const boxes = items.map((it) => {
         const lab = el('label', 'eum-check');
         const c = document.createElement('input'); c.type = 'checkbox'; c.checked = on.has(it);
-        lab.append(c, el('span', null, it === '' ? '(빈 칸)' : it));
+        lab.append(c, el('span', null, it === '' ? tr('(빈 칸)') : it));
         list.append(lab);
         return c;
       });
-      const all = el('button', 'eum-choose-all', '모두 선택 / 해제');
+      const all = el('button', 'eum-choose-all', tr('모두 선택 / 해제'));
       all.onclick = () => { const to = !boxes.every((c) => c.checked); for (const c of boxes) c.checked = to; };
       const acts = el('div', 'eum-edit-acts');
-      const cancel = el('button', null, '취소'), ok = el('button', 'eum-edit-ok', '확인');
+      const cancel = el('button', null, tr('취소')), ok = el('button', 'eum-edit-ok', tr('확인'));
       cancel.onclick = () => askClose(false);
       ok.onclick = () => askClose(new Set(items.filter((_, i) => boxes[i].checked)));
       acts.append(cancel, ok);
@@ -656,15 +656,15 @@
   function findBar(api) {
     const bar = el('div', 'eum-find'); bar.hidden = true;
     const row1 = el('div', 'eum-find-row'), row2 = el('div', 'eum-find-row eum-find-rep');
-    const q = el('input'); q.type = 'search'; q.placeholder = '찾을 말'; q.autocomplete = 'off'; q.enterKeyHint = 'search';
+    const q = el('input'); q.type = 'search'; q.placeholder = tr('찾을 말'); q.autocomplete = 'off'; q.enterKeyHint = 'search';
     const count = el('span', 'eum-find-count', '');
     const prev = el('button', null, '▲'), next = el('button', null, '▼'), x = el('button', null, '✕');
-    const r = el('input'); r.type = 'text'; r.placeholder = '바꿀 말'; r.autocomplete = 'off';
-    const one = el('button', 'eum-find-txt', '바꾸기'), all = el('button', 'eum-find-txt', '모두');
+    const r = el('input'); r.type = 'text'; r.placeholder = tr('바꿀 말'); r.autocomplete = 'off';
+    const one = el('button', 'eum-find-txt', tr('바꾸기')), all = el('button', 'eum-find-txt', tr('모두'));
     row1.append(q, count, prev, next, x); row2.append(r, one, all);
     bar.append(row1, row2);
     let n = 0, i = -1, last = null;
-    const show = () => { count.textContent = n ? `${i + 1}/${n}` : (q.value ? '없음' : ''); };
+    const show = () => { count.textContent = n ? `${i + 1}/${n}` : (q.value ? tr('없음') : ''); };
     const run = async (keep) => {
       last = q.value;
       n = q.value ? await api.search(q.value) : 0;
@@ -687,7 +687,7 @@
     all.onclick = guard(async () => {
       if (!q.value) return;
       const c = await api.replaceAll(q.value, r.value);
-      toast(c ? `${c}곳을 바꿨습니다.` : '바꿀 곳이 없습니다.');
+      toast(c ? tr('{n}곳을 바꿨습니다.', { n: c }) : tr('바꿀 곳이 없습니다.'));
       await run(0);
     });
     const self = {
@@ -710,8 +710,8 @@
     const other = openViewer();
     const unsaved = other ? other.isDirty() : (docOpened && isDirty());
     if (!$('eum-home').hidden) {
-      const msg = unsaved ? '저장하지 않은 변경 내용이 있습니다.\n앱을 종료하면 사라집니다. 종료할까요?' : '앱을 종료할까요?';
-      if (await ask(msg, '종료') && native) native.exit();
+      const msg = unsaved ? tr('저장하지 않은 변경 내용이 있습니다.\n앱을 종료하면 사라집니다. 종료할까요?') : tr('앱을 종료할까요?');
+      if (await ask(msg, tr('종료')) && native) native.exit();
       return;
     }
     // 열려 있는 메뉴·입력 창이 있으면 그것부터 닫는다.
@@ -721,22 +721,22 @@
       return;
     }
     const msg = unsaved
-      ? '저장하지 않은 변경 내용이 있습니다.\n홈으로 나갈까요?\n\n문서는 닫히지 않고, 홈의 「열어 둔 문서」에서 다시 돌아올 수 있습니다.'
-      : '문서 화면에서 나가 홈으로 갈까요?';
-    if (await ask(msg, '홈으로')) showHome();
+      ? tr('저장하지 않은 변경 내용이 있습니다.\n홈으로 나갈까요?\n\n문서는 닫히지 않고, 홈의 「열어 둔 문서」에서 다시 돌아올 수 있습니다.')
+      : tr('문서 화면에서 나가 홈으로 갈까요?');
+    if (await ask(msg, tr('홈으로'))) showHome();
   }
 
   // ── 화면 만들기 ───────────────────────────────────────────
   function build() {
     const bar = el('header'); bar.id = 'eum-bar';
-    const back = el('button', 'eum-ic', '‹'); back.title = '홈'; back.onclick = showHome;
+    const back = el('button', 'eum-ic', '‹'); back.title = tr('홈'); back.onclick = showHome;
     const title = el('span'); title.id = 'eum-title';
-    const undo = el('button', 'eum-ic eum-edit-only', '↶'); undo.title = '되돌리기'; undo.onclick = () => run('edit:undo');
-    const redo = el('button', 'eum-ic eum-edit-only', '↷'); redo.title = '다시 실행'; redo.onclick = () => run('edit:redo');
-    const save = el('button', 'eum-txt eum-edit-only', '저장'); save.onclick = () => run('file:save');
-    const modeBtn = el('button', 'eum-txt eum-primary', '편집'); modeBtn.id = 'eum-mode';
+    const undo = el('button', 'eum-ic eum-edit-only', '↶'); undo.title = tr('되돌리기'); undo.onclick = () => run('edit:undo');
+    const redo = el('button', 'eum-ic eum-edit-only', '↷'); redo.title = tr('다시 실행'); redo.onclick = () => run('edit:redo');
+    const save = el('button', 'eum-txt eum-edit-only', tr('저장')); save.onclick = () => run('file:save');
+    const modeBtn = el('button', 'eum-txt eum-primary', tr('편집')); modeBtn.id = 'eum-mode';
     modeBtn.onclick = () => setMode(mode === 'view' ? 'edit' : 'view');
-    const more = el('button', 'eum-ic', '⋮'); more.title = '더보기'; more.onclick = () => { $('eum-menu').hidden = !$('eum-menu').hidden; };
+    const more = el('button', 'eum-ic', '⋮'); more.title = tr('더보기'); more.onclick = () => { $('eum-menu').hidden = !$('eum-menu').hidden; };
     bar.append(back, title, undo, redo, save, modeBtn, more);
     document.body.prepend(bar);
 
@@ -755,23 +755,23 @@
     const head = el('div', 'eum-home-head');
     const logo = el('img', 'eum-logo'); logo.src = 'eum/icon.png'; logo.alt = '';
     const headText = el('div');
-    headText.append(el('h1', null, '이음과 문서'), el('p', null, 'EUM DOCS'));
+    headText.append(el('h1', null, tr('이음과 문서')), el('p', null, 'EUM DOCS'));
     const bTheme = el('button', 'eum-theme');
     const paintTheme = () => {
       const dark = document.documentElement.dataset.eumTheme !== 'light';
-      bTheme.textContent = dark ? '밝게' : '어둡게';
-      bTheme.title = dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기';
+      bTheme.textContent = dark ? tr('밝게') : tr('어둡게');
+      bTheme.title = dark ? tr('밝은 화면으로 바꾸기') : tr('어두운 화면으로 바꾸기');
     };
     bTheme.onclick = () => { setTheme(document.documentElement.dataset.eumTheme === 'light' ? 'dark' : 'light'); paintTheme(); };
     paintTheme();
     head.append(logo, headText, bTheme);
     const search = el('label', 'eum-search');
-    const qIn = el('input'); qIn.type = 'search'; qIn.placeholder = '문서 이름으로 찾기';
+    const qIn = el('input'); qIn.type = 'search'; qIn.placeholder = tr('문서 이름으로 찾기');
     qIn.oninput = () => { homeQuery = qIn.value; renderHome(); };
     search.append(qIn);
     const chips = el('div', 'eum-chips');
     for (const k of ['', ...Object.keys(KINDS)]) {
-      const c = el('button', k ? '' : 'on', k || '전체');
+      const c = el('button', k ? '' : 'on', k ? tr(k) : tr('전체'));
       c.onclick = () => {
         homeKind = k;
         for (const b of chips.children) b.classList.toggle('on', b === c);
@@ -780,31 +780,31 @@
       chips.append(c);
     }
     const acts = el('div', 'eum-home-acts');
-    const bOpen = el('button', 'eum-act eum-act-primary', '문서 열기');
+    const bOpen = el('button', 'eum-act eum-act-primary', tr('문서 열기'));
     bOpen.onclick = async () => {
       wantEditOnLoad = false;
       if (!native) { armed = true; run('file:open'); return; }
       pickAndOpen();
     };
-    const bNew = el('button', 'eum-act', '새 문서');
+    const bNew = el('button', 'eum-act', tr('새 문서'));
     const newHwp = async () => {
       if (!leaveViewer()) return;
       // 앱을 켜자마자 누르면 한글 편집기가 아직 준비되지 않았을 수 있다 — 준비될 때까지 기다렸다가 연다
       if (!studio()) {
-        toast('편집기를 준비하는 중입니다…');
+        toast(tr('편집기를 준비하는 중입니다…'));
         for (let i = 0; i < 150 && !studio(); i++) await new Promise((r) => setTimeout(r, 200));
-        if (!studio()) { toast('편집기를 불러오지 못했습니다. 앱을 다시 실행해 주세요.'); return; }
+        if (!studio()) { toast(tr('편집기를 불러오지 못했습니다. 앱을 다시 실행해 주세요.')); return; }
       }
       armed = true; wantEditOnLoad = true; run('file:new-doc');
     };
-    bNew.onclick = () => pickSheet('어떤 문서를 만들까요?', [
-      ['한글 문서 (hwp)', newHwp],
-      ['엑셀 문서 (xlsx)', () => newOffice('xlsx')],
-      ['워드 문서 (docx)', () => newOffice('docx')],
+    bNew.onclick = () => pickSheet(tr('어떤 문서를 만들까요?'), [
+      [tr('한글 문서 (hwp)'), newHwp],
+      [tr('엑셀 문서 (xlsx)'), () => newOffice('xlsx')],
+      [tr('워드 문서 (docx)'), () => newOffice('docx')],
     ]);
     window.addEventListener('eumDemo', (e) => { if (e.detail === 'new') newHwp(); });
     acts.append(bNew, bOpen);
-    const sec = el('h2', null, '최근 문서');
+    const sec = el('h2', null, tr('최근 문서'));
     const list = el('div'); list.id = 'eum-recents';
     const adTop = el('div', 'eum-ad'); adTop.id = 'eum-ad-top'; adTop.hidden = true;
     const adBottom = el('div', 'eum-ad'); adBottom.id = 'eum-ad-bottom'; adBottom.hidden = true;
@@ -814,11 +814,11 @@
     const about = el('div'); about.id = 'eum-about'; about.hidden = true;
     const card = el('div', 'eum-about-card');
     card.append(
-      el('h2', null, '이음과 문서'),
-      el('p', null, 'hwp · hwpx · xlsx · docx · pptx · txt · csv 문서를 열고, 고치고, 같은 형식으로 저장합니다. pdf 와 구형 xls · doc · ppt 도 열어 볼 수 있습니다.'),
-      el('p', 'eum-small', '문서 엔진: rhwp v0.8.7 (MIT License, © Edward Kim)\n엑셀: ExcelJS · fast-formula-parser (MIT), SSF (Apache-2.0)\n워드·PPT: docx-preview (Apache-2.0), pptx-preview (ISC), JSZip (MIT)\nPDF: PDF.js (Apache-2.0) · 구형 파일: SheetJS (Apache-2.0)\n글꼴: Pretendard · Noto · 나눔 · 고운 등 공개 글꼴 (SIL OFL 외)'),
+      el('h2', null, tr('이음과 문서')),
+      el('p', null, tr('hwp · hwpx · xlsx · docx · pptx · txt · csv 문서를 열고, 고치고, 같은 형식으로 저장합니다. pdf 와 구형 xls · doc · ppt 도 열어 볼 수 있습니다.')),
+      el('p', 'eum-small', tr('문서 엔진: rhwp v0.8.7 (MIT License, © Edward Kim)\n엑셀: ExcelJS · fast-formula-parser (MIT), SSF (Apache-2.0)\n워드·PPT: docx-preview (Apache-2.0), pptx-preview (ISC), JSZip (MIT)\nPDF: PDF.js (Apache-2.0) · 구형 파일: SheetJS (Apache-2.0)\n글꼴: Pretendard · Noto · 나눔 · 고운 등 공개 글꼴 (SIL OFL 외)')),
     );
-    const ok = el('button', 'eum-act eum-act-primary', '확인'); ok.onclick = () => { about.hidden = true; };
+    const ok = el('button', 'eum-act eum-act-primary', tr('확인')); ok.onclick = () => { about.hidden = true; };
     card.append(ok);
     about.append(card);
     document.body.append(about);

@@ -15,7 +15,7 @@
       const s = document.createElement('script');
       s.src = DIR + 'pdf.min.js';
       s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = DIR + 'pdf.worker.min.js'; resolve(); };
-      s.onerror = () => reject(new Error('PDF 엔진 불러오기 실패'));
+      s.onerror = () => reject(new Error(tr('PDF 엔진 불러오기 실패')));
       document.head.append(s);
     }));
   }
@@ -128,18 +128,18 @@
     root.classList.add('eum-loading');
     titleEl.textContent = name;
     try {
-      await loading.set(5, '준비하는 중');
+      await loading.set(5, tr('준비하는 중'));
       await loadLib();
-      await loading.set(20, '파일을 읽는 중');
+      await loading.set(20, tr('파일을 읽는 중'));
       const r = await native.read({ uri });
-      await loading.set(50, '문서를 여는 중');
+      await loading.set(50, tr('문서를 여는 중'));
       const task = pdfjsLib.getDocument({ data: b64ToBytes(r.data), cMapUrl: DIR + 'cmaps/', cMapPacked: true, isEvalSupported: false });
       task.onPassword = (answer, reason) => {
-        const pw = prompt(reason === 1 ? '암호가 걸린 PDF입니다.\n암호를 입력하세요.' : '암호가 맞지 않습니다.\n다시 입력하세요.');
+        const pw = prompt(reason === 1 ? tr('암호가 걸린 PDF입니다.\n암호를 입력하세요.') : tr('암호가 맞지 않습니다.\n다시 입력하세요.'));
         if (pw == null) task.destroy(); else answer(pw);
       };
       const doc = await task.promise;
-      await loading.set(80, '화면을 그리는 중');
+      await loading.set(80, tr('화면을 그리는 중'));
       const first = (await doc.getPage(1)).getViewport({ scale: 1 });
       Object.assign(S, { doc, uri, name, zoom: 1, base: Math.max(200, view.clientWidth - 12), texts: new Map(), hits: [] });
       watcher = new IntersectionObserver((entries) => {
@@ -162,12 +162,12 @@
       for (const p of S.pages) watcher.observe(p.div);
       view.scrollTo(0, 0);
       showPageNo();
-      await loading.set(100, '완료');
+      await loading.set(100, tr('완료'));
       remember(uri, name);
       return true;
     } catch (e) {
       close();
-      toast('PDF를 열지 못했습니다: ' + (e && e.message || e));
+      toast(tr('PDF를 열지 못했습니다: ') + (e && e.message || e));
       return false;
     } finally {
       root.classList.remove('eum-loading');
@@ -186,7 +186,7 @@
     window.EumShell.shareSheet(S.uri, S.name);
   }
   function askPage() {
-    const v = prompt(`이동할 쪽 번호 (1 ~ ${S.pages.length})`, String(currentPage() + 1));
+    const v = prompt(tr('이동할 쪽 번호 (1 ~ {n})', { n: S.pages.length }), String(currentPage() + 1));
     const n = parseInt(v, 10);
     if (n >= 1) goPage(n - 1);
   }
@@ -194,10 +194,10 @@
   function build() {
     root = el('div'); root.id = 'eum-pdf'; root.hidden = true;
     const bar = el('header', 'eum-sbar');
-    const back = el('button', 'eum-ic', '‹'); back.title = '홈'; back.onclick = () => window.EumShell.showHome();
+    const back = el('button', 'eum-ic', '‹'); back.title = tr('홈'); back.onclick = () => window.EumShell.showHome();
     titleEl = el('span', 'eum-stitle');
-    const bFind = el('button', 'eum-txt', '찾기'); bFind.onclick = () => find.open();
-    const more = el('button', 'eum-ic', '⋮'); more.title = '더보기'; more.onclick = () => { menu.hidden = !menu.hidden; };
+    const bFind = el('button', 'eum-txt', tr('찾기')); bFind.onclick = () => find.open();
+    const more = el('button', 'eum-ic', '⋮'); more.title = tr('더보기'); more.onclick = () => { menu.hidden = !menu.hidden; };
     bar.append(back, titleEl, bFind, more);
 
     find = findBar(finder);
@@ -221,11 +221,11 @@
     menu = el('div', 'eum-pop'); menu.hidden = true;
     const pop = el('div', 'eum-menu-sheet');
     const items = [
-      ['쪽 이동', askPage],
-      ['폭 맞춤', () => setZoom(1, 0, 0)],
-      ['크게 보기', () => setZoom(S.zoom * 1.5, view.clientWidth / 2, view.clientHeight / 2)],
-      ['작게 보기', () => setZoom(S.zoom / 1.5, view.clientWidth / 2, view.clientHeight / 2)],
-      ['공유', share],
+      [tr('쪽 이동'), askPage],
+      [tr('폭 맞춤'), () => setZoom(1, 0, 0)],
+      [tr('크게 보기'), () => setZoom(S.zoom * 1.5, view.clientWidth / 2, view.clientHeight / 2)],
+      [tr('작게 보기'), () => setZoom(S.zoom / 1.5, view.clientWidth / 2, view.clientHeight / 2)],
+      [tr('공유'), share],
     ];
     for (const [label, fn] of items) {
       const b = el('button', null, label);

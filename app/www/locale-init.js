@@ -28,4 +28,6 @@
     }
   }
   document.documentElement.lang = locale || 'ko';
+  // 이음과 문서: 앱 화면 언어(eum-i18n.js)가 정해져 있으면 그 언어로 둔다(일본어·중국어 글꼴 선택 등)
+  if (window.EUM_LANG && window.EUM_LANG !== 'ko') document.documentElement.lang = window.EUM_LANG === 'zh' ? 'zh-CN' : window.EUM_LANG;
 })();

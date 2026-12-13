@@ -19,7 +19,7 @@
     if (libs) return libs;
     const one = (src) => new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error(src + ' 불러오기 실패'));
+      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error(src + tr(' 불러오기 실패')));
       document.head.append(s);
     });
     libs = Promise.all(['eum/lib/exceljs.min.js', 'eum/lib/ssf.js', 'eum/lib/formula-parser.min.js', 'eum/lib/jszip.min.js'].map(one));
@@ -66,7 +66,7 @@
   async function detach(bytes) {
     S.keep = null;
     const zip = await JSZip.loadAsync(bytes);
-    if (!zip.file(WB_XML)) throw new Error('지원하지 않는 엑셀 파일 구조입니다.');
+    if (!zip.file(WB_XML)) throw new Error(tr('지원하지 않는 엑셀 파일 구조입니다.'));
     let xml = await zip.file(WB_XML).async('string');
     // 일부 생성 도구가 만든 파일(접두어 네임스페이스)은 그대로 읽으면 "reading 'sheets'" 오류가 난다
     // 같은 도구는 시트 관계(rels)의 Target 도 "/xl/…" 절대 경로로 쓰는데, ExcelJS 는 "../…" 상대 경로만 알아본다.
@@ -346,7 +346,7 @@
         if (bytes) { const img = el('img'); img.src = URL.createObjectURL(new Blob([bytes])); box.append(img); }
       } else if (body.localName === 'graphicFrame') {
         box.classList.add('eum-shape-chart');
-        box.textContent = '차트 (표시만 생략, 저장 시 보존)';
+        box.textContent = tr('차트 (표시만 생략, 저장 시 보존)');
       } else {
         const sp = q(body, 'xdr:spPr');
         const fill = sp && [...sp.children].find((n) => n.localName === 'solidFill' || n.localName === 'noFill');
@@ -472,7 +472,7 @@
       shapeSheet.textContent = '';
       const card = el('div', 'eum-edit-card'), list = el('div', 'eum-edit-list');
       const a = document.createElement('textarea'); a.value = text; a.rows = 4; list.append(a);
-      const acts = el('div', 'eum-edit-acts'), cancel = el('button', null, '취소'), ok = el('button', 'eum-edit-ok', '확인');
+      const acts = el('div', 'eum-edit-acts'), cancel = el('button', null, tr('취소')), ok = el('button', 'eum-edit-ok', tr('확인'));
       const done = (v) => { shapeSheet.hidden = true; resolve(v); };
       cancel.onclick = () => done(null); ok.onclick = () => done(a.value);
       acts.append(cancel, ok); card.append(el('h3', null, title), list, acts); shapeSheet.append(card);
@@ -486,7 +486,7 @@
     if (!sh) return;
     const paras = all(sh.body, 'a:p');
     const cur = paras.map((p) => all(p, 'a:t').map((t) => t.textContent).join('')).join('\n');
-    const v = await askText('글 상자 내용', cur);
+    const v = await askText(tr('글 상자 내용'), cur);
     if (v == null || v === cur) return;
     const doc = sh.anchor.ownerDocument, txBody = q(sh.body, 'xdr:txBody') || q(sh.body, 'a:txBody') || paras[0].parentNode;
     const pPr = paras[0] && q(paras[0], 'a:pPr'), rPr = paras[0] && (q(paras[0], 'a:rPr') || q(paras[0], 'a:endParaRPr'));
@@ -527,7 +527,7 @@
   }
 
   async function addTextBox() {
-    const v = await askText('새 글 상자', '');
+    const v = await askText(tr('새 글 상자'), '');
     if (v == null) return;
     if (!S.edit) setEdit(true);
     const d = drawingFor(S.ws.name);
@@ -541,7 +541,7 @@
       if (!r || !r.uri) return;
       const ext = (r.name || '').split('.').pop().toLowerCase();
       const mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp' }[ext];
-      if (!mime) { toast('png·jpg·gif·bmp 그림 파일을 골라 주세요.'); return; }
+      if (!mime) { toast(tr('png·jpg·gif·bmp 그림 파일을 골라 주세요.')); return; }
       const bytes = b64ToBytes((await native.read({ uri: r.uri })).data);
       const img = new Image();
       await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = URL.createObjectURL(new Blob([bytes], { type: mime })); });
@@ -553,7 +553,7 @@
       d.rels = d.rels.replace('</Relationships>', `<Relationship Id="rIdEum${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${path.slice(9)}"/></Relationships>`);
       const scale = Math.min(1, 300 / img.naturalWidth);
       addAnchor(d, `<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="__ID__" name="Picture __ID__"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rIdEum${n}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="__CX__" cy="__CY__"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>`, Math.round(img.naturalWidth * scale), Math.round(img.naturalHeight * scale));
-    } catch (e) { toast('그림을 넣지 못했습니다: ' + (e && e.message || e)); }
+    } catch (e) { toast(tr('그림을 넣지 못했습니다: ') + (e && e.message || e)); }
   }
 
   // ── 그리기 ────────────────────────────────────────────────
@@ -729,14 +729,14 @@
   }
   function undo() {
     const u = S.undo.pop();
-    if (!u) { toast('되돌릴 내용이 없습니다.'); return; }
+    if (!u) { toast(tr('되돌릴 내용이 없습니다.')); return; }
     if (u.fn) { if (u.ws !== S.ws) showSheet(u.ws); u.fn(); setDirty(true); } else apply(u.ws, u.r, u.c, u.value);
   }
   function setEdit(on) {
     S.edit = on;
     root.classList.toggle('eum-sheet-edit', on);
     fxInput.readOnly = !on;
-    modeBtn.textContent = on ? '완료' : '편집';
+    modeBtn.textContent = on ? tr('완료') : tr('편집');
     if (!on) { fxInput.blur(); selectShape(null); S.rangeMode = false; rangeBtn.classList.remove('on'); }
   }
 
@@ -745,7 +745,7 @@
   function loadLegacy() {
     return legacy || (legacy = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'eum/lib/xlsx.full.min.js'; s.onload = resolve; s.onerror = () => reject(new Error('구형 파일 엔진 불러오기 실패'));
+      s.src = 'eum/lib/xlsx.full.min.js'; s.onload = resolve; s.onerror = () => reject(new Error(tr('구형 파일 엔진 불러오기 실패')));
       document.head.append(s);
     }));
   }
@@ -873,7 +873,7 @@
   function restyle(fn) {
     commit();
     const cells = targets(), ws = S.ws;
-    if (!cells.length) { toast('셀을 먼저 고르세요.'); return; }
+    if (!cells.length) { toast(tr('셀을 먼저 고르세요.')); return; }
     const prev = cells.map(([r, c]) => [r, c, ws.getCell(r, c).style]);
     const put = (r, c, st) => {
       const cell = ws.getCell(r, c);
@@ -892,24 +892,24 @@
     restyle((st) => { st.font = { ...st.font, [key]: on }; });
   };
   const align = (h) => () => restyle((st) => { st.alignment = { ...st.alignment, horizontal: h }; });
-  const INK = [['검정', 'FF000000'], ['빨강', 'FFFF0000'], ['파랑', 'FF0000FF'], ['초록', 'FF008000'], ['주황', 'FFFF8C00'], ['보라', 'FF7030A0'], ['회색', 'FF808080'], ['흰색', 'FFFFFFFF']];
-  const PAPER = [['채우기 없음', ''], ['노랑', 'FFFFFF00'], ['연노랑', 'FFFFF2CC'], ['연파랑', 'FFDDEBF7'], ['연초록', 'FFE2EFDA'], ['연주황', 'FFFCE4D6'], ['연회색', 'FFEDEDED'], ['빨강', 'FFFF0000'], ['파랑', 'FF0000FF'], ['초록', 'FF008000']];
+  const INK = [[tr('검정'), 'FF000000'], [tr('빨강'), 'FFFF0000'], [tr('파랑'), 'FF0000FF'], [tr('초록'), 'FF008000'], [tr('주황'), 'FFFF8C00'], [tr('보라'), 'FF7030A0'], [tr('회색'), 'FF808080'], [tr('흰색'), 'FFFFFFFF']];
+  const PAPER = [[tr('채우기 없음'), ''], [tr('노랑'), 'FFFFFF00'], [tr('연노랑'), 'FFFFF2CC'], [tr('연파랑'), 'FFDDEBF7'], [tr('연초록'), 'FFE2EFDA'], [tr('연주황'), 'FFFCE4D6'], [tr('연회색'), 'FFEDEDED'], [tr('빨강'), 'FFFF0000'], [tr('파랑'), 'FF0000FF'], [tr('초록'), 'FF008000']];
   const swatch = (list) => list.map(([label, v]) => [label, v, `border-left:22px solid ${v ? '#' + v.slice(2) : 'transparent'};margin:2px 0;`]);
   async function pickFontColor() {
-    const v = await choose('글자색', swatch(INK));
+    const v = await choose(tr('글자색'), swatch(INK));
     if (v) restyle((st) => { st.font = { ...st.font, color: { argb: v } }; });
   }
   async function pickFill() {
-    const v = await choose('채우기 색', swatch(PAPER));
+    const v = await choose(tr('채우기 색'), swatch(PAPER));
     if (v == null) return;
     restyle((st) => { st.fill = v ? { type: 'pattern', pattern: 'solid', fgColor: { argb: v } } : { type: 'pattern', pattern: 'none' }; });
   }
   async function pickSize() {
-    const v = await choose('글자 크기', [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36].map((n) => [n + ' pt', n]));
+    const v = await choose(tr('글자 크기'), [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36].map((n) => [n + ' pt', n]));
     if (v) restyle((st) => { st.font = { ...st.font, size: v }; });
   }
   async function pickBorder() {
-    const v = await choose('테두리', [['모든 테두리', 'all'], ['굵은 테두리', 'thick'], ['아래 테두리', 'bottom'], ['테두리 없음', 'none']]);
+    const v = await choose(tr('테두리'), [[tr('모든 테두리'), 'all'], [tr('굵은 테두리'), 'thick'], [tr('아래 테두리'), 'bottom'], [tr('테두리 없음'), 'none']]);
     if (!v) return;
     const line = (style) => ({ style, color: { argb: 'FF000000' } });
     restyle((st) => {
@@ -1012,18 +1012,18 @@
   /** 행·열 추가(ins)·삭제. 머리글로 고른 줄들, 없으면 고른 셀이 있는 줄 */
   async function editLines(axis, ins) {
     commit();
-    if (!S.sel) { toast('셀이나 머리글을 먼저 고르세요.'); return; }
+    if (!S.sel) { toast(tr('셀이나 머리글을 먼저 고르세요.')); return; }
     const rg = S.range, k = axis === 'r' ? ['r1', 'r2'] : ['c1', 'c2'];
     const whole = rg && rg.whole === axis;
     const at = whole || (rg && !rg.whole) ? rg[k[0]] : S.sel[axis], n = whole || (rg && !rg.whole) ? rg[k[1]] - rg[k[0]] + 1 : 1;
-    const what = axis === 'r' ? (n > 1 ? `${at}~${at + n - 1}행` : `${at}행`) : (n > 1 ? `${colName(at)}~${colName(at + n - 1)}열` : `${colName(at)}열`);
+    const what = axis === 'r' ? (n > 1 ? tr('{a}~{b}행', { a: at, b: at + n - 1 }) : tr('{a}행', { a: at })) : (n > 1 ? tr('{a}~{b}열', { a: colName(at), b: colName(at + n - 1) }) : tr('{a}열', { a: colName(at) }));
     const ws = S.ws;
     if (ins) {
       restructure(axis, at, n, true);
       S.undo.push({ ws, fn: () => restructure(axis, at, n, false) });
-      toast(`${what} ${axis === 'r' ? '위' : '왼쪽'}에 ${n}줄을 넣었습니다.`);
+      toast((axis === 'r' ? tr('{what} 위에 {n}줄을 넣었습니다.', { what, n }) : tr('{what} 왼쪽에 {n}줄을 넣었습니다.', { what, n })));
     } else {
-      if (!(await ask(`${what}을 삭제할까요?\n\n삭제한 줄은 「되돌리기」로 살릴 수 없습니다.`, '삭제'))) return;
+      if (!(await ask(tr('{what}을 삭제할까요?\n\n삭제한 줄은 「되돌리기」로 살릴 수 없습니다.', { what }), tr('삭제')))) return;
       restructure(axis, at, n, false);
       S.undo = []; // 줄 번호가 달라져 앞선 되돌리기 기록은 쓸 수 없다
     }
@@ -1033,22 +1033,22 @@
   async function sortRows() {
     commit();
     const ws = S.ws;
-    if (!S.sel) { toast('정렬 기준이 될 열의 셀을 먼저 고르세요.'); return; }
+    if (!S.sel) { toast(tr('정렬 기준이 될 열의 셀을 먼저 고르세요.')); return; }
     const c = S.sel.c, cols = lastCol();
     // 정렬할 줄: 고른 셀에서 위아래로, 기준 열에 값이 이어지는 데까지 (병합에 가려진 칸은 빈 칸으로 본다 — 합계 줄 등이 빠진다)
     const filled = (r) => { const cell = ws.findCell(r, c); return !!cell && !S.covered.has(r * 16384 + c) && cell.value != null && cell.value !== ''; };
     let top = S.sel.r, bot = S.sel.r;
-    if (!filled(top)) { toast('자료가 있는 셀을 고른 뒤 정렬하세요.'); return; }
+    if (!filled(top)) { toast(tr('자료가 있는 셀을 고른 뒤 정렬하세요.')); return; }
     while (top > 1 && filled(top - 1)) top--;
     while (bot < ws.rowCount && filled(bot + 1)) bot++;
-    const pick = await choose(`${colName(c)}열 기준 정렬 (${top}~${bot}행)`, [
-      ['오름차순 ↑ · 첫 줄은 제목으로 두기', 'a1'], ['내림차순 ↓ · 첫 줄은 제목으로 두기', 'd1'],
-      ['오름차순 ↑ · 첫 줄도 함께 정렬', 'a0'], ['내림차순 ↓ · 첫 줄도 함께 정렬', 'd0']]);
+    const pick = await choose(tr('{c}열 기준 정렬 ({a}~{b}행)', { c: colName(c), a: top, b: bot }), [
+      [tr('오름차순 ↑ · 첫 줄은 제목으로 두기'), 'a1'], [tr('내림차순 ↓ · 첫 줄은 제목으로 두기'), 'd1'],
+      [tr('오름차순 ↑ · 첫 줄도 함께 정렬'), 'a0'], [tr('내림차순 ↓ · 첫 줄도 함께 정렬'), 'd0']]);
     if (!pick) return;
     const from = pick[1] === '1' ? top + 1 : top, dir = pick[0] === 'a' ? 1 : -1;
-    if (from >= bot) { toast('정렬할 줄이 두 줄 이상 있어야 합니다.'); return; }
+    if (from >= bot) { toast(tr('정렬할 줄이 두 줄 이상 있어야 합니다.')); return; }
     for (const m of Object.values(ws._merges || {})) {
-      if (m.model.bottom >= from && m.model.top <= bot) { toast('병합된 셀이 있는 범위는 정렬할 수 없습니다.'); return; }
+      if (m.model.bottom >= from && m.model.top <= bot) { toast(tr('병합된 셀이 있는 범위는 정렬할 수 없습니다.')); return; }
     }
     unshare();
     const lines = [];
@@ -1085,19 +1085,19 @@
   // ── 필터(보기 전용 — 파일에는 저장되지 않는다) ────────────
   async function filterRows() {
     commit();
-    if (S.filter) { S.filter = null; filterBtn.classList.remove('on'); rerender(); toast('필터를 풀었습니다.'); return; }
-    if (!S.sel) { toast('제목 줄의 셀을 먼저 고르세요.'); return; }
+    if (S.filter) { S.filter = null; filterBtn.classList.remove('on'); rerender(); toast(tr('필터를 풀었습니다.')); return; }
+    if (!S.sel) { toast(tr('제목 줄의 셀을 먼저 고르세요.')); return; }
     const ws = S.ws, { r, c } = S.sel, last = ws.rowCount;
     const seen = new Set();
     for (let i = r + 1; i <= last && seen.size < 1000; i++) seen.add(display(ws.findCell(i, c)));
-    if (!seen.size) { toast('고른 셀 아래에 자료가 없습니다. 제목 줄의 셀을 고르세요.'); return; }
+    if (!seen.size) { toast(tr('고른 셀 아래에 자료가 없습니다. 제목 줄의 셀을 고르세요.')); return; }
     const items = [...seen].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
-    const allow = await checklist(`${colName(c)}열 필터 · 보일 값 고르기`, items, new Set(items));
+    const allow = await checklist(tr('{c}열 필터 · 보일 값 고르기', { c: colName(c) }), items, new Set(items));
     if (!allow || allow.size === items.length) return;
     S.filter = { r, c, last, allow };
     filterBtn.classList.add('on');
     rerender();
-    toast(`${allow.size}가지 값만 보입니다. 「필터」를 다시 누르면 풉니다.`);
+    toast(tr('{n}가지 값만 보입니다. 「필터」를 다시 누르면 풉니다.', { n: allow.size }));
   }
 
   // ── 찾기·바꾸기 ───────────────────────────────────────────
@@ -1126,7 +1126,7 @@
     replace(i, q, to) {
       const h = S.hits[i], cell = h && S.ws.getCell(h.r, h.c);
       if (!cell) return false;
-      if (isFormula(cell)) { toast('수식이 든 셀은 바꾸지 않습니다.'); return false; }
+      if (isFormula(cell)) { toast(tr('수식이 든 셀은 바꾸지 않습니다.')); return false; }
       const raw = rawText(cell), next = raw.replace(escRe(q), () => to);
       if (next === raw) return false;
       S.undo.push({ ws: S.ws, r: h.r, c: h.c, value: cell.value });
@@ -1163,26 +1163,26 @@
       return b;
     };
     const gap = () => tools.append(el('i'));
-    rangeBtn = add('범위', () => {
+    rangeBtn = add(tr('범위'), () => {
       S.rangeMode = !S.rangeMode;
       rangeBtn.classList.toggle('on', S.rangeMode);
-      if (S.rangeMode) toast('끝 셀을 누르면 처음 고른 셀부터 그 셀까지 선택됩니다.'); else setRange(null);
+      if (S.rangeMode) toast(tr('끝 셀을 누르면 처음 고른 셀부터 그 셀까지 선택됩니다.')); else setRange(null);
     });
     gap();
-    add('가', fontFlip('bold'), 'font-weight:800');
-    add('가', fontFlip('italic'), 'font-style:italic');
-    add('가', fontFlip('underline'), 'text-decoration:underline');
-    add('크기', pickSize); add('글자색', pickFontColor); add('채우기', pickFill);
+    add(tr('가'), fontFlip('bold'), 'font-weight:800');
+    add(tr('가'), fontFlip('italic'), 'font-style:italic');
+    add(tr('가'), fontFlip('underline'), 'text-decoration:underline');
+    add(tr('크기'), pickSize); add(tr('글자색'), pickFontColor); add(tr('채우기'), pickFill);
     gap();
-    add('왼쪽', align('left')); add('가운데', align('center')); add('오른쪽', align('right')); add('줄바꿈', flipWrap);
+    add(tr('왼쪽'), align('left')); add(tr('가운데'), align('center')); add(tr('오른쪽'), align('right')); add(tr('줄바꿈'), flipWrap);
     gap();
-    add('테두리', pickBorder); add('표시 형식', pickNumFmt);
+    add(tr('테두리'), pickBorder); add(tr('표시 형식'), pickNumFmt);
     gap();
-    add('행 추가', () => editLines('r', true)); add('행 삭제', () => editLines('r', false));
-    add('열 추가', () => editLines('c', true)); add('열 삭제', () => editLines('c', false));
+    add(tr('행 추가'), () => editLines('r', true)); add(tr('행 삭제'), () => editLines('r', false));
+    add(tr('열 추가'), () => editLines('c', true)); add(tr('열 삭제'), () => editLines('c', false));
     gap();
-    add('정렬', sortRows);
-    filterBtn = add('필터', filterRows);
+    add(tr('정렬'), sortRows);
+    filterBtn = add(tr('필터'), filterRows);
   }
 
   // ── 열기·저장 ─────────────────────────────────────────────
@@ -1191,9 +1191,9 @@
     root.classList.add('eum-loading');
     titleEl.textContent = name;
     try {
-      await loading.set(5, '준비하는 중');
+      await loading.set(5, tr('준비하는 중'));
       await loadLibs();
-      await loading.set(15, '파일을 읽는 중');
+      await loading.set(15, tr('파일을 읽는 중'));
       let raw = opts && opts.bytes ? opts.bytes : b64ToBytes((await native.read({ uri })).data);
       const ext = (name.split('.').pop() || '').toLowerCase();
       const kind = ['csv', 'xls', 'xlsm'].includes(ext) ? ext : 'xlsx';
@@ -1201,28 +1201,28 @@
       let wb;
       S.keep = null;
       if (kind === 'csv' && !isZip) {
-        await loading.set(50, '표를 읽는 중');
+        await loading.set(50, tr('표를 읽는 중'));
         wb = csvToWorkbook(raw);
       } else {
         if (!isZip) {
           // 구형 xls (또는 xls 이름을 단 html·xml 표) → xlsx 로 바꿔 연다
-          await loading.set(30, '구형 파일을 바꾸는 중');
+          await loading.set(30, tr('구형 파일을 바꾸는 중'));
           await loadLegacy();
           const old = XLSX.read(raw, { type: 'array', cellStyles: true });
           raw = new Uint8Array(XLSX.write(old, { type: 'array', bookType: 'xlsx', cellStyles: true }));
         }
-        await loading.set(35, '파일을 검사하는 중');
+        await loading.set(35, tr('파일을 검사하는 중'));
         const bytes = await detach(raw);
-        await loading.set(50, '시트를 읽는 중');
+        await loading.set(50, tr('시트를 읽는 중'));
         wb = new ExcelJS.Workbook();
         await wb.xlsx.load(bytes.buffer);
       }
-      await loading.set(85, '화면을 그리는 중');
+      await loading.set(85, tr('화면을 그리는 중'));
       const stale = wb.worksheets.some((w) => { let no = false; w.eachRow((row) => row.eachCell((cell) => { if (isFormula(cell) && cell.result === undefined) no = true; })); return no; });
       Object.assign(S, { wb, ws: null, uri, name, kind, undo: [], confirmed: false, filter: null, range: null, hits: [] });
       tabs.textContent = '';
       const visible = wb.worksheets.filter((w) => w.state !== 'hidden' && w.state !== 'veryHidden');
-      if (!visible.length) throw new Error('표시할 시트가 없습니다.');
+      if (!visible.length) throw new Error(tr('표시할 시트가 없습니다.'));
       for (const ws of visible) {
         const b = el('button', null, ws.name);
         b.dataset.id = ws.id;
@@ -1234,13 +1234,13 @@
       setDirty(!!(opts && opts.bytes));
       if (stale) recalc(); // 계산값 없이 저장된 파일(다른 프로그램이 만든 것)은 열 때 한 번 계산한다
       showSheet(visible[0]);
-      await loading.set(100, '완료');
+      await loading.set(100, tr('완료'));
       remember(uri, name);
-      if (kind === 'xls' && !(opts && opts.bytes)) toast('구형 xls: 값·수식·병합·열 너비를 가져왔습니다(글꼴·색·테두리 제외). 저장은 xlsx 로 합니다.');
+      if (kind === 'xls' && !(opts && opts.bytes)) toast(tr('구형 xls: 값·수식·병합·열 너비를 가져왔습니다(글꼴·색·테두리 제외). 저장은 xlsx 로 합니다.'));
       return true;
     } catch (e) {
       close();
-      toast('엑셀 파일을 열지 못했습니다: ' + (e && e.message || e));
+      toast(tr('엑셀 파일을 열지 못했습니다: ') + (e && e.message || e));
       return false;
     } finally {
       root.classList.remove('eum-loading');
@@ -1267,8 +1267,8 @@
       S.confirmed = true;
       remember(S.uri, S.name);
       setDirty(false);
-      toast('저장했습니다.');
-    } catch (e) { toast('저장하지 못했습니다: ' + (e && e.message || e)); }
+      toast(tr('저장했습니다.'));
+    } catch (e) { toast(tr('저장하지 못했습니다: ') + (e && e.message || e)); }
   }
   async function save() {
     commit();
@@ -1276,27 +1276,27 @@
       try {
         await native.write({ uri: S.uri, data: await blobToB64(new Blob([workbookToCsv()])) });
         setDirty(false);
-        toast('저장했습니다. (서식은 csv 에 담기지 않습니다)');
-      } catch (e) { toast('저장하지 못했습니다: ' + (e && e.message || e)); }
+        toast(tr('저장했습니다. (서식은 csv 에 담기지 않습니다)'));
+      } catch (e) { toast(tr('저장하지 못했습니다: ') + (e && e.message || e)); }
       return;
     }
     // 매크로 파일(xlsm)은 매크로를 보존할 수 없고 구형 xls 는 쓸 수 없으므로, 원본을 덮어쓰지 않는다.
-    if (S.kind !== 'xlsx') { toast(S.kind === 'xls' ? '구형 xls 는 xlsx로 따로 저장합니다.' : '매크로 파일은 xlsx로 따로 저장합니다.'); return saveAs(); }
+    if (S.kind !== 'xlsx') { toast(S.kind === 'xls' ? tr('구형 xls 는 xlsx로 따로 저장합니다.') : tr('매크로 파일은 xlsx로 따로 저장합니다.')); return saveAs(); }
     if (!S.confirmed) {
-      if (!(await ask('원본 파일에 덮어씁니다.\n셀 값·서식·수식·그림·도형·차트는 유지되지만 피벗 표·매크로는 이 앱이 다루지 못해 빠질 수 있습니다.\n\n(걱정되면 취소하고 「다른 이름으로 저장」을 쓰세요)', '덮어쓰기'))) return;
+      if (!(await ask(tr('원본 파일에 덮어씁니다.\n셀 값·서식·수식·그림·도형·차트는 유지되지만 피벗 표·매크로는 이 앱이 다루지 못해 빠질 수 있습니다.\n\n(걱정되면 취소하고 「다른 이름으로 저장」을 쓰세요)'), tr('덮어쓰기')))) return;
       S.confirmed = true;
     }
     try {
       await write(S.uri);
       setDirty(false);
-      toast('저장했습니다.');
+      toast(tr('저장했습니다.'));
     } catch (e) {
-      toast('원본 위치에는 저장할 수 없어 저장할 곳을 선택합니다.');
+      toast(tr('원본 위치에는 저장할 수 없어 저장할 곳을 선택합니다.'));
       await saveAs();
     }
   }
   async function share() {
-    if (S.dirty) { toast('먼저 저장해 주세요.'); return; }
+    if (S.dirty) { toast(tr('먼저 저장해 주세요.')); return; }
     window.EumShell.shareSheet(S.uri, S.name);
   }
   function close() {
@@ -1312,25 +1312,25 @@
   function build() {
     root = el('div'); root.id = 'eum-sheet'; root.hidden = true;
     const bar = el('header', 'eum-sbar');
-    const back = el('button', 'eum-ic', '‹'); back.title = '홈'; back.onclick = () => { commit(); window.EumShell.showHome(); };
+    const back = el('button', 'eum-ic', '‹'); back.title = tr('홈'); back.onclick = () => { commit(); window.EumShell.showHome(); };
     titleEl = el('span', 'eum-stitle');
-    const bUndo = el('button', 'eum-ic eum-sedit', '↶'); bUndo.title = '되돌리기'; bUndo.onclick = undo;
-    const bSave = el('button', 'eum-txt eum-sedit', '저장'); bSave.onclick = save;
-    modeBtn = el('button', 'eum-txt eum-primary', '편집'); modeBtn.onclick = () => { commit(); setEdit(!S.edit); };
-    const more = el('button', 'eum-ic', '⋮'); more.title = '더보기'; more.onclick = () => { menu.hidden = !menu.hidden; };
+    const bUndo = el('button', 'eum-ic eum-sedit', '↶'); bUndo.title = tr('되돌리기'); bUndo.onclick = undo;
+    const bSave = el('button', 'eum-txt eum-sedit', tr('저장')); bSave.onclick = save;
+    modeBtn = el('button', 'eum-txt eum-primary', tr('편집')); modeBtn.onclick = () => { commit(); setEdit(!S.edit); };
+    const more = el('button', 'eum-ic', '⋮'); more.title = tr('더보기'); more.onclick = () => { menu.hidden = !menu.hidden; };
     bar.append(back, titleEl, bUndo, bSave, modeBtn, more);
 
     const fx = el('div', 'eum-fx');
     fxAddr = el('span', 'eum-fx-addr');
     fxInput = el('input'); fxInput.type = 'text'; fxInput.readOnly = true; fxInput.autocomplete = 'off';
-    fxInput.placeholder = '셀을 누르면 내용이 여기에 보입니다';
+    fxInput.placeholder = tr('셀을 누르면 내용이 여기에 보입니다');
     fxInput.onkeydown = (e) => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
       commit();
       if (S.sel && S.sel.r < S.rendered) select(S.sel.r + 1, S.sel.c);
     };
-    const ok = el('button', 'eum-fx-ok eum-sedit', '✓'); ok.title = '입력'; ok.onclick = () => { commit(); fxInput.blur(); };
+    const ok = el('button', 'eum-fx-ok eum-sedit', '✓'); ok.title = tr('입력'); ok.onclick = () => { commit(); fxInput.blur(); };
     fx.append(fxAddr, fxInput, ok);
 
     grid = el('div', 'eum-grid');
@@ -1383,7 +1383,7 @@
 
     menu = el('div'); menu.id = 'eum-smenu'; menu.hidden = true;
     const sheet = el('div', 'eum-menu-sheet');
-    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['사진 넣기', addImage], ['글 상자 넣기', addTextBox], ['다른 이름으로 저장', saveAs], ['PDF로 저장 · 인쇄', () => window.EumShell.printView(root, grid, S.name)], ['공유', share]]) {
+    for (const [label, fn] of [[tr('찾기 · 바꾸기'), () => find.open()], [tr('사진 넣기'), addImage], [tr('글 상자 넣기'), addTextBox], [tr('다른 이름으로 저장'), saveAs], [tr('PDF로 저장 · 인쇄'), () => window.EumShell.printView(root, grid, S.name)], [tr('공유'), share]]) {
       const b = el('button', null, label);
       b.onclick = () => { menu.hidden = true; fn(); };
       sheet.append(b);
@@ -1392,7 +1392,7 @@
     menu.onclick = (e) => { if (e.target === menu) menu.hidden = true; };
 
     shapeBar = el('div', 'eum-shapebar'); shapeBar.hidden = true;
-    for (const [label, cls, fn] of [['글 수정', 'eum-shape-text', editShapeText], ['삭제', 'eum-shape-del', deleteShape], ['선택 해제', '', () => selectShape(null)]]) {
+    for (const [label, cls, fn] of [[tr('글 수정'), 'eum-shape-text', editShapeText], [tr('삭제'), 'eum-shape-del', deleteShape], [tr('선택 해제'), '', () => selectShape(null)]]) {
       const b = el('button', cls || null, label); b.onclick = fn; shapeBar.append(b);
     }
     shapeSheet = el('div', 'eum-edit-sheet'); shapeSheet.hidden = true;

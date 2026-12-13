@@ -21,7 +21,7 @@
   function lib(src) {
     return loaded[src] || (loaded[src] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'eum/lib/' + src; s.onload = resolve; s.onerror = () => reject(new Error(src + ' 불러오기 실패'));
+      s.src = 'eum/lib/' + src; s.onload = resolve; s.onerror = () => reject(new Error(src + tr(' 불러오기 실패')));
       document.head.append(s);
     }));
   }
@@ -30,7 +30,7 @@
   async function part(path) {
     if (!S.parts.has(path)) {
       const f = S.zip.file(path);
-      if (!f) throw new Error('문서 구성 파일이 없습니다: ' + path);
+      if (!f) throw new Error(tr('문서 구성 파일이 없습니다: ') + path);
       S.parts.set(path, new DOMParser().parseFromString(await f.async('string'), 'application/xml'));
     }
     return S.parts.get(path);
@@ -228,7 +228,7 @@
   }
 
   // ── 고치기 창 ─────────────────────────────────────────────
-  const COLORS = [['검정', '000000'], ['빨강', 'FF0000'], ['파랑', '0000FF'], ['초록', '008000'], ['주황', 'FF8C00'], ['보라', '7030A0'], ['회색', '808080'], ['흰색', 'FFFFFF']];
+  const COLORS = [[tr('검정'), '000000'], [tr('빨강'), 'FF0000'], [tr('파랑'), '0000FF'], [tr('초록'), '008000'], [tr('주황'), 'FF8C00'], [tr('보라'), '7030A0'], [tr('회색'), '808080'], [tr('흰색'), 'FFFFFF']];
   /**
    * 문단들의 글자와 모양을 고치는 창. extra: [[이름, 할 일, 위험한가]…] 는 창 아래 단추(문단 추가·삭제 등).
    * → { texts, fmts } | { action } | null(취소)
@@ -242,19 +242,19 @@
       let cur = 0;
       const done = (v) => { sheet.hidden = true; resolve(v); };
       const bar = el('div', 'eum-fmt');
-      const flips = [['b', '가', 'font-weight:800'], ['i', '가', 'font-style:italic'], ['u', '가', 'text-decoration:underline']].map(([key, label, css]) => {
+      const flips = [['b', tr('가'), 'font-weight:800'], ['i', tr('가'), 'font-style:italic'], ['u', tr('가'), 'text-decoration:underline']].map(([key, label, css]) => {
         const b = el('button', null, label); b.style.cssText = css;
         b.onclick = () => { fmts[cur][key] = !(key in fmts[cur] ? fmts[cur][key] : now[cur][key]); show(); };
         bar.append(b);
         return [key, b];
       });
-      const bSize = el('button', null, '크기'), bColor = el('button', null, '글자색');
+      const bSize = el('button', null, tr('크기')), bColor = el('button', null, tr('글자색'));
       bSize.onclick = async () => {
-        const v = await choose('글자 크기', [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 54, 72].map((n) => [n + ' pt', n]));
+        const v = await choose(tr('글자 크기'), [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 54, 72].map((n) => [n + ' pt', n]));
         if (v) { fmts[cur].size = v; show(); }
       };
       bColor.onclick = async () => {
-        const v = await choose('글자색', COLORS.map(([label, hex]) => [label, hex, `border-left:22px solid #${hex};margin:2px 0;`]));
+        const v = await choose(tr('글자색'), COLORS.map(([label, hex]) => [label, hex, `border-left:22px solid #${hex};margin:2px 0;`]));
         if (v) { fmts[cur].color = v; show(); }
       };
       bar.append(bSize, bColor);
@@ -268,19 +268,19 @@
       function show() {
         const f = fmts[cur] || {}, n = now[cur] || {};
         for (const [key, b] of flips) b.classList.toggle('on', key in f ? f[key] : !!n[key]);
-        bSize.textContent = f.size ? `크기 ${f.size}` : '크기';
+        bSize.textContent = f.size ? tr('크기 {n}', { n: f.size }) : tr('크기');
         bSize.classList.toggle('on', !!f.size);
         bColor.style.borderBottom = f.color ? `4px solid #${f.color}` : '';
         areas.forEach((a, i) => a.classList.toggle('cur', areas.length > 1 && i === cur));
       }
       const acts = el('div', 'eum-edit-acts');
-      const cancel = el('button', null, '취소'), ok = el('button', 'eum-edit-ok', '확인');
+      const cancel = el('button', null, tr('취소')), ok = el('button', 'eum-edit-ok', tr('확인'));
       cancel.onclick = () => done(null);
       // 한 문단은 한 줄이다. 줄바꿈을 넣으면 빈칸으로 바꾼다.
       ok.onclick = () => done({ texts: areas.map((a) => a.value.replace(/\r?\n/g, ' ')), fmts });
       acts.append(cancel, ok);
       card.append(el('h3', null, title));
-      if (paras.length) card.append(bar, list); else card.append(el('p', null, '이 슬라이드에는 고칠 글자가 없습니다.'));
+      if (paras.length) card.append(bar, list); else card.append(el('p', null, tr('이 슬라이드에는 고칠 글자가 없습니다.')));
       if (extra && extra.length) {
         const row = el('div', 'eum-edit-extra');
         for (const [label, fn, danger] of extra) {
@@ -315,7 +315,7 @@
   }
   async function undo() {
     const u = S.undo.pop();
-    if (!u) { toast('되돌릴 내용이 없습니다.'); return; }
+    if (!u) { toast(tr('되돌릴 내용이 없습니다.')); return; }
     for (const [path, xml] of Object.entries(u.files)) {
       if (xml == null) S.zip.remove(path); else S.zip.file(path, xml);
       S.parts.delete(path);
@@ -355,18 +355,18 @@
     const r = d.createElementNS(ns, pre + 'r'), t = d.createElementNS(ns, pre + 't');
     const first = runsOf(p)[0], rPr = first && child(first, 'rPr');
     if (rPr) r.append(rPr.cloneNode(true));
-    t.textContent = '새 문단';
+    t.textContent = tr('새 문단');
     r.append(t); np.append(r);
     p.parentNode.insertBefore(np, p.nextSibling);
     putPart(DOC);
     await changed(u);
-    toast('아래에 「새 문단」을 넣었습니다. 눌러서 내용을 고치세요.');
+    toast(tr('아래에 「새 문단」을 넣었습니다. 눌러서 내용을 고치세요.'));
   }
   async function removePara(p) {
     const ns = K().ns;
-    if (p.getElementsByTagNameNS(ns, 'sectPr').length) { toast('쪽 설정이 들어 있는 문단은 지울 수 없습니다. 글자만 지워 주세요.'); return; }
+    if (p.getElementsByTagNameNS(ns, 'sectPr').length) { toast(tr('쪽 설정이 들어 있는 문단은 지울 수 없습니다. 글자만 지워 주세요.')); return; }
     if (p.getElementsByTagNameNS(ns, 'drawing').length || p.getElementsByTagNameNS(ns, 'pict').length || p.getElementsByTagNameNS(ns, 'object').length) {
-      toast('그림·도형이 들어 있는 문단은 지울 수 없습니다.'); return;
+      toast(tr('그림·도형이 들어 있는 문단은 지울 수 없습니다.')); return;
     }
     const u = await snap([DOC]);
     const only = p.parentNode.localName === 'tc' && Array.from(p.parentNode.children).filter((n) => n.localName === 'p').length === 1;
@@ -389,7 +389,7 @@
 
   async function dupSlide(idx) {
     const path = S.slides[idx], ids = await slideIds(), cur = ids[idx];
-    if (!path || !cur || ids.length !== S.slides.length) { toast('이 파일은 슬라이드를 복제할 수 없는 구조입니다.'); return; }
+    if (!path || !cur || ids.length !== S.slides.length) { toast(tr('이 파일은 슬라이드를 복제할 수 없는 구조입니다.')); return; }
     let n = 1;
     while (S.zip.file(`ppt/slides/slideEum${n}.xml`)) n++;
     const np = `ppt/slides/slideEum${n}.xml`;
@@ -417,14 +417,14 @@
     await loadSlides();
     await changed(u);
     showSlide(idx + 1);
-    toast(`슬라이드 ${idx + 1} 을 복제해 바로 뒤에 넣었습니다.`);
+    toast(tr('슬라이드 {n} 을 복제해 바로 뒤에 넣었습니다.', { n: idx + 1 }));
   }
 
   async function deleteSlide(idx) {
     const path = S.slides[idx], ids = await slideIds(), cur = ids[idx];
-    if (!path || !cur || ids.length !== S.slides.length) { toast('이 파일은 슬라이드를 지울 수 없는 구조입니다.'); return; }
-    if (ids.length <= 1) { toast('마지막 남은 슬라이드는 지울 수 없습니다.'); return; }
-    if (!(await ask(`슬라이드 ${idx + 1} 을 지울까요?`, '지우기'))) return;
+    if (!path || !cur || ids.length !== S.slides.length) { toast(tr('이 파일은 슬라이드를 지울 수 없는 구조입니다.')); return; }
+    if (ids.length <= 1) { toast(tr('마지막 남은 슬라이드는 지울 수 없습니다.')); return; }
+    if (!(await ask(tr('슬라이드 {n} 을 지울까요?', { n: idx + 1 }), tr('지우기')))) return;
     const rf = S.zip.file(relsOf(path)), relXml = rf ? await rf.async('string') : '';
     // 이 슬라이드에만 딸린 노트도 함께 지운다
     const m = /<Relationship\b[^>]*\/notesSlide"[^>]*\/>/.exec(relXml), t = m && /Target="([^"]+)"/.exec(m[0]);
@@ -458,15 +458,15 @@
       const dom = e.target.closest('p');
       if (!dom) return;
       const p = S.map.get(dom);
-      if (!p) { toast('이 부분은 여기서 고칠 수 없습니다(머리말·글상자·쪽 나눔 문단 등).'); return; }
-      await editParas(DOC, [p], '문단 고치기', [['아래에 문단 추가', () => addParaAfter(p)], ['이 문단 삭제', () => removePara(p), true]]);
+      if (!p) { toast(tr('이 부분은 여기서 고칠 수 없습니다(머리말·글상자·쪽 나눔 문단 등).')); return; }
+      await editParas(DOC, [p], tr('문단 고치기'), [[tr('아래에 문단 추가'), () => addParaAfter(p)], [tr('이 문단 삭제'), () => removePara(p), true]]);
     } else {
       const slide = e.target.closest('[class*="pptx-preview-slide-wrapper-"]');
       if (!slide) return;
       const idx = slideIndex(slide), path = S.slides[idx];
       if (!path) return;
       const paras = paragraphs(await part(path)).filter((p) => paraText(p) !== '');
-      await editParas(path, paras, `슬라이드 ${idx + 1} 고치기`, [['슬라이드 복제', () => dupSlide(idx)], ['슬라이드 삭제', () => deleteSlide(idx), true]]);
+      await editParas(path, paras, tr('슬라이드 {n} 고치기', { n: idx + 1 }), [[tr('슬라이드 복제'), () => dupSlide(idx)], [tr('슬라이드 삭제'), () => deleteSlide(idx), true]]);
     }
   }
 
@@ -491,7 +491,7 @@
       clearHit();
       let node;
       if (S.kind === 'docx') { for (const [dom, p] of S.map) if (p === h.p) { node = dom; break; } } else node = showSlide(h.idx);
-      if (!node) { toast('화면에 위치를 표시할 수 없는 곳입니다(글상자·쪽 나눔 문단 등).'); return; }
+      if (!node) { toast(tr('화면에 위치를 표시할 수 없는 곳입니다(글상자·쪽 나눔 문단 등).')); return; }
       node.classList.add('eum-hit');
       node.scrollIntoView({ block: 'center' });
     },
@@ -527,8 +527,8 @@
   function setEdit(on) {
     S.edit = on;
     root.classList.toggle('eum-office-edit', on);
-    modeBtn.textContent = on ? '완료' : '편집';
-    if (on) toast(S.kind === 'docx' ? '고칠 문단을 누르세요. 글자·모양을 고치고 문단을 넣거나 지울 수 있습니다.' : '고칠 슬라이드를 누르세요. 글자·모양을 고치고 슬라이드를 복제하거나 지울 수 있습니다.');
+    modeBtn.textContent = on ? tr('완료') : tr('편집');
+    if (on) toast(S.kind === 'docx' ? tr('고칠 문단을 누르세요. 글자·모양을 고치고 문단을 넣거나 지울 수 있습니다.') : tr('고칠 슬라이드를 누르세요. 글자·모양을 고치고 슬라이드를 복제하거나 지울 수 있습니다.'));
   }
 
   async function open(uri, name, opts) {
@@ -538,25 +538,25 @@
     titleEl.textContent = name;
     view.textContent = '';
     try {
-      await loading.set(5, '준비하는 중');
+      await loading.set(5, tr('준비하는 중'));
       await lib('jszip.min.js');
       await lib(kind === 'docx' ? 'docx-preview.min.js' : 'pptx-preview.umd.js');
-      await loading.set(15, '파일을 읽는 중');
+      await loading.set(15, tr('파일을 읽는 중'));
       const bytes = opts && opts.bytes ? opts.bytes : b64ToBytes((await native.read({ uri })).data);
-      await loading.set(40, '문서를 푸는 중');
+      await loading.set(40, tr('문서를 푸는 중'));
       const zip = await JSZip.loadAsync(bytes);
       Object.assign(S, { kind, zip, uri, name, parts: new Map(), undo: [], slides: [], zoom: 1, pv: null, hits: [] });
       if (kind === 'pptx') await loadSlides();
       setDirty(!!(opts && opts.bytes));
-      S.edit = false; modeBtn.textContent = '편집';
-      await loading.set(60, '화면을 그리는 중');
+      S.edit = false; modeBtn.textContent = tr('편집');
+      await loading.set(60, tr('화면을 그리는 중'));
       await render();
-      await loading.set(100, '완료');
+      await loading.set(100, tr('완료'));
       remember(uri, name);
       return true;
     } catch (e) {
       close();
-      toast('파일을 열지 못했습니다: ' + (e && e.message || e));
+      toast(tr('파일을 열지 못했습니다: ') + (e && e.message || e));
       return false;
     } finally {
       root.classList.remove('eum-loading');
@@ -571,9 +571,9 @@
     try {
       await write(S.uri);
       setDirty(false);
-      toast('저장했습니다.');
+      toast(tr('저장했습니다.'));
     } catch (e) {
-      toast('원본 위치에는 저장할 수 없어 저장할 곳을 선택합니다.');
+      toast(tr('원본 위치에는 저장할 수 없어 저장할 곳을 선택합니다.'));
       await saveAs();
     }
   }
@@ -586,11 +586,11 @@
       if (r.name && r.name.toLowerCase().endsWith('.' + S.kind)) S.name = r.name;
       remember(S.uri, S.name);
       setDirty(false);
-      toast('저장했습니다.');
-    } catch (e) { toast('저장하지 못했습니다: ' + (e && e.message || e)); }
+      toast(tr('저장했습니다.'));
+    } catch (e) { toast(tr('저장하지 못했습니다: ') + (e && e.message || e)); }
   }
   async function share() {
-    if (S.dirty) { toast('먼저 저장해 주세요.'); return; }
+    if (S.dirty) { toast(tr('먼저 저장해 주세요.')); return; }
     window.EumShell.shareSheet(S.uri, S.name);
   }
   function close() {
@@ -605,12 +605,12 @@
   function build() {
     root = el('div'); root.id = 'eum-office'; root.hidden = true;
     const bar = el('header', 'eum-sbar');
-    const back = el('button', 'eum-ic', '‹'); back.title = '홈'; back.onclick = () => window.EumShell.showHome();
+    const back = el('button', 'eum-ic', '‹'); back.title = tr('홈'); back.onclick = () => window.EumShell.showHome();
     titleEl = el('span', 'eum-stitle');
-    const bUndo = el('button', 'eum-ic eum-oedit', '↶'); bUndo.title = '되돌리기'; bUndo.onclick = undo;
-    const bSave = el('button', 'eum-txt eum-oedit', '저장'); bSave.onclick = save;
-    modeBtn = el('button', 'eum-txt eum-primary', '편집'); modeBtn.onclick = () => setEdit(!S.edit);
-    const more = el('button', 'eum-ic', '⋮'); more.title = '더보기'; more.onclick = () => { menu.hidden = !menu.hidden; };
+    const bUndo = el('button', 'eum-ic eum-oedit', '↶'); bUndo.title = tr('되돌리기'); bUndo.onclick = undo;
+    const bSave = el('button', 'eum-txt eum-oedit', tr('저장')); bSave.onclick = save;
+    modeBtn = el('button', 'eum-txt eum-primary', tr('편집')); modeBtn.onclick = () => setEdit(!S.edit);
+    const more = el('button', 'eum-ic', '⋮'); more.title = tr('더보기'); more.onclick = () => { menu.hidden = !menu.hidden; };
     bar.append(back, titleEl, bUndo, bSave, modeBtn, more);
 
     view = el('div', 'eum-office-view');
@@ -629,7 +629,7 @@
     loading = progressBox('eum-sheet-loading');
     menu = el('div', 'eum-pop'); menu.hidden = true;
     const pop = el('div', 'eum-menu-sheet');
-    for (const [label, fn] of [['찾기 · 바꾸기', () => find.open()], ['다른 이름으로 저장', saveAs], ['PDF로 저장 · 인쇄', () => window.EumShell.printView(root, view, S.name)], ['공유', share]]) {
+    for (const [label, fn] of [[tr('찾기 · 바꾸기'), () => find.open()], [tr('다른 이름으로 저장'), saveAs], [tr('PDF로 저장 · 인쇄'), () => window.EumShell.printView(root, view, S.name)], [tr('공유'), share]]) {
       const b = el('button', null, label);
       b.onclick = () => { menu.hidden = true; fn(); };
       pop.append(b);
