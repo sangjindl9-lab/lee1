@@ -6,6 +6,7 @@ import kr.eumsoft.filemanager2.tr
 import kr.eumsoft.filemanager2.trf
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,14 +122,15 @@ fun HomeScreen(vm: AppVM) {
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp, vertical = 8.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(18.dp))
                     .clickable { vm.push(Dest.Search(FileOps.root.absolutePath)) }
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
-                Text(tr("파일 이름으로 검색"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("파일 이름으로 검색"), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
 
