@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EUM SECURITY PRO · 피싱·악성코드 검사</title>
+<title data-i18n="title">EUM SECURITY PRO · 피싱·악성코드 검사</title>
 <link rel="canonical" href="https://security.ieumerp.kr/">
 <meta name="description" content="광고·추적·피싱 사이트를 기기 안에서 차단하고 설치된 앱을 악성코드 검사하는 안드로이드 보안 앱. 전체판 APK 직접 다운로드">
 <link rel="icon" href="icon.png">
@@ -28,7 +28,8 @@ a{color:var(--accent-ink)}
 nav{height:64px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--text);text-decoration:none}
 .brand img{width:28px;height:28px;border-radius:8px}
-nav .links{display:flex;gap:24px;font-size:15px}
+nav .links{display:flex;gap:24px;font-size:15px;margin-left:auto;margin-right:20px}
+#lang{flex:0 0 auto;width:auto;max-width:170px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:var(--text)}
 nav .links a{color:var(--text2);text-decoration:none;transition:color .15s var(--ease)}
 nav .links a:hover{color:var(--text)}
 
@@ -115,22 +116,22 @@ footer a{color:var(--text2)}
 <div class="wrap">
 <nav>
   <a class="brand" href="#"><img src="icon.png" alt="">EUM SECURITY PRO</a>
-  <div class="links"><a href="#full">전체판</a><a href="#install">설치 방법</a><a href="#verify">파일 확인</a></div>
+  <div class="links"><a data-i18n="nav_full" href="#full">전체판</a><a data-i18n="nav_install" href="#install">설치 방법</a><a data-i18n="nav_verify" href="#verify">파일 확인</a></div><select id="lang" aria-label="언어 / Language"><option value="ko">한국어</option><option value="en">English</option><option value="zh-CN">简体中文</option><option value="ja">日本語</option><option value="fr">Français</option><option value="pt-PT">Português (Portugal)</option><option value="pt-BR">Português (Brasil)</option><option value="hi">हिन्दी</option><option value="de">Deutsch</option></select>
 </nav>
 
 <div class="hero">
   <div>
-    <p class="eyebrow">안드로이드 10 이상</p>
-    <h1>피싱 사이트와 악성 앱을<br>휴대폰 안에서 막습니다</h1>
-    <p class="lead">알려진 피싱·악성코드 유포 사이트로 가는 연결을 기기 안의 로컬 VPN에서 차단하고, 설치된 앱을 악성코드 DB와 대조해 검사합니다. 방문 기록이나 앱 목록은 외부로 보내지 않습니다.</p>
+    <p data-i18n="eyebrow" class="eyebrow">안드로이드 10 이상</p>
+    <h1 data-i18n-html="h1">피싱 사이트와 악성 앱을<br>휴대폰 안에서 막습니다</h1>
+    <p data-i18n="lead" class="lead">알려진 피싱·악성코드 유포 사이트로 가는 연결을 기기 안의 로컬 VPN에서 차단하고, 설치된 앱을 악성코드 DB와 대조해 검사합니다. 방문 기록이나 앱 목록은 외부로 보내지 않습니다.</p>
     <div class="actions">
       <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=kr.eumsoft.securitypro">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5v17l14-8.5z"/></svg>
-        Google Play에서 받기
+        <span data-i18n="btn_play">Google Play에서 받기</span>
       </a>
-      <a class="btn btn-ghost" href="#full">광고 차단 포함 전체판</a>
+      <a data-i18n="btn_full" class="btn btn-ghost" href="#full">광고 차단 포함 전체판</a>
     </div>
-    <p class="meta">Google Play 정식 출시 · 무료</p>
+    <p data-i18n="meta_play" class="meta">Google Play 정식 출시 · 무료</p>
   </div>
   <div class="phones" aria-label="앱 화면">
     <div class="phone p1"><img src="play-webguard.webp" alt="웹 보호 화면" loading="eager"></div>
@@ -141,89 +142,104 @@ footer a{color:var(--text2)}
 
 <section>
 <div class="wrap">
-  <h2>하는 일</h2>
-  <p class="sub">Play 판에는 웹 보호와 악성코드 검사가, 전체판에는 광고·추적 차단까지 들어 있습니다. 모든 처리는 휴대폰 안에서 이뤄집니다</p>
+  <h2 data-i18n="what_h2">하는 일</h2>
+  <p data-i18n="what_sub" class="sub">Play 판에는 웹 보호와 악성코드 검사가, 전체판에는 광고·추적 차단까지 들어 있습니다. 모든 처리는 휴대폰 안에서 이뤄집니다</p>
   <div class="grid3">
-    <div class="card"><div class="k">01 · 웹 보호</div><h3>피싱·악성 사이트 차단</h3><p>알려진 피싱, 악성코드 유포, 명령 서버 도메인으로 가는 연결을 막습니다. 일반 트래픽은 VPN을 거치지 않아 속도가 느려지지 않습니다</p></div>
-    <div class="card"><div class="k">02 · 악성코드 검사</div><h3>설치 앱·APK 검사</h3><p>Android 악성 APK 해시 10,094건, YARA-X 규칙, 정적 분석으로 검사하고, 판정마다 근거를 보여 줍니다</p></div>
-      <div class="card"><div class="k">03 · 전체판</div><h3>광고·추적 차단 (전체판)</h3><p>AdGuard DNS 필터 등 공개 목록으로 앱과 브라우저의 광고·추적 도메인 요청을 차단합니다. 오차단된 사이트는 차단 기록에서 바로 허용할 수 있습니다</p></div>
+    <div class="card"><div data-i18n="c1_k" class="k">01 · 웹 보호</div><h3 data-i18n="c1_h">피싱·악성 사이트 차단</h3><p data-i18n="c1_p">알려진 피싱, 악성코드 유포, 명령 서버 도메인으로 가는 연결을 막습니다. 일반 트래픽은 VPN을 거치지 않아 속도가 느려지지 않습니다</p></div>
+    <div class="card"><div data-i18n="c2_k" class="k">02 · 악성코드 검사</div><h3 data-i18n="c2_h">설치 앱·APK 검사</h3><p data-i18n="c2_p">Android 악성 APK 해시 10,196건, YARA-X 규칙, 정적 분석으로 검사하고, 판정마다 근거를 보여 줍니다</p></div>
+      <div class="card"><div data-i18n="c3_k" class="k">03 · 전체판</div><h3 data-i18n="c3_h">광고·추적 차단 (전체판)</h3><p data-i18n="c3_p">AdGuard DNS 필터 등 공개 목록으로 앱과 브라우저의 광고·추적 도메인 요청을 차단합니다. 오차단된 사이트는 차단 기록에서 바로 허용할 수 있습니다</p></div>
 </div>
 </div>
 </section>
 
 <section id="full">
 <div class="wrap">
-  <h2>광고 차단까지 원하면: 전체판</h2>
-  <p class="sub">Google Play 정책은 VPN 방식의 광고 차단을 허용하지 않아, Play 판에는 광고·추적 차단이 없습니다. 광고 차단이 필요하면 이 페이지에서 전체판을 직접 설치할 수 있습니다</p>
+  <h2 data-i18n="full_h2">광고 차단까지 원하면: 전체판</h2>
+  <p data-i18n="full_sub" class="sub">Google Play 정책은 VPN 방식의 광고 차단을 허용하지 않아, Play 판에는 광고·추적 차단이 없습니다. 광고 차단이 필요하면 이 페이지에서 전체판을 직접 설치할 수 있습니다</p>
   <table>
-    <thead><tr><th>기능</th><th>Play 스토어 판</th><th>전체판 (이 페이지)</th></tr></thead>
+    <thead><tr><th data-i18n="th_feature">기능</th><th data-i18n="th_play">Play 스토어 판</th><th data-i18n="th_full">전체판 (이 페이지)</th></tr></thead>
     <tbody>
-      <tr><td>피싱·악성 사이트 차단</td><td class="yes">있음</td><td class="yes">있음</td></tr>
-      <tr><td>악성코드 검사</td><td class="yes">있음</td><td class="yes">있음</td></tr>
-      <tr><td>광고·추적 차단</td><td class="no">없음</td><td class="yes">있음</td></tr>
-      <tr><td>업데이트</td><td>Play 스토어 자동</td><td>이 페이지에서 새 버전 설치</td></tr>
+      <tr><td data-i18n="r1">피싱·악성 사이트 차단</td><td class="yes" data-i18n="yes">있음</td><td class="yes" data-i18n="yes">있음</td></tr>
+      <tr><td data-i18n="r2">악성코드 검사</td><td class="yes" data-i18n="yes">있음</td><td class="yes" data-i18n="yes">있음</td></tr>
+      <tr><td data-i18n="r3">광고·추적 차단</td><td class="no" data-i18n="no">없음</td><td class="yes" data-i18n="yes">있음</td></tr>
+      <tr><td data-i18n="r4">업데이트</td><td data-i18n="upd_play">Play 스토어 자동</td><td data-i18n="upd_full">이 페이지에서 새 버전 설치</td></tr>
     </tbody>
   </table>
   <div class="actions" style="margin-top:24px">
     <a class="btn btn-primary" href="eum-security-pro-full-1.0.2.apk" download>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-      전체판 APK 다운로드
+      <span data-i18n="btn_dl">전체판 APK 다운로드</span>
     </a>
-    <a class="btn btn-ghost" href="#install">설치 방법</a>
+    <a data-i18n="btn_howto" class="btn btn-ghost" href="#install">설치 방법</a>
   </div>
-  <p class="meta">전체판 1.0.2 · 77 MB · kr.eumsoft.securitypro.full · 2026-11-30</p>
-  <p class="note">두 판은 패키지가 달라 함께 설치할 수 있지만, 안드로이드는 VPN을 하나만 켤 수 있어 보호는 한쪽에서만 동작합니다</p>
+  <p class="meta"><span data-i18n="meta_full_label">전체판</span> 1.0.2 · 77 MB · kr.eumsoft.securitypro.full · 2026-11-30</p>
+  <p data-i18n="note_both" class="note">두 판은 패키지가 달라 함께 설치할 수 있지만, 안드로이드는 VPN을 하나만 켤 수 있어 보호는 한쪽에서만 동작합니다</p>
 </div>
 </section>
 
 <section id="install">
 <div class="wrap">
-  <h2>전체판 설치 방법</h2>
-  <p class="sub">휴대폰의 Chrome이나 삼성 인터넷에서 이 페이지를 열고 진행하세요</p>
+  <h2 data-i18n="inst_h2">전체판 설치 방법</h2>
+  <p data-i18n="inst_sub" class="sub">휴대폰의 Chrome이나 삼성 인터넷에서 이 페이지를 열고 진행하세요</p>
   <ol class="steps">
-    <li><div><b>APK 다운로드</b><p>위의 전체판 APK 다운로드 버튼을 누릅니다. "이 파일은 기기에 손상을 줄 수 있습니다" 안내가 나오면 다운로드를 누릅니다</p></div></li>
-    <li><div><b>출처를 알 수 없는 앱 허용</b><p>다운로드한 파일을 열면 설치 허용 화면이 나옵니다. 설정에서 브라우저(Chrome 또는 삼성 인터넷)의 "이 출처 허용"을 켜고 뒤로 돌아옵니다</p></div></li>
-    <li><div><b>설치</b><p>설치를 누릅니다. Play 프로텍트 확인 창이 나오면 "세부정보 → 무시하고 설치"를 선택합니다</p></div></li>
-    <li><div><b>보호 켜기</b><p>앱을 열고 홈 화면의 "광고·추적·피싱 차단"을 켭니다. VPN 연결 요청이 나오면 확인을 누릅니다. 연결은 휴대폰 안에서만 만들어집니다</p></div></li>
+    <li><div><b data-i18n="s1_b">APK 다운로드</b><p data-i18n="s1_p">위의 전체판 APK 다운로드 버튼을 누릅니다. "이 파일은 기기에 손상을 줄 수 있습니다" 안내가 나오면 다운로드를 누릅니다</p></div></li>
+    <li><div><b data-i18n="s2_b">출처를 알 수 없는 앱 허용</b><p data-i18n="s2_p">다운로드한 파일을 열면 설치 허용 화면이 나옵니다. 설정에서 브라우저(Chrome 또는 삼성 인터넷)의 "이 출처 허용"을 켜고 뒤로 돌아옵니다</p></div></li>
+    <li><div><b data-i18n="s3_b">설치</b><p data-i18n="s3_p">설치를 누릅니다. Play 프로텍트 확인 창이 나오면 "세부정보 → 무시하고 설치"를 선택합니다</p></div></li>
+    <li><div><b data-i18n="s4_b">보호 켜기</b><p data-i18n="s4_p">앱을 열고 홈 화면의 "광고·추적·피싱 차단"을 켭니다. VPN 연결 요청이 나오면 확인을 누릅니다. 연결은 휴대폰 안에서만 만들어집니다</p></div></li>
   </ol>
 </div>
 </section>
 
 <section id="verify">
 <div class="wrap">
-  <h2>받은 파일이 맞는지 확인</h2>
-  <p class="sub">다른 곳에서 받은 파일이 아래 값과 다르면 설치하지 마세요. 서명 인증서는 앞으로 나오는 모든 업데이트에서 같습니다</p>
+  <h2 data-i18n="ver_h2">받은 파일이 맞는지 확인</h2>
+  <p data-i18n="ver_sub" class="sub">다른 곳에서 받은 파일이 아래 값과 다르면 설치하지 마세요. 서명 인증서는 앞으로 나오는 모든 업데이트에서 같습니다</p>
   <div class="verify">
-    <div class="row"><span class="label">파일 SHA-256</span><code id="h1">fa373cdd27d31d8b6121d2532faa2c33be2eb2a1ad1b7112643dec3a08b7a5d7</code><button class="copy" data-t="h1">복사</button></div>
-    <div class="row"><span class="label">서명 인증서 SHA-256</span><code id="h2">35:98:F0:E5:4D:43:A8:9F:4E:72:37:78:D4:CC:7D:80:8C:6E:2E:68:46:5B:14:F7:FD:60:9B:EA:A0:39:45:50</code><button class="copy" data-t="h2">복사</button></div>
-    <div class="row"><span class="label">패키지 이름</span><code>kr.eumsoft.securitypro.full</code><span></span></div>
+    <div class="row"><span data-i18n="lbl_hash" class="label">파일 SHA-256</span><code id="h1">fa373cdd27d31d8b6121d2532faa2c33be2eb2a1ad1b7112643dec3a08b7a5d7</code><button class="copy" data-t="h1" data-i18n="copy">복사</button></div>
+    <div class="row"><span data-i18n="lbl_cert" class="label">서명 인증서 SHA-256</span><code id="h2">35:98:F0:E5:4D:43:A8:9F:4E:72:37:78:D4:CC:7D:80:8C:6E:2E:68:46:5B:14:F7:FD:60:9B:EA:A0:39:45:50</code><button class="copy" data-t="h2" data-i18n="copy">복사</button></div>
+    <div class="row"><span data-i18n="lbl_pkg" class="label">패키지 이름</span><code>kr.eumsoft.securitypro.full</code><span></span></div>
   </div>
 </div>
 </section>
 
 <section>
 <div class="wrap">
-  <h2>알아두실 점</h2>
+  <h2 data-i18n="know_h2">알아두실 점</h2>
   <ul class="plain">
-    <li>DNS 방식이라 유튜브 동영상 광고처럼 콘텐츠와 같은 주소로 오는 광고는 막을 수 없습니다</li>
-    <li>다른 VPN 앱과 동시에 쓸 수 없습니다</li>
-    <li>"위협 미발견"은 알려진 위협이 없다는 뜻이며 안전을 보장하지 않습니다. Google Play 프로텍트를 대신하지 않습니다</li>
-    <li>휴대폰 설정의 "개인 DNS"를 특정 서버로 지정해 두면 차단이 동작하지 않습니다</li>
+    <li data-i18n="k1">DNS 방식이라 유튜브 동영상 광고처럼 콘텐츠와 같은 주소로 오는 광고는 막을 수 없습니다</li>
+    <li data-i18n="k2">다른 VPN 앱과 동시에 쓸 수 없습니다</li>
+    <li data-i18n="k3">"위협 미발견"은 알려진 위협이 없다는 뜻이며 안전을 보장하지 않습니다. Google Play 프로텍트를 대신하지 않습니다</li>
+    <li data-i18n="k4">휴대폰 설정의 "개인 DNS"를 특정 서버로 지정해 두면 차단이 동작하지 않습니다</li>
   </ul>
 </div>
 </section>
 
 <footer>
 <div class="wrap">
-  이음소프트웨어 · 문의 <a href="mailto:pm999@naver.com">pm999@naver.com</a> ·
-  <a href="https://github.com/sangjindl9-lab/lee1/blob/eum-security-pro/docs/privacy-policy.md">개인정보처리방침</a>
+  이음소프트웨어 · <span data-i18n="footer_contact">문의</span> <a href="mailto:pm999@naver.com">pm999@naver.com</a> ·
+  <a href="https://github.com/sangjindl9-lab/lee1/blob/eum-security-pro/docs/privacy-policy.md" data-i18n="footer_privacy">개인정보처리방침</a>
 </div>
 </footer>
 
+<script src="i18n.js"></script>
+<script>
+const KO={};document.querySelectorAll('[data-i18n],[data-i18n-html]').forEach(e=>{KO[e.dataset.i18n||e.dataset.i18nHtml]=e.dataset.i18nHtml?e.innerHTML:e.textContent});
+let CUR='ko';function T(k,d){return (CUR!=='ko'&&I18N[CUR]&&I18N[CUR][k])||KO[k]||d}
+function setLang(l){if(l!=='ko'&&!I18N[l])l='ko';CUR=l;document.documentElement.lang=l;
+ document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));
+ document.querySelectorAll('[data-i18n-html]').forEach(e=>e.innerHTML=T(e.dataset.i18nHtml));
+ document.getElementById('lang').value=l;try{localStorage.setItem('lang',l)}catch(e){}
+ const u=new URL(location);if(l==='ko')u.searchParams.delete('lang');else u.searchParams.set('lang',l);history.replaceState(null,'',u)}
+function pick(){const q=new URLSearchParams(location.search).get('lang');let s=null;try{s=localStorage.getItem('lang')}catch(e){}
+ const want=q||s||(navigator.languages||[navigator.language||'ko'])[0]||'ko';const w=want.toLowerCase();
+ if(w.startsWith('pt'))return w==='pt-pt'?'pt-PT':'pt-BR';
+ if(w.startsWith('zh'))return 'zh-CN';const b=w.split('-')[0];return ['ko','en','ja','fr','hi','de'].includes(b)?b:'en'}
+document.getElementById('lang').addEventListener('change',e=>setLang(e.target.value));setLang(pick());
+</script>
 <script>
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
   const t=document.getElementById(b.dataset.t).textContent;
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500)}).catch(()=>{});
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent=T('copied','복사됨');setTimeout(()=>b.textContent=T('copy','복사'),1500)}).catch(()=>{});
 }));
 </script>
 </body>
