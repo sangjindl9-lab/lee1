@@ -32,7 +32,7 @@ const CSS_V = crypto.createHash('sha1').update(CSS).digest('hex').slice(0, 8);
 // 머리줄·꼬리줄은 모든 페이지가 같이 쓴다 (하위 페이지에서도 메뉴가 첫 페이지 칸으로 가도록 / 를 붙인다)
 const HEADER = read('_header.html').replace(/href="#top"/, 'href="/"').replace(/href="#/g, 'href="/#');
 const FOOTER = read('_footer.html');
-const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '주식회사 이음소프트', alternateName: ['이음소프트', 'EUMSOFT'], url: SITE, email: 'lee@ieumerp.kr', telephone: '+82-70-7938-5027', logo: `${SITE}/og.png` };
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '주식회사 이음소프트', alternateName: ['이음소프트', 'EUMSOFT'], url: SITE, email: 'lee@ieumerp.kr', telephone: '+82-70-8983-7928', logo: `${SITE}/og.png` };
 const faqLd = (faq) => faq && faq.length ? { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } : null;
 
 const faqHtml = (faq) => `<div class="faq">${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
