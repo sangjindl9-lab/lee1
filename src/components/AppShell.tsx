@@ -64,6 +64,13 @@ export default async function AppShell({
       <RetentionBanner familyId={user.familyId} />
       <BillingAutoRestore />
       <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24">{children}</main>
+      <footer className="mx-auto w-full max-w-6xl px-4 pb-10 text-[11px] leading-relaxed text-slate-400">
+        <div className="border-t border-rose-100/70 pt-4">
+          상호 삼우전선 · 대표 이상진 · 사업자등록번호 722-08-02496 · 통신판매업신고 제2025-서울강남-02460호
+          <br />
+          서울특별시 강남구 테헤란로 201 (역삼동) 아주빌딩 2층 204호 · 대표전화 070-8983-7928 · 이메일 pm999@naver.com
+        </div>
+      </footer>
     </div>
   );
 }
