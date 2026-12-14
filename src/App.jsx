@@ -621,6 +621,11 @@ function MyTab() {
         <Item label={DEMO ? '체험판 초기화' : '회원 탈퇴'} value="" onClick={() => setSheet({ type: 'quit' })} />
         {isNativeApp && <Item label="앱 종료" value="" onClick={() => setSheet({ type: 'exit' })} />}
       </div>
+      <p className="hint pad" style={{ lineHeight: 1.7 }}>
+        상호 삼우전선 · 대표 이상진 · 사업자등록번호 722-08-02496 · 통신판매업신고 제2025-서울강남-02460호
+        <br />
+        서울특별시 강남구 테헤란로 201 (역삼동) 아주빌딩 2층 204호 · 대표전화 070-8983-7928 · 이메일 pm999@naver.com
+      </p>
       {DEMO && <p className="hint pad">체험판입니다. 대화 상대는 자동 응답하는 가상 회원이고, 내용은 이 브라우저에만 저장됩니다.</p>}
     </div>
   );
