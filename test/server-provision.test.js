@@ -402,7 +402,12 @@ test('수정 요청 → GitHub 이슈(첨부는 requests 브랜치), 이슈가 �
   assert.equal(issues[0].state, 'open');
   assert.equal((await call(`/api/admin/requests/${r.body.id}`)).body.status, 'REQUESTED');
 
-  // 고객 한 곳만 재배포
+  // 고객 한 곳만 재배포 — 우리 ERP에 새 코드가 배포 중이면 예전 코드를 내보내지 않고 멈춘다
+  deployStatus = 'BUILDING';
+  const busy = await call(`/api/admin/customers/${id}/redeploy`, { method: 'POST' });
+  deployStatus = 'SUCCESS';
+  assert.equal(busy.status, 400);
+  assert.match(busy.body.message, /배포되는 중/);
   assert.equal((await call(`/api/admin/customers/${id}/redeploy`, { method: 'POST' })).status, 202);
 });
 

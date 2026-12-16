@@ -974,7 +974,10 @@ function buildApp({ pool, privateKey, adminPassword, sessionSecret, railwayEndpo
     if (!conf.token) throw bad('먼저 설정 > Railway 연결을 마쳐 주세요');
     const gql = R.client(conf.token, railwayEndpoint);
     // 이 고객만 우리 ERP의 최신 코드로 (고객 맞춤 수정 반영용). 다른 고객 서버는 건드리지 않는다
-    const latest = (await R.sourceDeploys(gql, SOURCE, 10)).find((d) => d.status === 'SUCCESS' && d.meta?.commitHash);
+    const recent = await R.sourceDeploys(gql, SOURCE, 10);
+    // 우리 ERP에 방금 올린 코드가 아직 배포 중이면, 예전 코드가 나가지 않게 멈춘다
+    if (['QUEUED', 'WAITING', 'INITIALIZING', 'BUILDING', 'DEPLOYING'].includes(recent[0]?.status)) throw bad(`우리 ERP에 새 코드가 배포되는 중입니다 (${recent[0].status}). 몇 분 뒤 배포가 끝나면 다시 눌러 주세요`);
+    const latest = recent.find((d) => d.status === 'SUCCESS' && d.meta?.commitHash);
     if (!latest) throw bad('우리 ERP에 성공한 배포가 없습니다. 우리 ERP 배포가 끝난 뒤 다시 눌러 주세요');
     const sha = latest.meta.commitHash;
     const rel = await releases();
