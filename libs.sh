@@ -26,4 +26,9 @@ find $S/cc/src/main/java $S/xz/src/org $S/brotli/java/org/brotli/dec $S/junrar/s
   | grep -v "brotli/dec/.*Test\|xz/src/org/.*Demo\|module-info\|package-info\|/archivers/Lister.java\|/archivers/examples/\|/compressors/CompressorStreamProvider\|/zstandard/\|/harmony/\|/compressors/pack200/\|/java/util/jar/\|CompressorStreamFactory.java\|/changes/" > $S/files.txt
 rm -rf lib-classes && mkdir lib-classes
 javac -nowarn --release 8 -encoding UTF-8 -d lib-classes @$S/files.txt 2>&1 | grep -v "^Picked up\|^Note:" || true
+# 안드로이드(dx)는 람다를 실행 못 하므로 일반 클래스로 바꾼다 (tools-src/Desugar.java, JDK 내장 ASM 사용)
+X="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED"
+mkdir -p tools/desugar && javac -nowarn $X -d tools/desugar tools-src/Desugar.java 2>&1 | grep -v "^Picked up" || true
+java $X -cp tools/desugar Desugar lib-classes 2>&1 | grep -v "^Picked up"
+if grep -rlq LambdaMetafactory lib-classes; then echo "람다가 남아 있음"; exit 1; fi
 echo "lib-classes: $(find lib-classes -name '*.class' | wc -l) classes"

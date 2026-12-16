@@ -14,6 +14,11 @@ $AAPT compile --dir res -o build/res.zip
 $AAPT link -o build/base.apk $LINK --java build/gen build/res.zip
 $AAPT link --proto-format -o build/proto.zip $LINK build/res.zip
 javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath $AJ26 -cp lib-classes -d build/app $(find src build/gen -name '*.java') > build/javac.log 2>&1 || { grep -v "^Picked up" build/javac.log; echo "컴파일 실패"; exit 1; }
+# 안드로이드 8(API 26)에 없는 자바 기능(람다 등)을 쓰면 휴대폰에서만 터지므로 미리 막는다
+X="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED"
+mkdir -p tools/apicheck && javac -nowarn $X -d tools/apicheck tools-src/ApiCheck.java 2>&1 | grep -v "^Picked up" || true
+java $X -cp tools/apicheck ApiCheck $AJ26 lib-classes build/app 2>&1 | grep -v "^Picked up" | tee build/apicheck.log | tail -1
+grep -q "^missing: 0$" build/apicheck.log || { echo "안드로이드에서 안 되는 코드가 있음 (build/apicheck.log)"; exit 1; }
 java -Xmx3g -cp tools/dxc com.android.dx.command.Main --dex --min-sdk-version=26 --output=build/classes.dex build/app lib-classes 2>&1 | grep -v "^Picked up" || true
 python3 sign.py build/base.apk build/classes.dex dist/eumzip-$VER.apk signing-key.pem
 python3 make_aab.py build/proto.zip build/classes.dex dist/eumzip-$VER.aab signing-key.pem
