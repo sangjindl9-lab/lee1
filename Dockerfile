@@ -24,7 +24,7 @@ RUN APP_SECRET=build-time-placeholder-not-a-real-secret-0000 DATABASE_URL=postgr
     S3_BUCKET=x S3_ACCESS_KEY_ID=x S3_SECRET_ACCESS_KEY=x SMTP_HOST=localhost pnpm --filter @kdna/web build
 
 FROM base AS run
-ENV NODE_ENV=production CHROME_PATH=/ms-playwright/chromium/chrome-linux/chrome
+ENV NODE_ENV=production
 COPY --from=build /app /app
 USER pwuser
 EXPOSE 3100
