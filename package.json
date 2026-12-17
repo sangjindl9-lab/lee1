@@ -26,7 +26,8 @@
     "test:e2e": "pnpm --filter @kdna/web e2e",
     "i18n:check": "node scripts/check-messages.mjs",
     "verify:hanja": "pnpm --filter @kdna/engines verify:hanja",
-    "test:int": "vitest run -c vitest.int.config.mts"
+    "test:int": "vitest run -c vitest.int.config.mts",
+    "release": "pnpm db:migrate && pnpm db:seed"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
