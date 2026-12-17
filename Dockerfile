@@ -3,9 +3,9 @@
 #   worker : pnpm start:worker
 # PDF 출력에 Chromium 이 필요해 Playwright 공식 이미지를 쓴다(playwright-core 1.66.0 과 같은 버전).
 # 주의: 작성 환경에서 Docker Hub·MCR 접근이 막혀 이 이미지 빌드는 실제로 확인하지 못했다(ACCEPTANCE.md).
-FROM mcr.microsoft.com/playwright:v1.66.0-noble AS base
-ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
+FROM node:22-bookworm AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1 PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npm install -g pnpm@10.28.0 && npx -y playwright-core@1.66.0 install --with-deps chromium && chmod -R a+rx /ms-playwright
 WORKDIR /app
 
 FROM base AS build
@@ -25,7 +25,7 @@ RUN APP_SECRET=build-time-placeholder-not-a-real-secret-0000 DATABASE_URL=postgr
 
 FROM base AS run
 ENV NODE_ENV=production
-COPY --from=build /app /app
-USER pwuser
+COPY --from=build --chown=node:node /app /app
+USER node
 EXPOSE 3100
 CMD ["pnpm", "start:web"]
