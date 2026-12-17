@@ -4,6 +4,8 @@ import { Ic } from './render.jsx'
 import { Logo, Modal, Field, Seg, Menu, Spinner, pickFiles, openDialog, closeDialog } from './ui.jsx'
 import { analyze, planPage, aiImage, imagePrompt, fetchImage, loadConfig } from './ai.js'
 import { buildPage, makeTheme } from './builders.js'
+import { Page } from './render.jsx'
+import { SAMPLES, sampleProject, copySample } from './samples.js'
 
 const KINDS = [['detail', '상세페이지', 'PanelTop'], ['thumb', '썸네일', 'Image'], ['shorts', '쇼츠', 'Clapperboard']]
 const HINT = { detail: '상품을 한 줄로 설명해 주세요. 예: 국산 햇생강으로 만든 무가당 생강청 500g', thumb: '썸네일로 만들 상품을 한 줄로 설명해 주세요', shorts: '쇼츠로 소개할 상품을 한 줄로 설명해 주세요' }
@@ -103,6 +105,21 @@ function Card({ m }) {
   </div>
 }
 
+function SampleCard({ s, onOpen }) {
+  const p = sampleProject(s.key)
+  return <button className="scard" onClick={onOpen} aria-label={s.name + ' 예시 보기'}>
+    <div className="scard-view"><div style={{ zoom: 0.3, pointerEvents: 'none' }}><Page project={p} sections={p.sections.slice(0, 3)} ctx={{ noAnim: true }} /></div></div>
+    <div className="scard-meta"><div><div className="nm">{s.name}</div><div className="muted" style={{ fontSize: 12 }}>{s.tag} · <span className="mono">{s.count}</span>개 섹션</div></div><Ic n="ArrowUpRight" /></div>
+  </button>
+}
+function SampleModal({ k, onClose }) {
+  const p = sampleProject(k); const [busy, setBusy] = useState(false)
+  const z = Math.min(0.62, (window.innerWidth - 48) / 860)
+  return <Modal title={p.name + ' — 생성 예시'} onClose={onClose} wide footer={<><span className="muted grow" style={{ fontSize: 13 }}>가상의 상품으로 만든 예시이고, 사진 자리는 그림입니다</span><button className="btn" onClick={onClose}>닫기</button><button className="btn primary" disabled={busy} onClick={async () => { setBusy(true); const c = await copySample(k); await saveProject(c); closeDialog(); openProject(c) }}>이 예시로 편집해 보기</button></>}>
+    <div className="modal-b" style={{ padding: 0, background: 'var(--raised)', alignItems: 'center' }}><div style={{ zoom: z, margin: '24px 0', boxShadow: '0 8px 24px rgba(0,0,0,.08)' }}><Page project={p} ctx={{}} /></div></div>
+  </Modal>
+}
+
 export function Home() {
   const index = useApp((s) => s.index); const route = useApp((s) => s.route); const dialog = useApp((s) => s.dialog)
   const [kind, setKind] = useState('detail'); const [text, setText] = useState(''); const [photos, setPhotos] = useState([])
@@ -153,6 +170,8 @@ export function Home() {
             <div style={{ padding: '0 20px', font: '400 11px/16px var(--mono)', color: 'var(--muted)' }}>860 × 12,480 px · 14 섹션</div>
           </div></div>
         </div>
+        {filter === 'all' && <><div className="sec-h"><h2>샘플 페이지 생성 예시</h2><span className="muted" style={{ fontSize: 13 }}>눌러서 전체를 보고, 그대로 가져와 편집할 수 있습니다</span></div>
+          <div className="sgrid">{SAMPLES.map((s) => <SampleCard key={s.key} s={s} onOpen={() => openDialog('sample', s.key)} />)}</div></>}
         <div className="sec-h"><h2>{filter === 'all' ? '최근 프로젝트' : KINDS.find((k) => k[0] === filter)[1]}</h2><span className="muted mono" style={{ fontSize: 12 }}>{list.length}개</span></div>
         {!list.length ? <div className="empty">아직 프로젝트가 없습니다. 위에서 사진을 올리고 만들기를 눌러 보세요</div> : <div className="grid">{list.map((m) => <Card key={m.id} m={m} />)}</div>}
       </div>
@@ -160,6 +179,7 @@ export function Home() {
     {dialog === 'photos' && <PhotoModal kind={kind} onClose={closeDialog} onDone={(items) => { setPhotos((x) => [...x, ...items]); closeDialog() }} />}
     {dialog === 'pick' && <ProjectPicker onPick={fromProject} onClose={closeDialog} />}
     {dialog === 'settings' && <Settings />}
+    {dialog === 'sample' && <SampleModal k={app.get().dialogData} onClose={closeDialog} />}
   </div>
 }
 
