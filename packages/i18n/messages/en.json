@@ -13,14 +13,16 @@
     "free": "Free",
     "example": "Example",
     "skipToContent": "Skip to content",
-    "menu": "Menu"
+    "menu": "Menu",
+    "testOnly": "Test only"
   },
   "nav": {
     "services": "Services",
     "pricing": "Pricing",
     "how": "How it works",
     "faq": "Questions",
-    "orders": "My orders"
+    "orders": "My orders",
+    "account": "My data"
   },
   "home": {
     "metaTitle": "KOREA DNA — your Korean name, written in hangul and hanja",
@@ -216,7 +218,10 @@
     "paidBody": "Nine more names, the reason for each, your seal, a certificate and a PDF. Kept in your vault for {days} days",
     "paidCta": "Continue to payment, {price}",
     "limitReached": "You have used today's free names. Come back tomorrow, or continue to the full result",
-    "invalid": "Check your name and try again"
+    "invalid": "Check your name and try again",
+    "speak": "Hear it",
+    "saveSeal": "Save seal (SVG)",
+    "saveCard": "Save name card"
   },
   "checkout": {
     "title": "Confirm and pay",
@@ -245,7 +250,12 @@
     "paying": "Opening payment",
     "testProvider": "Test payment (no card is charged)",
     "secureNote": "Card details are entered on the payment provider's page. We never see or store them",
-    "noProvider": "Payment is not available right now"
+    "noProvider": "Payment is not available right now",
+    "coupon": "Coupon code",
+    "couponApply": "Apply",
+    "couponOk": "{code} applied, {amount} off",
+    "couponBad": "That code cannot be used",
+    "discount": "Discount"
   },
   "testpay": {
     "title": "Test payment page",
@@ -292,7 +302,33 @@
     "keptUntil": "Kept until {date}",
     "testResult": "Test result. The explanations were written by a local template, not the production writer",
     "signIn": "Confirm your email to open this order",
-    "notFound": "We could not find that order for this email"
+    "notFound": "We could not find that order for this email",
+    "itemWaiting": "Waiting for details",
+    "itemWorking": "Being made",
+    "itemReady": "Ready",
+    "itemFailed": "Could not be completed",
+    "items": "In this order",
+    "testOrder": "Test order for a service that is not on sale yet",
+    "gstep_compute": "Calculating from your details",
+    "gstep_narrate": "Writing your reading",
+    "gstep_validate": "Checking every figure against the calculation",
+    "gstep_pdf": "Setting the PDF",
+    "gstep_store": "Saving to your private vault",
+    "gstep_email": "Sending your email",
+    "waiting": "One more step before we start",
+    "refunded": "This order was refunded",
+    "refundedBody": "The payment was returned to your original payment method. Results from this order can no longer be opened",
+    "itemRefunded": "Refunded",
+    "refundTitle": "Ask for a refund",
+    "refundBody": "Tell us what went wrong. A person reviews every request, and you will get an email when the refund is confirmed by the payment provider",
+    "refundReason": "What happened",
+    "refundSend": "Send request",
+    "refundSent": "Request received. We will email you when it is confirmed",
+    "refundPending": "Refund request received. It is being reviewed",
+    "allOrders": "All my orders",
+    "back": "Back to the service",
+    "resultOf": "{service} result",
+    "saveImage": "Save image"
   },
   "email": {
     "footer": "KOREA DNA is a cultural experience. It is not a genetic test and its certificates are not official documents",
@@ -308,7 +344,17 @@
     "readyTitle": "Your Korean name is ready",
     "readyBody": "Your first name is {name}. Open your vault to see all ten, your seal, the certificate and the PDF",
     "readyCta": "Open my result",
-    "readyExpiry": "This link works until {expires}. After that, confirm your email on the site to open your vault again"
+    "readyExpiry": "This link works until {expires}. After that, confirm your email on the site to open your vault again",
+    "readyGenericSubject": "Your {service} result is ready",
+    "readyGenericTitle": "Your {service} result is ready",
+    "readyGenericBody": "Open your vault to read it and download the PDF",
+    "inviteSubject": "Your invitation link for order {orderNo}",
+    "inviteTitle": "Invite the other person",
+    "inviteBody": "Send this link to the person you are comparing with. They enter their own details privately. It works for 7 days",
+    "inviteCta": "Open invitation",
+    "refundSubject": "Your refund is confirmed, order {orderNo}",
+    "refundTitle": "Your refund is confirmed",
+    "refundBody": "{amount} has been returned to your original payment method for order {orderNo}. Your bank or card company may take a few days to show it."
   },
   "report": {
     "title": "Korean name report",
@@ -378,5 +424,743 @@
     "t4": "Because results are made for you as soon as you pay, refunds after delivery are handled case by case through support. A refund is complete only when the payment provider confirms it.",
     "t5h": "Fair use",
     "t5": "Use your own details or details you have permission to use. Do not use the service to impersonate someone or to make documents that look official."
+  },
+  "rep": {
+    "el": {
+      "wood": "wood",
+      "fire": "fire",
+      "earth": "earth",
+      "metal": "metal",
+      "water": "water"
+    },
+    "yang": "yang",
+    "yin": "yin",
+    "god": {
+      "bigyeon": "Companion (비견)",
+      "geopjae": "Rival (겁재)",
+      "siksin": "Eating god (식신)",
+      "sanggwan": "Hurting officer (상관)",
+      "pyeonjae": "Indirect wealth (편재)",
+      "jeongjae": "Direct wealth (정재)",
+      "pyeongwan": "Seven killings (편관)",
+      "jeonggwan": "Direct officer (정관)",
+      "pyeonin": "Indirect resource (편인)",
+      "jeongin": "Direct resource (정인)"
+    },
+    "godMean": {
+      "bigyeon": "standing beside equals",
+      "geopjae": "competition and sharing",
+      "siksin": "making and enjoying",
+      "sanggwan": "expression and questioning",
+      "pyeonjae": "ventures and wide dealings",
+      "jeongjae": "steady keeping",
+      "pyeongwan": "pressure and drive",
+      "jeonggwan": "duty and order",
+      "pyeonin": "unusual learning",
+      "jeongin": "care and study"
+    },
+    "dm": {
+      "wood": "Your day master is wood. Tradition pictures wood as a tree: it grows upward, keeps its direction and gives shade to others. People read it as a sign of someone who values growth and fairness.",
+      "fire": "Your day master is fire. Tradition pictures fire as light and warmth: it makes things visible and draws people in. People read it as a sign of someone who values openness and courtesy.",
+      "earth": "Your day master is earth. Tradition pictures earth as the ground itself: it holds, feeds and stays. People read it as a sign of someone who values trust and steadiness.",
+      "metal": "Your day master is metal. Tradition pictures metal as ore and blade: it is shaped by pressure and keeps an edge. People read it as a sign of someone who values principle and clear decisions.",
+      "water": "Your day master is water. Tradition pictures water as a stream and the sea: it finds a way around and gathers depth. People read it as a sign of someone who values insight and adaptability."
+    },
+    "cat": {
+      "peer": "Companion stars lead your chart. In the traditional reading, relationships work best among equals, work suits independence or partnership, and money is something you would rather earn side by side than be handed.",
+      "output": "Output stars lead your chart. In the traditional reading, you connect through what you make and say, work suits craft, teaching or performance, and income tends to follow what you produce.",
+      "wealth": "Wealth stars lead your chart. In the traditional reading, you are practical in relationships, work suits trade and management, and you are comfortable handling resources and running things.",
+      "officer": "Officer stars lead your chart. In the traditional reading, you take commitments seriously, work suits organisations, public roles and responsibility, and reputation matters to you more than quick gain.",
+      "resource": "Resource stars lead your chart. In the traditional reading, you look for people you can learn from, work suits study, research and care, and you prefer security built slowly."
+    },
+    "sym": {
+      "wood": "blue-green, the east, spring",
+      "fire": "red, the south, summer",
+      "earth": "yellow, the centre, the turning of seasons",
+      "metal": "white, the west, autumn",
+      "water": "black, the north, winter"
+    },
+    "review": {
+      "unreviewed": "not yet reviewed by a specialist",
+      "reviewed": "reviewed"
+    },
+    "saju": {
+      "hPillars": "Your four pillars",
+      "pHour": "Hour",
+      "pDay": "Day",
+      "pMonth": "Month",
+      "pYear": "Year",
+      "self": "Day master",
+      "stem": "stem",
+      "branch": "branch",
+      "hourUnknown": "The birth time is unknown, so the hour pillar and everything that depends on it are left undetermined",
+      "hToday": "Today",
+      "today": "Today, {date}, is a {pillar} day. To your day master it is the {god} star, which tradition links with {meaning}.",
+      "lead": "Your day master is {stem}, {yy} {element}. The chart below was calculated from your birth moment, not written by a language model.",
+      "hDayMaster": "Your day master",
+      "hElements": "The five elements in your chart",
+      "elStrong": "The strongest element is {el}, with {n}.",
+      "elMissing": "Missing from the chart: {els}.",
+      "elAll": "All five elements are present.",
+      "yinYang": "Yang {yang}, yin {yin}.",
+      "hGods": "The ten stars",
+      "cPosition": "Position",
+      "cGod": "Star",
+      "cMeaning": "Traditionally linked with",
+      "hYears": "This year and next",
+      "year": "{year} is a {pillar} year, the {god} star for you: a year tradition links with {meaning}.",
+      "hHidden": "Hidden stems",
+      "cHidden": "Stems inside the branch",
+      "hDaeun": "Ten-year cycles",
+      "cAge": "From age",
+      "cPillar": "Pillar",
+      "daeunForward": "Your cycles run forward and the first begins around age {age}.",
+      "daeunBackward": "Your cycles run backward and the first begins around age {age}.",
+      "daeunUnknown": "Ten-year cycles need the birth time and the traditional male or female designation. One of them was not given, so they are left undetermined.",
+      "hMonths": "Month by month in {year}",
+      "cMonth": "Month (solar term)",
+      "hThemes": "Relationships, work and money",
+      "hColors": "Colours and symbols",
+      "colorsNote": "Shown for your day master and for any element missing from your chart",
+      "hBasis": "How this was calculated",
+      "basis": "Solar birth date {solar}. The year pillar turns at Ipchun and the month pillar at the exact moment of each solar term; your month began at {term}, {termUtc} UTC. The day changes at 23:00 local time. Local standard time is used without true solar time correction. Solar term times are computed to within about 15 minutes, so births within {guard} minutes of a term are not sold. Engine {version}."
+    },
+    "love": {
+      "rel": {
+        "couple": "couple",
+        "spouse": "spouses",
+        "friend": "friends",
+        "family": "family",
+        "coworker": "co-workers"
+      },
+      "lead": "Your harmony score as {relation} is {score} out of 100. It is a cultural reading of how your elements meet, and the full formula is shown below.",
+      "hScore": "Harmony score",
+      "score": "Score",
+      "scoreNote": "A score is a way to start a conversation, not a verdict on a relationship",
+      "hFormula": "How the score is built",
+      "cPart": "Part",
+      "cPoints": "Points",
+      "part": {
+        "base": "Starting points for every pair",
+        "dayStemCombine": "Your day stems form a traditional pair",
+        "dayStemGenerate": "One day master feeds the other",
+        "dayStemControl": "One day master restrains the other",
+        "dayBranchCombine": "Your day branches form a pair",
+        "dayBranchClash": "Your day branches sit opposite each other",
+        "elementsComplement": "One of you supplies an element the other lacks"
+      },
+      "hElements": "Your elements together",
+      "hTips": "Talking and disagreeing",
+      "tips": {
+        "couple": "Say what you need before it becomes a complaint, and agree on one signal that means you both pause an argument until the next day.",
+        "spouse": "Keep one small ritual that belongs only to the two of you, and settle money questions with numbers on paper, not from memory.",
+        "friend": "Take turns choosing what you do, and say so directly when you need quiet time.",
+        "family": "Ask before giving advice, and let the older and younger person each have one decision that is theirs alone.",
+        "coworker": "Agree who decides before the work starts, and put disagreements in writing so they stay about the work."
+      },
+      "hActivity": "Something to do together",
+      "act": {
+        "wood": "{el} is strongest between you. Walk a forest trail or plant something and watch it grow.",
+        "fire": "{el} is strongest between you. Cook over a flame together or go and see a lantern festival.",
+        "earth": "{el} is strongest between you. Try a pottery class or a slow meal at a traditional market.",
+        "metal": "{el} is strongest between you. Visit a craft workshop or learn a few notes on a Korean instrument.",
+        "water": "{el} is strongest between you. Spend a day by the sea or in a tea house by a stream."
+      },
+      "hPrivacy": "What each of you can see",
+      "privacy": "Each person entered their own birth details. Neither of you is shown the other's date or time of birth, only the shared result."
+    },
+    "dream": {
+      "lead": "We found {n} traditional symbols in your dream.",
+      "hSymbols": "Traditional readings",
+      "traditional": "Traditional interpretation",
+      "none": "No traditional symbol was recognised in this dream. Pick the symbols that appeared from the list and try again.",
+      "hMore": "In the full reading",
+      "more": "{n} more symbols from your dream, the feeling of the dream, and a PDF for your diary.",
+      "hMood": "The feeling of the dream",
+      "mood": {
+        "calm": "Tradition treats a calm dream as one to keep to yourself for a day so that its good sense is not spent.",
+        "joyful": "A joyful dream is traditionally shared with someone close, who answers with a kind word.",
+        "anxious": "An uneasy dream is traditionally told early in the morning so that it loses its weight.",
+        "strange": "A dream that makes no sense is traditionally written down and looked at again after a few days."
+      },
+      "hYourWords": "What you wrote",
+      "hSource": "About these readings",
+      "sourceNote": "These are folk interpretations passed down in Korea. They are culture, not prediction."
+    },
+    "history": {
+      "lead": "Here is who {name} might have been in Joseon Korea.",
+      "hJob": "Your Joseon calling",
+      "job": "In Joseon, {name} would have been a {job}, working at the {office}.",
+      "hMore": "In the full story",
+      "more": "The historical record of your office, your pen name, emblem animal, hanbok colours, a dish and a short tale written for you.",
+      "hFact": "From the historical record",
+      "hIdentity": "Your Joseon identity",
+      "penName": "Pen name",
+      "penNote": "An invented pen name in the traditional two-character style",
+      "animal": "Emblem animal",
+      "food": "Your dish",
+      "runnerUp": "Your second calling",
+      "hHanbok": "Your hanbok colours",
+      "hanbok1": "Jacket",
+      "hanbok2": "Skirt or trousers",
+      "hanbok3": "Ribbon and trim",
+      "hanbokNote": "A colour scheme for an imagined outfit, not a record of official dress",
+      "hStory": "A tale, imagined",
+      "story": "This part is fiction. At dawn {name}, known by the pen name {pen}, walked through the gate of the {office}. The day's work as a {job} was long, and a {animal} watched from the palace wall as if keeping count of the hours. In the evening a bowl of {food} waited, and {pen} wrote one line before sleep: what is done with care today is remembered tomorrow."
+    },
+    "animal": {
+      "crane": "crane",
+      "tiger": "tiger",
+      "deer": "deer",
+      "magpie": "magpie",
+      "carp": "carp",
+      "turtle": "turtle",
+      "phoenix": "phoenix"
+    },
+    "food": {
+      "tea": "green tea with rice cakes",
+      "grilled_beef": "grilled marinated beef",
+      "porridge": "pine nut porridge",
+      "rice_cake": "steamed rice cake",
+      "noodles": "buckwheat noodles",
+      "gukbap": "soup with rice",
+      "sweets": "honey cookies",
+      "sinseollo": "royal hot pot"
+    },
+    "travel": {
+      "lead": "A {days}-day plan for {cities}.",
+      "min": "{n} min",
+      "hDay": "Day {n}, {city}",
+      "cStop": "Stop",
+      "cStay": "Time there",
+      "cMove": "Getting there (estimate)",
+      "move": {
+        "rail_or_bus": "Travel from {from} to {to} first: about {km} km, roughly {min} minutes by train or express bus (estimate).",
+        "flight": "Travel from {from} to {to} first: a flight, roughly {min} minutes including the airport (estimate).",
+        "car": "Drive from {from} to {to} first: about {km} km, roughly {min} minutes (estimate)."
+      },
+      "dayTotal": "About {h} hours in all.",
+      "hMap": "Places on the map",
+      "mapNote": "Opens a map search at approximate coordinates",
+      "hPhrases": "Phrases to carry",
+      "cKorean": "Korean",
+      "cRoman": "How to say it",
+      "cMeaning": "Meaning",
+      "ph": {
+        "hello": "Hello",
+        "thanks": "Thank you",
+        "this": "This one, please",
+        "howmuch": "How much is it?",
+        "notspicy": "Not spicy, please",
+        "water": "Water, please",
+        "bill": "The bill, please",
+        "where": "Where is the toilet?",
+        "station": "Where is the subway station?",
+        "help": "Please help me"
+      },
+      "hDiet": "Cards to show when ordering",
+      "diet": {
+        "vegetarian": "I am vegetarian. No meat or fish",
+        "vegan": "I do not eat meat, fish, eggs or dairy",
+        "halal": "I only eat halal food. Does it contain pork or alcohol?",
+        "no_pork": "I cannot eat pork",
+        "no_seafood": "I cannot eat seafood",
+        "peanut": "I am allergic to peanuts. Does it contain peanuts?",
+        "shellfish": "I am allergic to shellfish such as shrimp and crab",
+        "gluten": "I cannot eat wheat flour. Does it contain flour?"
+      },
+      "dietNote": "Show the Korean line to staff. Kitchens vary, so confirm each time",
+      "hPack": "What to pack",
+      "packBase": "Passport, a card that works abroad, a power adapter for type C and F sockets, comfortable walking shoes.",
+      "pack": {
+        "spring": "Spring: a light jacket and a mask for dusty days.",
+        "summer": "Summer: an umbrella, sun protection and light clothes for heat and rain.",
+        "autumn": "Autumn: layers for cool mornings and evenings.",
+        "winter": "Winter: a padded coat, gloves and warm shoes."
+      },
+      "hNotes": "Before you go",
+      "notes": "Korea is on UTC+9 all year. Opening hours, prices and booking rules are not shown because we have not verified them: check each place before you go. Exchange rates are not shown because no rate source is connected. Travel times are estimates from straight-line distance."
+    },
+    "disclaimer": {
+      "ksaju": "A cultural reading of a traditional chart. It does not predict illness, death, income or any other outcome.",
+      "klove": "A cultural reading. It is not advice about whether to begin, continue or end a relationship.",
+      "kdream": "Folk tradition, not prediction. It is not a basis for gambling or investment and is not a mental health assessment.",
+      "khistory": "Historical notes are marked with their source. Everything else is imagined for you.",
+      "ktravel": "A planning aid. Confirm opening hours, prices, bookings and transport before you travel.",
+      "kface": "Traditional symbolism explained for interest. Nothing here judges character, intelligence, health or background from appearance.",
+      "kpalm": "Traditional symbolism explained for interest, based on lines you marked yourself. Nothing here judges character, health or the future.",
+      "kbeauty": "Colour suggestions for reference. Lighting and screens change how colours look.",
+      "kphoto": "A keepsake image. It is not suitable for identity documents."
+    },
+    "tag": {
+      "tradition": "Traditional interpretation",
+      "fact": "Historical record",
+      "fiction": "Fiction",
+      "note": "Note",
+      "source": "Source"
+    },
+    "card": {
+      "portrait": "Portrait card",
+      "palm": "Your traced palm",
+      "palette": "Your palette card",
+      "fourcut_hanji": "Four cuts on hanji",
+      "fourcut_ink": "Four cuts on ink",
+      "frame_seal": "Single frame with seal",
+      "single_hanji": "Single photo on hanji",
+      "single_ink": "Single photo on ink",
+      "namecard": "Name card"
+    },
+    "kface": {
+      "lead": "Your portrait card is ready. It frames your photo and says nothing about who you are.",
+      "hCard": "Your portrait card",
+      "hTradition": "What face reading was",
+      "tradition": "Gwansang, face reading, was a popular art in Joseon Korea. Practitioners divided the face into zones and named each feature, then told stories about fortune from them. It was entertainment and folk belief, and it has no scientific basis.",
+      "source": "General description of Korean folk practice. Not checked against a specific historical text",
+      "hTerms": "Words the tradition used",
+      "cTerm": "Term",
+      "cMeaning": "What it named",
+      "term": {
+        "samjeong": "Samjeong (삼정, 三停)",
+        "ogwan": "Ogwan (오관, 五官)",
+        "sibigung": "Sibigung (십이궁, 十二宮)"
+      },
+      "termDesc": {
+        "samjeong": "The face in three bands: forehead, brow to nose tip, and below the nose",
+        "ogwan": "The five features: ears, eyebrows, eyes, nose and mouth",
+        "sibigung": "Twelve areas of the face, each given a theme such as home or travel"
+      },
+      "hNot": "What this card does not do",
+      "not": "Nothing was measured or inferred from your face. No character, ability, health, background or future is read from a photo here."
+    },
+    "kpalm": {
+      "lead": "Here is your palm as you traced it, with each line measured.",
+      "hCard": "Your traced palm",
+      "hLines": "The lines you marked",
+      "cLine": "Line",
+      "cMarked": "As you marked it",
+      "cTradition": "What tradition called it",
+      "line": {
+        "heart": "Heart line (감정선)",
+        "head": "Head line (지능선)",
+        "life": "Life line (생명선)",
+        "fate": "Fate line (운명선)"
+      },
+      "len": {
+        "long": "Long",
+        "medium": "Medium",
+        "short": "Short"
+      },
+      "shape": {
+        "straight": "nearly straight",
+        "curved": "curved"
+      },
+      "notMarked": "Not marked",
+      "tradition": {
+        "heart": "The line of feeling. Stories linked it to how affection is shown",
+        "head": "The line of thought. Stories linked it to ways of deciding",
+        "life": "The line of vitality. It was never a measure of how long a life is",
+        "fate": "The line of path. Many hands do not have one, and tradition did not count that against anyone"
+      },
+      "measureNote": "Length is the path you traced, with the photo width as 1. Shape compares the straight distance between the ends with that path.",
+      "hTradition": "About palm reading",
+      "traditionBody": "Sonkeum, palm reading, came to Korea through older East Asian and later Western traditions and stayed as a pastime. You traced your {hand} hand; readers disagreed about which hand to read. Enjoy it as folklore.",
+      "source": "General description of folk practice. Not checked against a specific text",
+      "hand": {
+        "left": "left",
+        "right": "right"
+      },
+      "hNot": "What these measurements do not say",
+      "not": "The numbers describe only the lines you drew. They do not describe your character, health, lifespan or future."
+    },
+    "kbeauty": {
+      "lead": "Your palette card is ready.",
+      "leadSeason": "Measured from the places you tapped, your colours sit closest to the {season} palette.",
+      "hCard": "Your palette card",
+      "season": {
+        "spring": "spring (warm and light)",
+        "summer": "summer (cool and light)",
+        "autumn": "autumn (warm and deep)",
+        "winter": "winter (cool and deep)"
+      },
+      "hMeasured": "What was measured",
+      "skin": "Skin",
+      "hair": "Hair",
+      "eye": "Eye",
+      "tone": {
+        "warm": "warm",
+        "cool": "cool"
+      },
+      "depth": {
+        "light": "light",
+        "deep": "deep"
+      },
+      "measuredNote": "Skin in CIELAB: L {L}, a {a}, b {b}. Read as {undertone} and {depth}. Warm means b minus a is 4 or more; light means L is 62 or more.",
+      "hWear": "Colours to try near your face",
+      "hLip": "Lip colours to try",
+      "hAvoid": "Colours that may wash you out",
+      "avoidNote": "A suggestion, not a rule. Wear what you like",
+      "hShop": "A short shopping list",
+      "shop": {
+        "base": "Base",
+        "lip": "Lip",
+        "cheek": "Cheek",
+        "eye": "Eye"
+      },
+      "shopBody": {
+        "base": {
+          "warm": "A foundation or cushion with a yellow or peach undertone",
+          "cool": "A foundation or cushion with a pink or neutral undertone"
+        },
+        "lip": {
+          "warm": "A tint in coral, apricot or brick",
+          "cool": "A tint in rose, berry or cherry"
+        },
+        "cheek": {
+          "warm": "A peach or terracotta blush",
+          "cool": "A rose or mauve blush"
+        },
+        "eye": {
+          "warm": "Brown, bronze or olive shadow",
+          "cool": "Taupe, plum or grey shadow"
+        }
+      },
+      "hHow": "How this was worked out",
+      "how": "The colour of each place you tapped was averaged and converted to CIELAB. Camera, lighting and screen all shift colour, so treat this as a starting point and check in daylight."
+    },
+    "kphoto": {
+      "lead": "Your five frames are ready to save.",
+      "hCard": "Your frames",
+      "hUse": "Using your frames",
+      "use": "Each image can be saved separately. The photos you uploaded were deleted when these were made, so keep the files you want."
+    }
+  },
+  "svc": {
+    "common": {
+      "submitFree": "Show my free preview",
+      "submitBusy": "Working",
+      "paidCta": "Continue to payment, {price}",
+      "freeTitle": "Your free preview",
+      "edit": "Change my details",
+      "tier": "Edition",
+      "tierBasic": "Basic",
+      "tierPremium": "Premium",
+      "choose": "Choose",
+      "lockedTest": "This service is not open for sale yet. In test mode you can place a simulated order to try it",
+      "foldQ": "Clocks went back that night, so this time happened twice. Which one?",
+      "foldEarlier": "The first (daylight time)",
+      "foldLater": "The second (standard time)",
+      "inviteTitle": "Invite the other person",
+      "inviteBody": "They open this link, agree, and enter their own birth details. You will not see what they enter. The link works for 7 days",
+      "inviteCopy": "Copy link",
+      "inviteCopied": "Copied",
+      "partnerTitle": "You have been invited",
+      "partnerLead": "Someone would like to see how your elements meet theirs. Your birth details are used only to calculate the shared result and are not shown to them",
+      "partnerConsent": "I agree to my birth details being used for this one result",
+      "partnerSubmit": "Add my details",
+      "partnerDone": "Thank you. The result is being made and will go to the person who invited you",
+      "partnerInvalid": "This invitation has expired or has already been used",
+      "waitingTitle": "Waiting for details",
+      "waitingBody": "This part of your order starts as soon as its details are complete",
+      "addDetails": "Add details",
+      "photoSoon": "Photo upload"
+    },
+    "err": {
+      "out_of_range": "We support births from 1900 to 2100, and lunar dates up to 2050",
+      "invalid_lunar_date": "That lunar date does not exist. Check the month, day and leap month",
+      "nonexistent_time": "That time did not exist on that day because the clocks went forward. Check the time",
+      "ambiguous_time": "That time happened twice. Choose which one",
+      "term_boundary": "This birth falls too close to the turn of a solar term for the year and month pillars to be certain, so we do not sell a reading for it. If you only know the date, add the birth time",
+      "invalid_timezone": "Choose a time zone",
+      "invalid_date": "Check the date and time",
+      "invalid": "Some details are missing or not valid",
+      "limit_reached": "You have used today's free previews. Come back tomorrow, or continue to the full result"
+    },
+    "ksaju": {
+      "title": "Your four pillars",
+      "lead": "Enter the moment and place you were born. The chart is calculated, then explained",
+      "f": {
+        "name": "Name on the report",
+        "calendar": "Calendar",
+        "leapMonth": "Leap month",
+        "date": "Birth date",
+        "time": "Birth time",
+        "timeZone": "Time zone where you were born",
+        "place": "City and country",
+        "sex": "For ten-year cycles"
+      },
+      "h": {
+        "date": "Use the date as it was where you were born",
+        "time": "Leave empty if you do not know it. The hour pillar is then left undetermined",
+        "timeZone": "Past time zone rules and daylight saving are applied for you",
+        "sex": "Traditional charts set the direction of ten-year cycles by this. Leave it out and the cycles are left undetermined"
+      },
+      "o": {
+        "calendar": {
+          "solar": "Solar",
+          "lunar": "Lunar"
+        },
+        "sex": {
+          "none": "Leave out",
+          "female": "Female",
+          "male": "Male"
+        }
+      }
+    },
+    "klove": {
+      "title": "How your elements meet",
+      "lead": "Enter your own birth details. After payment you invite the other person, who enters theirs privately",
+      "f": {
+        "relation": "You are"
+      }
+    },
+    "kdream": {
+      "title": "Your dream, read the Korean way",
+      "lead": "Write your dream in any language. We match it with traditional Korean dream symbols",
+      "f": {
+        "text": "Your dream",
+        "symbols": "What appeared in it",
+        "mood": "How it felt",
+        "dreamDate": "When you dreamt it"
+      },
+      "h": {
+        "text": "At least a sentence or two",
+        "symbols": "Pick any that appeared. Words in English and Korean are also found automatically"
+      },
+      "o": {
+        "mood": {
+          "calm": "Calm",
+          "joyful": "Joyful",
+          "anxious": "Uneasy",
+          "strange": "Strange"
+        }
+      }
+    },
+    "khistory": {
+      "title": "Your Joseon self",
+      "lead": "Six questions place you in the Korea of five hundred years ago",
+      "f": {
+        "name": "Your name",
+        "q_morning": "How does your ideal morning begin?",
+        "q_gift": "What comes most easily to you?",
+        "q_trouble": "When trouble comes, you",
+        "q_place": "Where would you rather spend a day?",
+        "q_praise": "Which praise means most to you?",
+        "q_night": "What keeps you up at night?"
+      },
+      "o": {
+        "q_morning": {
+          "read": "With a book",
+          "train": "With exercise",
+          "market": "At the market",
+          "sky": "Watching the light change"
+        },
+        "q_gift": {
+          "words": "Languages and words",
+          "hands": "Making things by hand",
+          "ears": "Music and rhythm",
+          "care": "Looking after people"
+        },
+        "q_trouble": {
+          "plan": "Make a plan",
+          "talk": "Talk it through",
+          "record": "Write down what happened",
+          "heal": "Tend to whoever is hurt"
+        },
+        "q_place": {
+          "library": "A library",
+          "port": "A busy port",
+          "studio": "A studio",
+          "tower": "A lookout tower"
+        },
+        "q_praise": {
+          "fair": "You are fair",
+          "brave": "You are brave",
+          "warm": "You are warm",
+          "deft": "You are skilful"
+        },
+        "q_night": {
+          "stars": "The stars",
+          "song": "A tune in my head",
+          "letters": "A letter to write",
+          "ledger": "Numbers to settle"
+        }
+      }
+    },
+    "ktravel": {
+      "title": "Your Korea, day by day",
+      "lead": "Choose where and how long. We order the stops so each day flows",
+      "f": {
+        "days": "Days",
+        "cities": "Where",
+        "pace": "Pace",
+        "interests": "What you enjoy",
+        "transport": "Getting around",
+        "party": "Travellers",
+        "budget": "Budget",
+        "diets": "Food needs",
+        "from": "Coming from",
+        "startDate": "First day"
+      },
+      "h": {
+        "cities": "Up to three, in the order you will visit"
+      },
+      "o": {
+        "pace": {
+          "relaxed": "Relaxed",
+          "standard": "Standard",
+          "packed": "Packed"
+        },
+        "interests": {
+          "history": "History",
+          "nature": "Nature",
+          "food": "Food",
+          "view": "Views",
+          "art": "Art",
+          "market": "Markets",
+          "beach": "Beaches",
+          "walk": "Walks"
+        },
+        "transport": {
+          "public": "Public transport",
+          "car": "Car"
+        },
+        "budget": {
+          "saver": "Saver",
+          "mid": "Mid-range",
+          "comfort": "Comfort"
+        },
+        "diets": {
+          "vegetarian": "Vegetarian",
+          "vegan": "Vegan",
+          "halal": "Halal",
+          "no_pork": "No pork",
+          "no_seafood": "No seafood",
+          "peanut": "Peanut allergy",
+          "shellfish": "Shellfish allergy",
+          "gluten": "No wheat"
+        }
+      }
+    },
+    "photo": {
+      "payFirst": "Photos are uploaded after payment, so that only you can add them to your order",
+      "consent": "I agree to this photo being processed to make my result. It is re-encoded without location or device data and deleted when the result is ready",
+      "choose": "Choose a photo",
+      "replace": "Use a different photo",
+      "add": "Add another photo",
+      "uploading": "Uploading",
+      "formats": "JPEG, PNG or WebP, up to 12 MB",
+      "warn": {
+        "too_dark": "This photo looks dark. A brighter one will give a better result",
+        "too_bright": "This photo looks overexposed. Softer light will give a better result",
+        "blurry": "This photo looks out of focus. A sharper one will give a better result"
+      },
+      "err": {
+        "consent_required": "Tick the box to agree before adding a photo",
+        "too_large": "That file is larger than 12 MB",
+        "unsupported_type": "Use a JPEG, PNG or WebP photo",
+        "unreadable": "We could not read that file as a photo",
+        "too_small": "That photo is too small. Use one at least 400 pixels on its short side",
+        "too_many": "You have added the most photos this order can take"
+      },
+      "undo": "Undo last point",
+      "clear": "Clear this one",
+      "submit": "Make my result",
+      "points": "{n} points",
+      "optional": "optional",
+      "tapHint": "Tap the photo to add points"
+    },
+    "kface": {
+      "title": "A portrait card, the old way",
+      "lead": "Your photo set as a scroll portrait with a seal, with the vocabulary Korean face reading used. The card does not read or judge your face",
+      "h": {
+        "photo": "A clear photo of one face, looking at the camera"
+      }
+    },
+    "kpalm": {
+      "title": "Your palm lines, measured",
+      "lead": "Trace the lines on a photo of your palm. You get your tracing, its measurements, and what tradition called each line",
+      "f": {
+        "hand": "Which hand"
+      },
+      "o": {
+        "hand": {
+          "left": "Left",
+          "right": "Right"
+        }
+      },
+      "h": {
+        "photo": "An open palm in even light, fingers together",
+        "lines": "Pick a line, then tap along it from one end to the other. Three or more points follow a curve better"
+      },
+      "g": {
+        "heart": "Heart line",
+        "head": "Head line",
+        "life": "Life line",
+        "fate": "Fate line"
+      }
+    },
+    "kbeauty": {
+      "title": "Your colours, from your own photo",
+      "lead": "Tap your skin in the photo and the colour is measured. You get a seasonal palette to try, with the numbers behind it",
+      "h": {
+        "photo": "Daylight, no filter, no heavy makeup",
+        "lines": "Tap one to five places on bare skin such as cheek and forehead. Hair and eye are optional"
+      },
+      "g": {
+        "skin": "Skin",
+        "hair": "Hair",
+        "eye": "Eye"
+      }
+    },
+    "kphoto": {
+      "title": "Four cuts, framed the Korean way",
+      "lead": "Up to four of your photos set in five keepsake frames with a brushed caption and a seal",
+      "f": {
+        "style": "First frame",
+        "caption": "Caption"
+      },
+      "o": {
+        "style": {
+          "fourcut_hanji": "Four cuts on hanji",
+          "fourcut_ink": "Four cuts on ink",
+          "frame_seal": "Single frame with seal"
+        }
+      },
+      "h": {
+        "photo": "One to four photos. Fewer than four are repeated to fill the strip"
+      }
+    }
+  },
+  "dreams": {
+    "metaTitle": "Dream diary",
+    "title": "Dream diary",
+    "lead": "Write dreams down while they are fresh. Only you can open this diary",
+    "date": "Night of",
+    "text": "What you dreamed",
+    "symbols": "Symbols you noticed",
+    "save": "Save entry",
+    "saved": "Saved",
+    "empty": "No entries yet. Your first dream goes here",
+    "month": "This month",
+    "monthCount": "{n} entries",
+    "recurring": "Came back more than once",
+    "noRecurring": "Nothing has repeated yet",
+    "delete": "Delete",
+    "signIn": "Confirm your email to open your diary",
+    "read": "Read this dream",
+    "detected": "Found in your words"
+  },
+  "account": {
+    "title": "My data",
+    "lead": "Everything we hold for this email, in your hands",
+    "exportTitle": "Download a copy",
+    "exportBody": "Your orders, the details you entered, your results and your dream diary as one JSON file",
+    "export": "Download my data",
+    "deleteTitle": "Delete my data",
+    "deleteBody": "Removes your results, files, photos, entered details and diary now, and cancels anything still being made. Payment and refund records are kept because the law requires them. This cannot be undone",
+    "deleteConfirm": "Type DELETE to confirm",
+    "delete": "Delete everything",
+    "deleted": "Your data has been deleted",
+    "signIn": "Confirm your email to manage your data"
   }
 }

@@ -2,14 +2,13 @@
 //   결제 전 유료 데이터 0건 → 승인 후 이름 10개·PDF·메일·재열람 → 재조회 추가 AI 호출 0회.
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { clearInbox, one, otpFrom, paidCounts, pool, q, resetLocalLimits, waitForMail } from './helpers';
+import { clearInbox, one, otpFrom, paidCounts, q, resetLocalLimits, waitForMail } from './helpers';
 
 const SHOTS = '../../evidence/t02';
 mkdirSync(SHOTS, { recursive: true });
 const email = `t02-${Date.now()}@example.test`; // 합성 시험 데이터
 
 test.beforeAll(async () => { await resetLocalLimits(); await clearInbox(); });
-test.afterAll(async () => { await pool.end(); });
 
 test('T02 영어 비회원 K-NAME 주문: 무료 미리보기 → 결제 → 결과 → 재열람', async ({ page, browser }) => {
   const before = await paidCounts();

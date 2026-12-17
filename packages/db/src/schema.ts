@@ -427,4 +427,59 @@ export const reviews = pgTable('reviews', {
   createdAt: createdAt(),
 });
 
+/** 꿈 일기: 이메일을 확인한 본인만 본다. */
+export const dreamEntries = pgTable('dream_entries', {
+  id: id(),
+  guestId: uuid().references(() => guests.id, { onDelete: 'cascade' }),
+  userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+  dreamDate: text().notNull(), // YYYY-MM-DD
+  body: text().notNull(),
+  symbols: jsonb().$type<string[]>().notNull().default([]),
+  createdAt: createdAt(),
+}, (t) => [index().on(t.guestId, t.dreamDate), index().on(t.userId, t.dreamDate)]);
+
+/** 올린 사진(재인코딩·EXIF 제거본). 처리가 끝나면 원본을 지우고 deletedAt 을 채운다. 만료되면 정리 작업이 지운다. */
+export const uploads = pgTable('uploads', {
+  id: id(),
+  guestId: uuid().references(() => guests.id, { onDelete: 'cascade' }),
+  userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+  purpose: text().notNull(), // kface | kpalm | kbeauty | kphoto
+  objectKey: text().notNull().unique(),
+  mime: text().notNull(),
+  bytes: integer().notNull(),
+  width: integer().notNull(),
+  height: integer().notNull(),
+  quality: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+  consentVersion: text().notNull(),
+  entitlementId: uuid(),
+  expiresAt: ts().notNull(),
+  deletedAt: ts(),
+  createdAt: createdAt(),
+}, (t) => [index().on(t.guestId), index().on(t.expiresAt)]);
+
+/** 고객 문의·환불 접수 */
+export const tickets = pgTable('tickets', {
+  id: id(),
+  orderId: uuid().references(() => orders.id),
+  email: text().notNull(),
+  kind: text().notNull(), // question | refund
+  body: text().notNull(),
+  status: text().notNull().default('open'), // open | answered | closed
+  answer: text(),
+  locale: text().notNull().default('en'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index().on(t.status, t.createdAt), index().on(t.orderId)]);
+
+/** 관리자 세션(고객 세션과 분리). MFA 를 통과해야 mfaPassedAt 이 채워진다. */
+export const adminSessions = pgTable('admin_sessions', {
+  id: id(),
+  adminId: uuid().notNull().references(() => adminUsers.id, { onDelete: 'cascade' }),
+  tokenHash: text().notNull().unique(),
+  mfaPassedAt: ts(),
+  expiresAt: ts().notNull(),
+  revokedAt: ts(),
+  createdAt: createdAt(),
+});
+
 export const nowSql = sql`now()`;

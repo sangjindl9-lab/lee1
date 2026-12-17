@@ -122,12 +122,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12653,
+                  "duration": 14576,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-17T11:02:31.614Z",
+                  "startTime": "2026-12-17T12:48:12.585Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -137,7 +137,277 @@
           ],
           "id": "55dba26a7fce679f38eb-c1d815031c034eefe260",
           "file": "t02-kname-guest.spec.ts",
-          "line": 14,
+          "line": 13,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "t07-services.spec.ts",
+      "file": "t07-services.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "K-SAJU 프리미엄: 지원하지 않는 시각 안내 → 무료 미리보기 → 결제 → 결과·PDF·메일",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9459,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T12:48:28.041Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e837db9688737ba462a2-2f7972f094e76de59ef6",
+          "file": "t07-services.spec.ts",
+          "line": 31,
+          "column": 1
+        },
+        {
+          "title": "K-LOVE: 결제 뒤 상대가 초대 링크에서 직접 동의·입력해야 결과가 만들어진다",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9554,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T12:48:37.832Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e837db9688737ba462a2-60a48f066df4879998df",
+          "file": "t07-services.spec.ts",
+          "line": 94,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "t07b-photo.spec.ts",
+      "file": "t07b-photo.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "K-PALM: 동의 없이는 올릴 수 없고, 사진이 아닌 파일은 거부되며, 직접 그린 선으로 결과가 만들어진다",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12773,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-17T12:48:47.410Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "149325cf9a9b88fc8a61-8e6154bd08fcea273178",
+          "file": "t07b-photo.spec.ts",
+          "line": 72,
+          "column": 1
+        },
+        {
+          "title": "K-BEAUTY: 누른 지점의 색으로 팔레트가 만들어진다",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11110,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T12:49:00.903Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "149325cf9a9b88fc8a61-7bf928d677d5f26fb10c",
+          "file": "t07b-photo.spec.ts",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "K-PHOTO: 사진 네 장으로 액자 다섯 장",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16121,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T12:49:12.020Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "149325cf9a9b88fc8a61-e66979e7545d0876efee",
+          "file": "t07b-photo.spec.ts",
+          "line": 111,
+          "column": 1
+        },
+        {
+          "title": "K-FACE: 초상 카드는 얼굴에서 아무것도 읽지 않는다",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9058,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T12:49:28.155Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "149325cf9a9b88fc8a61-7960615a29b8ab1463cd",
+          "file": "t07b-photo.spec.ts",
+          "line": 120,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "t10-admin.spec.ts",
+      "file": "t10-admin.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "관리자: MFA 로그인 → 환불 요청 처리 → 감사 로그, 읽기 전용 역할은 조치할 수 없다",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8175,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-17T12:49:37.232Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5cb30e019953bcc6fb23-12ab951be75067cd2746",
+          "file": "t10-admin.spec.ts",
+          "line": 48,
           "column": 1
         }
       ]
@@ -145,9 +415,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-17T11:02:30.960Z",
-    "duration": 14311.732,
-    "expected": 1,
+    "startTime": "2026-12-17T12:48:11.969Z",
+    "duration": 93698.245,
+    "expected": 8,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

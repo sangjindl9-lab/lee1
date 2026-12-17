@@ -195,9 +195,10 @@ describe('T05 불일치·취소·인증 실패 시 유료 작업 0건', () => {
     expect((await db().select().from(t.aiCalls).where(eq(t.aiCalls.jobId, job!.id)))).toHaveLength(0);
   });
 
-  it('잠긴 상품(묶음 포함)은 주문을 만들 수 없다', async () => {
+  it('잠긴 상품은 운영에서 주문할 수 없고, 구독은 테스트 모드에서도 주문할 수 없다', async () => {
     const { session } = await core.createGuestSession(`lock-${Date.now()}@example.test`, 'en', null);
-    for (const productId of ['ksaju_basic', 'bundle_starter', 'bundle_complete', 'sub_plus']) {
+    for (const p of (await core.listProducts()).filter((x) => x.lockReason)) expect(core.canTestLocked(p, 'production')).toBe(false);
+    for (const productId of ['sub_plus', 'sub_premium', 'sub_vip']) {
       await expect(core.createOrder({ session, productId, locale: 'en', input: {}, consents: [] })).rejects.toMatchObject({ code: 'sales_locked' });
     }
   });

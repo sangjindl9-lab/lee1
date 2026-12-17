@@ -2,7 +2,7 @@
 import { db, sql, t } from '@kdna/db';
 import { hashToken } from './auth';
 
-export const FREE_LIMITS: Record<string, number> = { kname_preview: 12 };
+export const FREE_LIMITS: Record<string, number> = { kname_preview: 12, svc_preview: 20 };
 
 /** 오늘 사용량을 1 올리고, 한도 안이면 true. */
 export async function consumeFree(feature: string, ip: string | null): Promise<{ allowed: boolean; remaining: number }> {

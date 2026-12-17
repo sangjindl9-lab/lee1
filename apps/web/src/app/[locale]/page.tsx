@@ -1,4 +1,4 @@
-import { env, listProducts } from '@kdna/core';
+import { canTestLocked, env, listProducts } from '@kdna/core';
 import { generateNames } from '@kdna/engines/kname';
 import { Check, Minus } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -29,7 +29,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const serviceInfo = (code: string) => {
     const own = products.filter((p) => p.serviceCode === code).sort((a, b) => a.amountMinor - b.amountMinor);
     const cheapest = own[0];
-    return { open: own.some((p) => !p.lockReason), price: cheapest ? formatMoney(cheapest.amountMinor, cheapest.currency, locale) : null };
+    const open = own.some((p) => !p.lockReason);
+    // 잠긴 서비스는 운영에서 '준비 중'으로만 보인다. 테스트 모드에서는 구현된 서비스에 한해 시험 주문 화면으로 이어진다.
+    const tryable = !open && own.some((p) => canTestLocked(p, env().APP_MODE));
+    return { open, tryable, href: code === 'kname' ? '/name' : `/s/${code}`, price: cheapest ? formatMoney(cheapest.amountMinor, cheapest.currency, locale) : null };
   };
   const bundles = products.filter((p) => p.kind === 'BUNDLE');
 
@@ -125,14 +128,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <span className="mt-6 block text-[14px] font-medium leading-5">{t(`services.${code}.name`)}</span>
                   <span className="mt-1 block min-h-[60px] text-[13px] leading-5 text-fg-2">{t(`services.${code}.desc`)}</span>
                   <span className="tnum mt-4 block text-[13px] leading-5">
-                    {info.open ? <span className="font-medium text-seal-deep">{info.price}</span> : <span className="text-fg-3">{t('common.openingSoon')}</span>}
+                    {info.open ? <span className="font-medium text-seal-deep">{info.price}</span> : info.tryable ? <span className="text-fg-2">{info.price}<span className="block text-fg-3">{t('common.testOnly')}</span></span> : <span className="text-fg-3">{t('common.openingSoon')}</span>}
                   </span>
                 </>
               );
               return (
                 <li key={code} className="screen-panel w-[148px] shrink-0 snap-start lg:w-auto lg:flex-1">
-                  {info.open ? (
-                    <Link href="/name" className="block h-full px-4 pb-6 pt-8 transition-colors hover:bg-hanji">{inner}</Link>
+                  {info.open || info.tryable ? (
+                    <Link href={info.href} className="block h-full px-4 pb-6 pt-8 transition-colors hover:bg-hanji">{inner}</Link>
                   ) : (
                     <div className="h-full px-4 pb-6 pt-8">{inner}</div>
                   )}

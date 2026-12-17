@@ -11,11 +11,11 @@ export async function POST(req: Request) {
     assertSameOrigin(req);
     const session = await readSession();
     if (!session) throw new HttpError(401, 'unauthenticated');
-    const body = (await req.json()) as { productId?: string; locale?: string; input?: Record<string, unknown>; consents?: { terms?: boolean; privacy?: boolean } };
+    const body = (await req.json()) as { productId?: string; locale?: string; input?: Record<string, unknown>; consents?: { terms?: boolean; privacy?: boolean }; couponCode?: string };
     if (!body.consents?.terms || !body.consents?.privacy) throw new HttpError(400, 'consents');
     const order = await createOrder({
       session, productId: String(body.productId ?? ''), locale: isLocale(String(body.locale)) ? String(body.locale) : 'en',
-      input: body.input ?? {}, ip: await clientIp(),
+      input: body.input ?? {}, ip: await clientIp(), couponCode: body.couponCode ? String(body.couponCode) : null,
       consents: [{ kind: 'terms', version: CONSENT_VERSION }, { kind: 'privacy', version: CONSENT_VERSION }, { kind: 'cross_border', version: CONSENT_VERSION }],
     });
     return NextResponse.json({ orderNo: order.publicNo });

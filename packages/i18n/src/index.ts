@@ -57,7 +57,7 @@ export function translate(locale: string, key: string, vars: Record<string, stri
   return raw.replace(/\{(\w+)\}/g, (_, k: string) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
 }
 
-export type EmailTemplate = 'otp' | 'order_paid' | 'result_ready';
+export type EmailTemplate = 'otp' | 'order_paid' | 'result_ready' | 'result_ready_generic' | 'love_invite' | 'refund_confirmed';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -71,8 +71,15 @@ export function renderEmail(template: EmailTemplate, locale: string, vars: Recor
     textExtra = `\n\n${vars.code}\n\n${tr('otpIgnore')}`;
   } else if (template === 'order_paid') {
     subject = tr('paidSubject'); title = tr('paidTitle'); body = tr('paidBody');
+  } else if (template === 'refund_confirmed') {
+    subject = tr('refundSubject'); title = tr('refundTitle'); body = tr('refundBody');
+  } else if (template === 'love_invite') {
+    subject = tr('inviteSubject'); title = tr('inviteTitle'); body = tr('inviteBody');
+    extra = `<p style="margin:28px 0"><a href="${esc(vars.link!)}" style="display:inline-block;background:#B33A32;color:#ffffff;text-decoration:none;font-weight:500;padding:13px 22px;border-radius:8px">${esc(tr('inviteCta'))}</a></p>`;
+    textExtra = `\n\n${tr('inviteCta')}: ${vars.link}`;
   } else {
-    subject = tr('readySubject'); title = tr('readyTitle'); body = tr('readyBody');
+    const g = template === 'result_ready_generic';
+    subject = tr(g ? 'readyGenericSubject' : 'readySubject'); title = tr(g ? 'readyGenericTitle' : 'readyTitle'); body = tr(g ? 'readyGenericBody' : 'readyBody');
     extra = `<p style="margin:28px 0"><a href="${esc(vars.link!)}" style="display:inline-block;background:#B33A32;color:#ffffff;text-decoration:none;font-weight:500;padding:13px 22px;border-radius:8px">${esc(tr('readyCta'))}</a></p><p style="margin:0;color:#626A77;font-size:13px">${esc(tr('readyExpiry'))}</p>`;
     textExtra = `\n\n${tr('readyCta')}: ${vars.link}\n${tr('readyExpiry')}`;
   }

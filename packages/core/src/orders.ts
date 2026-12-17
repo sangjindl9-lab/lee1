@@ -5,19 +5,19 @@
 //  3) 외부(PG) 호출은 DB 트랜잭션 밖에서 한다. 결제 확정·이용권·outbox 는 한 트랜잭션에 쓴다.
 //  4) 승인 응답을 못 받으면(CONFIRMING) 재청구하지 않고 조회로 복구한다.
 import { and, db, desc, eq, inArray, isUniqueViolation, lt, sql, t, type Tx } from '@kdna/db';
-import { KNameInput } from '@kdna/engines/kname';
+import { SPECS, inputComplete, parseServiceInput, type ServiceCode } from '@kdna/engines/services';
 import {
   PaymentDeclinedError, PaymentUnknownError, sameMoney, type CheckoutStart, type PaymentProvider, type ProviderId,
   type ProviderPayment,
 } from '@kdna/payments';
 import { randomBytes } from 'node:crypto';
-import type { SessionInfo } from './auth';
+import { hashToken, type SessionInfo } from './auth';
 import { env } from './env';
 import { paymentProviders } from './infra';
 
 export class OrderError extends Error {
   override name = 'OrderError';
-  constructor(public code: 'sales_locked' | 'not_found' | 'forbidden' | 'expired' | 'already_paid' | 'verifying' | 'provider_unavailable' | 'currency_not_approved' | 'invalid_state', message?: string) { super(message ?? code); }
+  constructor(public code: 'sales_locked' | 'not_found' | 'forbidden' | 'expired' | 'already_paid' | 'verifying' | 'provider_unavailable' | 'currency_not_approved' | 'invalid_state' | 'invalid_coupon', message?: string) { super(message ?? code); }
 }
 
 export async function audit(actor: string, action: string, target: string | null, detail?: unknown, tx?: Tx): Promise<void> {
@@ -84,16 +84,28 @@ const ORDER_TTL_MIN = 60;
 
 export async function createOrder(args: {
   session: SessionInfo; productId: string; locale: string; country?: string | null;
-  input: Record<string, unknown>; consents: { kind: string; version: string }[]; ip?: string | null;
+  input: Record<string, unknown>; consents: { kind: string; version: string }[]; ip?: string | null; couponCode?: string | null;
 }): Promise<{ id: string; publicNo: string }> {
   const product = await getProduct(args.productId);
   if (!product) throw new OrderError('not_found');
-  if (product.lockReason) throw new OrderError('sales_locked', product.lockReason);
-  // 서버에서 입력을 다시 검증한다(클라이언트가 보낸 가격·권한은 받지 않는다).
+  // 잠긴 상품은 운영에서 주문할 수 없다. 테스트 모드에서는 구현된 서비스에 한해 모의 결제로만 시험 주문을 받는다.
+  const testOrder = !!product.lockReason;
+  if (product.lockReason && !canTestLocked(product, env().APP_MODE)) throw new OrderError('sales_locked', product.lockReason);
+  // 서버에서 입력을 다시 검증한다(클라이언트가 보낸 가격·권한은 받지 않는다). 지원하지 않는 입력은 결제 전에 여기서 막힌다.
+  const services = product.kind === 'BUNDLE' ? product.components.map((c) => c.serviceCode!) : [product.serviceCode!];
   const input: Record<string, unknown> = {};
-  if (product.serviceCode === 'kname') input.kname = KNameInput.parse(args.input.kname);
+  for (const svc of new Set(services)) {
+    const raw = args.input[svc];
+    // 사진 서비스는 결제한 뒤에 사진을 올린다(입력 없이 주문하고, 이용권이 입력 대기로 생긴다).
+    if (raw === undefined || raw === null) { if (product.kind !== 'BUNDLE' && !SPECS[svc as ServiceCode]?.photos) throw new OrderError('invalid_state', 'input required'); continue; }
+    input[svc] = parseServiceInput(svc as ServiceCode, raw);
+  }
 
   const retainDays = Number(product.spec.retainDays ?? 365);
+  // 쿠폰: 금액은 서버가 계산한다. 사용 횟수는 주문을 만들 때 잡아 두고, 결제 없이 만료되면 돌려준다.
+  const quote = args.couponCode ? await quoteCoupon(args.couponCode, product) : null;
+  if (args.couponCode && !quote) throw new OrderError('invalid_coupon');
+  const total = product.amountMinor - (quote?.discountMinor ?? 0);
   const snapshot = {
     capturedAt: new Date().toISOString(),
     items: [{ productId: product.productId, versionId: product.versionId, version: product.version, unitAmountMinor: product.amountMinor, spec: product.spec }],
@@ -101,27 +113,58 @@ export async function createOrder(args: {
     chargeCurrency: product.currency,
     fx: null, // 표시 통화와 청구 통화가 같다. 다른 통화 표시는 참고용이며 청구하지 않는다.
     tax: { amountMinor: 0, note: '세금 미징수(국가별 검토표 확정 전)' },
-    discounts: [],
+    discounts: quote ? [{ code: quote.code, amountMinor: quote.discountMinor }] : [],
     retainDays,
+    testOrder,
   };
   return db().transaction(async (tx) => {
+    if (quote) {
+      const took = await tx.update(t.coupons).set({ redeemed: sql`${t.coupons.redeemed} + 1` })
+        .where(and(eq(t.coupons.id, quote.id), sql`(${t.coupons.maxRedemptions} is null or ${t.coupons.redeemed} < ${t.coupons.maxRedemptions})`)).returning({ id: t.coupons.id });
+      if (took.length === 0) throw new OrderError('invalid_coupon');
+    }
     const [order] = await tx.insert(t.orders).values({
       publicNo: newPublicNo(), guestId: args.session.guestId, userId: args.session.userId, email: args.session.email,
       locale: args.locale, country: args.country ?? null, currency: product.currency,
-      subtotalMinor: product.amountMinor, totalMinor: product.amountMinor, snapshot, input,
+      subtotalMinor: product.amountMinor, totalMinor: total, snapshot, input,
       expiresAt: new Date(Date.now() + ORDER_TTL_MIN * 60_000),
     }).returning({ id: t.orders.id, publicNo: t.orders.publicNo });
     await tx.insert(t.orderItems).values({
       orderId: order!.id, productId: product.productId, productVersionId: product.versionId,
-      unitAmountMinor: product.amountMinor, totalMinor: product.amountMinor,
+      unitAmountMinor: product.amountMinor, totalMinor: total,
     });
     for (const c of args.consents) {
       await tx.insert(t.consents).values({ guestId: args.session.guestId, userId: args.session.userId, kind: c.kind, version: c.version, granted: true, locale: args.locale, ip: args.ip ?? null });
     }
-    await audit(actorOf(args.session), 'order.created', order!.id, { productId: product.productId, totalMinor: product.amountMinor }, tx);
+    await audit(actorOf(args.session), 'order.created', order!.id, { productId: product.productId, totalMinor: total, coupon: quote?.code ?? null }, tx);
     return order!;
   });
 }
+
+export const MIN_CHARGE_MINOR = 50;
+/** 쿠폰 견적. 쓸 수 없는 쿠폰이면 null. 할인 뒤 금액이 최소 결제액 아래로 내려가지 않게 자른다. */
+export async function quoteCoupon(codeRaw: string, product: Pick<Sellable, 'amountMinor' | 'currency'>): Promise<{ id: string; code: string; discountMinor: number; totalMinor: number } | null> {
+  const code = codeRaw.trim().toUpperCase();
+  if (!/^[A-Z0-9-]{3,32}$/.test(code)) return null;
+  const [c] = await db().select().from(t.coupons).where(eq(t.coupons.code, code));
+  const now = new Date();
+  if (!c || !c.active || (c.startsAt && c.startsAt > now) || (c.endsAt && c.endsAt < now) || (c.maxRedemptions !== null && c.redeemed >= c.maxRedemptions)) return null;
+  if (c.amountOffMinor && c.currency !== product.currency) return null;
+  const raw = c.percentOff ? Math.floor((product.amountMinor * c.percentOff) / 100) : c.amountOffMinor ?? 0;
+  const discountMinor = Math.max(0, Math.min(raw, product.amountMinor - MIN_CHARGE_MINOR));
+  return discountMinor > 0 ? { id: c.id, code, discountMinor, totalMinor: product.amountMinor - discountMinor } : null;
+}
+
+/** 입력부터 결과까지 구현된 서비스. 여기에 없는 서비스는 테스트 모드에서도 주문할 수 없다. */
+export const IMPLEMENTED_SERVICES: readonly string[] = ['kname', 'ksaju', 'klove', 'kdream', 'khistory', 'ktravel', 'kface', 'kpalm', 'kbeauty', 'kphoto'];
+export function canTestLocked(product: Pick<Sellable, 'kind' | 'serviceCode' | 'components'>, mode: string): boolean {
+  if (mode === 'production' || product.kind === 'SUBSCRIPTION') return false;
+  const services = product.kind === 'BUNDLE' ? product.components.map((c) => c.serviceCode) : [product.serviceCode];
+  return services.every((c) => !!c && IMPLEMENTED_SERVICES.includes(c));
+}
+
+/** 결제가 끝났고 아직 전액 환불되지 않은 주문 상태. 회수되지 않은 이용권은 이 상태들에서 계속 진행된다. */
+export const ACTIVE_ORDER_STATUSES: readonly string[] = ['PAID', 'PARTIALLY_REFUNDED', 'REFUND_REQUESTED'];
 
 export const actorOf = (s: SessionInfo) => (s.userId ? `user:${s.userId}` : `guest:${s.guestId}`);
 
@@ -147,6 +190,8 @@ export async function startPayment(orderId: string, providerId: string, session:
   if (order.status === 'PAID') throw new OrderError('already_paid');
   if (order.status !== 'PENDING_PAYMENT') throw new OrderError('invalid_state');
   if (order.expiresAt && order.expiresAt < new Date()) throw new OrderError('expired');
+  // 시험 주문은 모의 결제로만 받는다(미승인 상품의 실판매 차단).
+  if ((order.snapshot as { testOrder?: boolean }).testOrder && providerId !== 'mock') throw new OrderError('sales_locked');
   const p = provider(providerId);
   const merchantId = p.merchantFor(order.currency);
   if (!merchantId) throw new OrderError('currency_not_approved');
@@ -188,7 +233,7 @@ function providerRefOf(a: AttemptRow): Record<string, string> {
 /** 이용권 지급 목록: 단품은 1개, 묶음은 구성품마다 1개. 입력이 없으면 WAITING_INPUT 으로 대기한다. */
 async function plannedEntitlements(order: OrderRow, tx: Tx) {
   const items = await tx.select().from(t.orderItems).where(eq(t.orderItems.orderId, order.id));
-  const out: { grantKey: string; serviceCode: string; tier: string; input: Record<string, unknown> | null; allocatedMinor: number }[] = [];
+  const out: { grantKey: string; serviceCode: string; tier: string; input: Record<string, unknown> | null; ready: boolean; allocatedMinor: number }[] = [];
   for (const item of items) {
     const [p] = await tx.select().from(t.products).where(eq(t.products.id, item.productId));
     const parts = p!.kind === 'BUNDLE'
@@ -200,7 +245,7 @@ async function plannedEntitlements(order: OrderRow, tx: Tx) {
     parts.forEach((c, i) => {
       const svc = c.serviceCode!;
       const input = (order.input as Record<string, Record<string, unknown> | undefined>)[svc] ?? null;
-      out.push({ grantKey: `${order.id}:${item.productId}:${svc}:${i}`, serviceCode: svc, tier: c.tier, input, allocatedMinor: base + (rest-- > 0 ? 1 : 0) });
+      out.push({ grantKey: `${order.id}:${item.productId}:${svc}:${i}`, serviceCode: svc, tier: c.tier, input, ready: inputComplete(svc as ServiceCode, input), allocatedMinor: base + (rest-- > 0 ? 1 : 0) });
     });
   }
   return out;
@@ -257,9 +302,9 @@ export async function settle(attemptId: string, pp: ProviderPayment): Promise<Se
       for (const e of await plannedEntitlements(locked!, tx)) {
         const [ent] = await tx.insert(t.entitlements).values({
           orderId: locked!.id, grantKey: e.grantKey, serviceCode: e.serviceCode, tier: e.tier, input: e.input,
-          status: e.input ? 'READY' : 'WAITING_INPUT', allocatedMinor: e.allocatedMinor,
+          status: e.ready ? 'READY' : 'WAITING_INPUT', allocatedMinor: e.allocatedMinor,
         }).returning({ id: t.entitlements.id });
-        if (e.input) {
+        if (e.ready) {
           const [job] = await tx.insert(t.generationJobs).values({ entitlementId: ent!.id, serviceCode: e.serviceCode }).returning({ id: t.generationJobs.id });
           await tx.insert(t.outboxEvents).values({ topic: 'fulfill', dedupeKey: `fulfill:${job!.id}`, payload: { jobId: job!.id } });
         }
@@ -429,6 +474,79 @@ export async function reconcilePayments(olderThanMs = 60_000): Promise<{ checked
   const expired = await db().update(t.orders).set({ status: 'EXPIRED' })
     .where(and(eq(t.orders.status, 'PENDING_PAYMENT'), lt(t.orders.expiresAt, new Date(Date.now() - 30 * 60_000)),
       sql`not exists (select 1 from payment_attempts pa where pa.order_id = ${t.orders.id} and pa.status in ('REDIRECTED','CONFIRMING'))`))
-    .returning({ id: t.orders.id });
+    .returning({ id: t.orders.id, snapshot: t.orders.snapshot });
+  // 결제 없이 만료된 주문이 잡아 둔 쿠폰 사용 횟수를 돌려준다.
+  for (const o of expired) for (const d of ((o.snapshot as { discounts?: { code: string }[] }).discounts ?? [])) {
+    await db().update(t.coupons).set({ redeemed: sql`greatest(${t.coupons.redeemed} - 1, 0)` }).where(eq(t.coupons.code, d.code));
+  }
   return { checked: pending.length, settled, expired: expired.length };
+}
+
+// ───────────── 결제 후 입력(묶음 상품의 대기 이용권, 궁합 상대 초대) ─────────────
+/** 대기 중인 이용권에 입력을 채우고 생성 작업을 건다. 이미 시작된 이용권에는 아무 일도 하지 않는다(한 번만 실행). */
+async function activateEntitlement(entitlementId: string, input: Record<string, unknown>): Promise<boolean> {
+  return db().transaction(async (tx) => {
+    const changed = await tx.update(t.entitlements).set({ input, status: 'READY' })
+      .where(and(eq(t.entitlements.id, entitlementId), eq(t.entitlements.status, 'WAITING_INPUT'))).returning({ id: t.entitlements.id, serviceCode: t.entitlements.serviceCode });
+    if (changed.length === 0) return false;
+    const [job] = await tx.insert(t.generationJobs).values({ entitlementId, serviceCode: changed[0]!.serviceCode }).onConflictDoNothing().returning({ id: t.generationJobs.id });
+    if (job) await tx.insert(t.outboxEvents).values({ topic: 'fulfill', dedupeKey: `fulfill:${job.id}`, payload: { jobId: job.id } }).onConflictDoNothing();
+    return true;
+  });
+}
+
+async function ownedWaitingEntitlement(entitlementId: string, session: SessionInfo | null) {
+  const [ent] = await db().select().from(t.entitlements).where(eq(t.entitlements.id, entitlementId));
+  if (!ent) throw new OrderError('not_found');
+  const order = await getOrderForSession(ent.orderId, session); // 타인 주문이면 not_found
+  if (!ACTIVE_ORDER_STATUSES.includes(order.status) || ent.status !== 'WAITING_INPUT') throw new OrderError('invalid_state');
+  return { ent, order };
+}
+
+/** 묶음 상품에서 아직 입력하지 않은 서비스의 정보를 채운다. 정보가 갖춰진 항목부터 자동으로 실행된다. */
+export async function submitEntitlementInput(entitlementId: string, session: SessionInfo | null, raw: unknown): Promise<'started' | 'waiting'> {
+  const { ent } = await ownedWaitingEntitlement(entitlementId, session);
+  const input = parseServiceInput(ent.serviceCode as ServiceCode, raw);
+  if (!inputComplete(ent.serviceCode as ServiceCode, input)) {
+    await db().update(t.entitlements).set({ input }).where(and(eq(t.entitlements.id, ent.id), eq(t.entitlements.status, 'WAITING_INPUT')));
+    return 'waiting';
+  }
+  await activateEntitlement(ent.id, input);
+  return 'started';
+}
+
+const LOVE_INVITE_DAYS = 7;
+/** 궁합: 상대가 직접 동의하고 입력할 만료형 초대 링크 토큰을 만든다. */
+export async function createLoveInvite(entitlementId: string, session: SessionInfo | null): Promise<{ token: string; expiresAt: Date }> {
+  const { ent, order } = await ownedWaitingEntitlement(entitlementId, session);
+  if (ent.serviceCode !== 'klove') throw new OrderError('invalid_state');
+  const token = randomBytes(32).toString('base64url');
+  const expiresAt = new Date(Date.now() + LOVE_INVITE_DAYS * 86400_000);
+  await db().insert(t.authTokens).values({ purpose: 'LOVE_INVITE', email: order.email, orderId: ent.id, tokenHash: hashToken(`love:${token}`), expiresAt });
+  return { token, expiresAt };
+}
+
+async function liveInvite(token: string) {
+  const [row] = await db().select().from(t.authTokens).where(and(eq(t.authTokens.tokenHash, hashToken(`love:${token}`)), eq(t.authTokens.purpose, 'LOVE_INVITE')));
+  if (!row || row.consumedAt || row.expiresAt < new Date() || !row.orderId) return null;
+  const [ent] = await db().select().from(t.entitlements).where(eq(t.entitlements.id, row.orderId));
+  if (!ent || ent.status !== 'WAITING_INPUT') return null;
+  return { row, ent };
+}
+/** 초대가 유효한지와 관계 종류만 알려준다(초대한 사람의 출생 정보는 주지 않는다). */
+export async function peekLoveInvite(token: string): Promise<{ relation: string } | null> {
+  const inv = await liveInvite(token);
+  return inv ? { relation: String((inv.ent.input as { relation?: string } | null)?.relation ?? 'couple') } : null;
+}
+/** 상대가 동의하고 자기 출생 정보를 입력한다. 링크는 한 번만 쓸 수 있다. */
+export async function acceptLoveInvite(token: string, partnerRaw: unknown, consent: boolean): Promise<void> {
+  if (!consent) throw new OrderError('invalid_state', 'consent required');
+  const inv = await liveInvite(token);
+  if (!inv) throw new OrderError('not_found');
+  const mine = inv.ent.input as { relation: string; me: Record<string, unknown> };
+  const input = parseServiceInput('klove', { ...mine.me, relation: mine.relation, sex: undefined, partner: partnerRaw });
+  const used = await db().update(t.authTokens).set({ consumedAt: new Date() }).where(and(eq(t.authTokens.id, inv.row.id), sql`${t.authTokens.consumedAt} is null`)).returning({ id: t.authTokens.id });
+  if (used.length === 0) throw new OrderError('not_found');
+  await activateEntitlement(inv.ent.id, input);
+  await audit('partner', 'love.partner_consented', inv.ent.id, { consent: true });
 }

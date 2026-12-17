@@ -6,7 +6,7 @@ import { fail, readSession } from '@/lib/server';
 export async function GET(_req: Request, { params }: { params: Promise<{ ref: string }> }) {
   try {
     const view = await loadOrderView((await params).ref, await readSession(), { sync: true });
-    return NextResponse.json({ phase: view.phase, steps: view.steps, delayed: view.delayed }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ phase: view.phase, steps: view.steps, delayed: view.delayed, sig: view.sig }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return fail(e);
   }

@@ -206,7 +206,7 @@ export function NameFlow(p: Props) {
         )}
 
         {stage === 'checkout' && (
-          <Checkout {...p} locale={locale} input={inputPayload()} onBack={() => setStage('preview')} />
+          <Checkout {...p} locale={locale} productId="kname" serviceCode="kname" itemLabel={t('checkout.item')} input={inputPayload()} onBack={() => setStage('preview')} />
         )}
       </div>
 
@@ -218,7 +218,9 @@ export function NameFlow(p: Props) {
   );
 }
 
-function Checkout(p: Props & { locale: string; input: Record<string, unknown>; onBack: () => void }) {
+export type CheckoutProps = Pick<Props, 'price' | 'retainDays' | 'chargeCurrency' | 'providers' | 'signedInEmail'> & { locale: string; productId: string; serviceCode: string; itemLabel: string; input?: Record<string, unknown>; onBack?: () => void };
+
+export function Checkout(p: CheckoutProps) {
   const t = useTranslations();
   const uid = useId();
   const [email, setEmail] = useState(p.signedInEmail ?? '');
@@ -229,6 +231,15 @@ function Checkout(p: Props & { locale: string; input: Record<string, unknown>; o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const provider = p.providers[0];
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState<{ code: string; discount: string; total: string } | null>(null);
+  const [couponBad, setCouponBad] = useState(false);
+  const total = coupon?.total ?? p.price;
+  const applyCoupon = async () => {
+    setCouponBad(false);
+    const res = await fetch('/api/coupons/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: couponInput, productId: p.productId, locale: p.locale }) }).catch(() => null);
+    if (res?.ok) setCoupon(await res.json()); else { setCoupon(null); setCouponBad(true); }
+  };
 
   async function post(url: string, body: unknown) {
     const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -246,7 +257,7 @@ function Checkout(p: Props & { locale: string; input: Record<string, unknown>; o
   const verify = () => run(async () => { await post('/api/auth/otp/verify', { email, code, locale: p.locale }); setPhase('verified'); });
   const pay = () => run(async () => {
     if (!terms || !privacy) throw new Error('consents');
-    const { orderNo } = await post('/api/orders', { productId: 'kname', locale: p.locale, input: { kname: p.input }, consents: { terms, privacy } });
+    const { orderNo } = await post('/api/orders', { productId: p.productId, locale: p.locale, input: p.input ? { [p.serviceCode]: p.input } : {}, consents: { terms, privacy }, couponCode: coupon?.code });
     const { start } = await post(`/api/orders/${orderNo}/pay`, { provider: provider!.id });
     // 결제 화면으로 이동한다. 돌아온 뒤의 결과는 서버가 결제사에 직접 확인한다.
     if (start.kind === 'redirect' || start.kind === 'paypal_approve') window.location.assign(start.url);
@@ -285,12 +296,22 @@ function Checkout(p: Props & { locale: string; input: Record<string, unknown>; o
       <section className="card mt-8 p-6" aria-labelledby={`${uid}-sum`}>
         <h2 id={`${uid}-sum`} className="font-[family-name:var(--font-sans)] text-[15px] font-medium">{t('checkout.summary')}</h2>
         <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 text-[15px] leading-6">
-          <dt className="text-fg-2">{t('checkout.item')}</dt><dd className="tnum text-end">{p.price}</dd>
+          <dt className="text-fg-2">{p.itemLabel}</dt><dd className="tnum text-end">{p.price}</dd>
           <dt className="text-fg-2">{t('checkout.keep')}</dt><dd className="text-end">{t('checkout.keepValue', { days: p.retainDays })}</dd>
           <dt className="text-fg-2">{t('checkout.currency')}</dt><dd className="text-end">{p.chargeCurrency}</dd>
+          {coupon && (<><dt className="text-fg-2">{t('checkout.discount')} <span className="font-mono text-[13px]">{coupon.code}</span></dt><dd className="tnum text-end text-jade">−{coupon.discount}</dd></>)}
           <dt className="text-fg-2">{t('checkout.tax')}</dt><dd className="text-end">{t('checkout.taxNone')}</dd>
-          <dt className="border-t border-line pt-3 font-medium">{t('checkout.total')}</dt><dd className="tnum border-t border-line pt-3 text-end text-[20px] font-medium">{p.price}</dd>
+          <dt className="border-t border-line pt-3 font-medium">{t('checkout.total')}</dt><dd className="tnum border-t border-line pt-3 text-end text-[20px] font-medium">{total}</dd>
         </dl>
+        <div className="mt-5 border-t border-line pt-4">
+          <label className="label" htmlFor={`${uid}-coupon`}>{t('checkout.coupon')}</label>
+          <div className="flex gap-3">
+            <input id={`${uid}-coupon`} className="field uppercase sm:max-w-[220px]" maxLength={32} autoCapitalize="characters" value={couponInput} onChange={(e) => { setCouponInput(e.target.value); setCoupon(null); setCouponBad(false); }} />
+            <button type="button" className="btn btn-quiet shrink-0" disabled={couponInput.trim().length < 3} onClick={applyCoupon}>{t('checkout.couponApply')}</button>
+          </div>
+          {coupon && <p className="hint text-jade" role="status">{t('checkout.couponOk', { code: coupon.code, amount: coupon.discount })}</p>}
+          {couponBad && <p className="hint text-seal-deep" role="alert">{t('checkout.couponBad')}</p>}
+        </div>
       </section>
 
       <div className="mt-6 grid gap-3">
@@ -304,8 +325,8 @@ function Checkout(p: Props & { locale: string; input: Record<string, unknown>; o
 
       {error && <p className="mt-6 text-[14px] leading-5 text-seal-deep" role="alert">{error}</p>}
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-primary" onClick={pay} disabled={busy || phase !== 'verified' || !provider}>{busy && phase === 'verified' ? t('checkout.paying') : t('checkout.pay', { price: p.price })}</button>
-        <button type="button" className="btn btn-quiet" onClick={p.onBack} disabled={busy}>{t('common.back')}</button>
+        <button type="button" className="btn btn-primary" onClick={pay} disabled={busy || phase !== 'verified' || !provider}>{busy && phase === 'verified' ? t('checkout.paying') : t('checkout.pay', { price: total })}</button>
+        {p.onBack && <button type="button" className="btn btn-quiet" onClick={p.onBack} disabled={busy}>{t('common.back')}</button>}
       </div>
       <p className="mt-4 text-[13px] leading-5 text-fg-3">{!provider ? t('checkout.noProvider') : provider.isTest ? t('checkout.testProvider') : t('checkout.secureNote')}</p>
     </div>

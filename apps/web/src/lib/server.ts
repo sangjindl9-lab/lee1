@@ -1,5 +1,6 @@
 // 라우트 핸들러 공통 도구: 세션 쿠키, 같은 출처 검사, 오류 응답.
-import { AuthError, OrderError, env, getSession, type SessionInfo } from '@kdna/core';
+import { AdminError, AuthError, OrderError, env, getSession, type SessionInfo } from '@kdna/core';
+import { ServiceInputError } from '@kdna/engines/services';
 import { cookies, headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
@@ -37,9 +38,12 @@ export function fail(e: unknown): NextResponse {
   if (e instanceof HttpError) return NextResponse.json({ error: e.code }, { status: e.status });
   if (e instanceof AuthError) return NextResponse.json({ error: e.code }, { status: e.code === 'rate_limited' ? 429 : 400 });
   if (e instanceof OrderError) {
+    if (e.code === 'invalid_coupon') return NextResponse.json({ error: e.code }, { status: 422 });
     const status = e.code === 'not_found' ? 404 : e.code === 'forbidden' ? 403 : 409;
     return NextResponse.json({ error: e.code }, { status });
   }
+  if (e instanceof ServiceInputError) return NextResponse.json({ error: e.code }, { status: 422 });
+  if (e instanceof AdminError) return NextResponse.json({ error: e.code }, { status: e.code === 'forbidden' ? 403 : 401 });
   if (e instanceof ZodError) return NextResponse.json({ error: 'invalid', issues: e.issues.map((i) => i.path.join('.')) }, { status: 400 });
   console.error(e);
   return NextResponse.json({ error: 'generic' }, { status: 500 });

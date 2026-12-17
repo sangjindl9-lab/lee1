@@ -56,6 +56,7 @@ export async function Footer() {
           <Link href="/legal/privacy" className="hover:text-night">{t('footer.privacy')}</Link>
           <Link href="/legal/terms" className="hover:text-night">{t('footer.terms')}</Link>
           <Link href="/orders" className="hover:text-night">{t('nav.orders')}</Link>
+          <Link href="/account" className="hover:text-night">{t('nav.account')}</Link>
         </nav>
       </div>
     </footer>

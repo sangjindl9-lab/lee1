@@ -1,7 +1,7 @@
 // 워커: outbox 중계, 생성 작업 처리, 결제 대조, 하트비트.
 // 죽었다 다시 떠도 안전하다: outbox 는 DB 에 남고, 큐 작업은 jobId 로 멱등이며, 단계 결과는 DB 에 저장돼 있다.
 import {
-  FULFILL_QUEUE, FinalError, enqueueFulfill, env, markJobFinalFailure, reconcilePayments, redis, relayOutbox, runFulfillJob,
+  FULFILL_QUEUE, FinalError, autoRefundFailedJob, enqueueFulfill, env, purgeExpiredUploads, markJobFinalFailure, reconcilePayments, redis, relayOutbox, runFulfillJob,
 } from '@kdna/core';
 import { closeBrowser } from '@kdna/core/pdf';
 import { and, closeDb, db, inArray, lt, or, isNull, t } from '@kdna/db';
@@ -20,6 +20,7 @@ const worker = new Worker(FULFILL_QUEUE, async (job: Job<{ jobId: string }>) => 
     // 다시 해도 소용없는 오류(스키마 검증 실패 등)는 재시도하지 않는다.
     if (err instanceof FinalError) {
       await markJobFinalFailure(job.data.jobId, err.message);
+      await autoRefundFailedJob(job.data.jobId).catch((e) => log('auto_refund_error', { error: (e as Error).message }));
       throw new UnrecoverableError(err.message);
     }
     throw err;
@@ -29,7 +30,8 @@ const worker = new Worker(FULFILL_QUEUE, async (job: Job<{ jobId: string }>) => 
 worker.on('failed', (job, err) => {
   log('fulfill_failed', { jobId: job?.data.jobId, attempt: job?.attemptsMade, error: err.message });
   // 정해진 횟수를 다 쓰면 최종 실패로 닫는다(무한 재시도 금지).
-  if (job && job.attemptsMade >= (job.opts.attempts ?? 1)) void markJobFinalFailure(job.data.jobId, err.message).catch(() => undefined);
+  // 최종 실패는 한 번만 기록되고, 그 구성품 금액은 자동 환불된다(작업당 한 번).
+  if (job && job.attemptsMade >= (job.opts.attempts ?? 1)) void markJobFinalFailure(job.data.jobId, err.message).then(() => autoRefundFailedJob(job.data.jobId)).catch(() => undefined);
 });
 
 let stopping = false;
@@ -54,6 +56,8 @@ void loop('requeue', 30_000, async () => {
   for (const j of stuck) await enqueueFulfill(j.id);
   if (stuck.length) log('requeued', { count: stuck.length });
 });
+// 결제 뒤 제출하지 않고 기한이 지난 사진을 지운다.
+void loop('purge_uploads', 10 * 60_000, async () => { const n = await purgeExpiredUploads(); if (n) log('uploads_purged', { count: n }); });
 // 하트비트: /api/ready 와 관리자 화면이 읽는다.
 void loop('heartbeat', 5000, () => redis().set('kdna:worker:heartbeat', String(Date.now()), 'EX', 30));
 

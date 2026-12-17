@@ -2,6 +2,8 @@
 // 단계마다 결과를 저장한다. 다시 실행하면 끝난 단계는 건너뛴다(메일만 실패하면 메일만, PDF 만 실패하면 PDF 만).
 import { and, db, eq, inArray, isNull, lt, or, sql, t, isUniqueViolation } from '@kdna/db';
 import { ENGINE_VERSION, generateNames, type KNameInputRaw, type KNameResult } from '@kdna/engines/kname';
+import { computeService, type ServiceCode, type ServiceFacts } from '@kdna/engines/services';
+import { translate } from '@kdna/i18n';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -12,8 +14,10 @@ import { issueResultAccessToken, signInternal } from './auth';
 import { env } from './env';
 import { storage } from './infra';
 import { sendEmail } from './mail';
-import { audit } from './orders';
+import { audit, ACTIVE_ORDER_STATUSES } from './orders';
+import { processPhotoService, PHOTO_SERVICES, purgeUploads } from './photo';
 import { renderPdf } from './pdf';
+import { Report, buildReport } from './reports';
 
 export const KNAME_STEPS = ['compute', 'narrate', 'validate', 'pdf', 'store', 'email'] as const;
 export type StepName = (typeof KNAME_STEPS)[number];
@@ -60,7 +64,7 @@ function assertNarrationMatchesFacts(result: KNameResult, narration: Narration):
 export class FinalError extends Error { override name = 'FinalError'; }
 
 type JobRow = typeof t.generationJobs.$inferSelect;
-type Scratch = { names?: KNameResult; narration?: Narration; narratedBy?: KNameReport['generatedBy']; resultId?: string; pdfPath?: string; pdfFileId?: string };
+type Scratch = { names?: KNameResult; narration?: Narration; narratedBy?: KNameReport['generatedBy']; facts?: ServiceFacts; report?: Report; resultId?: string; pdfPath?: string; pdfFileId?: string };
 
 async function saveStep(jobId: string, steps: Record<string, string>, scratch: Scratch): Promise<void> {
   await db().update(t.generationJobs).set({ steps: steps as JobRow['steps'], scratch: scratch as Record<string, unknown>, heartbeatAt: new Date() }).where(eq(t.generationJobs.id, jobId));
@@ -89,13 +93,15 @@ export async function runFulfillJob(jobId: string, hooks?: { before?: (step: Ste
   const stillEntitled = async () => {
     const [e] = await db().select({ s: t.entitlements.status }).from(t.entitlements).where(eq(t.entitlements.id, ent!.id));
     const [o] = await db().select({ s: t.orders.status }).from(t.orders).where(eq(t.orders.id, order!.id));
-    return o!.s === 'PAID' && e!.s !== 'REVOKED';
+    return ACTIVE_ORDER_STATUSES.includes(o!.s) && e!.s !== 'REVOKED';
   };
   if (!(await stillEntitled())) {
     await db().update(t.generationJobs).set({ status: 'CANCELED', finishedAt: new Date() }).where(eq(t.generationJobs.id, job.id));
     return 'canceled';
   }
-  if (job.serviceCode !== 'kname') throw new FinalError(`아직 지원하지 않는 서비스: ${job.serviceCode}`);
+  const code = job.serviceCode as ServiceCode;
+  const isName = code === 'kname';
+  const asOf = (order!.paidAt ?? order!.createdAt).toISOString().slice(0, 10); // "오늘"을 결제일로 고정해 다시 돌려도 같은 결과가 나오게 한다
   await db().update(t.entitlements).set({ status: 'IN_PROGRESS' }).where(and(eq(t.entitlements.id, ent!.id), inArray(t.entitlements.status, ['READY', 'FAILED'])));
 
   const steps: Record<string, string> = { ...Object.fromEntries(KNAME_STEPS.map((s) => [s, 'pending'])), ...job.steps };
@@ -110,8 +116,41 @@ export async function runFulfillJob(jobId: string, hooks?: { before?: (step: Ste
       await hooks?.before?.(step);
 
       if (step === 'compute') {
-        scratch.names = generateNames(ent!.input as KNameInputRaw, 10);
-        await db().update(t.generationJobs).set({ engineVersion: ENGINE_VERSION, promptVersion: PROMPT_VERSION }).where(eq(t.generationJobs.id, job.id));
+        if (isName) scratch.names = generateNames(ent!.input as KNameInputRaw, 10);
+        else if (PHOTO_SERVICES.includes(code)) scratch.report = await processPhotoService(code, ent!.id, ent!.input as Record<string, unknown>, order!.locale);
+        else scratch.facts = computeService(code, ent!.input as Record<string, unknown>, asOf);
+        const version = isName ? ENGINE_VERSION : scratch.facts ? engineVersionOf(scratch.facts) : `${code}-1.0.0`;
+        await db().update(t.generationJobs).set({ engineVersion: version, promptVersion: PROMPT_VERSION }).where(eq(t.generationJobs.id, job.id));
+      } else if (step === 'narrate' && !isName) {
+        // 표·수치는 엔진의 사실 그대로 두고 문장 틀로 보고서를 짠다. 운영에서는 해설 문단만 언어 모델이 주문 언어로 다시 쓴다.
+        const n = narrator();
+        const requestKey = `${job.id}:narrate`;
+        const by = { provider: n.provider, model: n.model, isTestDouble: n.isTestDouble };
+        const draft = scratch.report ?? buildReport(code, ent!.tier, scratch.facts!, order!.locale, 'full', by);
+        const [prev] = await db().select().from(t.aiCalls).where(eq(t.aiCalls.requestKey, requestKey));
+        if (!(prev?.status === 'succeeded' && scratch.report && scratch.narratedBy)) {
+          const callId = prev?.id ?? (await db().insert(t.aiCalls).values({ jobId: job.id, step, provider: n.provider, model: n.model, requestKey, status: 'started' }).returning({ id: t.aiCalls.id }))[0]!.id;
+          try {
+            const out = await n.rewriteReport({ locale: order!.locale, report: { ...draft, generatedBy: by }, requestKey });
+            scratch.report = out.report; scratch.narratedBy = by;
+            await db().update(t.aiCalls).set({ status: 'succeeded', finishedAt: new Date(), inputTokens: out.usage.inputTokens, outputTokens: out.usage.outputTokens, costCents: out.usage.costCents, costIsEstimate: out.usage.costIsEstimate }).where(eq(t.aiCalls.id, callId));
+            await db().update(t.generationJobs).set({ actualCostCents: sql`${t.generationJobs.actualCostCents} + ${out.usage.costCents}` }).where(eq(t.generationJobs.id, job.id));
+          } catch (e) {
+            await db().update(t.aiCalls).set({ status: 'failed', finishedAt: new Date(), error: (e as Error).message.slice(0, 300) }).where(eq(t.aiCalls.id, callId));
+            throw e;
+          }
+        }
+      } else if (step === 'validate' && !isName) {
+        const parsed = Report.safeParse(scratch.report);
+        if (!parsed.success) throw new FinalError('결과 스키마 검증 실패: ' + parsed.error.issues.slice(0, 3).map((i) => `${i.path.join('.')} ${i.message}`).join('; '));
+        if (parsed.data.locale !== order!.locale) throw new FinalError('결과 언어가 주문 언어와 다릅니다.');
+        const inputHash = createHash('sha256').update(JSON.stringify(ent!.input)).digest('hex');
+        const [res] = await db().insert(t.results).values({
+          entitlementId: ent!.id, serviceCode: code, locale: order!.locale, schemaVersion: parsed.data.schemaVersion,
+          engineVersion: job.engineVersion ?? `${code}-1.0.0`, promptVersion: PROMPT_VERSION, inputHash, data: parsed.data, isTestDouble: parsed.data.generatedBy.isTestDouble,
+        }).onConflictDoUpdate({ target: t.results.entitlementId, set: { data: parsed.data } }).returning({ id: t.results.id });
+        scratch.resultId = res!.id;
+        await db().update(t.fileObjects).set({ resultId: res!.id }).where(and(isNull(t.fileObjects.resultId), sql`${t.fileObjects.objectKey} like ${`outputs/${ent!.id}/%`}`));
       } else if (step === 'narrate') {
         const n = narrator();
         const requestKey = `${job.id}:narrate`;
@@ -157,16 +196,18 @@ export async function runFulfillJob(jobId: string, hooks?: { before?: (step: Ste
         }).onConflictDoUpdate({ target: t.results.entitlementId, set: { data: parsed.data } }).returning({ id: t.results.id });
         scratch.resultId = res!.id;
       } else if (step === 'pdf') {
-        scratch.pdfPath = await renderResultPdf(job.id, scratch.resultId!, order!.locale);
+        scratch.pdfPath = await renderResultPdf(job.id, scratch.resultId!, order!.locale, isName ? 'kname' : 'report');
       } else if (step === 'store') {
         let buf: Buffer;
-        try { buf = await readFile(scratch.pdfPath!); } catch { buf = await readFile(await renderResultPdf(job.id, scratch.resultId!, order!.locale)); }
-        const key = `results/${scratch.resultId}/korea-dna-name-report.pdf`;
+        try { buf = await readFile(scratch.pdfPath!); } catch { buf = await readFile(await renderResultPdf(job.id, scratch.resultId!, order!.locale, isName ? 'kname' : 'report')); }
+        const key = `results/${scratch.resultId}/korea-dna-${code}-report.pdf`;
         const put = await storage.put(key, buf, 'application/pdf');
         const [f] = await db().insert(t.fileObjects).values({ resultId: scratch.resultId!, kind: 'pdf', bucket: storage.bucket(), objectKey: key, mime: 'application/pdf', bytes: put.bytes, sha256: put.sha256, expiresAt: order!.retainUntil })
           .onConflictDoUpdate({ target: [t.fileObjects.bucket, t.fileObjects.objectKey], set: { bytes: put.bytes, sha256: put.sha256, deletedAt: null } }).returning({ id: t.fileObjects.id });
         scratch.pdfFileId = f!.id;
         await rm(scratch.pdfPath!, { force: true });
+        // 결과 이미지와 PDF 가 저장되었으므로 올린 사진을 지운다.
+        if (PHOTO_SERVICES.includes(code)) await purgeUploads(ent!.id);
       } else if (step === 'email') {
         // 환불과 경합할 수 있으므로 전달 직전에 접근권을 다시 확인한다.
         if (!(await stillEntitled())) {
@@ -176,8 +217,8 @@ export async function runFulfillJob(jobId: string, hooks?: { before?: (step: Ste
         await db().update(t.entitlements).set({ status: 'FULFILLED' }).where(eq(t.entitlements.id, ent!.id));
         const link = await issueResultAccessToken(order!.id, order!.email);
         await sendEmail({
-          orderId: order!.id, to: order!.email, template: 'result_ready', locale: order!.locale, dedupeKey: `result_ready:${ent!.id}`,
-          vars: { orderNo: order!.publicNo, name: scratch.names!.candidates[0]!.fullHangul, link: `${env().APP_URL}/api/access/${link.token}`, expires: link.expiresAt.toISOString().slice(0, 10) },
+          orderId: order!.id, to: order!.email, template: isName ? 'result_ready' : 'result_ready_generic', locale: order!.locale, dedupeKey: `result_ready:${ent!.id}`,
+          vars: { orderNo: order!.publicNo, name: isName ? scratch.names!.candidates[0]!.fullHangul : '', service: translate(order!.locale, `services.${code === 'kpalm' ? 'kface' : code}.name`), link: `${env().APP_URL}/api/access/${link.token}`, expires: link.expiresAt.toISOString().slice(0, 10) },
         });
       }
       steps[step] = 'done';
@@ -195,10 +236,14 @@ export async function runFulfillJob(jobId: string, hooks?: { before?: (step: Ste
   }
 }
 
-async function renderResultPdf(jobId: string, resultId: string, locale: string): Promise<string> {
+function engineVersionOf(f: ServiceFacts): string {
+  return f.code === 'ksaju' ? f.chart.engineVersion : f.code === 'kdream' ? f.dream.engineVersion : f.code === 'khistory' ? f.history.engineVersion : f.code === 'ktravel' ? f.travel.engineVersion : 'klove-1.0.0';
+}
+
+async function renderResultPdf(jobId: string, resultId: string, locale: string, view: 'kname' | 'report'): Promise<string> {
   const dir = join(tmpdir(), 'kdna-pdf');
   await mkdir(dir, { recursive: true });
-  const url = `${env().APP_URL}/${locale}/print/kname/${resultId}?sig=${encodeURIComponent(signInternal(`print:${resultId}`))}`;
+  const url = `${env().APP_URL}/${locale}/print/${view}/${resultId}?sig=${encodeURIComponent(signInternal(`print:${resultId}`))}`;
   const pdf = await renderPdf(url);
   const path = join(dir, `${jobId}.pdf`);
   await writeFile(path, pdf);
@@ -219,11 +264,12 @@ export async function markJobFinalFailure(jobId: string, error: string): Promise
 export async function resendResultEmail(entitlementId: string, n: number): Promise<void> {
   const [ent] = await db().select().from(t.entitlements).where(eq(t.entitlements.id, entitlementId));
   const [order] = await db().select().from(t.orders).where(eq(t.orders.id, ent!.orderId));
-  if (order!.status !== 'PAID' || ent!.status !== 'FULFILLED') throw new Error('재발송할 수 없는 상태입니다.');
+  if (!ACTIVE_ORDER_STATUSES.includes(order!.status) || ent!.status !== 'FULFILLED') throw new Error('재발송할 수 없는 상태입니다.');
   const [res] = await db().select().from(t.results).where(eq(t.results.entitlementId, entitlementId));
   const link = await issueResultAccessToken(order!.id, order!.email);
+  const isName = ent!.serviceCode === 'kname';
   await sendEmail({
-    orderId: order!.id, to: order!.email, template: 'result_ready', locale: order!.locale, dedupeKey: `result_ready:${entitlementId}:resend:${n}`,
-    vars: { orderNo: order!.publicNo, name: (res!.data as KNameReport).names[0]!.fullHangul, link: `${env().APP_URL}/api/access/${link.token}`, expires: link.expiresAt.toISOString().slice(0, 10) },
+    orderId: order!.id, to: order!.email, template: isName ? 'result_ready' : 'result_ready_generic', locale: order!.locale, dedupeKey: `result_ready:${entitlementId}:resend:${n}`,
+    vars: { orderNo: order!.publicNo, name: isName ? (res!.data as KNameReport).names[0]!.fullHangul : '', service: translate(order!.locale, `services.${ent!.serviceCode === 'kpalm' ? 'kface' : ent!.serviceCode}.name`), link: `${env().APP_URL}/api/access/${link.token}`, expires: link.expiresAt.toISOString().slice(0, 10) },
   });
 }
