@@ -11,7 +11,7 @@ jobs:
           B=https://fm2.ieumerp.kr
           E="qa-gdrive-$(date +%s)@ieumerp.kr"; P="Qa-$(openssl rand -hex 8)"
           curl -s -X POST $B/api/auth/register -H 'content-type: application/json' -d "{\"email\":\"$E\",\"password\":\"$P\",\"name\":\"QA\"}"; echo
-          L=$(curl -s -X POST $B/api/auth/login -H 'content-type: application/json' -d "{\"email\":\"$E\",\"password\":\"$P\",\"device\":{\"name\":\"QA\",\"platform\":\"web\"}}")
+          L=$(curl -s -X POST $B/api/auth/login -H 'content-type: application/json' -d "{\"email\":\"$E\",\"password\":\"$P\",\"device\":{\"kind\":\"pc\",\"installId\":\"qa-$RANDOM$RANDOM\",\"name\":\"QA\",\"platform\":\"linux\"}}")
           echo "$L" | jq 'del(.token,.accessToken,.refreshToken)' 2>/dev/null | head -20
           T=$(echo "$L" | jq -r '.token // .accessToken // empty')
           S=$(curl -s -X POST $B/api/cloud/gdrive/start -H "authorization: Bearer $T")
