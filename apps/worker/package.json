@@ -1,0 +1,19 @@
+{
+  "name": "@kdna/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@kdna/core": "workspace:*",
+    "@kdna/db": "workspace:*",
+    "@kdna/i18n": "workspace:*",
+    "bullmq": "6.7.15",
+    "ioredis": "6.2.0",
+    "tsx": "4.23.16"
+  }
+}

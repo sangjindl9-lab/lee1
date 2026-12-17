@@ -1,0 +1,50 @@
+{
+  "name": "korea-dna",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "services:up": "node scripts/local-services.mjs up",
+    "services:down": "node scripts/local-services.mjs down",
+    "services:status": "node scripts/local-services.mjs status",
+    "setup": "pnpm install && pnpm services:up && pnpm db:generate && pnpm db:migrate && pnpm db:seed",
+    "dev": "pnpm services:up && pnpm --parallel --filter @kdna/web --filter @kdna/worker dev",
+    "build": "pnpm db:generate && pnpm --filter @kdna/web build",
+    "start:web": "pnpm --filter @kdna/web start",
+    "start:worker": "pnpm --filter @kdna/worker start",
+    "db:generate": "pnpm --filter @kdna/db generate",
+    "db:migrate": "pnpm --filter @kdna/db migrate:deploy",
+    "db:migrate:dev": "pnpm --filter @kdna/db migrate:dev",
+    "db:seed": "pnpm --filter @kdna/db seed",
+    "db:reset": "pnpm --filter @kdna/db reset",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @kdna/web e2e",
+    "i18n:check": "node scripts/check-messages.mjs",
+    "verify:hanja": "pnpm --filter @kdna/engines verify:hanja",
+    "test:int": "vitest run -c vitest.int.config.mts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "maildev": "3.0.0",
+    "s3rver": "3.7.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "@node-rs/argon2",
+      "unrs-resolver"
+    ]
+  }
+}

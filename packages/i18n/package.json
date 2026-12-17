@@ -1,0 +1,8 @@
+{
+  "name": "@kdna/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./locales": "./src/locales.ts", "./messages/*.json": "./messages/*.json" },
+  "scripts": { "typecheck": "tsc --noEmit -p ." }
+}

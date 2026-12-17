@@ -1,0 +1,415 @@
+{
+  "intro": "이 열 개의 이름은 Emma Wilson 님을 위해 지었습니다. 모두 한국에서 실제로 쓰는 이름이며, 서로 다른 두 자료로 음과 뜻을 확인한 한자를 짝지었습니다. 성씨 임(Lim)은(는) 열 이름 모두와 자연스럽게 어울리도록 골랐습니다.",
+  "names": [
+    {
+      "rank": 1,
+      "reason": "예은(는) 지혜의 뜻을 지닌 叡, 린은(는) 아름다움 및 빛의 뜻을 지닌 璘(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 예린은(는) Emma Wilson과(와) 같은 소리로 시작해서 불릴 때 낯설지 않습니다. 로마자로는 Lim Yerin(으)로 적습니다.",
+      "givenRr": "Yerin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林叡璘",
+      "romanized": "Lim Yerin",
+      "soundEcho": "strong",
+      "syllables": [
+        {
+          "hanja": "叡",
+          "hangul": "예",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "astute, profound, shrewd"
+        },
+        {
+          "hanja": "璘",
+          "hangul": "린",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "luster of jade"
+        }
+      ],
+      "fullHangul": "임예린",
+      "givenHangul": "예린",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 2,
+      "reason": "예은(는) 지혜의 뜻을 지닌 睿, 성은(는) 하늘 및 빛의 뜻을 지닌 星(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 예성은(는) Emma Wilson과(와) 같은 소리로 시작해서 불릴 때 낯설지 않습니다. 로마자로는 Lim Yeseong(으)로 적습니다.",
+      "givenRr": "Yeseong",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林睿星",
+      "romanized": "Lim Yeseong",
+      "soundEcho": "strong",
+      "syllables": [
+        {
+          "hanja": "睿",
+          "hangul": "예",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "shrewd, astute, clever, keen"
+        },
+        {
+          "hanja": "星",
+          "hangul": "성",
+          "themes": [
+            "sky",
+            "light"
+          ],
+          "definition": "a star, planet; any point of light; 25th lunar mansion, determinative star α Hydrae (Alphard)"
+        }
+      ],
+      "fullHangul": "임예성",
+      "givenHangul": "예성",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 3,
+      "reason": "영은(는) 아름다움 및 빛의 뜻을 지닌 瑛, 민은(는) 지혜의 뜻을 지닌 敏(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 영민은(는) Emma Wilson의 첫 자음으로 시작합니다. 로마자로는 Lim Yeongmin(으)로 적습니다.",
+      "givenRr": "Yeongmin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林瑛敏",
+      "romanized": "Lim Yeongmin",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "瑛",
+          "hangul": "영",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "luster of gem; crystal"
+        },
+        {
+          "hanja": "敏",
+          "hangul": "민",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "fast, quick, clever, smart"
+        }
+      ],
+      "fullHangul": "임영민",
+      "givenHangul": "영민",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 4,
+      "reason": "은은(는) 아름다움 및 빛의 뜻을 지닌 銀, 지은(는) 지혜의 뜻을 지닌 知(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 은지은(는) Emma Wilson의 첫 자음으로 시작합니다. 로마자로는 Lim Eunji(으)로 적습니다.",
+      "givenRr": "Eunji",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林銀知",
+      "romanized": "Lim Eunji",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "銀",
+          "hangul": "은",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "silver (element 47, Ag); cash, money, wealth"
+        },
+        {
+          "hanja": "知",
+          "hangul": "지",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "know, perceive, comprehend"
+        }
+      ],
+      "fullHangul": "임은지",
+      "givenHangul": "은지",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 5,
+      "reason": "은은(는) 아름다움 및 빛의 뜻을 지닌 銀, 서은(는) 지혜 및 예술의 뜻을 지닌 書(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 은서은(는) Emma Wilson의 첫 자음으로 시작합니다. 로마자로는 Lim Eunseo(으)로 적습니다.",
+      "givenRr": "Eunseo",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林銀書",
+      "romanized": "Lim Eunseo",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "銀",
+          "hangul": "은",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "silver (element 47, Ag); cash, money, wealth"
+        },
+        {
+          "hanja": "書",
+          "hangul": "서",
+          "themes": [
+            "wisdom",
+            "art"
+          ],
+          "definition": "book, letter, document; writings"
+        }
+      ],
+      "fullHangul": "임은서",
+      "givenHangul": "은서",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 6,
+      "reason": "영은(는) 빛의 뜻을 지닌 映, 훈은(는) 지혜의 뜻을 지닌 訓(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 영훈은(는) Emma Wilson의 첫 자음으로 시작합니다. 로마자로는 Lim Yeonghun(으)로 적습니다.",
+      "givenRr": "Yeonghun",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林映訓",
+      "romanized": "Lim Yeonghun",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "映",
+          "hangul": "영",
+          "themes": [
+            "light"
+          ],
+          "definition": "project; reflect light"
+        },
+        {
+          "hanja": "訓",
+          "hangul": "훈",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "teach, instruct; exegesis"
+        }
+      ],
+      "fullHangul": "임영훈",
+      "givenHangul": "영훈",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 7,
+      "reason": "성은(는) 하늘 및 빛의 뜻을 지닌 星, 민은(는) 지혜의 뜻을 지닌 敏(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 로마자로는 Lim Seongmin(으)로 적습니다.",
+      "givenRr": "Seongmin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林星敏",
+      "romanized": "Lim Seongmin",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "星",
+          "hangul": "성",
+          "themes": [
+            "sky",
+            "light"
+          ],
+          "definition": "a star, planet; any point of light; 25th lunar mansion, determinative star α Hydrae (Alphard)"
+        },
+        {
+          "hanja": "敏",
+          "hangul": "민",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "fast, quick, clever, smart"
+        }
+      ],
+      "fullHangul": "임성민",
+      "givenHangul": "성민",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 8,
+      "reason": "소은(는) 빛의 뜻을 지닌 昭, 민은(는) 지혜의 뜻을 지닌 敏(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 로마자로는 Lim Somin(으)로 적습니다.",
+      "givenRr": "Somin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林昭敏",
+      "romanized": "Lim Somin",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "昭",
+          "hangul": "소",
+          "themes": [
+            "light"
+          ],
+          "definition": "bright, luminous; illustrious"
+        },
+        {
+          "hanja": "敏",
+          "hangul": "민",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "fast, quick, clever, smart"
+        }
+      ],
+      "fullHangul": "임소민",
+      "givenHangul": "소민",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 9,
+      "reason": "수은(는) 지혜 및 참됨의 뜻을 지닌 修, 현은(는) 빛의 뜻을 지닌 炫(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 로마자로는 Lim Suhyeon(으)로 적습니다.",
+      "givenRr": "Suhyeon",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林修炫",
+      "romanized": "Lim Suhyeon",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "修",
+          "hangul": "수",
+          "themes": [
+            "wisdom",
+            "truth"
+          ],
+          "definition": "study; repair; cultivate"
+        },
+        {
+          "hanja": "炫",
+          "hangul": "현",
+          "themes": [
+            "light"
+          ],
+          "definition": "shine, glitter; show off, flaunt"
+        }
+      ],
+      "fullHangul": "임수현",
+      "givenHangul": "수현",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 10,
+      "reason": "현은(는) 빛 및 기품의 뜻을 지닌 顯, 서은(는) 지혜 및 예술의 뜻을 지닌 書(으)로 씁니다. 두 글자가 함께 바라신 지혜 및 빛을(를) 담습니다. 로마자로는 Lim Hyeonseo(으)로 적습니다.",
+      "givenRr": "Hyeonseo",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林顯書",
+      "romanized": "Lim Hyeonseo",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "顯",
+          "hangul": "현",
+          "themes": [
+            "light",
+            "nobility"
+          ],
+          "definition": "manifest, display; evident, clear"
+        },
+        {
+          "hanja": "書",
+          "hangul": "서",
+          "themes": [
+            "wisdom",
+            "art"
+          ],
+          "definition": "book, letter, document; writings"
+        }
+      ],
+      "fullHangul": "임현서",
+      "givenHangul": "현서",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    }
+  ],
+  "locale": "ko",
+  "howToUse": "음절마다 세기를 같게, 고르게 발음합니다. 한국에서는 성을 먼저 말합니다. 자기소개를 할 때는 성과 이름을 모두 말해도 되고, 성 뒤의 두 글자만 말해도 됩니다.",
+  "birthDate": null,
+  "generatedBy": {
+    "model": "local-template-1",
+    "provider": "template",
+    "isTestDouble": true
+  },
+  "originalName": "Emma Wilson",
+  "schemaVersion": "kname-report/1"
+}

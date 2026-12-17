@@ -1,0 +1,42 @@
+{
+  "name": "@kdna/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "typecheck": "tsc --noEmit -p .",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/hahmlet": "5.3.1",
+    "@fontsource/nanum-brush-script": "5.3.1",
+    "@fontsource/noto-serif-kr": "5.3.2",
+    "@kdna/core": "workspace:*",
+    "@kdna/db": "workspace:*",
+    "@kdna/engines": "workspace:*",
+    "@kdna/i18n": "workspace:*",
+    "@kdna/payments": "workspace:*",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "next-intl": "4.17.4",
+    "pretendard": "1.3.9",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "pg": "8.23.1",
+    "@types/pg": "8.23.1",
+    "dotenv": "18.0.10"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@kdna/engines",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./kname": "./src/kname/index.ts" },
+  "scripts": {
+    "verify:hanja": "tsx src/kname/verify-dictionary.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "hanja": "1.1.5"
+  }
+}

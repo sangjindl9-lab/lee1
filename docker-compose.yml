@@ -1,0 +1,41 @@
+# 로컬 개발용. 포트는 scripts/local-services.mjs 와 같다.
+# 주의: 이 파일은 작성 환경에서 Docker Hub 접근이 막혀 실제 기동을 확인하지 못했다(ACCEPTANCE.md 참고).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kdna
+      POSTGRES_PASSWORD: kdna
+      POSTGRES_DB: kdna
+    ports: ["127.0.0.1:54329:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kdna"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:63799:6379"]
+    volumes: ["redisdata:/data"]
+  minio:
+    image: minio/minio:latest # 운영 전 검증한 릴리스 태그로 고정할 것
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: kdna-local
+      MINIO_ROOT_PASSWORD: kdna-local-secret
+    ports: ["127.0.0.1:49000:9000", "127.0.0.1:49001:9001"]
+    volumes: ["s3data:/data"]
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "until mc alias set local http://minio:9000 kdna-local kdna-local-secret; do sleep 1; done;
+      mc mb -p local/kdna-private; mc anonymous set none local/kdna-private"
+  maildev:
+    image: maildev/maildev:2.1.0
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:1080:1080"]
+volumes:
+  pgdata:
+  redisdata:
+  s3data:

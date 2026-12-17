@@ -1,0 +1,415 @@
+{
+  "intro": "These ten names were written for Emma Wilson. Each one is a name Koreans really use, paired with hanja whose reading and meaning were checked against two independent sources. The family name 임 (Lim) was chosen to sit naturally with all of them.",
+  "names": [
+    {
+      "rank": 1,
+      "reason": "예 is written 叡, a character of wisdom, and 린 is written 璘, a character of beauty and light. Together they carry the wisdom and light you asked for. 예린 opens with the same sound as Emma Wilson, so it will feel familiar when you are called by it. In Latin letters it is written Lim Yerin.",
+      "givenRr": "Yerin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林叡璘",
+      "romanized": "Lim Yerin",
+      "soundEcho": "strong",
+      "syllables": [
+        {
+          "hanja": "叡",
+          "hangul": "예",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "astute, profound, shrewd"
+        },
+        {
+          "hanja": "璘",
+          "hangul": "린",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "luster of jade"
+        }
+      ],
+      "fullHangul": "임예린",
+      "givenHangul": "예린",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 2,
+      "reason": "예 is written 睿, a character of wisdom, and 성 is written 星, a character of sky and light. Together they carry the wisdom and light you asked for. 예성 opens with the same sound as Emma Wilson, so it will feel familiar when you are called by it. In Latin letters it is written Lim Yeseong.",
+      "givenRr": "Yeseong",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林睿星",
+      "romanized": "Lim Yeseong",
+      "soundEcho": "strong",
+      "syllables": [
+        {
+          "hanja": "睿",
+          "hangul": "예",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "shrewd, astute, clever, keen"
+        },
+        {
+          "hanja": "星",
+          "hangul": "성",
+          "themes": [
+            "sky",
+            "light"
+          ],
+          "definition": "a star, planet; any point of light; 25th lunar mansion, determinative star α Hydrae (Alphard)"
+        }
+      ],
+      "fullHangul": "임예성",
+      "givenHangul": "예성",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 3,
+      "reason": "영 is written 瑛, a character of beauty and light, and 민 is written 敏, a character of wisdom. Together they carry the wisdom and light you asked for. 영민 begins with the first consonant of Emma Wilson. In Latin letters it is written Lim Yeongmin.",
+      "givenRr": "Yeongmin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林瑛敏",
+      "romanized": "Lim Yeongmin",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "瑛",
+          "hangul": "영",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "luster of gem; crystal"
+        },
+        {
+          "hanja": "敏",
+          "hangul": "민",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "fast, quick, clever, smart"
+        }
+      ],
+      "fullHangul": "임영민",
+      "givenHangul": "영민",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 4,
+      "reason": "은 is written 銀, a character of beauty and light, and 지 is written 知, a character of wisdom. Together they carry the wisdom and light you asked for. 은지 begins with the first consonant of Emma Wilson. In Latin letters it is written Lim Eunji.",
+      "givenRr": "Eunji",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林銀知",
+      "romanized": "Lim Eunji",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "銀",
+          "hangul": "은",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "silver (element 47, Ag); cash, money, wealth"
+        },
+        {
+          "hanja": "知",
+          "hangul": "지",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "know, perceive, comprehend"
+        }
+      ],
+      "fullHangul": "임은지",
+      "givenHangul": "은지",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 5,
+      "reason": "은 is written 銀, a character of beauty and light, and 서 is written 書, a character of wisdom and art. Together they carry the wisdom and light you asked for. 은서 begins with the first consonant of Emma Wilson. In Latin letters it is written Lim Eunseo.",
+      "givenRr": "Eunseo",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林銀書",
+      "romanized": "Lim Eunseo",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "銀",
+          "hangul": "은",
+          "themes": [
+            "beauty",
+            "light"
+          ],
+          "definition": "silver (element 47, Ag); cash, money, wealth"
+        },
+        {
+          "hanja": "書",
+          "hangul": "서",
+          "themes": [
+            "wisdom",
+            "art"
+          ],
+          "definition": "book, letter, document; writings"
+        }
+      ],
+      "fullHangul": "임은서",
+      "givenHangul": "은서",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 6,
+      "reason": "영 is written 映, a character of light, and 훈 is written 訓, a character of wisdom. Together they carry the wisdom and light you asked for. 영훈 begins with the first consonant of Emma Wilson. In Latin letters it is written Lim Yeonghun.",
+      "givenRr": "Yeonghun",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林映訓",
+      "romanized": "Lim Yeonghun",
+      "soundEcho": "light",
+      "syllables": [
+        {
+          "hanja": "映",
+          "hangul": "영",
+          "themes": [
+            "light"
+          ],
+          "definition": "project; reflect light"
+        },
+        {
+          "hanja": "訓",
+          "hangul": "훈",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "teach, instruct; exegesis"
+        }
+      ],
+      "fullHangul": "임영훈",
+      "givenHangul": "영훈",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 7,
+      "reason": "성 is written 星, a character of sky and light, and 민 is written 敏, a character of wisdom. Together they carry the wisdom and light you asked for. In Latin letters it is written Lim Seongmin.",
+      "givenRr": "Seongmin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林星敏",
+      "romanized": "Lim Seongmin",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "星",
+          "hangul": "성",
+          "themes": [
+            "sky",
+            "light"
+          ],
+          "definition": "a star, planet; any point of light; 25th lunar mansion, determinative star α Hydrae (Alphard)"
+        },
+        {
+          "hanja": "敏",
+          "hangul": "민",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "fast, quick, clever, smart"
+        }
+      ],
+      "fullHangul": "임성민",
+      "givenHangul": "성민",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 8,
+      "reason": "소 is written 昭, a character of light, and 민 is written 敏, a character of wisdom. Together they carry the wisdom and light you asked for. In Latin letters it is written Lim Somin.",
+      "givenRr": "Somin",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林昭敏",
+      "romanized": "Lim Somin",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "昭",
+          "hangul": "소",
+          "themes": [
+            "light"
+          ],
+          "definition": "bright, luminous; illustrious"
+        },
+        {
+          "hanja": "敏",
+          "hangul": "민",
+          "themes": [
+            "wisdom"
+          ],
+          "definition": "fast, quick, clever, smart"
+        }
+      ],
+      "fullHangul": "임소민",
+      "givenHangul": "소민",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 9,
+      "reason": "수 is written 修, a character of wisdom and truth, and 현 is written 炫, a character of light. Together they carry the wisdom and light you asked for. In Latin letters it is written Lim Suhyeon.",
+      "givenRr": "Suhyeon",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林修炫",
+      "romanized": "Lim Suhyeon",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "修",
+          "hangul": "수",
+          "themes": [
+            "wisdom",
+            "truth"
+          ],
+          "definition": "study; repair; cultivate"
+        },
+        {
+          "hanja": "炫",
+          "hangul": "현",
+          "themes": [
+            "light"
+          ],
+          "definition": "shine, glitter; show off, flaunt"
+        }
+      ],
+      "fullHangul": "임수현",
+      "givenHangul": "수현",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    },
+    {
+      "rank": 10,
+      "reason": "현 is written 顯, a character of light and nobility, and 서 is written 書, a character of wisdom and art. Together they carry the wisdom and light you asked for. In Latin letters it is written Lim Hyeonseo.",
+      "givenRr": "Hyeonseo",
+      "surname": {
+        "rr": "Im",
+        "hanja": "林",
+        "common": "Lim",
+        "hangul": "임",
+        "definition": "forest, grove; surname"
+      },
+      "fullHanja": "林顯書",
+      "romanized": "Lim Hyeonseo",
+      "soundEcho": null,
+      "syllables": [
+        {
+          "hanja": "顯",
+          "hangul": "현",
+          "themes": [
+            "light",
+            "nobility"
+          ],
+          "definition": "manifest, display; evident, clear"
+        },
+        {
+          "hanja": "書",
+          "hangul": "서",
+          "themes": [
+            "wisdom",
+            "art"
+          ],
+          "definition": "book, letter, document; writings"
+        }
+      ],
+      "fullHangul": "임현서",
+      "givenHangul": "현서",
+      "matchedThemes": [
+        "wisdom",
+        "light"
+      ]
+    }
+  ],
+  "locale": "en",
+  "howToUse": "Say each syllable evenly, without stressing one over another. In Korea the family name comes first. When you introduce yourself, you can give the full name or only the two syllables after the family name.",
+  "birthDate": null,
+  "generatedBy": {
+    "model": "local-template-1",
+    "provider": "template",
+    "isTestDouble": true
+  },
+  "originalName": "Emma Wilson",
+  "schemaVersion": "kname-report/1"
+}
