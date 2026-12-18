@@ -1,6 +1,6 @@
 // 이메일 OTP, 세션, 결과 재열람 링크. 토큰 원문은 저장하지 않는다.
 import { and, db, desc, eq, gt, isNull, sql, t } from '@kdna/db';
-import { createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { env } from './env';
 import { redis } from './infra';
 import { sendEmail } from './mail';
@@ -26,12 +26,23 @@ async function rateLimit(key: string, max: number, windowSec: number): Promise<v
   if (n > max) throw new AuthError('rate_limited');
 }
 
+/** 시험용 고정 로그인: 운영 모드가 아니고 두 값이 모두 설정된 경우에만 동작한다. */
+function isTestLogin(email: string): boolean {
+  const e = env();
+  return e.APP_MODE !== 'production' && !!e.TEST_LOGIN_EMAIL && /^\d{6}$/.test(e.TEST_LOGIN_CODE) && email === e.TEST_LOGIN_EMAIL.trim().toLowerCase();
+}
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(hashToken(a)), y = Buffer.from(hashToken(b));
+  return timingSafeEqual(x, y);
+}
+
 const OTP_TTL_MIN = 10;
 const OTP_MAX_ATTEMPTS = 5;
 
 /** 6자리 코드를 메일로 보낸다. 코드 자체는 저장하지 않는다. */
 export async function requestEmailOtp(emailRaw: string, locale: string, ip: string | null): Promise<void> {
   const email = normalizeEmail(emailRaw);
+  if (isTestLogin(email)) return; // 시험용 고정 로그인은 메일을 보내지 않는다
   await rateLimit(`rl:otp:email:${hashToken(email)}`, 5, 3600);
   if (ip) await rateLimit(`rl:otp:ip:${hashToken(ip)}`, 30, 3600);
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
@@ -49,6 +60,10 @@ export type SessionInfo = { sessionId: string; guestId: string | null; userId: s
 export async function verifyEmailOtp(emailRaw: string, code: string, locale: string, userAgent: string | null): Promise<{ token: string; session: SessionInfo }> {
   const email = normalizeEmail(emailRaw);
   await rateLimit(`rl:otpverify:${hashToken(email)}`, 20, 3600);
+  if (isTestLogin(email)) {
+    if (!safeEqual(code.trim(), env().TEST_LOGIN_CODE)) throw new AuthError('invalid_code');
+    return createGuestSession(email, locale, userAgent);
+  }
   const [row] = await db().select().from(t.authTokens)
     .where(and(eq(t.authTokens.email, email), eq(t.authTokens.purpose, 'EMAIL_OTP'), isNull(t.authTokens.consumedAt)))
     .orderBy(desc(t.authTokens.createdAt)).limit(1);

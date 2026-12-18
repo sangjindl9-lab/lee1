@@ -423,12 +423,12 @@
 445	Siklusmu berjalan mundur dan yang pertama dimulai sekitar usia {age}.
 446	Siklus sepuluh tahun memerlukan waktu lahir dan penanda tradisional pria atau wanita. Salah satunya tidak diberikan, jadi dibiarkan belum ditentukan.
 447	Bulan demi bulan di {year}
-448	Bulan (titik musim matahari)
+448	Bulan (istilah matahari (jieqi))
 449	Hubungan, pekerjaan, dan uang
 450	Warna dan simbol
 451	Ditampilkan untuk penguasa harimu dan untuk unsur yang tidak ada dalam baganmu
 452	Cara perhitungannya
-453	Tanggal lahir matahari {solar}. Pilar tahun berganti pada Ipchun dan pilar bulan pada saat tepat setiap titik musim matahari; bulanmu dimulai pada {term}, {termUtc} UTC. Hari berganti pukul 23.00 waktu setempat. Yang dipakai adalah waktu standar setempat, tanpa koreksi waktu matahari sejati. Saat titik musim dihitung dengan ketelitian sekitar 15 menit, jadi kami tidak menjual tafsiran untuk kelahiran dalam {guard} menit dari sebuah titik musim. Mesin {version}.
+453	Tanggal lahir matahari {solar}. Pilar tahun berganti pada Ipchun dan pilar bulan pada saat tepat setiap istilah matahari (jieqi); bulanmu dimulai pada {term}, {termUtc} UTC. Hari berganti pukul 23.00 waktu setempat. Yang dipakai adalah waktu standar setempat, tanpa koreksi waktu matahari sejati. Saat istilah matahari dihitung dengan ketelitian sekitar 15 menit, jadi kami tidak menjual tafsiran untuk kelahiran dalam {guard} menit dari sebuah istilah matahari. Mesin {version}.
 454	pasangan
 455	suami istri
 456	teman
@@ -692,7 +692,7 @@
 714	Tanggal kalender bulan itu tidak ada. Periksa bulan, hari, dan bulan kabisat
 715	Waktu itu tidak ada pada hari tersebut karena jam dimajukan. Periksa waktunya
 716	Waktu itu terjadi dua kali. Pilih yang mana
-717	Kelahiran ini terlalu dekat dengan pergantian titik musim matahari sehingga pilar tahun dan bulan tidak pasti, jadi kami tidak menjual tafsirannya. Jika kamu hanya tahu tanggalnya, tambahkan waktu lahir
+717	Kelahiran ini terlalu dekat dengan pergantian istilah matahari (jieqi) sehingga pilar tahun dan bulan tidak pasti, jadi kami tidak menjual tafsirannya. Jika kamu hanya tahu tanggalnya, tambahkan waktu lahir
 718	Pilih zona waktu
 719	Periksa tanggal dan waktu
 720	Ada data yang kosong atau tidak valid

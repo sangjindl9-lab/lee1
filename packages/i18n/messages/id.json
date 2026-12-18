@@ -496,12 +496,12 @@
       "daeunBackward": "Siklusmu berjalan mundur dan yang pertama dimulai sekitar usia {age}.",
       "daeunUnknown": "Siklus sepuluh tahun memerlukan waktu lahir dan penanda tradisional pria atau wanita. Salah satunya tidak diberikan, jadi dibiarkan belum ditentukan.",
       "hMonths": "Bulan demi bulan di {year}",
-      "cMonth": "Bulan (titik musim matahari)",
+      "cMonth": "Bulan (istilah matahari (jieqi))",
       "hThemes": "Hubungan, pekerjaan, dan uang",
       "hColors": "Warna dan simbol",
       "colorsNote": "Ditampilkan untuk penguasa harimu dan untuk unsur yang tidak ada dalam baganmu",
       "hBasis": "Cara perhitungannya",
-      "basis": "Tanggal lahir matahari {solar}. Pilar tahun berganti pada Ipchun dan pilar bulan pada saat tepat setiap titik musim matahari; bulanmu dimulai pada {term}, {termUtc} UTC. Hari berganti pukul 23.00 waktu setempat. Yang dipakai adalah waktu standar setempat, tanpa koreksi waktu matahari sejati. Saat titik musim dihitung dengan ketelitian sekitar 15 menit, jadi kami tidak menjual tafsiran untuk kelahiran dalam {guard} menit dari sebuah titik musim. Mesin {version}."
+      "basis": "Tanggal lahir matahari {solar}. Pilar tahun berganti pada Ipchun dan pilar bulan pada saat tepat setiap istilah matahari (jieqi); bulanmu dimulai pada {term}, {termUtc} UTC. Hari berganti pukul 23.00 waktu setempat. Yang dipakai adalah waktu standar setempat, tanpa koreksi waktu matahari sejati. Saat istilah matahari dihitung dengan ketelitian sekitar 15 menit, jadi kami tidak menjual tafsiran untuk kelahiran dalam {guard} menit dari sebuah istilah matahari. Mesin {version}."
     },
     "love": {
       "rel": {
@@ -847,7 +847,7 @@
       "invalid_lunar_date": "Tanggal kalender bulan itu tidak ada. Periksa bulan, hari, dan bulan kabisat",
       "nonexistent_time": "Waktu itu tidak ada pada hari tersebut karena jam dimajukan. Periksa waktunya",
       "ambiguous_time": "Waktu itu terjadi dua kali. Pilih yang mana",
-      "term_boundary": "Kelahiran ini terlalu dekat dengan pergantian titik musim matahari sehingga pilar tahun dan bulan tidak pasti, jadi kami tidak menjual tafsirannya. Jika kamu hanya tahu tanggalnya, tambahkan waktu lahir",
+      "term_boundary": "Kelahiran ini terlalu dekat dengan pergantian istilah matahari (jieqi) sehingga pilar tahun dan bulan tidak pasti, jadi kami tidak menjual tafsirannya. Jika kamu hanya tahu tanggalnya, tambahkan waktu lahir",
       "invalid_timezone": "Pilih zona waktu",
       "invalid_date": "Periksa tanggal dan waktu",
       "invalid": "Ada data yang kosong atau tidak valid",

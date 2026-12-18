@@ -38,13 +38,16 @@ const Env = z.object({
   AI_BUDGET_DAILY_CENTS: z.coerce.number().default(5000),
   AI_BUDGET_MONTHLY_CENTS: z.coerce.number().default(100000),
   CHROME_PATH: z.string().optional().default(''),
+  // 시험용 고정 로그인(운영 모드에서는 설정만 해도 시작 거부)
+  TEST_LOGIN_EMAIL: z.string().optional().default(''),
+  TEST_LOGIN_CODE: z.string().optional().default(''),
 });
 export type AppEnv = z.infer<typeof Env> & { providers: string[] };
 
 let cached: AppEnv | null = null;
 
 /** 운영 모드에서 허용되지 않는 구성을 찾아 사유 목록으로 돌려준다(비어 있으면 안전). */
-export function productionViolations(e: Pick<AppEnv, 'APP_MODE' | 'providers' | 'AI_TEXT_PROVIDER' | 'APP_URL' | 'SMTP_HOST' | 'S3_ACCESS_KEY_ID' | 'MAILDEV_API'>): string[] {
+export function productionViolations(e: Pick<AppEnv, 'APP_MODE' | 'providers' | 'AI_TEXT_PROVIDER' | 'APP_URL' | 'SMTP_HOST' | 'S3_ACCESS_KEY_ID' | 'MAILDEV_API'> & { TEST_LOGIN_EMAIL?: string; TEST_LOGIN_CODE?: string }): string[] {
   if (e.APP_MODE !== 'production') return [];
   const v: string[] = [];
   if (e.providers.includes('mock')) v.push('PAYMENT_PROVIDERS 에 모의 결제(mock)가 들어 있습니다.');
@@ -53,6 +56,7 @@ export function productionViolations(e: Pick<AppEnv, 'APP_MODE' | 'providers' | 
   if (!e.APP_URL.startsWith('https://')) v.push('APP_URL 이 https 가 아닙니다.');
   if (['127.0.0.1', 'localhost', 'maildev'].includes(e.SMTP_HOST)) v.push('SMTP_HOST 가 테스트 수신함입니다.');
   if (e.MAILDEV_API) v.push('MAILDEV_API(테스트 수신함 조회)가 설정돼 있습니다.');
+  if (e.TEST_LOGIN_EMAIL || e.TEST_LOGIN_CODE) v.push('TEST_LOGIN_EMAIL/TEST_LOGIN_CODE(시험용 고정 로그인)가 설정돼 있습니다.');
   if (e.S3_ACCESS_KEY_ID === 'S3RVER') v.push('S3 자격증명이 로컬 대역(s3rver)입니다.');
   return v;
 }
