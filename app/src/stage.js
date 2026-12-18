@@ -134,6 +134,8 @@ export function createStage(stage, content) {
         if (lastMoves.length > 6) lastMoves.shift();
       }
     } else if (gesture.kind === 'draw' && drawHandler) {
+      // 손가락은 누르는 동안 조금씩 흔들린다 → 6px 넘게 움직여야 끌기로 본다(그 전엔 누르기)
+      if (!gesture.moved && Math.hypot(e.clientX - gesture.start.x, e.clientY - gesture.start.y) <= 6) return;
       gesture.moved = true;
       drawHandler.move(toContent(e.clientX, e.clientY));
     }
