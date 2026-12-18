@@ -1193,5 +1193,10 @@
     "browse": "Angebote ansehen",
     "needEmail": "Bestätige zuerst deine E-Mail, dann kannst du es in den Warenkorb legen",
     "note": "Alles im Warenkorb wird mit einer Zahlung bezahlt. Gutscheine gelten, wenn du einen Artikel direkt bezahlst"
+  },
+  "social": {
+    "google": "Mit Google fortfahren",
+    "or": "oder",
+    "failed": "Die Anmeldung mit Google wurde nicht abgeschlossen. Versuch es erneut"
   }
 }

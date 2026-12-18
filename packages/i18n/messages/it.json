@@ -1193,5 +1193,10 @@
     "browse": "Vedi i servizi",
     "needEmail": "Conferma prima la tua email, poi potrai aggiungerlo al carrello",
     "note": "Tutto il carrello si paga con un solo pagamento. I coupon valgono quando paghi direttamente un solo articolo"
+  },
+  "social": {
+    "google": "Continua con Google",
+    "or": "oppure",
+    "failed": "L’accesso con Google non è andato a buon fine. Riprova"
   }
 }

@@ -1193,5 +1193,10 @@
     "browse": "Xem các dịch vụ",
     "needEmail": "Hãy xác nhận email trước, sau đó bạn có thể thêm vào giỏ",
     "note": "Mọi thứ trong giỏ được thanh toán một lần. Mã giảm giá dùng khi thanh toán trực tiếp một mục"
+  },
+  "social": {
+    "google": "Tiếp tục với Google",
+    "or": "hoặc",
+    "failed": "Đăng nhập bằng Google chưa hoàn tất. Hãy thử lại"
   }
 }

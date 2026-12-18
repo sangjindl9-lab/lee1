@@ -39,6 +39,9 @@ const Env = z.object({
   AI_BUDGET_MONTHLY_CENTS: z.coerce.number().default(100000),
   CHROME_PATH: z.string().optional().default(''),
   // 시험용 고정 로그인(운영 모드에서는 설정만 해도 시작 거부)
+  // Google 로그인(OAuth 2.0). 둘 다 있어야 버튼이 보인다.
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
   TEST_LOGIN_EMAIL: z.string().optional().default(''),
   TEST_LOGIN_CODE: z.string().optional().default(''),
 });

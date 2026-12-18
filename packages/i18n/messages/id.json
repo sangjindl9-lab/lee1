@@ -1193,5 +1193,10 @@
     "browse": "Lihat layanan",
     "needEmail": "Konfirmasi emailmu dulu, lalu kamu bisa menambahkannya ke keranjang",
     "note": "Semua isi keranjang dibayar dalam satu pembayaran. Kupon berlaku saat membayar satu item secara langsung"
+  },
+  "social": {
+    "google": "Lanjutkan dengan Google",
+    "or": "atau",
+    "failed": "Masuk dengan Google belum selesai. Coba lagi"
   }
 }

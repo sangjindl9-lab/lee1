@@ -1193,5 +1193,10 @@
     "browse": "Voir les services",
     "needEmail": "Confirmez d’abord votre e-mail pour l’ajouter au panier",
     "note": "Tout le panier est réglé en un seul paiement. Les coupons s’appliquent au paiement direct d’un seul article"
+  },
+  "social": {
+    "google": "Continuer avec Google",
+    "or": "ou",
+    "failed": "La connexion avec Google n’a pas abouti. Réessayez"
   }
 }

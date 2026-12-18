@@ -1215,5 +1215,10 @@
     "browse": "See the services",
     "needEmail": "Confirm your email first, then you can add this to your cart",
     "note": "Everything in the cart is paid in one payment. Coupons work when you pay for one item directly"
+  },
+  "social": {
+    "google": "Continue with Google",
+    "or": "or",
+    "failed": "Google sign-in did not complete. Try again"
   }
 }

@@ -8,6 +8,7 @@ import { Footer, Header } from '@/components/chrome';
 import { Link } from '@/i18n/navigation';
 import { formatDate, formatMoney } from '@/lib/format';
 import { productLabel } from '@/lib/product-label';
+import { googleEnabled } from '@/lib/google';
 import { readSession } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
     <>
       <Header testMode={env().APP_MODE !== 'production'} />
       <main id="main" className="wrap pb-24 pt-8 lg:pt-12">
-        {!session ? <LoginForm next="/account" /> : (
+        {!session ? <LoginForm next="/account" google={googleEnabled()} /> : (
           <div className="max-w-[720px]">
             <p className="text-[14px] leading-5 text-fg-3">{session.email}</p>
             <h1 className="mt-2 text-[36px] leading-[1.12] tracking-[-0.02em]">{t('member.mypage')}</h1>

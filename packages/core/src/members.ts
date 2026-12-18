@@ -52,14 +52,43 @@ export async function loginWithPassword(input: { email: string; password: string
   const [user] = await db().select().from(t.users).where(eq(t.users.email, email));
   const ok = !!user?.passwordHash && !user.deletedAt && (await verify(user.passwordHash, input.password).catch(() => false));
   if (!ok) throw new MemberError('wrong_login');
-  const [guest] = await db().insert(t.guests).values({ email, locale: input.locale, verifiedAt: new Date(), linkedUserId: user!.id })
-    .onConflictDoUpdate({ target: t.guests.email, set: { linkedUserId: user!.id } }).returning();
+  return memberSession(user!.id, email, input.locale, input.userAgent);
+}
+
+/** 회원 세션을 만든다. 같은 이메일의 guest 행에도 묶어서 이전 주문·장바구니가 이어지게 한다. */
+async function memberSession(userId: string, email: string, locale: string, userAgent: string | null): Promise<{ token: string; session: SessionInfo }> {
+  const [guest] = await db().insert(t.guests).values({ email, locale, verifiedAt: new Date(), linkedUserId: userId })
+    .onConflictDoUpdate({ target: t.guests.email, set: { linkedUserId: userId, verifiedAt: new Date() } }).returning();
   const token = randomBytes(32).toString('base64url');
   const [s] = await db().insert(t.sessions).values({
-    tokenHash: hashToken(`session:${token}`), userId: user!.id, guestId: guest!.id, userAgent: input.userAgent?.slice(0, 200) ?? null,
+    tokenHash: hashToken(`session:${token}`), userId, guestId: guest!.id, userAgent: userAgent?.slice(0, 200) ?? null,
     expiresAt: new Date(Date.now() + 30 * 24 * 3600_000),
   }).returning();
-  return { token, session: { sessionId: s!.id, guestId: guest!.id, userId: user!.id, email } };
+  return { token, session: { sessionId: s!.id, guestId: guest!.id, userId, email } };
+}
+
+/**
+ * Google 이 확인해 준 프로필로 로그인한다. 프로필은 서버가 Google 토큰 엔드포인트에서 직접 받은 것만 넘긴다.
+ * Google 이 이메일을 확인한 계정만 받는다. 같은 이메일의 기존 회원이 있으면 그 회원에 연결한다(양쪽 모두 이메일 소유가 확인돼 있다).
+ */
+export async function loginWithGoogle(input: { sub: string; email: string; emailVerified: boolean; name?: string | null; locale: string; userAgent: string | null }): Promise<{ token: string; session: SessionInfo; created: boolean }> {
+  if (!input.sub || !input.emailVerified) throw new MemberError('wrong_login');
+  const email = normalizeEmail(input.email);
+  let created = false;
+  let [user] = await db().select().from(t.users).where(eq(t.users.googleSub, input.sub));
+  if (!user) {
+    const [byEmail] = await db().select().from(t.users).where(eq(t.users.email, email));
+    if (byEmail) {
+      if (byEmail.googleSub && byEmail.googleSub !== input.sub) throw new MemberError('wrong_login'); // 다른 Google 계정에 이미 묶인 이메일
+      [user] = await db().update(t.users).set({ googleSub: input.sub, emailVerifiedAt: byEmail.emailVerifiedAt ?? new Date(), deletedAt: null }).where(eq(t.users.id, byEmail.id)).returning();
+    } else {
+      [user] = await db().insert(t.users).values({ email, googleSub: input.sub, emailVerifiedAt: new Date(), locale: input.locale, displayName: input.name?.trim().slice(0, 80) || null }).returning();
+      created = true;
+    }
+  }
+  if (!user || user.deletedAt) throw new MemberError('wrong_login');
+  // 세션의 이메일은 우리 회원 기록의 이메일이다(Google 쪽 주소가 나중에 바뀌어도 주문은 같은 회원에 남는다).
+  return { ...(await memberSession(user.id, user.email, input.locale, input.userAgent)), created };
 }
 
 // ───────────── 장바구니 ─────────────

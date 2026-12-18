@@ -66,6 +66,29 @@ describe('회원', () => {
   });
 });
 
+describe('Google 로그인', () => {
+  it('새 Google 계정은 가입되고, 다시 로그인하면 같은 회원이다', async () => {
+    const a = await core.loginWithGoogle({ sub: 'g-sub-1', email: 'Gina@example.test', emailVerified: true, name: 'Gina', locale: 'en', userAgent: null });
+    expect(a.created).toBe(true);
+    const b = await core.loginWithGoogle({ sub: 'g-sub-1', email: 'changed@example.test', emailVerified: true, locale: 'en', userAgent: null });
+    expect(b.created).toBe(false);
+    expect(b.session.userId).toBe(a.session.userId);
+    expect(b.session.email).toBe('gina@example.test'); // 회원 기록의 이메일을 따른다
+  });
+  it('같은 이메일의 기존 회원에 연결되고 구매 내역이 이어진다', async () => {
+    const g = await core.loginWithGoogle({ sub: 'g-sub-member', email: EMAIL, emailVerified: true, locale: 'en', userAgent: null });
+    expect(g.created).toBe(false);
+    expect((await core.listMyOrders(g.session)).length).toBeGreaterThan(0);
+    // 비밀번호 로그인도 그대로 된다
+    expect((await core.loginWithPassword({ email: EMAIL, password: 'second-password-2', locale: 'en', userAgent: null, ip: null })).session.userId).toBe(g.session.userId);
+  });
+  it('Google 이 확인하지 않은 이메일, 다른 Google 계정에 묶인 이메일은 거부한다', async () => {
+    await expect(core.loginWithGoogle({ sub: 'g-sub-x', email: 'unverified@example.test', emailVerified: false, locale: 'en', userAgent: null })).rejects.toThrow('wrong_login');
+    await expect(core.loginWithGoogle({ sub: 'g-sub-other', email: EMAIL, emailVerified: true, locale: 'en', userAgent: null })).rejects.toThrow('wrong_login');
+    expect(await db().select().from(t.users).where(eq(t.users.email, 'unverified@example.test'))).toHaveLength(0);
+  });
+});
+
 describe('장바구니', () => {
   it('담기·중복 거부·삭제, 그리고 남의 장바구니는 건드릴 수 없다', async () => {
     const me = (await core.loginWithPassword({ email: EMAIL, password: 'second-password-2', locale: 'en', userAgent: null, ip: null })).session;

@@ -1193,5 +1193,10 @@
     "browse": "Ver los servicios",
     "needEmail": "Confirma primero tu correo y podrás añadirlo al carrito",
     "note": "Todo lo que hay en el carrito se paga en un solo pago. Los cupones valen al pagar un artículo directamente"
+  },
+  "social": {
+    "google": "Continuar con Google",
+    "or": "o",
+    "failed": "El inicio de sesión con Google no se completó. Inténtalo de nuevo"
   }
 }
