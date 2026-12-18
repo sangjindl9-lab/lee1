@@ -72,6 +72,16 @@ async function main() {
       console.log('ADMIN_INITIAL_PASSWORD(12자 이상)가 없어 최고관리자를 만들지 않았습니다.');
     }
   }
+  // 시험용 회원: 운영 모드가 아니고 이메일·비밀번호가 환경변수로 주어졌을 때만 만든다(비밀번호는 해시로만 저장).
+  const testEmail = (process.env.TEST_LOGIN_EMAIL ?? '').trim().toLowerCase();
+  const testPw = process.env.TEST_LOGIN_PASSWORD ?? '';
+  if ((process.env.APP_MODE ?? 'local') !== 'production' && testEmail && testPw.length >= 8) {
+    const [u] = await db.insert(t.users).values({ email: testEmail, passwordHash: await hash(testPw), emailVerifiedAt: new Date(), displayName: 'Test' })
+      .onConflictDoUpdate({ target: t.users.email, set: { passwordHash: await hash(testPw), emailVerifiedAt: new Date(), deletedAt: null } }).returning({ id: t.users.id });
+    await db.insert(t.guests).values({ email: testEmail, verifiedAt: new Date(), linkedUserId: u!.id })
+      .onConflictDoUpdate({ target: t.guests.email, set: { linkedUserId: u!.id, verifiedAt: new Date() } });
+    console.log(`시험용 회원 '${testEmail}' 준비`);
+  }
   const n = await db.execute(sql`select (select count(*) from products)::int as products, (select count(*) from product_versions)::int as versions, (select count(*) from product_components)::int as components`);
   console.log('시드 완료', n.rows[0]);
   await pool.end();
