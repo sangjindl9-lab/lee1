@@ -1,6 +1,8 @@
 package kr.eumsoft.viewer;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -213,6 +215,21 @@ public class EumFilesPlugin extends Plugin {
             getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             call.resolve();
         } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
+    /** 클립보드 글자 (입력창의 붙여넣기 버튼용) */
+    @PluginMethod
+    public void clipboard(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            JSObject r = new JSObject();
+            try {
+                ClipboardManager cm = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = cm == null ? null : cm.getPrimaryClip();
+                CharSequence s = clip != null && clip.getItemCount() > 0 ? clip.getItemAt(0).coerceToText(getContext()) : null;
+                r.put("text", s == null ? "" : s.toString());
+                call.resolve(r);
+            } catch (Exception e) { call.reject(e.getMessage()); }
+        });
     }
 
     @PluginMethod

@@ -213,14 +213,14 @@ class TextDoc {
     return { lines: lines.length };
   }
 
-  save() {
+  save(flags = 0) {
     this._closePages();
     const chunks = [];
     const fn = M().addFunction((pThis, pData, size) => { chunks.push(M().HEAPU8.slice(pData, pData + size)); return 1; }, 'iiii');
     const fw = malloc(8);
     try {
       M().setValue(fw, 1, 'i32'); M().setValue(fw + 4, fn, 'i32');
-      if (!P.FPDF_SaveAsCopy(this._doc, fw, 0)) throw new Error('PDF 를 저장하지 못했습니다');
+      if (!P.FPDF_SaveAsCopy(this._doc, fw, flags)) throw new Error('PDF 를 저장하지 못했습니다');
     } finally { M().removeFunction(fn); free(fw); }
     const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
     let off = 0; for (const c of chunks) { out.set(c, off); off += c.length; }
@@ -231,4 +231,26 @@ class TextDoc {
     if (this._doc) P.FPDF_CloseDocument(this._doc);
     this._buffers.forEach(free); this._buffers = []; this._doc = 0;
   }
+}
+
+/**
+ * 암호가 걸린 PDF 를 연다. 맞는 암호면 암호를 푼 PDF 바이트를 돌려준다(보기·편집·저장이 모두 이 바이트로 동작).
+ * 돌려주는 값: { bytes } 또는 { needPassword: true }(암호가 없거나 틀림).
+ */
+export async function unlockPdf(bytes, password) {
+  if (!enginePromise) throw new Error('PDF 글자 엔진이 준비되지 않았습니다');
+  await enginePromise;
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const ptr = copyIn(b);
+  try {
+    const doc = P.FPDF_LoadMemDocument(ptr, b.length, password || '');
+    if (!doc) {
+      const err = P.FPDF_GetLastError();
+      if (err === 4) return { needPassword: true }; // FPDF_ERR_PASSWORD
+      throw new Error('PDF 를 열 수 없습니다 (오류 ' + err + ')');
+    }
+    const d = new TextDoc(doc, []);
+    try { return { bytes: d.save(3) }; } // 3 = FPDF_REMOVE_SECURITY: 암호·권한 제한을 뺀 사본
+    finally { d.close(); }
+  } finally { free(ptr); }
 }

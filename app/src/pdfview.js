@@ -8,7 +8,7 @@ import { createMeasure, svgEl } from './measure.js';
 import { exportPdf, extractPages } from './pdfsave.js';
 import * as files from './files.js';
 import { init as pdfiumInit } from '@embedpdf/pdfium';
-import { setupEngine, openText } from './pdftext.js';
+import { setupEngine, openText, unlockPdf } from './pdftext.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = './pdf.worker.js';
 const GAP = 12;
@@ -16,7 +16,35 @@ const PT_MM = 25.4 / 72;
 const COLORS = [['#e53935', t('빨강')], ['#1e88e5', t('파랑')], ['#43a047', t('초록')], ['#000000', t('검정')], ['#fb8c00', t('주황')], ['#8e24aa', t('보라')]];
 const HL_COLORS = [['#ffeb3b', t('노랑')], ['#69f0ae', t('연두')], ['#80d8ff', t('하늘')], ['#ff80ab', t('분홍')]];
 
+const ENCRYPT = new TextEncoder().encode('/Encrypt');
+function hasEncrypt(bytes) {
+  outer: for (let i = bytes.length - ENCRYPT.length; i >= 0; i--) {
+    for (let k = 0; k < ENCRYPT.length; k++) if (bytes[i + k] !== ENCRYPT[k]) continue outer;
+    return true;
+  }
+  return false;
+}
+async function startPdfium() {
+  await setupEngine(pdfiumInit, async () => new Uint8Array(await (await fetch('./pdfium.wasm')).arrayBuffer()));
+}
+
+/**
+ * 암호가 걸린 PDF 는 암호를 물어보고 PDFium 으로 암호를 푼 사본을 만든다.
+ * 열기 암호 없이 권한(인쇄·편집 제한)만 걸린 PDF 도 풀어 두어야 편집한 뒤 저장이 된다.
+ */
 async function loadDoc(bytes) {
+  if (hasEncrypt(bytes)) {
+    await startPdfium();
+    let pass = '', tries = 0;
+    for (;;) {
+      const r = await unlockPdf(bytes, pass);
+      if (r.bytes) { bytes = r.bytes; break; }
+      const a = await ask(tries++ ? t('암호가 맞지 않습니다. 다시 입력하세요.') : t('암호가 걸린 PDF 입니다. 암호를 입력하세요.'),
+        [{ name: 'p', type: 'password', label: t('암호') }]);
+      if (!a) throw new Error(t('암호를 입력하지 않아 열지 않았습니다.'));
+      pass = a.p || '';
+    }
+  }
   const pdf = await pdfjs.getDocument({ data: bytes.slice(), cMapUrl: './cmaps/', cMapPacked: true, standardFontDataUrl: './standard_fonts/' }).promise;
   return { bytes, pdf };
 }
@@ -356,7 +384,7 @@ export async function openPdf(bytes, ctx) {
   // ── 글자 고치기(실제 교체): 누른 곳의 문단을 PDFium 으로 찾아 새 글을 받는다 ──
   const textDocs = [];
   async function textDocFor(d) {
-    await setupEngine(pdfiumInit, async () => new Uint8Array(await (await fetch('./pdfium.wasm')).arrayBuffer()));
+    await startPdfium();
     if (!textDocs[d]) textDocs[d] = openText(docs[d].bytes);
     return textDocs[d];
   }
@@ -375,7 +403,7 @@ export async function openPdf(bytes, ctx) {
       if (!para) return false;
     }
     const old = prev ? prev.text : para.text;
-    const r = await ask(t('글자 고치기'), [{ name: 't', type: 'textarea', value: old }]);
+    const r = await ask(t('글자 고치기'), [{ name: 't', type: 'textarea', value: old, paste: files.readClipboard }]);
     if (!r || r.t === old) return true;
     if (prev) { prev.text = r.t; prev.shown = false; state.dirty = true; drawEdits(pg); showTextEdits(pg.doc); return true; }
     const vp = viewport(pg);
@@ -438,7 +466,7 @@ export async function openPdf(bytes, ctx) {
     const l = local(pg, pt);
     if (mode === 'measure') return measure.addPoint(pt);
     if (mode === 'text') {
-      const r = await ask(t('글 넣기'), [{ name: 't', type: 'textarea', placeholder: t('내용') }, { name: 's', label: t('글자 크기(pt)'), type: 'number', value: textSize }]);
+      const r = await ask(t('글 넣기'), [{ name: 't', type: 'textarea', placeholder: t('내용'), paste: files.readClipboard }, { name: 's', label: t('글자 크기(pt)'), type: 'number', value: textSize }]);
       if (!r || !r.t.trim()) return;
       textSize = r.s || 12;
       addEdit(pg, { type: 'text', x: l.x, y: l.y, text: r.t, size: textSize, color });
@@ -459,7 +487,7 @@ export async function openPdf(bytes, ctx) {
       const texts = await loadTexts(pg);
       const hit = texts.find((t) => l.x >= t.x - 2 && l.x <= t.x + t.w + 2 && l.y >= t.y - 2 && l.y <= t.y + t.h + 2);
       if (!hit) { toast(t('글자 정보가 없는 곳입니다(스캔본 등). 고칠 글자를 한 손가락으로 네모로 둘러 끌어 주세요.'), 3500); return; }
-      const r = await ask(t('글자 고치기'), [{ name: 't', value: hit.str, type: 'text' }]);
+      const r = await ask(t('글자 고치기'), [{ name: 't', value: hit.str, type: 'text', paste: files.readClipboard }]);
       if (!r) return;
       addEdit(pg, { type: 'textfix', x: hit.x, y: hit.y, w: hit.w, h: hit.h, text: r.t, color: '#000000' });
     } else if (mode === 'form') {
@@ -532,7 +560,7 @@ export async function openPdf(bytes, ctx) {
         if (isTap) return onTap(pt);
         const x = Math.min(b.x1, b.x2), y = Math.min(b.y1, b.y2), w = Math.abs(b.x2 - b.x1), h = Math.abs(b.y2 - b.y1);
         if (w < 4 || h < 4) return;
-        const r = await ask(t('글자 고치기'), [{ name: 't', type: 'text', placeholder: t('새 글자(비우면 흰 상자로 지우기만)') }]);
+        const r = await ask(t('글자 고치기'), [{ name: 't', type: 'text', placeholder: t('새 글자(비우면 흰 상자로 지우기만)'), paste: files.readClipboard }]);
         if (!r) return;
         addEdit(b.pg, { type: 'textfix', x, y, w, h, text: r.t || '', color: '#000000' });
       },

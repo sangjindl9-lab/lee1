@@ -92,6 +92,11 @@ export function onBack(cb) {
 }
 
 /** { code, name, fromPlay } — 브라우저에서는 null */
+/** 휴대폰 클립보드의 글자(앱이 직접 읽음 — WebView 길게 누르기 붙여넣기가 안 될 때) */
+export async function readClipboard() {
+  if (native) return (await native.clipboard()).text || '';
+  return navigator.clipboard.readText();
+}
 export async function appVersion() {
   return native ? native.version() : null;
 }

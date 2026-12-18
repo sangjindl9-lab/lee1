@@ -103,6 +103,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .dialog-title { font-weight: 700; font-size: 16px; white-space: pre-line; }
 .dialog-row { display: flex; flex-direction: column; gap: 4px; }
 .dialog-label { font-size: 12px; color: var(--muted); }
+.dialog-paste { align-self: flex-end; padding: 6px 12px; font-size: 13px; }
 .dialog input, .dialog textarea, .dialog select { width: 100%; padding: 10px; font: inherit; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--text); }
 .dialog-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 

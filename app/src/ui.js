@@ -58,6 +58,22 @@ export function ask(title, fields, okLabel = t('확인')) {
       const row = el('label', 'dialog-row');
       if (f.label) row.appendChild(el('span', 'dialog-label', f.label));
       let inp;
+      if (f.paste) {
+        // 휴대폰에서 길게 눌러 붙여넣기가 안 되는 경우를 위해 붙여넣기 버튼을 따로 둔다
+        const pb = el('button', 'btn dialog-paste', t('붙여넣기'));
+        pb.type = 'button';
+        pb.onclick = async (e) => {
+          e.preventDefault();
+          try {
+            const s = await f.paste();
+            if (!s) { toast(t('복사한 글자가 없습니다.')); return; }
+            const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, a) + s + inp.value.slice(b);
+            inp.focus(); inp.selectionStart = inp.selectionEnd = a + s.length;
+          } catch { toast(t('붙여넣지 못했습니다.')); }
+        };
+        row.appendChild(pb);
+      }
       if (f.type === 'textarea') { inp = el('textarea'); inp.rows = 3; }
       else if (f.type === 'select') {
         inp = el('select');

@@ -51,6 +51,7 @@ public class EumFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
         CAPPluginMethod(name: "version", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openUrl", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "exit", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clipboard", returnType: CAPPluginReturnPromise),
     ]
 
     private static weak var current: EumFilesPlugin?
@@ -326,6 +327,11 @@ public class EumFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
             UIApplication.shared.open(url)
             call.resolve()
         }
+    }
+
+    /// 클립보드 글자 (입력창의 붙여넣기 버튼용)
+    @objc func clipboard(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { call.resolve(["text": UIPasteboard.general.string ?? ""]) }
     }
 
     /// 아이폰 앱은 스스로 종료하지 않는다(App Store 규칙).
