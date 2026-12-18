@@ -55,3 +55,25 @@ export async function deleteMyData(session: SessionInfo, sessionToken: string): 
   await revokeSession(sessionToken);
   return { results, files, dreams: dreams.length };
 }
+
+/** 의견·번역 제보 접수. 로그인 없이 받는다(주소·분량 제한은 호출 쪽에서 건다). */
+export async function createFeedback(input: { kind: string; body: string; email?: string | null; locale: string; page?: string | null }): Promise<string> {
+  const kind = ['translation', 'bug', 'other'].includes(input.kind) ? input.kind : 'other';
+  const body = input.body.trim().slice(0, 2000);
+  if (body.length < 5) throw new FeedbackError('too_short');
+  let email = '';
+  if (input.email && input.email.trim()) {
+    const e = input.email.trim().toLowerCase();
+    if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) throw new FeedbackError('invalid_email');
+    email = e;
+  }
+  const page = (input.page ?? '').replace(/[^\w\-/.]/g, '').slice(0, 120);
+  const [row] = await db().insert(t.tickets).values({
+    email, kind: `feedback:${kind}`, locale: input.locale, body: page ? `[${page}]\n${body}` : body,
+  }).returning({ id: t.tickets.id });
+  return row!.id;
+}
+export class FeedbackError extends Error {
+  override name = 'FeedbackError';
+  constructor(public code: 'too_short' | 'invalid_email' | 'rate_limited') { super(code); }
+}

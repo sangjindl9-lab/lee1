@@ -1140,5 +1140,21 @@
     "delete": "Hapus semuanya",
     "deleted": "Datamu sudah dihapus",
     "signIn": "Konfirmasi emailmu untuk mengelola datamu"
+  },
+  "feedback": {
+    "link": "Masukan",
+    "title": "Beri tahu kami apa yang perlu diperbaiki",
+    "notice": "KOREA DNA dibuat di Korea. Kami belum mengenal semua budaya dengan baik, jadi mungkin ada terjemahan yang keliru. Beri tahu kami dan kami akan segera memperbaikinya",
+    "kind": "Tentang apa",
+    "kindTranslation": "Terjemahan atau pilihan kata",
+    "kindBug": "Ada yang tidak berfungsi",
+    "kindOther": "Lainnya",
+    "message": "Pesanmu",
+    "messageHint": "Jika tentang terjemahan, sebutkan halamannya dan kata-kata yang menurutmu lebih tepat",
+    "email": "Email, jika ingin dibalas",
+    "send": "Kirim masukan",
+    "sending": "Mengirim",
+    "sent": "Terima kasih. Kami membaca setiap pesan",
+    "error": "Tulis setidaknya beberapa kata"
   }
 }

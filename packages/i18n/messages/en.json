@@ -1162,5 +1162,21 @@
     "delete": "Delete everything",
     "deleted": "Your data has been deleted",
     "signIn": "Confirm your email to manage your data"
+  },
+  "feedback": {
+    "link": "Feedback",
+    "title": "Tell us what to fix",
+    "notice": "KOREA DNA is made in Korea. We do not know every culture well, so some translations may contain mistakes. Tell us and we will fix them promptly",
+    "kind": "What is it about",
+    "kindTranslation": "Translation or wording",
+    "kindBug": "Something is not working",
+    "kindOther": "Something else",
+    "message": "Your message",
+    "messageHint": "If it is about a translation, tell us the page and the wording you would use",
+    "email": "Email, if you want a reply",
+    "send": "Send feedback",
+    "sending": "Sending",
+    "sent": "Thank you. We read every message",
+    "error": "Write at least a few words"
   }
 }

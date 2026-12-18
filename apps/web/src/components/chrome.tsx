@@ -51,12 +51,14 @@ export async function Footer() {
           <Wordmark night />
           <p className="mt-4 font-[family-name:var(--font-display)] text-[20px] leading-7 text-night">{t('common.tagline')}</p>
           <p className="mt-4 text-[13px] leading-5 text-night-3">{t('footer.dna')}</p>
+          <p className="mt-2 text-[13px] leading-5 text-night-3">{t('feedback.notice')}</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
           <Link href="/legal/privacy" className="hover:text-night">{t('footer.privacy')}</Link>
           <Link href="/legal/terms" className="hover:text-night">{t('footer.terms')}</Link>
           <Link href="/orders" className="hover:text-night">{t('nav.orders')}</Link>
           <Link href="/account" className="hover:text-night">{t('nav.account')}</Link>
+          <Link href="/feedback" className="hover:text-night">{t('feedback.link')}</Link>
         </nav>
       </div>
     </footer>

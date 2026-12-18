@@ -1140,5 +1140,21 @@
     "delete": "Tout supprimer",
     "deleted": "Vos données ont été supprimées",
     "signIn": "Confirmez votre e-mail pour gérer vos données"
+  },
+  "feedback": {
+    "link": "Vos retours",
+    "title": "Dites-nous ce qu’il faut corriger",
+    "notice": "KOREA DNA est conçu en Corée. Nous ne connaissons pas bien toutes les cultures, et certaines traductions peuvent contenir des erreurs. Signalez-les-nous, nous les corrigerons rapidement",
+    "kind": "Sujet",
+    "kindTranslation": "Traduction ou formulation",
+    "kindBug": "Quelque chose ne fonctionne pas",
+    "kindOther": "Autre chose",
+    "message": "Votre message",
+    "messageHint": "S’il s’agit d’une traduction, indiquez la page et la formulation que vous utiliseriez",
+    "email": "E-mail, si vous souhaitez une réponse",
+    "send": "Envoyer",
+    "sending": "Envoi en cours",
+    "sent": "Merci. Nous lisons chaque message",
+    "error": "Écrivez au moins quelques mots"
   }
 }

@@ -20,8 +20,8 @@ export default async function Tickets({ searchParams }: { searchParams: Promise<
             {tickets.map((k) => (
               <li key={k.id} className="grid gap-3 px-5 py-4 lg:grid-cols-[180px_minmax(0,1fr)_minmax(0,1fr)]">
                 <div>
-                  <p className="font-medium">{k.kind === 'refund' ? '환불 요청' : '문의'} <Status value={k.status} /></p>
-                  <p className="text-[13px] text-fg-2">{maskEmail(k.email)}, {k.locale}</p>
+                  <p className="font-medium">{k.kind === 'refund' ? '환불 요청' : k.kind === 'feedback:translation' ? '번역 제보' : k.kind === 'feedback:bug' ? '오류 제보' : k.kind.startsWith('feedback') ? '의견' : '문의'} <Status value={k.status} /></p>
+                  <p className="text-[13px] text-fg-2">{k.email ? maskEmail(k.email) : '이메일 없음'}, {k.locale}</p>
                   <p className="tnum text-[12px] text-fg-3">{when(k.createdAt)}</p>
                   {k.orderId && <Link href={`/admin/orders/${k.orderId}`} className="text-[13px] underline underline-offset-4">주문 보기</Link>}
                 </div>

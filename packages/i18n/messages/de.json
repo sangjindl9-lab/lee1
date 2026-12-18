@@ -1140,5 +1140,21 @@
     "delete": "Alles löschen",
     "deleted": "Deine Daten wurden gelöscht",
     "signIn": "Bestätige deine E-Mail, um deine Daten zu verwalten"
+  },
+  "feedback": {
+    "link": "Feedback",
+    "title": "Sag uns, was wir verbessern sollen",
+    "notice": "KOREA DNA entsteht in Korea. Wir kennen nicht jede Kultur gut, deshalb können Übersetzungen Fehler enthalten. Sag uns Bescheid, wir korrigieren sie zügig",
+    "kind": "Worum geht es",
+    "kindTranslation": "Übersetzung oder Wortwahl",
+    "kindBug": "Etwas funktioniert nicht",
+    "kindOther": "Etwas anderes",
+    "message": "Deine Nachricht",
+    "messageHint": "Wenn es um eine Übersetzung geht, nenne die Seite und die Formulierung, die du wählen würdest",
+    "email": "E-Mail, falls du eine Antwort möchtest",
+    "send": "Feedback senden",
+    "sending": "Wird gesendet",
+    "sent": "Danke. Wir lesen jede Nachricht",
+    "error": "Schreib mindestens ein paar Worte"
   }
 }

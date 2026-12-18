@@ -1140,5 +1140,21 @@
     "delete": "Xóa tất cả",
     "deleted": "Dữ liệu của bạn đã được xóa",
     "signIn": "Xác nhận email để quản lý dữ liệu của bạn"
+  },
+  "feedback": {
+    "link": "Góp ý",
+    "title": "Cho chúng tôi biết cần sửa điều gì",
+    "notice": "KOREA DNA được làm tại Hàn Quốc. Chúng tôi chưa hiểu rõ mọi nền văn hóa nên bản dịch có thể có sai sót. Hãy cho chúng tôi biết, chúng tôi sẽ sửa sớm",
+    "kind": "Nội dung về",
+    "kindTranslation": "Bản dịch hoặc cách diễn đạt",
+    "kindBug": "Có chức năng không hoạt động",
+    "kindOther": "Vấn đề khác",
+    "message": "Lời nhắn của bạn",
+    "messageHint": "Nếu là về bản dịch, hãy ghi trang và cách diễn đạt bạn thấy đúng hơn",
+    "email": "Email, nếu bạn muốn được trả lời",
+    "send": "Gửi góp ý",
+    "sending": "Đang gửi",
+    "sent": "Cảm ơn bạn. Chúng tôi đọc mọi lời nhắn",
+    "error": "Hãy viết ít nhất vài chữ"
   }
 }
