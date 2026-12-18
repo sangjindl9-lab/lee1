@@ -45,3 +45,5 @@ elif cmd == "status":
     subs = call("GET", f"/v1/reviewSubmissions?filter[app]={app['id']}&limit=5")["data"]
     for s in subs:
         print("심사 제출", s["id"], s["attributes"].get("state"), s["attributes"].get("submittedDate"))
+        for it in call("GET", f"/v1/reviewSubmissions/{s['id']}/items")["data"]:
+            print("   항목", it["id"], it["attributes"])
