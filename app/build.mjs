@@ -39,6 +39,8 @@ await build({
   logLevel: 'info',
 });
 copyFileSync('node_modules/@mlightcad/libredwg-web/wasm/libredwg-web.wasm', 'www/libredwg-web.wasm');
+// 기존 PDF 글자를 실제로 바꾸는 PDFium(WASM) — 글자 고치기에서만 불러온다
+copyFileSync('node_modules/@embedpdf/pdfium/dist/pdfium.wasm', 'www/pdfium.wasm');
 // STEP·IGES·BREP 을 삼각형으로 바꾸는 OpenCascade(WASM)
 const occt = 'node_modules/occt-import-js/dist/occt-import-js.wasm';
 if (existsSync(occt)) copyFileSync(occt, 'www/occt-import-js.wasm');

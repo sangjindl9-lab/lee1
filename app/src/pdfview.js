@@ -7,6 +7,8 @@ import { el, menu, ask, toast, confirmBox } from './ui.js';
 import { createMeasure, svgEl } from './measure.js';
 import { exportPdf, extractPages } from './pdfsave.js';
 import * as files from './files.js';
+import { init as pdfiumInit } from '@embedpdf/pdfium';
+import { setupEngine, openText } from './pdftext.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = './pdf.worker.js';
 const GAP = 12;
@@ -163,6 +165,18 @@ export async function openPdf(bytes, ctx) {
         return g;
       }
       case 'image': return svgEl('image', { x: ed.x, y: ed.y, width: ed.w, height: ed.h, href: ed.dataUrl, preserveAspectRatio: 'none' });
+      case 'textedit': {
+        if (ed.shown) return null; // 고친 결과를 쪽 그림에 이미 반영함
+        // 실제 교체는 저장할 때 PDFium 이 한다. 쪽을 다시 그리기 전까지는 흰 바탕으로 가리고 새 글을 보여 준다.
+        const g = svgEl('g', {});
+        g.appendChild(svgEl('rect', { x: ed.x - 1, y: ed.y - 1, width: ed.w + 2, height: ed.h + 2, fill: '#fff' }));
+        const fo = svgEl('foreignObject', { x: ed.x, y: ed.y, width: Math.max(ed.w, 40), height: ed.h * 4 + 40 });
+        const div = document.createElement('div');
+        div.style.cssText = `font:${ed.fs}px/${ed.lh}px EumFont,sans-serif;color:${ed.color};background:#fff;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere`;
+        div.textContent = ed.text;
+        fo.appendChild(div); g.appendChild(fo);
+        return g;
+      }
       case 'textfix': {
         const g = svgEl('g', {});
         g.appendChild(svgEl('rect', { x: ed.x - 1, y: ed.y - 1, width: ed.w + 2, height: ed.h + 2, fill: '#fff' }));
@@ -335,9 +349,89 @@ export async function openPdf(bytes, ctx) {
     const i = u.pg.edits.lastIndexOf(u.ed);
     if (i >= 0) u.pg.edits.splice(i, 1);
     drawEdits(u.pg);
+    if (u.ed.type === 'textedit') showTextEdits(u.pg.doc);
   }
 
   stage.setTapHandler((pt) => { if (!mode || mode === 'search') return false; onTap(pt); return true; });
+  // ── 글자 고치기(실제 교체): 누른 곳의 문단을 PDFium 으로 찾아 새 글을 받는다 ──
+  const textDocs = [];
+  async function textDocFor(d) {
+    await setupEngine(pdfiumInit, async () => new Uint8Array(await (await fetch('./pdfium.wasm')).arrayBuffer()));
+    if (!textDocs[d]) textDocs[d] = openText(docs[d].bytes);
+    return textDocs[d];
+  }
+  async function editParagraphAt(pg, l) {
+    // 이미 고친 문단을 다시 누르면 그 글을 고친다
+    const prev = pg.edits.find((e) => e.type === 'textedit' && l.x >= e.x && l.x <= e.x + e.w && l.y >= e.y && l.y <= e.y + e.h);
+    let para = null;
+    if (!prev) {
+      try {
+        setHint(t('글자를 읽는 중…'));
+        const td = await textDocFor(pg.doc);
+        const [X, Y] = viewport(pg).convertToPdfPoint(l.x, l.y);
+        para = td.paragraphAt(pg.idx, X, Y);
+        if (para) para.at = { X, Y };
+      } catch (e) { console.warn('글자 엔진', e); return false; } finally { setHint(''); updateTools(); }
+      if (!para) return false;
+    }
+    const old = prev ? prev.text : para.text;
+    const r = await ask(t('글자 고치기'), [{ name: 't', type: 'textarea', value: old }]);
+    if (!r || r.t === old) return true;
+    if (prev) { prev.text = r.t; prev.shown = false; state.dirty = true; drawEdits(pg); showTextEdits(pg.doc); return true; }
+    const vp = viewport(pg);
+    const a = vp.convertToViewportPoint(para.x0, para.y1), b = vp.convertToViewportPoint(para.x1, para.y0);
+    const s = vp.width / pg.page.view[2] || 1;
+    addEdit(pg, {
+      type: 'textedit', at: para.at, text: r.t, color: para.color || '#000000',
+      x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]),
+      fs: para.size * s, lh: para.lineStep * s,
+    });
+    showTextEdits(pg.doc);
+    return true;
+  }
+  /** 고친 문단을 실제로 적용한 PDF 로 그 문서의 쪽들을 다시 그린다(원본 바이트는 그대로 두고 저장 때 다시 적용). */
+  let showSeq = 0;
+  async function showTextEdits(d) {
+    const seq = ++showSeq;
+    try {
+      const patched = (await docsWithTextEdits())[d];
+      const pdf = await pdfjs.getDocument({ data: patched.bytes.slice(), cMapUrl: './cmaps/', cMapPacked: true, standardFontDataUrl: './standard_fonts/' }).promise;
+      if (seq !== showSeq || closed) { pdf.destroy(); return; }
+      const old = docs[d].view;
+      docs[d].view = pdf;
+      for (const pg of state.pages) {
+        if (pg.doc !== d) continue;
+        if (pg.task) { pg.task.cancel(); pg.task = null; }
+        pg.page = await pdf.getPage(pg.idx + 1);
+        pg.texts = null; pg.renderedScale = null; pg.rendering = null;
+        for (const e of pg.edits) if (e.type === 'textedit') e.shown = true;
+        drawEdits(pg);
+      }
+      if (old) old.destroy();
+      renderVisible();
+    } catch (e) { console.warn('고친 글 미리보기', e); }
+  }
+  /** 문단 고치기를 원본 PDF 바이트에 실제로 적용한 docs 를 돌려준다(아래 문단부터 고쳐야 위 문단 자리가 안 바뀐다). */
+  async function docsWithTextEdits() {
+    const out = docs.slice();
+    for (let d = 0; d < docs.length; d++) {
+      const list = state.pages.filter((pg) => pg.doc === d).flatMap((pg) => pg.edits.filter((e) => e.type === 'textedit').map((e) => ({ pg, e })));
+      if (!list.length) continue;
+      await textDocFor(d);
+      const td = await openText(docs[d].bytes);
+      try {
+        const kr = { name: 'NotoSansKR', bytes: await fontBytes() };
+        list.sort((p, q) => p.pg.idx - q.pg.idx || p.e.at.Y - q.e.at.Y);
+        for (const { pg, e } of list) {
+          const para = td.paragraphAt(pg.idx, e.at.X, e.at.Y);
+          if (para) td.editParagraph(pg.idx, para, e.text, kr);
+        }
+        out[d] = { ...docs[d], bytes: td.save() };
+      } finally { td.close(); }
+    }
+    return out;
+  }
+
   async function onTap(pt) {
     const pg = pageAt(pt);
     if (!pg) return;
@@ -361,6 +455,7 @@ export async function openPdf(bytes, ctx) {
       const w = r.mm / PT_MM, h = w * img.height / img.width;
       addEdit(pg, { type: 'image', x: l.x - w / 2, y: l.y - h / 2, w, h, dataUrl, bytes, mime });
     } else if (mode === 'textfix') {
+      if (await editParagraphAt(pg, l)) return;
       const texts = await loadTexts(pg);
       const hit = texts.find((t) => l.x >= t.x - 2 && l.x <= t.x + t.w + 2 && l.y >= t.y - 2 && l.y <= t.y + t.h + 2);
       if (!hit) { toast(t('글자 정보가 없는 곳입니다(스캔본 등). 고칠 글자를 한 손가락으로 네모로 둘러 끌어 주세요.'), 3500); return; }
@@ -549,7 +644,7 @@ export async function openPdf(bytes, ctx) {
       if (!target) return;
       setHint(t('저장 중…'));
       try {
-        const bytes = await extractPages(state, idx, await fontBytes());
+        const bytes = await extractPages({ ...state, docs: await docsWithTextEdits() }, idx, await fontBytes());
         await files.writeFile(target.uri, bytes, target.name);
         toast(t('저장했습니다: ') + target.name);
       } catch (e) { toast(t('저장 실패: ') + e.message); }
@@ -618,7 +713,7 @@ export async function openPdf(bytes, ctx) {
   async function save(target) {
     setHint(t('저장 중…'));
     try {
-      const bytes = await exportPdf(state, measure.items, measure.labelFor, await fontBytes());
+      const bytes = await exportPdf({ ...state, docs: await docsWithTextEdits() }, measure.items, measure.labelFor, await fontBytes());
       await files.writeFile(target.uri, bytes, target.name);
       state.dirty = false;
       toast(t('저장했습니다: ') + target.name);
