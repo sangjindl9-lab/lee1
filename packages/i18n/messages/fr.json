@@ -1,1 +1,1144 @@
-{}
+{
+  "common": {
+    "slogan": "Découvrez votre côté coréen.",
+    "tagline": "Votre nom. Votre destin. Votre Corée.",
+    "testBanner": "Mode test. Les paiements sont simulés et aucune carte n'est débitée",
+    "back": "Retour",
+    "continue": "Continuer",
+    "retry": "Réessayer",
+    "loading": "Chargement",
+    "language": "Langue",
+    "openingSoon": "Bientôt disponible",
+    "free": "Gratuit",
+    "example": "Exemple",
+    "skipToContent": "Aller au contenu",
+    "menu": "Menu",
+    "testOnly": "Test uniquement"
+  },
+  "nav": {
+    "services": "Services",
+    "pricing": "Tarifs",
+    "how": "Comment ça marche",
+    "faq": "Questions",
+    "orders": "Mes commandes",
+    "account": "Mes données"
+  },
+  "home": {
+    "metaTitle": "KOREA DNA — votre nom coréen, écrit en hangul et en hanja",
+    "metaDescription": "Recevez un nom coréen composé de vrais hanja, dont la lecture et le sens sont vérifiés, avec un sceau et un certificat. Essayez un nom gratuitement, sans compte.",
+    "sub": "Saisissez votre nom et recevez un nom coréen, composé de vrais hanja dont la lecture et le sens sont vérifiés. Un nom est gratuit, sans compte",
+    "nameLabel": "Votre nom",
+    "cta": "Créer mon nom coréen",
+    "ctaBusy": "Écriture de votre nom",
+    "freeNote": "Un nom gratuit. Aucune inscription",
+    "exampleCaption": "Exemple créé par le moteur de noms pour « {name} »",
+    "yourCaption": "Créé pour « {name} »",
+    "seeAll": "Recevez les 10 noms avec un sceau et un certificat pour {price}",
+    "scrollLabel": "Rouleau suspendu portant le nom coréen {hangul}, écrit {hanja} en hanja",
+    "receiveTitle": "Ce que contient le résultat complet",
+    "receiveSub": "Tout ce qui suit est un résultat réel pour le nom Emma Wilson, exactement tel qu'un client le reçoit",
+    "receiveNames": "Dix noms, tous différents",
+    "receiveNamesBody": "Chacun avec ses hanja, le sens de chaque caractère, la romanisation et la raison pour laquelle il vous convient",
+    "receiveSeal": "Un sceau à votre nom",
+    "receiveSealBody": "Un sceau carré à télécharger, pour vos cartes, vos lettres et vos photos de profil",
+    "receiveCert": "Un certificat et un PDF",
+    "receiveCertBody": "Un certificat souvenir et un rapport complet, mis en page pour l'impression A4 et la lecture sur téléphone",
+    "colHangul": "Hangul",
+    "colHanja": "Hanja",
+    "colRoman": "Romanisation",
+    "colMeaning": "Sens des caractères",
+    "servicesTitle": "Neuf portes d'entrée dans la culture coréenne",
+    "servicesSub": "Chacune est réalisée à partir de vos propres informations et livrée sous forme de résultat que vous conservez. Elles ouvrent une à une, quand chaque moteur a passé ses contrôles",
+    "pricingTitle": "Gratuit et payant, côte à côte",
+    "pricingSub": "Les prix sont en dollars américains. Le montant affiché sur cette page est le montant débité",
+    "pricingFeature": "Ce que vous recevez",
+    "pricingFreeCol": "Essai gratuit",
+    "pf1": "Noms coréens",
+    "pf1Paid": "10, tous différents",
+    "pf2": "Hanja avec le sens de chaque caractère",
+    "pf3": "La raison pour laquelle chaque nom vous convient",
+    "pf4": "Sceau téléchargeable",
+    "pf5": "Certificat et rapport PDF",
+    "pf6": "Conservé dans votre coffre",
+    "pf6Paid": "{days} jours",
+    "pf7": "Compte nécessaire",
+    "pf7Value": "Non",
+    "bundlesTitle": "Offres groupées",
+    "bundlesNote": "Les offres groupées ouvrent quand tous leurs services sont prêts",
+    "howTitle": "De votre nom à votre résultat",
+    "how1": "Saisissez votre nom",
+    "how1Body": "Ajoutez les sens que vous aimeriez donner au nom. Votre prononciation aide si votre nom n'est pas en lettres latines",
+    "how2": "Voyez un nom gratuitement",
+    "how2Body": "Le moteur choisit parmi de vrais noms coréens et leur associe des hanja dont la lecture et le sens sont vérifiés",
+    "how3": "Confirmez votre e-mail et payez",
+    "how3Body": "Avant de payer, vous voyez le montant exact, la devise et la durée de conservation du résultat",
+    "how4": "Recevez et conservez",
+    "how4Body": "Vos dix noms, le sceau, le certificat et le PDF arrivent par e-mail et restent dans votre coffre. Vous pouvez les supprimer à tout moment",
+    "faqTitle": "Les questions qu'on nous pose d'abord",
+    "faq1Q": "Est-ce un test ADN ?",
+    "faq1A": "Non. DNA est ici une image pour parler de votre côté coréen. Rien sur ce site n'analyse les gènes, l'ascendance ou l'origine ethnique.",
+    "faq2Q": "Les hanja sont-ils réels ?",
+    "faq2A": "Oui. Chaque caractère vient d'un dictionnaire vérifié de deux façons : sa lecture coréenne avec une table publiée des lectures de hanja, et son sens avec la base Unihan d'Unicode. Un caractère qui échoue à l'un des deux contrôles est retiré.",
+    "faq3Q": "Puis-je utiliser ce nom officiellement ?",
+    "faq3A": "Ce nom est un souvenir culturel. Le certificat n'est ni un document légal ni un document officiel et ne change pas votre nom légal.",
+    "faq4Q": "Que devient ce que je saisis ?",
+    "faq4A": "Votre nom et vos choix sont enregistrés avec votre commande pour que le résultat puisse être affiché à nouveau. Ils ne figurent jamais dans une adresse web. Vous pouvez supprimer une commande et ses fichiers depuis votre coffre, et les liens envoyés par e-mail expirent.",
+    "faq5Q": "Puis-je être remboursé ?",
+    "faq5A": "Si un résultat ne peut pas être produit, le paiement est remboursé automatiquement. Pour tout le reste, écrivez à l'assistance depuis la page de votre commande : une personne vous répondra.",
+    "privacyTitle": "Vos informations restent les vôtres",
+    "privacyBody": "Nous demandons le minimum, conservons les résultats pendant la durée indiquée avant le paiement et ne les affichons jamais à une adresse publique"
+  },
+  "services": {
+    "kname": {
+      "desc": "Un nom coréen en hangul et en hanja, avec un sceau"
+    },
+    "ksaju": {
+      "desc": "Votre thème des quatre piliers, calculé depuis votre naissance"
+    },
+    "kface": {
+      "desc": "Des symboles traditionnels à partir d'une photo que vous fournissez"
+    },
+    "klove": {
+      "desc": "Comment les éléments de deux personnes se rencontrent, avec leur accord"
+    },
+    "kdream": {
+      "desc": "Un journal de rêves avec les symboles traditionnels coréens"
+    },
+    "kbeauty": {
+      "desc": "Couleur personnelle, essai de maquillage et liste d'achats"
+    },
+    "kphoto": {
+      "desc": "Portraits en hanbok, au palais et en quatre poses"
+    },
+    "khistory": {
+      "desc": "Votre double de l'époque Joseon, avec une histoire sourcée"
+    },
+    "ktravel": {
+      "desc": "Un itinéraire en Corée, jour par jour, à suivre tel quel"
+    }
+  },
+  "bundles": {
+    "bundle_starter": {
+      "name": "Découverte",
+      "desc": "Nom, saju de base et sceau"
+    },
+    "bundle_destiny": {
+      "name": "Destinée",
+      "desc": "Saju premium, visage, paume, compatibilité et un PDF réuni"
+    },
+    "bundle_beauty": {
+      "name": "Offre beauté",
+      "desc": "Couleur personnelle, maquillage et cinq photos"
+    },
+    "bundle_complete": {
+      "name": "Intégrale",
+      "desc": "Les neuf services une fois, avec un rapport réuni et un certificat"
+    }
+  },
+  "themes": {
+    "wisdom": "sagesse",
+    "kindness": "bonté",
+    "beauty": "beauté",
+    "light": "lumière",
+    "nature": "nature",
+    "water": "eau",
+    "sky": "ciel",
+    "strength": "force",
+    "joy": "joie",
+    "truth": "vérité",
+    "prosperity": "prospérité",
+    "peace": "paix",
+    "art": "art",
+    "nobility": "noblesse"
+  },
+  "kname": {
+    "metaTitle": "K-NAME — votre nom coréen",
+    "title": "Votre nom coréen",
+    "lead": "Dites-nous en un peu plus et le moteur écrit des noms qui sonnent comme vous et portent le sens que vous choisissez",
+    "stepInput": "Vos informations",
+    "stepPreview": "Nom gratuit",
+    "stepPay": "Paiement",
+    "stepResult": "Résultat",
+    "fName": "Votre nom",
+    "fNameHint": "Le prénom d'abord, puis le nom de famille si vous voulez qu'il se reflète dans le nom de famille coréen",
+    "fPron": "Sa prononciation, en lettres latines",
+    "fPronHint": "Nécessaire seulement si votre nom ne s'écrit pas en lettres latines",
+    "fThemes": "Les sens que vous aimeriez",
+    "fThemesHint": "Jusqu'à trois, le plus important en premier",
+    "fVibe": "Impression donnée par le nom",
+    "vibeAny": "Sans préférence",
+    "vibe_soft": "Doux",
+    "vibe_strong": "Fort",
+    "vibe_bright": "Lumineux",
+    "vibe_calm": "Calme",
+    "fStyle": "Style",
+    "style_n": "Indifférent",
+    "style_f": "Féminin",
+    "style_m": "Masculin",
+    "fSurname": "Nom de famille coréen",
+    "surnameAuto": "En choisir un qui rappelle le mien",
+    "fLength": "Longueur",
+    "length3": "Trois syllabes, le plus courant",
+    "length2": "Deux syllabes",
+    "fBirth": "Date de naissance",
+    "fBirthHint": "Facultatif. Imprimée seulement sur le certificat. Elle ne change pas les noms",
+    "showMore": "Plus de choix",
+    "submit": "Voir mon nom gratuit",
+    "submitBusy": "Écriture de votre nom",
+    "previewTitle": "Votre nom gratuit",
+    "previewRead": "Se lit {roman}",
+    "previewHanja": "{hanja} signifie {meaning}",
+    "previewEcho": "Il commence par un son de votre propre nom",
+    "listen": "L'écouter en coréen",
+    "listenUnavailable": "Ce navigateur n'a pas de voix coréenne",
+    "edit": "Modifier mes informations",
+    "paidTitle": "Le résultat complet",
+    "paidBody": "Neuf autres noms, la raison de chacun, votre sceau, un certificat et un PDF. Conservé dans votre coffre pendant {days} jours",
+    "paidCta": "Passer au paiement, {price}",
+    "limitReached": "Vous avez utilisé les noms gratuits d'aujourd'hui. Revenez demain ou passez au résultat complet",
+    "invalid": "Vérifiez votre nom et réessayez",
+    "speak": "Écouter",
+    "saveSeal": "Enregistrer le sceau (SVG)",
+    "saveCard": "Enregistrer la carte du nom"
+  },
+  "checkout": {
+    "title": "Confirmer et payer",
+    "emailLabel": "E-mail pour votre résultat",
+    "emailHint": "Nous envoyons un code à 6 chiffres pour confirmer que l'adresse est la vôtre, puis votre résultat et votre reçu",
+    "sendCode": "Envoyer le code",
+    "sendingCode": "Envoi",
+    "codeLabel": "Code à 6 chiffres",
+    "codeSent": "Code envoyé à {email}",
+    "verify": "Confirmer le code",
+    "verifying": "Confirmation",
+    "changeEmail": "Utiliser une autre adresse",
+    "verifiedAs": "Le résultat sera envoyé à {email}",
+    "summary": "Récapitulatif de la commande",
+    "item": "K-NAME, résultat complet",
+    "language": "Langue du résultat",
+    "keep": "Conservé dans votre coffre",
+    "keepValue": "{days} jours, ou jusqu'à ce que vous le supprimiez",
+    "currency": "Devise du débit",
+    "tax": "Taxes",
+    "taxNone": "Aucune",
+    "total": "Total débité",
+    "consentTerms": "J'accepte les conditions d'utilisation et la politique de remboursement",
+    "consentPrivacy": "J'accepte la politique de confidentialité, y compris le traitement de mon nom hors de mon pays",
+    "pay": "Payer {price}",
+    "paying": "Ouverture du paiement",
+    "testProvider": "Paiement test (aucune carte n'est débitée)",
+    "secureNote": "Les informations de carte sont saisies sur la page du prestataire de paiement. Nous ne les voyons ni ne les conservons jamais",
+    "noProvider": "Le paiement n'est pas disponible pour le moment",
+    "coupon": "Code promo",
+    "couponApply": "Appliquer",
+    "couponOk": "{code} appliqué, {amount} de réduction",
+    "couponBad": "Ce code ne peut pas être utilisé",
+    "discount": "Réduction"
+  },
+  "testpay": {
+    "title": "Page de paiement test",
+    "notice": "Ceci remplace localement un prestataire de paiement. Aucun argent ne circule. Elle ne peut pas fonctionner en production",
+    "order": "Commande",
+    "amount": "Montant",
+    "approve": "Approuver le paiement test",
+    "decline": "Refuser",
+    "cancel": "Annuler et revenir"
+  },
+  "order": {
+    "title": "Commande {no}",
+    "awaiting": "En attente de paiement",
+    "awaitingBody": "Cette commande n'a pas été payée. Rien n'a encore été produit",
+    "payNow": "Aller au paiement",
+    "verifying": "Confirmation de votre paiement auprès du prestataire",
+    "verifyingBody": "Cela prend généralement quelques secondes. Vous ne serez pas débité deux fois. Vous pouvez fermer cette page, nous vous écrirons",
+    "failed": "Le paiement n'a pas abouti",
+    "failedBody": "Vous n'avez pas été débité. Vous pouvez réessayer",
+    "mismatch": "Ce paiement n'a pas pu être rattaché à votre commande",
+    "mismatchBody": "Rien n'a été livré. Si un montant a été prélevé, il est restitué automatiquement. Contactez l'assistance avec votre numéro de commande",
+    "expired": "Cette commande a expiré avant le paiement",
+    "paid": "Paiement confirmé",
+    "working": "Préparation de votre résultat",
+    "step_compute": "Choix de vos dix noms",
+    "step_narrate": "Rédaction de la raison de chaque nom",
+    "step_validate": "Vérification de chaque caractère dans le dictionnaire",
+    "step_pdf": "Mise en page du certificat et du PDF",
+    "step_store": "Enregistrement dans votre coffre privé",
+    "step_email": "Envoi de votre e-mail",
+    "delayed": "C'est plus long que d'habitude. Votre commande est en sécurité et vous n'avez pas à payer de nouveau",
+    "jobFailed": "Nous n'avons pas pu terminer ce résultat",
+    "jobFailedBody": "Notre équipe est prévenue. S'il ne peut pas être terminé, votre paiement est remboursé intégralement",
+    "ready": "Votre résultat est prêt",
+    "names": "Vos dix noms",
+    "rank": "N°",
+    "download": "Télécharger le PDF",
+    "seal": "Votre sceau",
+    "certificate": "Certificat",
+    "resend": "Me le renvoyer par e-mail",
+    "resent": "Envoyé",
+    "receipt": "Reçu",
+    "paidOn": "Payé le {date}",
+    "keptUntil": "Conservé jusqu'au {date}",
+    "testResult": "Résultat de test. Les explications ont été écrites par un modèle local, pas par le rédacteur de production",
+    "signIn": "Confirmez votre e-mail pour ouvrir cette commande",
+    "notFound": "Nous n'avons pas trouvé cette commande pour cet e-mail",
+    "itemWaiting": "En attente d'informations",
+    "itemWorking": "En cours de réalisation",
+    "itemReady": "Prêt",
+    "itemFailed": "N'a pas pu être terminé",
+    "items": "Dans cette commande",
+    "testOrder": "Commande test pour un service qui n'est pas encore en vente",
+    "gstep_compute": "Calcul à partir de vos informations",
+    "gstep_narrate": "Rédaction de votre lecture",
+    "gstep_validate": "Vérification de chaque chiffre par rapport au calcul",
+    "gstep_pdf": "Mise en page du PDF",
+    "gstep_store": "Enregistrement dans votre coffre privé",
+    "gstep_email": "Envoi de votre e-mail",
+    "waiting": "Encore une étape avant de commencer",
+    "refunded": "Cette commande a été remboursée",
+    "refundedBody": "Le paiement a été restitué sur votre moyen de paiement d'origine. Les résultats de cette commande ne peuvent plus être ouverts",
+    "itemRefunded": "Remboursé",
+    "refundTitle": "Demander un remboursement",
+    "refundBody": "Dites-nous ce qui n'a pas été. Chaque demande est examinée par une personne, et vous recevrez un e-mail quand le prestataire de paiement aura confirmé le remboursement",
+    "refundReason": "Ce qui s'est passé",
+    "refundSend": "Envoyer la demande",
+    "refundSent": "Demande reçue. Nous vous écrirons dès qu'elle sera confirmée",
+    "refundPending": "Demande de remboursement reçue. Elle est en cours d'examen",
+    "allOrders": "Toutes mes commandes",
+    "back": "Retour au service",
+    "resultOf": "Résultat {service}",
+    "saveImage": "Enregistrer l'image"
+  },
+  "email": {
+    "footer": "KOREA DNA est une expérience culturelle. Ce n'est pas un test génétique et ses certificats ne sont pas des documents officiels",
+    "testNote": "MODE TEST — envoyé depuis un environnement de développement",
+    "otpSubject": "{code} est votre code KOREA DNA",
+    "otpTitle": "Votre code de confirmation",
+    "otpBody": "Saisissez ce code pour confirmer votre e-mail. Il fonctionne une seule fois et expire dans {minutes} minutes",
+    "otpIgnore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail",
+    "paidSubject": "Paiement reçu pour la commande {orderNo}",
+    "paidTitle": "Nous avons reçu votre paiement",
+    "paidBody": "Commande {orderNo}, {total}, payée le {date}. Votre résultat est en préparation et un second e-mail suivra quand il sera prêt",
+    "readySubject": "Votre nom coréen est prêt : {name}",
+    "readyTitle": "Votre nom coréen est prêt",
+    "readyBody": "Votre premier nom est {name}. Ouvrez votre coffre pour voir les dix, votre sceau, le certificat et le PDF",
+    "readyCta": "Ouvrir mon résultat",
+    "readyExpiry": "Ce lien fonctionne jusqu'au {expires}. Ensuite, confirmez votre e-mail sur le site pour rouvrir votre coffre",
+    "readyGenericSubject": "Votre résultat {service} est prêt",
+    "readyGenericTitle": "Votre résultat {service} est prêt",
+    "readyGenericBody": "Ouvrez votre coffre pour le lire et télécharger le PDF",
+    "inviteSubject": "Votre lien d'invitation pour la commande {orderNo}",
+    "inviteTitle": "Invitez l'autre personne",
+    "inviteBody": "Envoyez ce lien à la personne avec qui vous vous comparez. Elle saisit ses propres informations en privé. Il fonctionne pendant 7 jours",
+    "inviteCta": "Ouvrir l'invitation",
+    "refundSubject": "Votre remboursement est confirmé, commande {orderNo}",
+    "refundTitle": "Votre remboursement est confirmé",
+    "refundBody": "{amount} ont été restitués sur votre moyen de paiement d'origine pour la commande {orderNo}. Votre banque ou l'émetteur de votre carte peut mettre quelques jours à l'afficher."
+  },
+  "report": {
+    "title": "Rapport de nom coréen",
+    "preparedFor": "Préparé pour {name}",
+    "intro": "Ces dix noms ont été écrits pour {name}. Chacun est un nom réellement porté en Corée, associé à des hanja dont la lecture et le sens ont été vérifiés auprès de deux sources indépendantes. Le nom de famille {surname} ({surnameRoman}) a été choisi pour s'accorder naturellement avec tous.",
+    "reasonTwo": "{h1} s'écrit {j1}, un caractère de {t1}, et {h2} s'écrit {j2}, un caractère de {t2}.",
+    "reasonOne": "{h1} s'écrit {j1}, un caractère de {t1}.",
+    "reasonWish": "Ensemble, ils portent ce que vous avez demandé : {themes}.",
+    "reasonEchoStrong": "{given} commence par le même son que {name} : il vous semblera familier quand on vous appellera ainsi.",
+    "reasonEchoLight": "{given} commence par la première consonne de {name}.",
+    "reasonRoman": "En lettres latines, il s'écrit {roman}.",
+    "howToUse": "Prononcez chaque syllabe de façon égale, sans en accentuer une plus qu'une autre. En Corée, le nom de famille vient en premier. Pour vous présenter, vous pouvez donner le nom complet ou seulement les deux syllabes qui suivent le nom de famille.",
+    "sourceLine": "Sens des caractères : base Unihan d'Unicode. Lectures : vérifiées avec une table publiée des lectures de hanja.",
+    "disclaimer": "Ceci est un souvenir culturel. Ce n'est ni un nom légal, ni un document officiel, ni une prédiction d'aucune sorte.",
+    "certTitle": "Certificat de nom coréen",
+    "certBody": "Il est certifié que {name} a reçu le nom coréen",
+    "certDate": "Délivré le {date}",
+    "certNote": "Certificat commémoratif. Ce n'est pas un document officiel",
+    "whyTitle": "Pourquoi ce nom",
+    "page": "Page {n}",
+    "contents": "Sommaire",
+    "tocCert": "Certificat",
+    "tocNames": "Vos dix noms",
+    "tocUse": "Prononcer et utiliser votre nom"
+  },
+  "errors": {
+    "generic": "Un problème est survenu de notre côté. Réessayez dans un instant",
+    "rate_limited": "Trop de tentatives. Patientez quelques minutes et réessayez",
+    "invalid_code": "Ce code n'est pas correct. Vérifiez l'e-mail et réessayez",
+    "expired": "Ce code a expiré. Envoyez-en un nouveau",
+    "too_many_attempts": "Trop de codes erronés. Envoyez-en un nouveau",
+    "invalid_email": "Saisissez une adresse e-mail valide",
+    "sales_locked": "Ce n'est pas encore en vente",
+    "verifying": "Un paiement pour cette commande est encore en cours de confirmation. Vous n'avez pas été débité deux fois",
+    "already_paid": "Cette commande est déjà payée",
+    "not_found": "Introuvable",
+    "consents": "Acceptez les deux points pour continuer",
+    "offline": "Vous semblez hors ligne. Vos informations sont conservées sur cette page"
+  },
+  "footer": {
+    "dna": "DNA est employé ici comme une expression culturelle. KOREA DNA n'analyse pas les gènes et ne détermine ni ascendance ni origine ethnique",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "support": "Assistance"
+  },
+  "legal": {
+    "draftNote": "Projet. Ce texte n'a pas été relu par un juriste et le service n'est pas encore ouvert à la vente réelle",
+    "privacyTitle": "Confidentialité",
+    "p1h": "Ce que nous collectons",
+    "p1": "Votre adresse e-mail, le nom et les choix que vous saisissez, l'état de votre commande et de votre paiement, et le résultat réalisé pour vous. Les informations de carte sont saisies sur la page du prestataire de paiement et n'atteignent jamais nos serveurs.",
+    "p2h": "Pourquoi",
+    "p2": "Pour réaliser votre résultat, vous l'envoyer, l'afficher à nouveau à votre retour, rembourser et répondre aux demandes d'assistance. Les e-mails marketing ne sont envoyés que si vous y consentez séparément.",
+    "p3h": "Combien de temps",
+    "p3": "Les résultats sont conservés pendant la durée indiquée avant le paiement, puis supprimés. Vous pouvez supprimer plus tôt une commande et ses fichiers depuis votre coffre. Les saisies de l'essai gratuit ne sont pas enregistrées.",
+    "p4h": "Où",
+    "p4": "Les données sont traitées sur des serveurs situés hors de votre pays. Si un prestataire d'IA rédige une partie de votre résultat, seuls les faits nécessaires à ce texte lui sont transmis.",
+    "p5h": "Vos choix",
+    "p5": "Vous pouvez demander une copie de vos données, les corriger ou les supprimer. Les liens envoyés par e-mail expirent et les résultats ne sont jamais placés à une adresse publique.",
+    "termsTitle": "Conditions et remboursements",
+    "t1h": "De quoi il s'agit",
+    "t1": "KOREA DNA est une expérience culturelle. Ce n'est ni un test génétique, ni un conseil juridique ou médical, ni une prédiction. Les certificats sont des souvenirs, pas des documents officiels.",
+    "t2h": "Commandes et prix",
+    "t2": "Le prix et la devise affichés avant le paiement sont ceux qui vous sont débités. Une commande n'est terminée qu'après confirmation du prestataire de paiement à notre serveur.",
+    "t3h": "Livraison",
+    "t3": "Les résultats sont réalisés après le paiement et livrés dans votre coffre et par e-mail. Si un résultat ne peut pas être produit, le paiement est remboursé automatiquement.",
+    "t4h": "Remboursements",
+    "t4": "Comme les résultats sont réalisés pour vous dès le paiement, les remboursements après livraison sont traités au cas par cas par l'assistance. Un remboursement n'est terminé que lorsque le prestataire de paiement le confirme.",
+    "t5h": "Bon usage",
+    "t5": "Utilisez vos propres informations ou des informations que vous êtes autorisé à utiliser. N'utilisez pas le service pour usurper une identité ni pour créer des documents d'apparence officielle."
+  },
+  "rep": {
+    "el": {
+      "wood": "bois",
+      "fire": "feu",
+      "earth": "terre",
+      "metal": "métal",
+      "water": "eau"
+    },
+    "yang": "yang",
+    "yin": "yin",
+    "god": {
+      "bigyeon": "Compagnon (비견)",
+      "geopjae": "Rival (겁재)",
+      "siksin": "Dieu de la table (식신)",
+      "sanggwan": "Officier blessant (상관)",
+      "pyeonjae": "Richesse indirecte (편재)",
+      "jeongjae": "Richesse directe (정재)",
+      "pyeongwan": "Sept tueurs (편관)",
+      "jeonggwan": "Officier direct (정관)",
+      "pyeonin": "Ressource indirecte (편인)",
+      "jeongin": "Ressource directe (정인)"
+    },
+    "godMean": {
+      "bigyeon": "se tenir aux côtés de ses égaux",
+      "geopjae": "rivalité et partage",
+      "siksin": "créer et savourer",
+      "sanggwan": "expression et remise en question",
+      "pyeonjae": "entreprises et larges échanges",
+      "jeongjae": "garder avec constance",
+      "pyeongwan": "pression et élan",
+      "jeonggwan": "devoir et ordre",
+      "pyeonin": "savoirs peu communs",
+      "jeongin": "soin et étude"
+    },
+    "dm": {
+      "wood": "Votre maître du jour est le bois. La tradition voit le bois comme un arbre : il pousse vers le haut, garde sa direction et donne de l'ombre aux autres. On y lit le signe de quelqu'un qui tient à la croissance et à l'équité.",
+      "fire": "Votre maître du jour est le feu. La tradition voit le feu comme lumière et chaleur : il rend les choses visibles et attire les gens. On y lit le signe de quelqu'un qui tient à la franchise et à la courtoisie.",
+      "earth": "Votre maître du jour est la terre. La tradition voit la terre comme le sol lui-même : elle porte, nourrit et demeure. On y lit le signe de quelqu'un qui tient à la confiance et à la constance.",
+      "metal": "Votre maître du jour est le métal. La tradition voit le métal comme minerai et lame : la pression le façonne et il garde son tranchant. On y lit le signe de quelqu'un qui tient aux principes et aux décisions nettes.",
+      "water": "Votre maître du jour est l'eau. La tradition voit l'eau comme ruisseau et mer : elle trouve un chemin et gagne en profondeur. On y lit le signe de quelqu'un qui tient à la clairvoyance et à l'adaptation."
+    },
+    "cat": {
+      "peer": "Les étoiles de compagnie dominent votre thème. Dans la lecture traditionnelle, les relations vont le mieux entre égaux, le travail convient à l'indépendance ou à l'association, et l'argent, vous préférez le gagner côte à côte plutôt que le recevoir.",
+      "output": "Les étoiles de production dominent votre thème. Dans la lecture traditionnelle, vous créez des liens par ce que vous faites et dites, le travail convient à l'artisanat, à l'enseignement ou à la scène, et le revenu suit ce que vous produisez.",
+      "wealth": "Les étoiles de richesse dominent votre thème. Dans la lecture traditionnelle, vous êtes pragmatique dans vos relations, le travail convient au commerce et à la gestion, et vous êtes à l'aise pour gérer des ressources et faire tourner les choses.",
+      "officer": "Les étoiles d'officier dominent votre thème. Dans la lecture traditionnelle, vous prenez les engagements au sérieux, le travail convient aux organisations, aux fonctions publiques et aux responsabilités, et la réputation compte plus pour vous que le gain rapide.",
+      "resource": "Les étoiles de ressource dominent votre thème. Dans la lecture traditionnelle, vous cherchez des personnes auprès de qui apprendre, le travail convient à l'étude, à la recherche et au soin, et vous préférez une sécurité bâtie lentement."
+    },
+    "sym": {
+      "wood": "bleu-vert, l'est, le printemps",
+      "fire": "rouge, le sud, l'été",
+      "earth": "jaune, le centre, le passage des saisons",
+      "metal": "blanc, l'ouest, l'automne",
+      "water": "noir, le nord, l'hiver"
+    },
+    "review": {
+      "unreviewed": "pas encore relu par un spécialiste",
+      "reviewed": "relu"
+    },
+    "saju": {
+      "hPillars": "Vos quatre piliers",
+      "pHour": "Heure",
+      "pDay": "Jour",
+      "pMonth": "Mois",
+      "pYear": "Année",
+      "self": "Maître du jour",
+      "stem": "tronc",
+      "branch": "branche",
+      "hourUnknown": "L'heure de naissance est inconnue : le pilier de l'heure et tout ce qui en dépend restent indéterminés",
+      "hToday": "Aujourd'hui",
+      "today": "Aujourd'hui, {date}, est un jour {pillar}. Pour votre maître du jour, c'est l'étoile {god}, que la tradition associe à : {meaning}.",
+      "lead": "Votre maître du jour est {stem}, {element} {yy}. Le thème ci-dessous a été calculé à partir de l'instant de votre naissance, et non rédigé par un modèle de langage.",
+      "hDayMaster": "Votre maître du jour",
+      "hElements": "Les cinq éléments dans votre thème",
+      "elStrong": "L'élément le plus fort est : {el}, avec {n}.",
+      "elMissing": "Absents du thème : {els}.",
+      "elAll": "Les cinq éléments sont présents.",
+      "yinYang": "Yang {yang}, yin {yin}.",
+      "hGods": "Les dix étoiles",
+      "cPosition": "Position",
+      "cGod": "Étoile",
+      "cMeaning": "Traditionnellement associée à",
+      "hYears": "Cette année et la suivante",
+      "year": "{year} est une année {pillar}, l'étoile {god} pour vous : une année que la tradition associe à : {meaning}.",
+      "hHidden": "Troncs cachés",
+      "cHidden": "Troncs contenus dans la branche",
+      "hDaeun": "Cycles de dix ans",
+      "cAge": "À partir de l'âge de",
+      "cPillar": "Pilier",
+      "daeunForward": "Vos cycles avancent dans le sens direct et le premier commence vers {age} ans.",
+      "daeunBackward": "Vos cycles avancent en sens inverse et le premier commence vers {age} ans.",
+      "daeunUnknown": "Les cycles de dix ans nécessitent l'heure de naissance et la désignation traditionnelle homme ou femme. L'une des deux manque : ils restent indéterminés.",
+      "hMonths": "Mois par mois en {year}",
+      "cMonth": "Mois (terme solaire)",
+      "hThemes": "Relations, travail et argent",
+      "hColors": "Couleurs et symboles",
+      "colorsNote": "Affichés pour votre maître du jour et pour tout élément absent de votre thème",
+      "hBasis": "Comment cela a été calculé",
+      "basis": "Date de naissance solaire {solar}. Le pilier de l'année change à Ipchun et celui du mois à l'instant exact de chaque terme solaire ; votre mois a commencé à {term}, {termUtc} UTC. Le jour change à 23 h, heure locale. L'heure légale locale est utilisée, sans correction du temps solaire vrai. Les heures des termes solaires sont calculées à environ 15 minutes près ; les naissances à moins de {guard} minutes d'un terme ne sont donc pas vendues. Moteur {version}."
+    },
+    "love": {
+      "rel": {
+        "couple": "couple",
+        "spouse": "époux",
+        "friend": "amis",
+        "family": "famille",
+        "coworker": "collègues"
+      },
+      "lead": "Votre score d'harmonie en tant que {relation} est de {score} sur 100. C'est une lecture culturelle de la rencontre de vos éléments, et la formule complète figure ci-dessous.",
+      "hScore": "Score d'harmonie",
+      "score": "Score",
+      "scoreNote": "Un score sert à lancer une conversation, pas à juger une relation",
+      "hFormula": "Comment le score est construit",
+      "cPart": "Composante",
+      "cPoints": "Points",
+      "part": {
+        "base": "Points de départ de tout duo",
+        "dayStemCombine": "Vos troncs du jour forment une paire traditionnelle",
+        "dayStemGenerate": "Un maître du jour nourrit l'autre",
+        "dayStemControl": "Un maître du jour contient l'autre",
+        "dayBranchCombine": "Vos branches du jour forment une paire",
+        "dayBranchClash": "Vos branches du jour se font face",
+        "elementsComplement": "L'un de vous apporte un élément qui manque à l'autre"
+      },
+      "hElements": "Vos éléments réunis",
+      "hTips": "Se parler et ne pas être d'accord",
+      "tips": {
+        "couple": "Dites ce dont vous avez besoin avant que cela devienne un reproche, et convenez d'un signal qui met la dispute en pause jusqu'au lendemain.",
+        "spouse": "Gardez un petit rituel qui n'appartient qu'à vous deux, et réglez les questions d'argent avec des chiffres sur le papier, pas de mémoire.",
+        "friend": "Choisissez à tour de rôle ce que vous faites, et dites-le simplement quand vous avez besoin de calme.",
+        "family": "Demandez avant de donner un conseil, et laissez à l'aîné comme au plus jeune une décision qui n'appartient qu'à lui.",
+        "coworker": "Convenez de qui décide avant de commencer, et mettez les désaccords par écrit pour qu'ils restent sur le travail."
+      },
+      "hActivity": "À faire ensemble",
+      "act": {
+        "wood": "{el} : c'est l'élément le plus fort entre vous. Marchez sur un sentier en forêt ou plantez quelque chose et regardez-le pousser.",
+        "fire": "{el} : c'est l'élément le plus fort entre vous. Cuisinez ensemble sur la flamme ou allez voir une fête des lanternes.",
+        "earth": "{el} : c'est l'élément le plus fort entre vous. Essayez un cours de poterie ou un repas sans hâte dans un marché traditionnel.",
+        "metal": "{el} : c'est l'élément le plus fort entre vous. Visitez un atelier d'artisanat ou apprenez quelques notes sur un instrument coréen.",
+        "water": "{el} : c'est l'élément le plus fort entre vous. Passez une journée au bord de la mer ou dans une maison de thé près d'un ruisseau."
+      },
+      "hPrivacy": "Ce que chacun peut voir",
+      "privacy": "Chacun a saisi ses propres informations de naissance. Aucun de vous ne voit la date ou l'heure de naissance de l'autre, seulement le résultat commun."
+    },
+    "dream": {
+      "lead": "Nous avons trouvé {n} symboles traditionnels dans votre rêve.",
+      "hSymbols": "Lectures traditionnelles",
+      "traditional": "Interprétation traditionnelle",
+      "none": "Aucun symbole traditionnel n'a été reconnu dans ce rêve. Choisissez dans la liste les symboles apparus et réessayez.",
+      "hMore": "Dans la lecture complète",
+      "more": "{n} autres symboles de votre rêve, l'ambiance du rêve et un PDF pour votre journal.",
+      "hMood": "L'ambiance du rêve",
+      "mood": {
+        "calm": "La tradition veut qu'un rêve paisible soit gardé pour soi pendant un jour, afin que son bon présage ne se dissipe pas.",
+        "joyful": "Un rêve joyeux se partage traditionnellement avec un proche, qui répond par un mot aimable.",
+        "anxious": "Un rêve inquiet se raconte traditionnellement tôt le matin, pour qu'il perde de son poids.",
+        "strange": "Un rêve sans queue ni tête se note traditionnellement, puis se relit quelques jours plus tard."
+      },
+      "hYourWords": "Ce que vous avez écrit",
+      "hSource": "À propos de ces lectures",
+      "sourceNote": "Ce sont des interprétations populaires transmises en Corée. C'est de la culture, pas de la prédiction."
+    },
+    "history": {
+      "lead": "Voici qui {name} aurait pu être dans la Corée de Joseon.",
+      "hJob": "Votre vocation à Joseon",
+      "job": "À Joseon, {name} aurait exercé le métier suivant : {job}, en poste à : {office}.",
+      "hMore": "Dans le récit complet",
+      "more": "Les archives historiques de votre office, votre nom de plume, votre animal emblème, les couleurs de votre hanbok, un plat et un court récit écrit pour vous.",
+      "hFact": "D'après les archives historiques",
+      "hIdentity": "Votre identité à Joseon",
+      "penName": "Nom de plume",
+      "penNote": "Un nom de plume inventé, dans le style traditionnel à deux caractères",
+      "animal": "Animal emblème",
+      "food": "Votre plat",
+      "runnerUp": "Votre seconde vocation",
+      "hHanbok": "Les couleurs de votre hanbok",
+      "hanbok1": "Veste",
+      "hanbok2": "Jupe ou pantalon",
+      "hanbok3": "Ruban et bordure",
+      "hanbokNote": "Une palette pour une tenue imaginée, non un relevé de costume officiel",
+      "hStory": "Un récit imaginé",
+      "story": "Cette partie est une fiction. À l'aube, {name}, connu sous le nom de plume {pen}, franchit la porte de son office ({office}). La journée de travail ({job}) fut longue, et depuis le mur du palais un animal ({animal}) regardait, comme s'il comptait les heures. Le soir, un bol attendait ({food}), et {pen} écrivit une ligne avant de dormir : ce qui est fait avec soin aujourd'hui reste en mémoire demain."
+    },
+    "animal": {
+      "crane": "grue",
+      "tiger": "tigre",
+      "deer": "cerf",
+      "magpie": "pie",
+      "carp": "carpe",
+      "turtle": "tortue",
+      "phoenix": "phénix"
+    },
+    "food": {
+      "tea": "thé vert et gâteaux de riz",
+      "grilled_beef": "bœuf mariné grillé",
+      "porridge": "bouillie de pignons",
+      "rice_cake": "gâteau de riz à la vapeur",
+      "noodles": "nouilles de sarrasin",
+      "gukbap": "soupe au riz",
+      "sweets": "biscuits au miel",
+      "sinseollo": "fondue royale"
+    },
+    "travel": {
+      "lead": "Un programme de {days} jours pour {cities}.",
+      "min": "{n} min",
+      "hDay": "Jour {n}, {city}",
+      "cStop": "Étape",
+      "cStay": "Temps sur place",
+      "cMove": "Trajet (estimation)",
+      "move": {
+        "rail_or_bus": "Rejoignez d'abord {to} depuis {from} : environ {km} km, à peu près {min} minutes en train ou en car express (estimation).",
+        "flight": "Rejoignez d'abord {to} depuis {from} : un vol, à peu près {min} minutes aéroport compris (estimation).",
+        "car": "Rejoignez d'abord {to} depuis {from} en voiture : environ {km} km, à peu près {min} minutes (estimation)."
+      },
+      "dayTotal": "Environ {h} heures au total.",
+      "hMap": "Les lieux sur la carte",
+      "mapNote": "Ouvre une recherche cartographique à des coordonnées approximatives",
+      "hPhrases": "Phrases à emporter",
+      "cKorean": "Coréen",
+      "cRoman": "Prononciation",
+      "cMeaning": "Sens",
+      "ph": {
+        "hello": "Bonjour",
+        "thanks": "Merci",
+        "this": "Celui-ci, s'il vous plaît",
+        "howmuch": "C'est combien ?",
+        "notspicy": "Pas épicé, s'il vous plaît",
+        "water": "De l'eau, s'il vous plaît",
+        "bill": "L'addition, s'il vous plaît",
+        "where": "Où sont les toilettes ?",
+        "station": "Où est la station de métro ?",
+        "help": "Aidez-moi, s'il vous plaît"
+      },
+      "hDiet": "Cartes à montrer en commandant",
+      "diet": {
+        "vegetarian": "Je suis végétarien. Ni viande ni poisson",
+        "vegan": "Je ne mange ni viande, ni poisson, ni œufs, ni produits laitiers",
+        "halal": "Je ne mange que halal. Y a-t-il du porc ou de l'alcool ?",
+        "no_pork": "Je ne peux pas manger de porc",
+        "no_seafood": "Je ne peux pas manger de fruits de mer",
+        "peanut": "Je suis allergique aux cacahuètes. Y en a-t-il ?",
+        "shellfish": "Je suis allergique aux crustacés comme la crevette et le crabe",
+        "gluten": "Je ne peux pas manger de farine de blé. Y en a-t-il ?"
+      },
+      "dietNote": "Montrez la ligne en coréen au personnel. Les cuisines varient : confirmez à chaque fois",
+      "hPack": "Quoi emporter",
+      "packBase": "Passeport, une carte utilisable à l'étranger, un adaptateur pour prises de type C et F, des chaussures de marche confortables.",
+      "pack": {
+        "spring": "Printemps : une veste légère et un masque pour les jours de poussière.",
+        "summer": "Été : un parapluie, une protection solaire et des vêtements légers pour la chaleur et la pluie.",
+        "autumn": "Automne : plusieurs couches pour les matins et les soirs frais.",
+        "winter": "Hiver : une doudoune, des gants et des chaussures chaudes."
+      },
+      "hNotes": "Avant de partir",
+      "notes": "La Corée est à UTC+9 toute l'année. Les horaires, les prix et les règles de réservation ne sont pas affichés car nous ne les avons pas vérifiés : contrôlez chaque lieu avant d'y aller. Les taux de change ne sont pas affichés car aucune source n'est connectée. Les temps de trajet sont des estimations à vol d'oiseau."
+    },
+    "disclaimer": {
+      "ksaju": "Une lecture culturelle d'un thème traditionnel. Elle ne prédit ni maladie, ni décès, ni revenu, ni aucun autre événement.",
+      "klove": "Une lecture culturelle. Ce n'est pas un conseil pour commencer, poursuivre ou terminer une relation.",
+      "kdream": "Tradition populaire, pas prédiction. Elle ne peut fonder ni pari ni investissement et n'est pas une évaluation de santé mentale.",
+      "khistory": "Les notes historiques sont accompagnées de leur source. Tout le reste est imaginé pour vous.",
+      "ktravel": "Une aide à la préparation. Confirmez horaires, prix, réservations et transports avant de partir.",
+      "kface": "Symbolique traditionnelle expliquée par curiosité. Rien ici ne juge le caractère, l'intelligence, la santé ou l'origine d'après l'apparence.",
+      "kpalm": "Symbolique traditionnelle expliquée par curiosité, d'après les lignes que vous avez tracées vous-même. Rien ici ne juge le caractère, la santé ou l'avenir.",
+      "kbeauty": "Suggestions de couleurs à titre indicatif. L'éclairage et les écrans modifient l'aspect des couleurs.",
+      "kphoto": "Une image souvenir. Elle ne convient pas aux pièces d'identité."
+    },
+    "tag": {
+      "tradition": "Interprétation traditionnelle",
+      "fact": "Archives historiques",
+      "fiction": "Fiction",
+      "note": "Note",
+      "source": "Source"
+    },
+    "card": {
+      "portrait": "Carte portrait",
+      "palm": "Votre paume tracée",
+      "palette": "Votre carte de palette",
+      "fourcut_hanji": "Quatre poses sur hanji",
+      "fourcut_ink": "Quatre poses sur encre",
+      "frame_seal": "Cadre unique avec sceau",
+      "single_hanji": "Photo unique sur hanji",
+      "single_ink": "Photo unique sur encre",
+      "namecard": "Carte du nom"
+    },
+    "kface": {
+      "lead": "Votre carte portrait est prête. Elle encadre votre photo et ne dit rien de qui vous êtes.",
+      "hCard": "Votre carte portrait",
+      "hTradition": "Ce qu'était la lecture du visage",
+      "tradition": "Le gwansang, la lecture du visage, était un art populaire dans la Corée de Joseon. Ses praticiens divisaient le visage en zones, nommaient chaque trait, puis en tiraient des récits de fortune. C'était un divertissement et une croyance populaire, sans fondement scientifique.",
+      "source": "Description générale d'une pratique populaire coréenne. Non vérifiée dans un texte historique précis",
+      "hTerms": "Les mots de cette tradition",
+      "cTerm": "Terme",
+      "cMeaning": "Ce qu'il désignait",
+      "term": {
+        "samjeong": "Samjeong (삼정, 三停)",
+        "ogwan": "Ogwan (오관, 五官)",
+        "sibigung": "Sibigung (십이궁, 十二宮)"
+      },
+      "termDesc": {
+        "samjeong": "Le visage en trois bandes : le front, des sourcils au bout du nez, et sous le nez",
+        "ogwan": "Les cinq traits : oreilles, sourcils, yeux, nez et bouche",
+        "sibigung": "Douze zones du visage, chacune associée à un thème comme le foyer ou le voyage"
+      },
+      "hNot": "Ce que cette carte ne fait pas",
+      "not": "Rien n'a été mesuré ni déduit de votre visage. Aucun caractère, aptitude, état de santé, origine ou avenir n'est lu ici à partir d'une photo."
+    },
+    "kpalm": {
+      "lead": "Voici votre paume telle que vous l'avez tracée, avec chaque ligne mesurée.",
+      "hCard": "Votre paume tracée",
+      "hLines": "Les lignes que vous avez tracées",
+      "cLine": "Ligne",
+      "cMarked": "Telle que vous l'avez tracée",
+      "cTradition": "Son nom dans la tradition",
+      "line": {
+        "heart": "Ligne de cœur (감정선)",
+        "head": "Ligne de tête (지능선)",
+        "life": "Ligne de vie (생명선)",
+        "fate": "Ligne de destin (운명선)"
+      },
+      "len": {
+        "long": "Longue",
+        "medium": "Moyenne",
+        "short": "Courte"
+      },
+      "shape": {
+        "straight": "presque droite",
+        "curved": "courbe"
+      },
+      "notMarked": "Non tracée",
+      "tradition": {
+        "heart": "La ligne du sentiment. Les récits la liaient à la manière de montrer son affection",
+        "head": "La ligne de la pensée. Les récits la liaient aux façons de décider",
+        "life": "La ligne de la vitalité. Elle n'a jamais mesuré la durée d'une vie",
+        "fate": "La ligne du chemin. Beaucoup de mains n'en ont pas, et la tradition n'y voyait pas un défaut"
+      },
+      "measureNote": "La longueur est le trajet que vous avez tracé, la largeur de la photo valant 1. La forme compare la distance en ligne droite entre les extrémités à ce trajet.",
+      "hTradition": "À propos de la lecture de la paume",
+      "traditionBody": "Le sonkeum, la lecture de la paume, est arrivé en Corée par d'anciennes traditions d'Asie orientale puis occidentales, et y est resté comme passe-temps. Main tracée : {hand} ; les lecteurs ne s'accordaient pas sur la main à lire. Prenez-le comme du folklore.",
+      "source": "Description générale d'une pratique populaire. Non vérifiée dans un texte précis",
+      "hand": {
+        "left": "gauche",
+        "right": "droite"
+      },
+      "hNot": "Ce que ces mesures ne disent pas",
+      "not": "Les chiffres décrivent seulement les lignes que vous avez dessinées. Ils ne décrivent ni votre caractère, ni votre santé, ni votre longévité, ni votre avenir."
+    },
+    "kbeauty": {
+      "lead": "Votre carte de palette est prête.",
+      "leadSeason": "D'après les mesures aux endroits touchés, vos couleurs sont les plus proches de la palette suivante : {season}.",
+      "hCard": "Votre carte de palette",
+      "season": {
+        "spring": "printemps (chaude et claire)",
+        "summer": "été (froide et claire)",
+        "autumn": "automne (chaude et profonde)",
+        "winter": "hiver (froide et profonde)"
+      },
+      "hMeasured": "Ce qui a été mesuré",
+      "skin": "Peau",
+      "hair": "Cheveux",
+      "eye": "Yeux",
+      "tone": {
+        "warm": "chaud",
+        "cool": "froid"
+      },
+      "depth": {
+        "light": "clair",
+        "deep": "profond"
+      },
+      "measuredNote": "Peau en CIELAB : L {L}, a {a}, b {b}. Lu comme {undertone} et {depth}. Chaud signifie que b moins a vaut 4 ou plus ; clair signifie que L vaut 62 ou plus.",
+      "hWear": "Couleurs à essayer près du visage",
+      "hLip": "Couleurs de lèvres à essayer",
+      "hAvoid": "Couleurs qui peuvent ternir votre teint",
+      "avoidNote": "Une suggestion, pas une règle. Portez ce que vous aimez",
+      "hShop": "Une courte liste d'achats",
+      "shop": {
+        "base": "Teint",
+        "lip": "Lèvres",
+        "cheek": "Joues",
+        "eye": "Yeux"
+      },
+      "shopBody": {
+        "base": {
+          "warm": "Un fond de teint ou un cushion à sous-ton jaune ou pêche",
+          "cool": "Un fond de teint ou un cushion à sous-ton rosé ou neutre"
+        },
+        "lip": {
+          "warm": "Une encre à lèvres corail, abricot ou brique",
+          "cool": "Une encre à lèvres rose, baie ou cerise"
+        },
+        "cheek": {
+          "warm": "Un blush pêche ou terracotta",
+          "cool": "Un blush rose ou mauve"
+        },
+        "eye": {
+          "warm": "Fard brun, bronze ou olive",
+          "cool": "Fard taupe, prune ou gris"
+        }
+      },
+      "hHow": "Comment cela a été établi",
+      "how": "La couleur de chaque endroit touché a été moyennée puis convertie en CIELAB. L'appareil photo, l'éclairage et l'écran décalent tous les couleurs : prenez ceci comme point de départ et vérifiez à la lumière du jour."
+    },
+    "kphoto": {
+      "lead": "Vos cinq cadres sont prêts à être enregistrés.",
+      "hCard": "Vos cadres",
+      "hUse": "Utiliser vos cadres",
+      "use": "Chaque image s'enregistre séparément. Les photos envoyées ont été supprimées à la création des cadres : conservez les fichiers que vous voulez."
+    }
+  },
+  "svc": {
+    "common": {
+      "submitFree": "Voir mon aperçu gratuit",
+      "submitBusy": "Traitement",
+      "paidCta": "Passer au paiement, {price}",
+      "freeTitle": "Votre aperçu gratuit",
+      "edit": "Modifier mes informations",
+      "tier": "Édition",
+      "tierBasic": "Basique",
+      "tierPremium": "Premium",
+      "choose": "Choisir",
+      "lockedTest": "Ce service n'est pas encore en vente. En mode test, vous pouvez passer une commande simulée pour l'essayer",
+      "foldQ": "Les horloges ont reculé cette nuit-là : cette heure a donc eu lieu deux fois. Laquelle ?",
+      "foldEarlier": "La première (heure d'été)",
+      "foldLater": "La seconde (heure d'hiver)",
+      "inviteTitle": "Invitez l'autre personne",
+      "inviteBody": "Elle ouvre ce lien, donne son accord et saisit ses propres informations de naissance. Vous ne verrez pas ce qu'elle saisit. Le lien fonctionne pendant 7 jours",
+      "inviteCopy": "Copier le lien",
+      "inviteCopied": "Copié",
+      "partnerTitle": "Vous avez reçu une invitation",
+      "partnerLead": "Quelqu'un aimerait voir comment vos éléments rencontrent les siens. Vos informations de naissance servent uniquement à calculer le résultat commun et ne lui sont pas montrées",
+      "partnerConsent": "J'accepte que mes informations de naissance soient utilisées pour ce seul résultat",
+      "partnerSubmit": "Ajouter mes informations",
+      "partnerDone": "Merci. Le résultat est en préparation et sera envoyé à la personne qui vous a invité",
+      "partnerInvalid": "Cette invitation a expiré ou a déjà été utilisée",
+      "waitingTitle": "En attente d'informations",
+      "waitingBody": "Cette partie de votre commande démarre dès que ses informations sont complètes",
+      "addDetails": "Ajouter les informations",
+      "photoSoon": "Envoi de photo"
+    },
+    "err": {
+      "out_of_range": "Nous prenons en charge les naissances de 1900 à 2100, et les dates lunaires jusqu'en 2050",
+      "invalid_lunar_date": "Cette date lunaire n'existe pas. Vérifiez le mois, le jour et le mois intercalaire",
+      "nonexistent_time": "Cette heure n'a pas existé ce jour-là car les horloges ont été avancées. Vérifiez l'heure",
+      "ambiguous_time": "Cette heure a eu lieu deux fois. Choisissez laquelle",
+      "term_boundary": "Cette naissance est trop proche du passage d'un terme solaire pour que les piliers de l'année et du mois soient certains ; nous n'en vendons donc pas la lecture. Si vous ne connaissez que la date, ajoutez l'heure de naissance",
+      "invalid_timezone": "Choisissez un fuseau horaire",
+      "invalid_date": "Vérifiez la date et l'heure",
+      "invalid": "Certaines informations manquent ou ne sont pas valides",
+      "limit_reached": "Vous avez utilisé les aperçus gratuits d'aujourd'hui. Revenez demain ou passez au résultat complet"
+    },
+    "ksaju": {
+      "title": "Vos quatre piliers",
+      "lead": "Saisissez l'instant et le lieu de votre naissance. Le thème est calculé, puis expliqué",
+      "f": {
+        "name": "Nom sur le rapport",
+        "calendar": "Calendrier",
+        "leapMonth": "Mois intercalaire",
+        "date": "Date de naissance",
+        "time": "Heure de naissance",
+        "timeZone": "Fuseau horaire du lieu de naissance",
+        "place": "Ville et pays",
+        "sex": "Pour les cycles de dix ans"
+      },
+      "h": {
+        "date": "Indiquez la date telle qu'elle était là où vous êtes né",
+        "time": "Laissez vide si vous ne la connaissez pas. Le pilier de l'heure reste alors indéterminé",
+        "timeZone": "Les anciennes règles de fuseau et l'heure d'été sont appliquées pour vous",
+        "sex": "Les thèmes traditionnels fixent ainsi le sens des cycles de dix ans. Sans cette indication, les cycles restent indéterminés"
+      },
+      "o": {
+        "calendar": {
+          "solar": "Solaire",
+          "lunar": "Lunaire"
+        },
+        "sex": {
+          "none": "Ne pas indiquer",
+          "female": "Femme",
+          "male": "Homme"
+        }
+      }
+    },
+    "klove": {
+      "title": "Comment vos éléments se rencontrent",
+      "lead": "Saisissez vos propres informations de naissance. Après le paiement, vous invitez l'autre personne, qui saisit les siennes en privé",
+      "f": {
+        "relation": "Vous êtes"
+      }
+    },
+    "kdream": {
+      "title": "Votre rêve, lu à la coréenne",
+      "lead": "Écrivez votre rêve dans n'importe quelle langue. Nous le rapprochons des symboles traditionnels coréens des rêves",
+      "f": {
+        "text": "Votre rêve",
+        "symbols": "Ce qui y est apparu",
+        "mood": "L'impression laissée",
+        "dreamDate": "Quand vous l'avez fait"
+      },
+      "h": {
+        "text": "Au moins une ou deux phrases",
+        "symbols": "Choisissez ce qui est apparu. Les mots en anglais et en coréen sont aussi repérés automatiquement"
+      },
+      "o": {
+        "mood": {
+          "calm": "Paisible",
+          "joyful": "Joyeux",
+          "anxious": "Inquiet",
+          "strange": "Étrange"
+        }
+      }
+    },
+    "khistory": {
+      "title": "Votre double de Joseon",
+      "lead": "Six questions vous placent dans la Corée d'il y a cinq cents ans",
+      "f": {
+        "name": "Votre nom",
+        "q_morning": "Comment commence votre matin idéal ?",
+        "q_gift": "Qu'est-ce qui vous vient le plus naturellement ?",
+        "q_trouble": "Quand un problème survient, vous",
+        "q_place": "Où préféreriez-vous passer une journée ?",
+        "q_praise": "Quel compliment compte le plus pour vous ?",
+        "q_night": "Qu'est-ce qui vous tient éveillé la nuit ?"
+      },
+      "o": {
+        "q_morning": {
+          "read": "Avec un livre",
+          "train": "Avec de l'exercice",
+          "market": "Au marché",
+          "sky": "En regardant la lumière changer"
+        },
+        "q_gift": {
+          "words": "Les langues et les mots",
+          "hands": "Fabriquer de mes mains",
+          "ears": "La musique et le rythme",
+          "care": "Prendre soin des autres"
+        },
+        "q_trouble": {
+          "plan": "faites un plan",
+          "talk": "en parlez",
+          "record": "notez ce qui s'est passé",
+          "heal": "soignez qui est blessé"
+        },
+        "q_place": {
+          "library": "Une bibliothèque",
+          "port": "Un port animé",
+          "studio": "Un atelier",
+          "tower": "Une tour de guet"
+        },
+        "q_praise": {
+          "fair": "Vous êtes juste",
+          "brave": "Vous êtes courageux",
+          "warm": "Vous êtes chaleureux",
+          "deft": "Vous êtes habile"
+        },
+        "q_night": {
+          "stars": "Les étoiles",
+          "song": "Un air dans la tête",
+          "letters": "Une lettre à écrire",
+          "ledger": "Des comptes à régler"
+        }
+      }
+    },
+    "ktravel": {
+      "title": "Votre Corée, jour après jour",
+      "lead": "Choisissez où et combien de temps. Nous ordonnons les étapes pour que chaque journée s'enchaîne bien",
+      "f": {
+        "days": "Jours",
+        "cities": "Où",
+        "pace": "Rythme",
+        "interests": "Ce que vous aimez",
+        "transport": "Se déplacer",
+        "party": "Voyageurs",
+        "budget": "Budget",
+        "diets": "Besoins alimentaires",
+        "from": "Vous venez de",
+        "startDate": "Premier jour"
+      },
+      "h": {
+        "cities": "Jusqu'à trois, dans l'ordre de visite"
+      },
+      "o": {
+        "pace": {
+          "relaxed": "Tranquille",
+          "standard": "Standard",
+          "packed": "Soutenu"
+        },
+        "interests": {
+          "history": "Histoire",
+          "nature": "Nature",
+          "food": "Cuisine",
+          "view": "Panoramas",
+          "art": "Art",
+          "market": "Marchés",
+          "beach": "Plages",
+          "walk": "Promenades"
+        },
+        "transport": {
+          "public": "Transports en commun",
+          "car": "Voiture"
+        },
+        "budget": {
+          "saver": "Économique",
+          "mid": "Intermédiaire",
+          "comfort": "Confort"
+        },
+        "diets": {
+          "vegetarian": "Végétarien",
+          "vegan": "Végétalien",
+          "halal": "Halal",
+          "no_pork": "Sans porc",
+          "no_seafood": "Sans fruits de mer",
+          "peanut": "Allergie aux cacahuètes",
+          "shellfish": "Allergie aux crustacés",
+          "gluten": "Sans blé"
+        }
+      }
+    },
+    "photo": {
+      "payFirst": "Les photos sont envoyées après le paiement, afin que vous seul puissiez les ajouter à votre commande",
+      "consent": "J'accepte que cette photo soit traitée pour réaliser mon résultat. Elle est réencodée sans données de localisation ni d'appareil, puis supprimée quand le résultat est prêt",
+      "choose": "Choisir une photo",
+      "replace": "Utiliser une autre photo",
+      "add": "Ajouter une autre photo",
+      "uploading": "Envoi en cours",
+      "formats": "JPEG, PNG ou WebP, jusqu'à 12 Mo",
+      "warn": {
+        "too_dark": "Cette photo semble sombre. Une photo plus claire donnera un meilleur résultat",
+        "too_bright": "Cette photo semble surexposée. Une lumière plus douce donnera un meilleur résultat",
+        "blurry": "Cette photo semble floue. Une photo plus nette donnera un meilleur résultat"
+      },
+      "err": {
+        "consent_required": "Cochez la case pour donner votre accord avant d'ajouter une photo",
+        "too_large": "Ce fichier dépasse 12 Mo",
+        "unsupported_type": "Utilisez une photo JPEG, PNG ou WebP",
+        "unreadable": "Nous n'avons pas pu lire ce fichier comme une photo",
+        "too_small": "Cette photo est trop petite. Utilisez-en une d'au moins 400 pixels sur son petit côté",
+        "too_many": "Vous avez ajouté le nombre maximal de photos pour cette commande"
+      },
+      "undo": "Annuler le dernier point",
+      "clear": "Effacer celui-ci",
+      "submit": "Créer mon résultat",
+      "points": "{n} points",
+      "optional": "facultatif",
+      "tapHint": "Touchez la photo pour ajouter des points"
+    },
+    "kface": {
+      "title": "Une carte portrait, à l'ancienne",
+      "lead": "Votre photo en portrait sur rouleau avec un sceau, accompagnée du vocabulaire de la lecture coréenne du visage. La carte ne lit ni ne juge votre visage",
+      "h": {
+        "photo": "Une photo nette d'un seul visage, regard vers l'objectif"
+      }
+    },
+    "kpalm": {
+      "title": "Les lignes de votre paume, mesurées",
+      "lead": "Tracez les lignes sur une photo de votre paume. Vous recevez votre tracé, ses mesures et le nom que la tradition donnait à chaque ligne",
+      "f": {
+        "hand": "Quelle main"
+      },
+      "o": {
+        "hand": {
+          "left": "Gauche",
+          "right": "Droite"
+        }
+      },
+      "h": {
+        "photo": "Une paume ouverte sous une lumière uniforme, doigts serrés",
+        "lines": "Choisissez une ligne, puis touchez le long de celle-ci d'un bout à l'autre. Trois points ou plus suivent mieux une courbe"
+      },
+      "g": {
+        "heart": "Ligne de cœur",
+        "head": "Ligne de tête",
+        "life": "Ligne de vie",
+        "fate": "Ligne de destin"
+      }
+    },
+    "kbeauty": {
+      "title": "Vos couleurs, d'après votre propre photo",
+      "lead": "Touchez votre peau sur la photo et la couleur est mesurée. Vous recevez une palette saisonnière à essayer, avec les chiffres qui la justifient",
+      "h": {
+        "photo": "Lumière du jour, sans filtre, sans maquillage appuyé",
+        "lines": "Touchez un à cinq endroits de peau nue, comme la joue et le front. Cheveux et yeux sont facultatifs"
+      },
+      "g": {
+        "skin": "Peau",
+        "hair": "Cheveux",
+        "eye": "Yeux"
+      }
+    },
+    "kphoto": {
+      "title": "Quatre poses, encadrées à la coréenne",
+      "lead": "Jusqu'à quatre de vos photos dans cinq cadres souvenirs, avec une légende au pinceau et un sceau",
+      "f": {
+        "style": "Premier cadre",
+        "caption": "Légende"
+      },
+      "o": {
+        "style": {
+          "fourcut_hanji": "Quatre poses sur hanji",
+          "fourcut_ink": "Quatre poses sur encre",
+          "frame_seal": "Cadre unique avec sceau"
+        }
+      },
+      "h": {
+        "photo": "D'une à quatre photos. S'il y en a moins de quatre, elles sont répétées pour remplir la bande"
+      }
+    }
+  },
+  "dreams": {
+    "metaTitle": "Journal de rêves",
+    "title": "Journal de rêves",
+    "lead": "Notez vos rêves tant qu'ils sont frais. Vous seul pouvez ouvrir ce journal",
+    "date": "Nuit du",
+    "text": "Ce que vous avez rêvé",
+    "symbols": "Les symboles remarqués",
+    "save": "Enregistrer l'entrée",
+    "saved": "Enregistré",
+    "empty": "Aucune entrée pour l'instant. Votre premier rêve s'écrit ici",
+    "month": "Ce mois-ci",
+    "monthCount": "{n} entrées",
+    "recurring": "Revenus plus d'une fois",
+    "noRecurring": "Rien ne s'est encore répété",
+    "delete": "Supprimer",
+    "signIn": "Confirmez votre e-mail pour ouvrir votre journal",
+    "read": "Lire ce rêve",
+    "detected": "Trouvé dans vos mots"
+  },
+  "account": {
+    "title": "Mes données",
+    "lead": "Tout ce que nous détenons pour cet e-mail, entre vos mains",
+    "exportTitle": "Télécharger une copie",
+    "exportBody": "Vos commandes, les informations saisies, vos résultats et votre journal de rêves dans un seul fichier JSON",
+    "export": "Télécharger mes données",
+    "deleteTitle": "Supprimer mes données",
+    "deleteBody": "Supprime maintenant vos résultats, fichiers, photos, informations saisies et journal, et annule ce qui est encore en préparation. Les enregistrements de paiement et de remboursement sont conservés car la loi l'exige. Cette action est irréversible",
+    "deleteConfirm": "Saisissez DELETE pour confirmer",
+    "delete": "Tout supprimer",
+    "deleted": "Vos données ont été supprimées",
+    "signIn": "Confirmez votre e-mail pour gérer vos données"
+  }
+}

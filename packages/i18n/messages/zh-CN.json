@@ -1,1 +1,1143 @@
-{}
+{
+  "common": {
+    "tagline": "你的名字。你的命运。你的韩国。",
+    "testBanner": "测试模式。支付为模拟，不会从卡中扣款",
+    "back": "返回",
+    "continue": "继续",
+    "retry": "重试",
+    "loading": "加载中",
+    "language": "语言",
+    "openingSoon": "即将开放",
+    "free": "免费",
+    "example": "示例",
+    "skipToContent": "跳到正文",
+    "menu": "菜单",
+    "testOnly": "仅供测试"
+  },
+  "nav": {
+    "services": "服务",
+    "pricing": "价格",
+    "how": "使用流程",
+    "faq": "常见问题",
+    "orders": "我的订单",
+    "account": "我的数据"
+  },
+  "home": {
+    "metaTitle": "KOREA DNA — 用韩文和汉字写成的韩国名字",
+    "metaDescription": "用读音和含义都经过核对的真实汉字为你起一个韩国名字，并附印章和证书。可免费试一个名字，无需注册。",
+    "sub": "输入你的名字，就能得到一个韩国名字，所用汉字的读音和含义都经过核对。第一个名字免费，无需注册",
+    "nameLabel": "你的名字",
+    "cta": "生成我的韩国名字",
+    "ctaBusy": "正在为你写名字",
+    "freeNote": "一个名字免费，无需注册",
+    "exampleCaption": "名字引擎为“{name}”生成的示例",
+    "yourCaption": "为“{name}”而作",
+    "seeAll": "以{price}获得全部10个名字、印章和证书",
+    "scrollLabel": "挂轴上写着韩国名字{hangul}，汉字为{hanja}",
+    "receiveTitle": "完整结果包含的内容",
+    "receiveSub": "以下全部是为 Emma Wilson 这个名字实际生成的结果，与顾客收到的完全相同",
+    "receiveNames": "十个名字，互不重复",
+    "receiveNamesBody": "每个名字都附有汉字、每个字的含义、罗马字拼写，以及适合你的理由",
+    "receiveSeal": "刻有你名字的印章",
+    "receiveSealBody": "可下载的方形名章，可用于名片、信件和头像",
+    "receiveCert": "证书和PDF",
+    "receiveCertBody": "一张纪念证书和一份完整报告，适合A4打印，也适合手机阅读",
+    "colHangul": "韩文",
+    "colHanja": "汉字",
+    "colRoman": "罗马字",
+    "colMeaning": "汉字的含义",
+    "servicesTitle": "走进韩国文化的九种方式",
+    "servicesSub": "每一项都根据你自己的信息制作，并作为可以保存的结果交付。各引擎通过检验后会依次开放",
+    "pricingTitle": "免费与付费对比",
+    "pricingSub": "价格以美元标示。本页显示的金额即为实际扣款金额",
+    "pricingFeature": "内容",
+    "pricingFreeCol": "免费体验",
+    "pf1": "韩国名字",
+    "pf1Paid": "10个，互不重复",
+    "pf2": "汉字及每个字的含义",
+    "pf3": "每个名字适合你的理由",
+    "pf4": "可下载的名章",
+    "pf5": "证书和PDF报告",
+    "pf6": "在保管库中保存",
+    "pf6Paid": "{days}天",
+    "pf7": "是否需要账号",
+    "pf7Value": "不需要",
+    "bundlesTitle": "套餐",
+    "bundlesNote": "套餐内所有服务就绪后才会开放",
+    "howTitle": "从你的名字到结果",
+    "how1": "输入你的名字",
+    "how1Body": "选择希望名字承载的含义。如果你的名字不是拉丁字母，请补充读音",
+    "how2": "免费查看一个名字",
+    "how2Body": "引擎从真实的韩国名字中挑选，并配上读音和含义都已核对的汉字",
+    "how3": "验证邮箱并付款",
+    "how3Body": "付款前你会看到确切的扣款金额、币种和结果保存期限",
+    "how4": "接收并保存",
+    "how4Body": "十个名字、印章、证书和PDF会通过邮件送达，并保存在你的保管库中。你可以随时删除",
+    "faqTitle": "大家最先问的问题",
+    "faq1Q": "这是DNA检测吗？",
+    "faq1A": "不是。这里的DNA是一种比喻，指你身上的“韩国一面”。本网站不检测基因、祖源或民族。",
+    "faq2Q": "这些汉字是真实的吗？",
+    "faq2A": "是的。每个字都来自经过两重核对的字典：韩语读音对照公开的汉字读音表，含义对照Unicode Unihan数据库。任何一项不符的字都会被剔除。",
+    "faq3Q": "这个名字可以正式使用吗？",
+    "faq3A": "这个名字是一份文化纪念品。证书不是法律文件或官方文件，也不会更改你的法定姓名。",
+    "faq4Q": "我输入的内容会怎样处理？",
+    "faq4A": "你的名字和选择会随订单保存，以便再次显示结果。它们绝不会出现在网址中。你可以从保管库删除订单及其文件，邮件中的链接也会过期。",
+    "faq5Q": "可以退款吗？",
+    "faq5A": "如果无法生成结果，款项会自动退还。其他情况请从订单页面联系客服，会有专人答复。",
+    "privacyTitle": "你的信息属于你",
+    "privacyBody": "我们只询问最少的信息，结果按付款前显示的期限保存，绝不会在公开网址上显示"
+  },
+  "services": {
+    "kname": {
+      "desc": "用韩文和汉字写成的韩国名字，附印章"
+    },
+    "ksaju": {
+      "desc": "根据出生时刻推算的四柱命盘"
+    },
+    "kface": {
+      "desc": "从你提供的照片解读传统象征"
+    },
+    "klove": {
+      "desc": "在双方同意下，看两人五行如何相遇"
+    },
+    "kdream": {
+      "desc": "附韩国传统梦境象征的梦日记"
+    },
+    "kbeauty": {
+      "desc": "个人色彩、试妆和购物清单"
+    },
+    "kphoto": {
+      "desc": "韩服、宫殿和四格写真"
+    },
+    "khistory": {
+      "desc": "朝鲜时代的你，附有出处的历史"
+    },
+    "ktravel": {
+      "desc": "可以照着走的逐日韩国行程"
+    }
+  },
+  "bundles": {
+    "bundle_starter": {
+      "name": "入门",
+      "desc": "名字、基础四柱和印章"
+    },
+    "bundle_destiny": {
+      "name": "命运",
+      "desc": "高级四柱、面相、手相、合婚和合并PDF"
+    },
+    "bundle_beauty": {
+      "name": "美妆套餐",
+      "desc": "个人色彩、妆容和五张照片"
+    },
+    "bundle_complete": {
+      "name": "全套",
+      "desc": "九项服务各一次，附合并报告和证书"
+    }
+  },
+  "themes": {
+    "wisdom": "智慧",
+    "kindness": "善良",
+    "beauty": "美丽",
+    "light": "光",
+    "nature": "自然",
+    "water": "水",
+    "sky": "天空",
+    "strength": "力量",
+    "joy": "喜悦",
+    "truth": "真实",
+    "prosperity": "兴旺",
+    "peace": "和平",
+    "art": "艺术",
+    "nobility": "高贵"
+  },
+  "kname": {
+    "metaTitle": "K-NAME — 你的韩国名字",
+    "title": "你的韩国名字",
+    "lead": "告诉我们一点信息，引擎就会写出读音像你、含义由你选择的名字",
+    "stepInput": "你的信息",
+    "stepPreview": "免费名字",
+    "stepPay": "付款",
+    "stepResult": "结果",
+    "fName": "你的名字",
+    "fNameHint": "先写名，再写姓。填写姓氏会反映在韩国姓氏上",
+    "fPron": "读音（拉丁字母）",
+    "fPronHint": "仅在你的名字不是拉丁字母时需要",
+    "fThemes": "希望包含的含义",
+    "fThemesHint": "最多选三个，最重要的排在前面",
+    "fVibe": "名字的感觉",
+    "vibeAny": "无偏好",
+    "vibe_soft": "柔和",
+    "vibe_strong": "有力",
+    "vibe_bright": "明亮",
+    "vibe_calm": "沉静",
+    "fStyle": "风格",
+    "style_n": "不限",
+    "style_f": "女性化",
+    "style_m": "男性化",
+    "fSurname": "韩国姓氏",
+    "surnameAuto": "选一个与我名字读音相近的",
+    "fLength": "长度",
+    "length3": "三个音节（最常见）",
+    "length2": "两个音节",
+    "fBirth": "出生日期",
+    "fBirthHint": "选填。只印在证书上，不影响名字",
+    "showMore": "更多选项",
+    "submit": "查看我的免费名字",
+    "submitBusy": "正在为你写名字",
+    "previewTitle": "你的免费名字",
+    "previewRead": "读作 {roman}",
+    "previewHanja": "{hanja}意为“{meaning}”",
+    "previewEcho": "它以你名字中的一个音开头",
+    "listen": "听韩语发音",
+    "listenUnavailable": "此浏览器没有韩语语音",
+    "edit": "修改我的信息",
+    "paidTitle": "完整结果",
+    "paidBody": "另外九个名字、每个名字的理由、印章、证书和PDF。在保管库中保存{days}天",
+    "paidCta": "前往付款，{price}",
+    "limitReached": "今天的免费名字已用完。请明天再来，或继续查看完整结果",
+    "invalid": "请检查你的名字后重试",
+    "speak": "听发音",
+    "saveSeal": "保存印章（SVG）",
+    "saveCard": "保存名字卡片"
+  },
+  "checkout": {
+    "title": "确认并付款",
+    "emailLabel": "接收结果的邮箱",
+    "emailHint": "我们会发送6位验证码确认邮箱属于你，随后发送结果和收据",
+    "sendCode": "发送验证码",
+    "sendingCode": "发送中",
+    "codeLabel": "6位验证码",
+    "codeSent": "验证码已发送至 {email}",
+    "verify": "确认验证码",
+    "verifying": "确认中",
+    "changeEmail": "使用其他邮箱",
+    "verifiedAs": "结果将发送至 {email}",
+    "summary": "订单摘要",
+    "item": "K-NAME 完整结果",
+    "language": "结果语言",
+    "keep": "在保管库中保存",
+    "keepValue": "{days}天，或直到你删除",
+    "currency": "扣款币种",
+    "tax": "税费",
+    "taxNone": "不另收",
+    "total": "扣款合计",
+    "consentTerms": "我同意服务条款和退款政策",
+    "consentPrivacy": "我同意隐私政策，包括在我所在国家之外处理我的名字",
+    "pay": "支付{price}",
+    "paying": "正在打开支付页面",
+    "testProvider": "测试支付（不会从卡中扣款）",
+    "secureNote": "卡片信息在支付机构的页面输入。我们看不到也不会保存",
+    "noProvider": "目前无法付款",
+    "coupon": "优惠码",
+    "couponApply": "使用",
+    "couponOk": "已使用{code}，优惠{amount}",
+    "couponBad": "该优惠码无法使用",
+    "discount": "优惠"
+  },
+  "testpay": {
+    "title": "测试支付页面",
+    "notice": "这是代替支付机构的本地模拟页面。不会有资金流动。它无法在正式环境中运行",
+    "order": "订单",
+    "amount": "金额",
+    "approve": "批准测试支付",
+    "decline": "拒绝",
+    "cancel": "取消并返回"
+  },
+  "order": {
+    "title": "订单 {no}",
+    "awaiting": "等待付款",
+    "awaitingBody": "此订单尚未付款，还没有生成任何内容",
+    "payNow": "前往付款",
+    "verifying": "正在与支付机构确认你的付款",
+    "verifyingBody": "通常只需几秒。不会重复扣款。你可以关闭此页面，我们会发邮件通知你",
+    "failed": "付款未成功",
+    "failedBody": "没有扣款。你可以重试",
+    "mismatch": "无法将这笔付款与你的订单匹配",
+    "mismatchBody": "没有交付任何内容。如已扣款，款项会自动退回。请带上订单号联系客服",
+    "expired": "此订单在付款前已过期",
+    "paid": "付款已确认",
+    "working": "正在制作你的结果",
+    "step_compute": "正在挑选十个名字",
+    "step_narrate": "正在撰写每个名字的理由",
+    "step_validate": "正在逐字与字典核对",
+    "step_pdf": "正在排版证书和PDF",
+    "step_store": "正在保存到你的私人保管库",
+    "step_email": "正在发送邮件",
+    "delayed": "这次比平时慢一些。你的订单是安全的，无需再次付款",
+    "jobFailed": "我们未能完成这份结果",
+    "jobFailedBody": "已通知我们的团队。如果无法完成，款项会全额退还",
+    "ready": "你的结果已准备好",
+    "names": "你的十个名字",
+    "rank": "序号",
+    "download": "下载PDF",
+    "seal": "你的印章",
+    "certificate": "证书",
+    "resend": "再次发到我的邮箱",
+    "resent": "已发送",
+    "receipt": "收据",
+    "paidOn": "付款日期 {date}",
+    "keptUntil": "保存至 {date}",
+    "testResult": "测试结果。说明文字由本地模板生成，而非正式的撰写引擎",
+    "signIn": "请验证邮箱以打开此订单",
+    "notFound": "在此邮箱下找不到该订单",
+    "itemWaiting": "等待填写信息",
+    "itemWorking": "制作中",
+    "itemReady": "已完成",
+    "itemFailed": "未能完成",
+    "items": "此订单包含",
+    "testOrder": "尚未开售服务的测试订单",
+    "gstep_compute": "正在根据你的信息计算",
+    "gstep_narrate": "正在撰写解读",
+    "gstep_validate": "正在将每个数值与计算结果核对",
+    "gstep_pdf": "正在排版PDF",
+    "gstep_store": "正在保存到你的私人保管库",
+    "gstep_email": "正在发送邮件",
+    "waiting": "开始之前还差一步",
+    "refunded": "此订单已退款",
+    "refundedBody": "款项已退回原支付方式。此订单的结果已无法打开",
+    "itemRefunded": "已退款",
+    "refundTitle": "申请退款",
+    "refundBody": "请告诉我们出了什么问题。每个申请都由专人审核，支付机构确认退款后你会收到邮件",
+    "refundReason": "发生了什么",
+    "refundSend": "提交申请",
+    "refundSent": "已收到申请。确认后我们会发邮件通知你",
+    "refundPending": "已收到退款申请，正在审核",
+    "allOrders": "我的全部订单",
+    "back": "返回服务",
+    "resultOf": "{service}结果",
+    "saveImage": "保存图片"
+  },
+  "email": {
+    "footer": "KOREA DNA 是一种文化体验。它不是基因检测，其证书也不是官方文件",
+    "testNote": "测试模式 — 由开发环境发送",
+    "otpSubject": "{code} 是你的 KOREA DNA 验证码",
+    "otpTitle": "你的验证码",
+    "otpBody": "输入此验证码以确认邮箱。仅可使用一次，{minutes}分钟后失效",
+    "otpIgnore": "如果这不是你本人的操作，请忽略此邮件",
+    "paidSubject": "已收到订单 {orderNo} 的付款",
+    "paidTitle": "我们已收到你的付款",
+    "paidBody": "订单 {orderNo}，{total}，付款日期 {date}。结果正在制作中，完成后会再发一封邮件",
+    "readySubject": "你的韩国名字已准备好：{name}",
+    "readyTitle": "你的韩国名字已准备好",
+    "readyBody": "你的第一个名字是 {name}。打开保管库即可查看全部十个名字、印章、证书和PDF",
+    "readyCta": "打开我的结果",
+    "readyExpiry": "此链接在 {expires} 前有效。之后请在网站上验证邮箱，重新打开保管库",
+    "readyGenericSubject": "你的{service}结果已准备好",
+    "readyGenericTitle": "你的{service}结果已准备好",
+    "readyGenericBody": "打开保管库阅读并下载PDF",
+    "inviteSubject": "订单 {orderNo} 的邀请链接",
+    "inviteTitle": "邀请对方",
+    "inviteBody": "把这个链接发给要与你比较的人。对方会私下输入自己的信息。链接7天内有效",
+    "inviteCta": "打开邀请",
+    "refundSubject": "退款已确认，订单 {orderNo}",
+    "refundTitle": "退款已确认",
+    "refundBody": "订单 {orderNo} 的 {amount} 已退回原支付方式。银行或发卡机构可能需要几天才会显示。"
+  },
+  "report": {
+    "title": "韩国名字报告",
+    "preparedFor": "为 {name} 准备",
+    "intro": "这十个名字是为 {name} 写的。每一个都是韩国人实际使用的名字，所配汉字的读音和含义都经过两个独立来源核对。姓氏{surname}（{surnameRoman}）的选择是为了与所有名字自然相配。",
+    "reasonTwo": "{h1}写作{j1}，是表示{t1}的字；{h2}写作{j2}，是表示{t2}的字。",
+    "reasonOne": "{h1}写作{j1}，是表示{t1}的字。",
+    "reasonWish": "合起来承载着你希望的{themes}。",
+    "reasonEchoStrong": "{given}与{name}以相同的音开头，被这样称呼时会感到熟悉。",
+    "reasonEchoLight": "{given}以{name}的第一个辅音开头。",
+    "reasonRoman": "用拉丁字母写作 {roman}。",
+    "howToUse": "每个音节均匀发音，不要特别重读某一个。在韩国，姓在前。自我介绍时，可以说全名，也可以只说姓后面的两个音节。",
+    "sourceLine": "字义：Unicode Unihan数据库。读音：与公开的汉字读音表核对。",
+    "disclaimer": "这是一份文化纪念品。它不是法定姓名，不是政府记录，也不是任何形式的预测。",
+    "certTitle": "韩国名字证书",
+    "certBody": "兹证明 {name} 获得了以下韩国名字",
+    "certDate": "{date} 颁发",
+    "certNote": "纪念证书，非官方文件",
+    "whyTitle": "为什么是这个名字",
+    "page": "第{n}页",
+    "contents": "目录",
+    "tocCert": "证书",
+    "tocNames": "你的十个名字",
+    "tocUse": "名字的读法和用法"
+  },
+  "errors": {
+    "generic": "我们这边出了问题。请稍后再试",
+    "rate_limited": "尝试次数过多。请等几分钟后再试",
+    "invalid_code": "验证码不正确。请查看邮件后重试",
+    "expired": "验证码已过期。请重新发送",
+    "too_many_attempts": "错误次数过多。请重新发送验证码",
+    "invalid_email": "请输入有效的邮箱地址",
+    "sales_locked": "尚未开售",
+    "verifying": "此订单的付款仍在确认中。你没有被重复扣款",
+    "already_paid": "此订单已付款",
+    "not_found": "找不到该内容",
+    "consents": "请同意两项内容后继续",
+    "offline": "你似乎处于离线状态。你填写的内容仍保留在此页面"
+  },
+  "footer": {
+    "dna": "这里的DNA是一种文化表达。KOREA DNA 不检测基因，也不判定祖源或民族",
+    "privacy": "隐私",
+    "terms": "条款",
+    "support": "客服"
+  },
+  "legal": {
+    "draftNote": "草稿。本文尚未经律师审阅，服务也尚未开放实际销售",
+    "privacyTitle": "隐私",
+    "p1h": "我们收集什么",
+    "p1": "你的邮箱地址、你输入的名字和选择、订单和付款状态，以及为你制作的结果。卡片信息在支付机构的页面输入，不会到达我们的服务器。",
+    "p2h": "用途",
+    "p2": "用于制作结果、发送给你、在你回来时再次显示、办理退款和答复客服请求。营销邮件仅在你另行同意时发送。",
+    "p3h": "保存多久",
+    "p3": "结果按付款前显示的期限保存，之后删除。你也可以提前从保管库删除订单及其文件。免费体验的输入内容不会保存。",
+    "p4h": "在哪里处理",
+    "p4": "数据在你所在国家之外的服务器上处理。如果由AI服务商撰写结果的一部分，只会向其发送该段文字所需的事实。",
+    "p5h": "你的选择",
+    "p5": "你可以索取数据副本、更正或删除数据。邮件中的链接会过期，结果绝不会放在公开网址上。",
+    "termsTitle": "条款与退款",
+    "t1h": "这是什么",
+    "t1": "KOREA DNA 是一种文化体验。它不是基因检测，不是法律或医疗建议，也不是预测。证书是纪念品，不是官方文件。",
+    "t2h": "订单与价格",
+    "t2": "付款前显示的价格和币种即为实际扣款。只有在支付机构向我们的服务器确认之后，订单才算完成。",
+    "t3h": "交付",
+    "t3": "结果在付款后制作，并交付到你的保管库和邮箱。如果无法生成结果，款项会自动退还。",
+    "t4h": "退款",
+    "t4": "由于结果在你付款后立即为你制作，交付后的退款由客服逐案处理。只有支付机构确认后，退款才算完成。",
+    "t5h": "合理使用",
+    "t5": "请使用你自己的信息，或你有权使用的信息。请勿用本服务冒充他人，或制作看似官方的文件。"
+  },
+  "rep": {
+    "el": {
+      "wood": "木",
+      "fire": "火",
+      "earth": "土",
+      "metal": "金",
+      "water": "水"
+    },
+    "yang": "阳",
+    "yin": "阴",
+    "god": {
+      "bigyeon": "比肩（비견）",
+      "geopjae": "劫财（겁재）",
+      "siksin": "食神（식신）",
+      "sanggwan": "伤官（상관）",
+      "pyeonjae": "偏财（편재）",
+      "jeongjae": "正财（정재）",
+      "pyeongwan": "七杀（편관）",
+      "jeonggwan": "正官（정관）",
+      "pyeonin": "偏印（편인）",
+      "jeongin": "正印（정인）"
+    },
+    "godMean": {
+      "bigyeon": "与同辈并肩",
+      "geopjae": "竞争与分享",
+      "siksin": "创造与享受",
+      "sanggwan": "表达与质疑",
+      "pyeonjae": "开拓与广泛往来",
+      "jeongjae": "稳健守成",
+      "pyeongwan": "压力与动力",
+      "jeonggwan": "责任与秩序",
+      "pyeonin": "不寻常的学问",
+      "jeongin": "关怀与学习"
+    },
+    "dm": {
+      "wood": "你的日主是木。传统把木比作树：向上生长，保持方向，为他人遮荫。人们把它解读为重视成长与公正的人的象征。",
+      "fire": "你的日主是火。传统把火比作光与温暖：让事物显现，把人吸引过来。人们把它解读为重视坦率与礼节的人的象征。",
+      "earth": "你的日主是土。传统把土比作大地本身：承载、滋养、安住。人们把它解读为重视信任与稳重的人的象征。",
+      "metal": "你的日主是金。传统把金比作矿石与刀刃：在压力中成形，保持锋利。人们把它解读为重视原则与明确决断的人的象征。",
+      "water": "你的日主是水。传统把水比作溪流与大海：绕路而行，积聚深度。人们把它解读为重视洞察与适应力的人的象征。"
+    },
+    "cat": {
+      "peer": "比劫之星主导你的命盘。按传统解读，人际关系在平等的人之间最顺，工作适合独立或合伙，钱财宁愿并肩挣来而不是别人给予。",
+      "output": "食伤之星主导你的命盘。按传统解读，你通过所做所说与人相连，工作适合手艺、教学或表演，收入往往随你的产出而来。",
+      "wealth": "财星主导你的命盘。按传统解读，你在关系中讲求实际，工作适合经商和管理，擅长处理资源、打理事务。",
+      "officer": "官星主导你的命盘。按传统解读，你认真对待承诺，工作适合组织、公职和负责的岗位，你看重名声胜过一时之利。",
+      "resource": "印星主导你的命盘。按传统解读，你会寻找可以学习的人，工作适合学问、研究和照护，你偏好慢慢建立起来的安稳。"
+    },
+    "sym": {
+      "wood": "青色、东方、春季",
+      "fire": "红色、南方、夏季",
+      "earth": "黄色、中央、换季之时",
+      "metal": "白色、西方、秋季",
+      "water": "黑色、北方、冬季"
+    },
+    "review": {
+      "unreviewed": "尚未经专家审阅",
+      "reviewed": "已审阅"
+    },
+    "saju": {
+      "hPillars": "你的四柱",
+      "pHour": "时",
+      "pDay": "日",
+      "pMonth": "月",
+      "pYear": "年",
+      "self": "日主",
+      "stem": "天干",
+      "branch": "地支",
+      "hourUnknown": "出生时间未知，因此时柱及依赖它的内容均未确定",
+      "hToday": "今天",
+      "today": "今天 {date} 是 {pillar} 日。对你的日主来说是 {god} 星，传统上与“{meaning}”相关。",
+      "lead": "你的日主是 {stem}，{yy}{element}。下面的命盘由你的出生时刻计算得出，而非语言模型撰写。",
+      "hDayMaster": "你的日主",
+      "hElements": "命盘中的五行",
+      "elStrong": "最强的五行是{el}，共 {n}。",
+      "elMissing": "命盘中缺少：{els}。",
+      "elAll": "五行俱全。",
+      "yinYang": "阳 {yang}，阴 {yin}。",
+      "hGods": "十神",
+      "cPosition": "位置",
+      "cGod": "星",
+      "cMeaning": "传统上与之相关",
+      "hYears": "今年与明年",
+      "year": "{year}年是 {pillar} 年，对你来说是 {god} 星：传统上与“{meaning}”相关的一年。",
+      "hHidden": "藏干",
+      "cHidden": "地支中所藏天干",
+      "hDaeun": "大运",
+      "cAge": "起始年龄",
+      "cPillar": "柱",
+      "daeunForward": "你的大运顺行，第一步大运约从{age}岁开始。",
+      "daeunBackward": "你的大运逆行，第一步大运约从{age}岁开始。",
+      "daeunUnknown": "大运需要出生时间和传统的男女区分。其中一项未提供，因此未确定。",
+      "hMonths": "{year}年逐月",
+      "cMonth": "月（节气）",
+      "hThemes": "人际、工作与钱财",
+      "hColors": "颜色与象征",
+      "colorsNote": "针对你的日主以及命盘中缺少的五行显示",
+      "hBasis": "计算方法",
+      "basis": "公历出生日期 {solar}。年柱在立春交替，月柱在各节气的确切时刻交替；你的月份始于 {term}，{termUtc} UTC。日在当地时间23:00交替。使用当地标准时间，不做真太阳时校正。节气时刻的计算精度约为15分钟以内，因此节气前后{guard}分钟内的出生不予销售。引擎 {version}。"
+    },
+    "love": {
+      "rel": {
+        "couple": "情侣",
+        "spouse": "夫妻",
+        "friend": "朋友",
+        "family": "家人",
+        "coworker": "同事"
+      },
+      "lead": "作为{relation}，你们的和谐分数为{score}分（满分100）。这是对两人五行相遇方式的文化解读，完整算式列在下方。",
+      "hScore": "和谐分数",
+      "score": "分数",
+      "scoreNote": "分数是开启对话的方式，而不是对一段关系的裁决",
+      "hFormula": "分数如何得出",
+      "cPart": "项目",
+      "cPoints": "分值",
+      "part": {
+        "base": "每一对的基础分",
+        "dayStemCombine": "你们的日干构成传统的相合",
+        "dayStemGenerate": "一方的日主生另一方",
+        "dayStemControl": "一方的日主克另一方",
+        "dayBranchCombine": "你们的日支相合",
+        "dayBranchClash": "你们的日支相冲",
+        "elementsComplement": "一方补足了另一方缺少的五行"
+      },
+      "hElements": "两人合在一起的五行",
+      "hTips": "沟通与分歧",
+      "tips": {
+        "couple": "在需求变成抱怨之前说出来，并约定一个信号，表示两人把争执暂停到第二天。",
+        "spouse": "保留一个只属于两人的小仪式，钱的问题用写在纸上的数字解决，不要凭记忆。",
+        "friend": "轮流决定做什么，需要安静时直接说出来。",
+        "family": "给建议之前先问一问，让年长和年幼的一方各有一件完全由自己决定的事。",
+        "coworker": "开工前先约定由谁决定，把分歧写下来，让它只关乎工作。"
+      },
+      "hActivity": "可以一起做的事",
+      "act": {
+        "wood": "你们之间{el}最强。去走一条林间小路，或种点什么看它长大。",
+        "fire": "你们之间{el}最强。一起生火做饭，或去看一场灯会。",
+        "earth": "你们之间{el}最强。试试陶艺课，或在传统市场慢慢吃一顿饭。",
+        "metal": "你们之间{el}最强。参观手工艺作坊，或学几个韩国乐器的音。",
+        "water": "你们之间{el}最强。在海边或溪边的茶馆度过一天。"
+      },
+      "hPrivacy": "各自能看到什么",
+      "privacy": "每个人各自输入了自己的出生信息。你们都看不到对方的出生日期或时间，只能看到共同的结果。"
+    },
+    "dream": {
+      "lead": "我们在你的梦里找到了{n}个传统象征。",
+      "hSymbols": "传统解读",
+      "traditional": "传统释义",
+      "none": "这个梦里没有识别到传统象征。请从列表中选出梦里出现的象征后重试。",
+      "hMore": "完整解读中包含",
+      "more": "梦中另外{n}个象征、梦的感受，以及可放入日记的PDF。",
+      "hMood": "梦的感受",
+      "mood": {
+        "calm": "传统上认为，平静的梦要自己留一天，好兆头才不会散掉。",
+        "joyful": "按传统，喜悦的梦要讲给亲近的人听，对方回以一句好话。",
+        "anxious": "按传统，不安的梦要在清晨说出来，它就失去了分量。",
+        "strange": "按传统，没头没尾的梦要写下来，过几天再看。"
+      },
+      "hYourWords": "你写下的内容",
+      "hSource": "关于这些解读",
+      "sourceNote": "这些是韩国流传下来的民间解读。它们是文化，不是预测。"
+    },
+    "history": {
+      "lead": "这就是 {name} 在朝鲜时代可能的样子。",
+      "hJob": "你在朝鲜时代的职分",
+      "job": "在朝鲜时代，{name} 会是一名{job}，在{office}任职。",
+      "hMore": "完整故事中包含",
+      "more": "你所在官署的历史记载、你的雅号、象征动物、韩服配色、一道菜，以及为你写的一则小故事。",
+      "hFact": "出自历史记载",
+      "hIdentity": "你的朝鲜身份",
+      "penName": "雅号",
+      "penNote": "按传统二字格式创作的雅号",
+      "animal": "象征动物",
+      "food": "你的菜肴",
+      "runnerUp": "你的第二职分",
+      "hHanbok": "你的韩服配色",
+      "hanbok1": "上衣（赤古里）",
+      "hanbok2": "裙或裤",
+      "hanbok3": "衣带与镶边",
+      "hanbokNote": "为想象中的装束设计的配色，并非官服记载",
+      "hStory": "一则想象的故事",
+      "story": "以下为虚构。清晨，雅号{pen}的{name}走进{office}的大门。作为{job}的一天很长，宫墙上的{animal}望着，仿佛在数着时辰。傍晚有一碗{food}等着，{pen}睡前写下一行字：今日用心所为，明日仍被记得。"
+    },
+    "animal": {
+      "crane": "鹤",
+      "tiger": "虎",
+      "deer": "鹿",
+      "magpie": "喜鹊",
+      "carp": "鲤鱼",
+      "turtle": "龟",
+      "phoenix": "凤凰"
+    },
+    "food": {
+      "tea": "绿茶配年糕",
+      "grilled_beef": "腌制烤牛肉",
+      "porridge": "松子粥",
+      "rice_cake": "蒸糕",
+      "noodles": "荞麦面",
+      "gukbap": "汤饭",
+      "sweets": "药果（蜂蜜点心）",
+      "sinseollo": "神仙炉（宫廷火锅）"
+    },
+    "travel": {
+      "lead": "{cities}{days}日行程。",
+      "min": "{n}分钟",
+      "hDay": "第{n}天，{city}",
+      "cStop": "地点",
+      "cStay": "停留时间",
+      "cMove": "前往方式（估算）",
+      "move": {
+        "rail_or_bus": "先从{from}前往{to}：约{km}公里，乘火车或高速巴士约{min}分钟（估算）。",
+        "flight": "先从{from}前往{to}：乘飞机，含机场时间约{min}分钟（估算）。",
+        "car": "先从{from}驾车前往{to}：约{km}公里，约{min}分钟（估算）。"
+      },
+      "dayTotal": "全天约{h}小时。",
+      "hMap": "地图上的地点",
+      "mapNote": "按大致坐标打开地图搜索",
+      "hPhrases": "随身带的短语",
+      "cKorean": "韩语",
+      "cRoman": "读法",
+      "cMeaning": "意思",
+      "ph": {
+        "hello": "你好",
+        "thanks": "谢谢",
+        "this": "请给我这个",
+        "howmuch": "多少钱？",
+        "notspicy": "请不要做辣",
+        "water": "请给我水",
+        "bill": "请结账",
+        "where": "洗手间在哪里？",
+        "station": "地铁站在哪里？",
+        "help": "请帮帮我"
+      },
+      "hDiet": "点餐时出示的卡片",
+      "diet": {
+        "vegetarian": "我吃素。不吃肉和鱼",
+        "vegan": "我不吃肉、鱼、蛋和奶制品",
+        "halal": "我只吃清真食品。里面有猪肉或酒精吗？",
+        "no_pork": "我不能吃猪肉",
+        "no_seafood": "我不能吃海鲜",
+        "peanut": "我对花生过敏。里面有花生吗？",
+        "shellfish": "我对虾、蟹等甲壳类过敏",
+        "gluten": "我不能吃面粉。里面有面粉吗？"
+      },
+      "dietNote": "请把韩语那一行给店员看。各家厨房不同，请每次确认",
+      "hPack": "行李清单",
+      "packBase": "护照、可在境外使用的银行卡、适配C型和F型插座的转换插头、舒适的步行鞋。",
+      "pack": {
+        "spring": "春季：薄外套，沙尘天用的口罩。",
+        "summer": "夏季：雨伞、防晒用品，以及应对炎热和降雨的轻便衣物。",
+        "autumn": "秋季：便于叠穿的衣物，应对早晚的凉意。",
+        "winter": "冬季：羽绒服、手套和保暖的鞋。"
+      },
+      "hNotes": "出发之前",
+      "notes": "韩国全年为UTC+9。营业时间、价格和预约规则未经我们核实，因此不予显示：请在前往前逐一确认。汇率未显示，因为没有接入汇率来源。交通时间是根据直线距离估算的。"
+    },
+    "disclaimer": {
+      "ksaju": "对传统命盘的文化解读。它不预测疾病、死亡、收入或任何其他结果。",
+      "klove": "文化解读。它不是关于是否开始、继续或结束一段关系的建议。",
+      "kdream": "民间传统，不是预测。它不能作为赌博或投资的依据，也不是心理健康评估。",
+      "khistory": "历史记述标有出处。其余内容均为为你想象的。",
+      "ktravel": "行程规划的辅助材料。出行前请确认营业时间、价格、预约和交通。",
+      "kface": "出于兴趣介绍传统象征。这里不会根据外貌判断性格、智力、健康或出身。",
+      "kpalm": "出于兴趣介绍传统象征，依据的是你自己标出的线。这里不判断性格、健康或未来。",
+      "kbeauty": "供参考的配色建议。光线和屏幕会改变颜色的观感。",
+      "kphoto": "纪念图片。不适用于身份证件。"
+    },
+    "tag": {
+      "tradition": "传统释义",
+      "fact": "历史记载",
+      "fiction": "虚构",
+      "note": "说明",
+      "source": "出处"
+    },
+    "card": {
+      "portrait": "肖像卡",
+      "palm": "你描出的手掌",
+      "palette": "你的色卡",
+      "fourcut_hanji": "韩纸四格",
+      "fourcut_ink": "墨色四格",
+      "frame_seal": "带印章的单幅画框",
+      "single_hanji": "韩纸单张",
+      "single_ink": "墨色单张",
+      "namecard": "名字卡片"
+    },
+    "kface": {
+      "lead": "你的肖像卡已准备好。它只为你的照片装框，对你是怎样的人不置一词。",
+      "hCard": "你的肖像卡",
+      "hTradition": "什么是观相",
+      "tradition": "观相（面相）是朝鲜时代广为流行的民间技艺。相者把脸分成若干区域，为每个部位命名，再据此讲述运势的故事。它是娱乐和民间信仰，没有科学依据。",
+      "source": "对韩国民间习俗的一般性描述。未与特定历史文献核对",
+      "hTerms": "这门传统使用的词",
+      "cTerm": "术语",
+      "cMeaning": "所指",
+      "term": {
+        "samjeong": "三停（삼정）",
+        "ogwan": "五官（오관）",
+        "sibigung": "十二宫（십이궁）"
+      },
+      "termDesc": {
+        "samjeong": "把脸分为三段：额头、眉至鼻尖、鼻下",
+        "ogwan": "五个部位：耳、眉、眼、鼻、口",
+        "sibigung": "脸上的十二个区域，各自对应家宅、出行等主题"
+      },
+      "hNot": "这张卡片不做什么",
+      "not": "没有从你的脸上测量或推断任何东西。这里不会从照片解读性格、能力、健康、出身或未来。"
+    },
+    "kpalm": {
+      "lead": "这是你描出的手掌，每条线都已测量。",
+      "hCard": "你描出的手掌",
+      "hLines": "你标出的线",
+      "cLine": "线",
+      "cMarked": "你所描的样子",
+      "cTradition": "传统上的叫法",
+      "line": {
+        "heart": "感情线（감정선）",
+        "head": "智慧线（지능선）",
+        "life": "生命线（생명선）",
+        "fate": "命运线（운명선）"
+      },
+      "len": {
+        "long": "偏长",
+        "medium": "中等",
+        "short": "偏短"
+      },
+      "shape": {
+        "straight": "近乎笔直",
+        "curved": "弯曲"
+      },
+      "notMarked": "未标出",
+      "tradition": {
+        "heart": "情感之线。民间故事把它与表达感情的方式联系起来",
+        "head": "思考之线。民间故事把它与做决定的方式联系起来",
+        "life": "活力之线。它从来不是寿命长短的尺度",
+        "fate": "道路之线。许多人的手上没有它，传统也不以此为缺憾"
+      },
+      "measureNote": "长度是你描出的路径长度，以照片宽度为1。形状是把两端的直线距离与该路径相比较。",
+      "hTradition": "关于手相",
+      "traditionBody": "手相（손금）经由古老的东亚传统和后来的西方传统传入韩国，并作为一种消遣流传下来。你描的是{hand}；看哪只手，相者说法不一。请把它当作民俗来欣赏。",
+      "source": "对民间习俗的一般性描述。未与特定文献核对",
+      "hand": {
+        "left": "左手",
+        "right": "右手"
+      },
+      "hNot": "这些测量值不说明什么",
+      "not": "这些数字只描述你画出的线。它们不描述你的性格、健康、寿命或未来。"
+    },
+    "kbeauty": {
+      "lead": "你的色卡已准备好。",
+      "leadSeason": "根据你点选位置的测量，你的颜色最接近{season}色盘。",
+      "hCard": "你的色卡",
+      "season": {
+        "spring": "春季型（暖而浅）",
+        "summer": "夏季型（冷而浅）",
+        "autumn": "秋季型（暖而深）",
+        "winter": "冬季型（冷而深）"
+      },
+      "hMeasured": "测量结果",
+      "skin": "肤色",
+      "hair": "发色",
+      "eye": "瞳色",
+      "tone": {
+        "warm": "暖调",
+        "cool": "冷调"
+      },
+      "depth": {
+        "light": "偏浅",
+        "deep": "偏深"
+      },
+      "measuredNote": "肤色的CIELAB值：L {L}，a {a}，b {b}。判读为{undertone}、{depth}。b 减 a 不小于4为暖调；L 不小于62为偏浅。",
+      "hWear": "可以在脸旁试试的颜色",
+      "hLip": "可以试试的唇色",
+      "hAvoid": "可能显得气色差的颜色",
+      "avoidNote": "只是建议，不是规定。喜欢什么就穿什么",
+      "hShop": "一份简短的购物清单",
+      "shop": {
+        "base": "底妆",
+        "lip": "唇",
+        "cheek": "腮红",
+        "eye": "眼妆"
+      },
+      "shopBody": {
+        "base": {
+          "warm": "带黄调或蜜桃调的粉底或气垫",
+          "cool": "带粉调或中性调的粉底或气垫"
+        },
+        "lip": {
+          "warm": "珊瑚色、杏色或砖红色的唇釉",
+          "cool": "玫瑰色、莓果色或樱桃色的唇釉"
+        },
+        "cheek": {
+          "warm": "蜜桃色或陶土色腮红",
+          "cool": "玫瑰色或藕粉色腮红"
+        },
+        "eye": {
+          "warm": "棕色、古铜色或橄榄色眼影",
+          "cool": "灰褐色、梅子色或灰色眼影"
+        }
+      },
+      "hHow": "计算方法",
+      "how": "你点选的每个位置的颜色取平均后转换为CIELAB。相机、光线和屏幕都会使颜色偏移，请把它当作起点，并在自然光下确认。"
+    },
+    "kphoto": {
+      "lead": "你的五款相框已准备好，可以保存。",
+      "hCard": "你的相框",
+      "hUse": "使用你的相框",
+      "use": "每张图片可以单独保存。你上传的照片在制作完成时已删除，请保存你需要的文件。"
+    }
+  },
+  "svc": {
+    "common": {
+      "submitFree": "查看免费预览",
+      "submitBusy": "处理中",
+      "paidCta": "前往付款，{price}",
+      "freeTitle": "你的免费预览",
+      "edit": "修改我的信息",
+      "tier": "版本",
+      "tierBasic": "基础版",
+      "tierPremium": "高级版",
+      "choose": "选择",
+      "lockedTest": "此服务尚未开售。在测试模式下可以下一笔模拟订单来试用",
+      "foldQ": "那天夜里时钟回拨，所以这个时间出现了两次。是哪一次？",
+      "foldEarlier": "第一次（夏令时）",
+      "foldLater": "第二次（标准时间）",
+      "inviteTitle": "邀请对方",
+      "inviteBody": "对方打开此链接，表示同意，并输入自己的出生信息。你看不到对方输入的内容。链接7天内有效",
+      "inviteCopy": "复制链接",
+      "inviteCopied": "已复制",
+      "partnerTitle": "你收到了一份邀请",
+      "partnerLead": "有人想看看你们的五行如何相遇。你的出生信息仅用于计算共同的结果，不会显示给对方",
+      "partnerConsent": "我同意将我的出生信息仅用于这一份结果",
+      "partnerSubmit": "填写我的信息",
+      "partnerDone": "谢谢。结果正在制作中，将发送给邀请你的人",
+      "partnerInvalid": "此邀请已过期或已被使用",
+      "waitingTitle": "等待填写信息",
+      "waitingBody": "信息填写完整后，订单的这一部分会立即开始",
+      "addDetails": "填写信息",
+      "photoSoon": "照片上传"
+    },
+    "err": {
+      "out_of_range": "我们支持1900年至2100年的出生日期，农历最晚至2050年",
+      "invalid_lunar_date": "这个农历日期不存在。请检查月、日和闰月",
+      "nonexistent_time": "那天因时钟拨快，这个时间并不存在。请检查时间",
+      "ambiguous_time": "这个时间出现了两次。请选择其中一次",
+      "term_boundary": "这个出生时刻离节气交替太近，年柱和月柱无法确定，因此我们不销售该解读。如果你只知道日期，请补充出生时间",
+      "invalid_timezone": "请选择时区",
+      "invalid_date": "请检查日期和时间",
+      "invalid": "有些信息缺失或无效",
+      "limit_reached": "今天的免费预览已用完。请明天再来，或继续查看完整结果"
+    },
+    "ksaju": {
+      "title": "你的四柱",
+      "lead": "输入你出生的时刻和地点。先计算命盘，再作解说",
+      "f": {
+        "name": "报告上的名字",
+        "calendar": "历法",
+        "leapMonth": "闰月",
+        "date": "出生日期",
+        "time": "出生时间",
+        "timeZone": "出生地的时区",
+        "place": "城市和国家",
+        "sex": "用于大运"
+      },
+      "h": {
+        "date": "请填写出生地当时的日期",
+        "time": "不知道请留空。时柱将保持未确定",
+        "timeZone": "会自动套用历史时区规则和夏令时",
+        "sex": "传统命盘以此决定大运的方向。不填则大运保持未确定"
+      },
+      "o": {
+        "calendar": {
+          "solar": "公历",
+          "lunar": "农历"
+        },
+        "sex": {
+          "none": "不填",
+          "female": "女",
+          "male": "男"
+        }
+      }
+    },
+    "klove": {
+      "title": "你们的五行如何相遇",
+      "lead": "输入你自己的出生信息。付款后邀请对方，由对方私下填写",
+      "f": {
+        "relation": "你们是"
+      }
+    },
+    "kdream": {
+      "title": "用韩国的方式解读你的梦",
+      "lead": "用任何语言写下你的梦。我们会将它与韩国传统的梦境象征对照",
+      "f": {
+        "text": "你的梦",
+        "symbols": "梦里出现了什么",
+        "mood": "感受如何",
+        "dreamDate": "做梦的日期"
+      },
+      "h": {
+        "text": "至少一两句话",
+        "symbols": "选出梦里出现的。英语和韩语的词语也会自动识别"
+      },
+      "o": {
+        "mood": {
+          "calm": "平静",
+          "joyful": "喜悦",
+          "anxious": "不安",
+          "strange": "奇怪"
+        }
+      }
+    },
+    "khistory": {
+      "title": "朝鲜时代的你",
+      "lead": "六个问题，把你放进五百年前的韩国",
+      "f": {
+        "name": "你的名字",
+        "q_morning": "理想的早晨如何开始？",
+        "q_gift": "你最擅长什么？",
+        "q_trouble": "遇到麻烦时，你会",
+        "q_place": "你更愿意在哪里度过一天？",
+        "q_praise": "哪句称赞对你最重要？",
+        "q_night": "什么让你夜里睡不着？"
+      },
+      "o": {
+        "q_morning": {
+          "read": "伴着一本书",
+          "train": "从运动开始",
+          "market": "在集市上",
+          "sky": "看着光线变化"
+        },
+        "q_gift": {
+          "words": "语言和文字",
+          "hands": "动手做东西",
+          "ears": "音乐和节奏",
+          "care": "照顾他人"
+        },
+        "q_trouble": {
+          "plan": "制定计划",
+          "talk": "谈一谈",
+          "record": "把经过写下来",
+          "heal": "照料受伤的人"
+        },
+        "q_place": {
+          "library": "书库",
+          "port": "热闹的港口",
+          "studio": "作坊",
+          "tower": "瞭望台"
+        },
+        "q_praise": {
+          "fair": "你很公正",
+          "brave": "你很勇敢",
+          "warm": "你很温暖",
+          "deft": "你手很巧"
+        },
+        "q_night": {
+          "stars": "星星",
+          "song": "脑海里的旋律",
+          "letters": "一封要写的信",
+          "ledger": "要算清的账目"
+        }
+      }
+    },
+    "ktravel": {
+      "title": "你的韩国，一天一天",
+      "lead": "选择去哪里、去多久。我们会排好地点顺序，让每天都顺畅",
+      "f": {
+        "days": "天数",
+        "cities": "去哪里",
+        "pace": "节奏",
+        "interests": "你喜欢什么",
+        "transport": "出行方式",
+        "party": "人数",
+        "budget": "预算",
+        "diets": "饮食需求",
+        "from": "出发地",
+        "startDate": "第一天"
+      },
+      "h": {
+        "cities": "最多三个，按游览顺序"
+      },
+      "o": {
+        "pace": {
+          "relaxed": "悠闲",
+          "standard": "标准",
+          "packed": "紧凑"
+        },
+        "interests": {
+          "history": "历史",
+          "nature": "自然",
+          "food": "美食",
+          "view": "风景",
+          "art": "艺术",
+          "market": "市场",
+          "beach": "海滩",
+          "walk": "散步"
+        },
+        "transport": {
+          "public": "公共交通",
+          "car": "自驾"
+        },
+        "budget": {
+          "saver": "经济",
+          "mid": "中档",
+          "comfort": "舒适"
+        },
+        "diets": {
+          "vegetarian": "素食",
+          "vegan": "纯素",
+          "halal": "清真",
+          "no_pork": "不吃猪肉",
+          "no_seafood": "不吃海鲜",
+          "peanut": "花生过敏",
+          "shellfish": "甲壳类过敏",
+          "gluten": "不吃小麦"
+        }
+      }
+    },
+    "photo": {
+      "payFirst": "照片在付款后上传，这样只有你本人能把照片加入订单",
+      "consent": "我同意处理这张照片以制作我的结果。照片会去除位置和设备信息后重新编码，并在结果完成后删除",
+      "choose": "选择照片",
+      "replace": "换一张照片",
+      "add": "再添加一张照片",
+      "uploading": "上传中",
+      "formats": "JPEG、PNG或WebP，最大12MB",
+      "warn": {
+        "too_dark": "这张照片偏暗。更亮的照片效果更好",
+        "too_bright": "这张照片曝光过度。柔和的光线效果更好",
+        "blurry": "这张照片似乎没有对焦。更清晰的照片效果更好"
+      },
+      "err": {
+        "consent_required": "添加照片前请先勾选同意",
+        "too_large": "文件超过12MB",
+        "unsupported_type": "请使用JPEG、PNG或WebP照片",
+        "unreadable": "无法将该文件读取为照片",
+        "too_small": "照片太小。请使用短边至少400像素的照片",
+        "too_many": "已达到此订单可添加照片的上限"
+      },
+      "undo": "撤销上一个点",
+      "clear": "清除这一项",
+      "submit": "制作我的结果",
+      "points": "{n}个点",
+      "optional": "选填",
+      "tapHint": "点按照片添加点"
+    },
+    "kface": {
+      "title": "一张老式的肖像卡",
+      "lead": "把你的照片做成带印章的挂轴肖像，并附上韩国观相所用的词汇。这张卡片不解读也不评判你的脸",
+      "h": {
+        "photo": "一张清晰的单人正面照，看向镜头"
+      }
+    },
+    "kpalm": {
+      "title": "量一量你的掌纹",
+      "lead": "在手掌照片上描出掌纹。你会得到描线图、测量值，以及传统上对每条线的叫法",
+      "f": {
+        "hand": "哪只手"
+      },
+      "o": {
+        "hand": {
+          "left": "左手",
+          "right": "右手"
+        }
+      },
+      "h": {
+        "photo": "光线均匀，手掌张开，手指并拢",
+        "lines": "选一条线，然后从一端到另一端沿线点按。三个点以上更贴合曲线"
+      },
+      "g": {
+        "heart": "感情线",
+        "head": "智慧线",
+        "life": "生命线",
+        "fate": "命运线"
+      }
+    },
+    "kbeauty": {
+      "title": "从你自己的照片量出的颜色",
+      "lead": "点按照片中的皮肤，即可测出颜色。你会得到一套可以尝试的季节色盘，以及背后的数值",
+      "h": {
+        "photo": "自然光、无滤镜、不化浓妆",
+        "lines": "在脸颊、额头等素颜皮肤上点按一到五处。头发和眼睛为选填"
+      },
+      "g": {
+        "skin": "皮肤",
+        "hair": "头发",
+        "eye": "眼睛"
+      }
+    },
+    "kphoto": {
+      "title": "韩式装框的四格照",
+      "lead": "最多四张照片，做成五款带毛笔题字和印章的纪念相框",
+      "f": {
+        "style": "首选相框",
+        "caption": "题字"
+      },
+      "o": {
+        "style": {
+          "fourcut_hanji": "韩纸四格",
+          "fourcut_ink": "墨色四格",
+          "frame_seal": "带印章的单幅画框"
+        }
+      },
+      "h": {
+        "photo": "一到四张照片。不足四张时会重复填满"
+      }
+    }
+  },
+  "dreams": {
+    "metaTitle": "梦日记",
+    "title": "梦日记",
+    "lead": "趁记忆还新鲜把梦写下来。只有你能打开这本日记",
+    "date": "做梦的夜晚",
+    "text": "你梦见了什么",
+    "symbols": "你注意到的象征",
+    "save": "保存记录",
+    "saved": "已保存",
+    "empty": "还没有记录。把第一个梦写在这里",
+    "month": "本月",
+    "monthCount": "{n}条记录",
+    "recurring": "出现过不止一次",
+    "noRecurring": "还没有重复出现的象征",
+    "delete": "删除",
+    "signIn": "请验证邮箱以打开你的日记",
+    "read": "解读这个梦",
+    "detected": "在你的文字中找到"
+  },
+  "account": {
+    "title": "我的数据",
+    "lead": "我们为这个邮箱保存的一切，都由你掌握",
+    "exportTitle": "下载副本",
+    "exportBody": "你的订单、填写的信息、结果和梦日记，合成一个JSON文件",
+    "export": "下载我的数据",
+    "deleteTitle": "删除我的数据",
+    "deleteBody": "立即删除你的结果、文件、照片、填写的信息和日记，并取消仍在制作的内容。付款和退款记录依法保留。此操作无法撤销",
+    "deleteConfirm": "请输入 DELETE 以确认",
+    "delete": "全部删除",
+    "deleted": "你的数据已删除",
+    "signIn": "请验证邮箱以管理你的数据"
+  }
+}

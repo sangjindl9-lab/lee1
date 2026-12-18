@@ -1,1 +1,1143 @@
-{}
+{
+  "common": {
+    "tagline": "你的名字。你的命運。你的韓國。",
+    "testBanner": "測試模式。支付為模擬，不會從卡中扣款",
+    "back": "返回",
+    "continue": "繼續",
+    "retry": "重試",
+    "loading": "載入中",
+    "language": "語言",
+    "openingSoon": "即將開放",
+    "free": "免費",
+    "example": "示例",
+    "skipToContent": "跳到正文",
+    "menu": "選單",
+    "testOnly": "僅供測試"
+  },
+  "nav": {
+    "services": "服務",
+    "pricing": "價格",
+    "how": "使用流程",
+    "faq": "常見問題",
+    "orders": "我的訂單",
+    "account": "我的資料"
+  },
+  "home": {
+    "metaTitle": "KOREA DNA — 用韓文和漢字寫成的韓國名字",
+    "metaDescription": "用讀音和含義都經過核對的真實漢字為你起一個韓國名字，並附印章和證書。可免費試一個名字，無需註冊。",
+    "sub": "輸入你的名字，就能得到一個韓國名字，所用漢字的讀音和含義都經過核對。第一個名字免費，無需註冊",
+    "nameLabel": "你的名字",
+    "cta": "生成我的韓國名字",
+    "ctaBusy": "正在為你寫名字",
+    "freeNote": "一個名字免費，無需註冊",
+    "exampleCaption": "名字引擎為“{name}”生成的示例",
+    "yourCaption": "為“{name}”而作",
+    "seeAll": "以{price}獲得全部10個名字、印章和證書",
+    "scrollLabel": "掛軸上寫著韓國名字{hangul}，漢字為{hanja}",
+    "receiveTitle": "完整結果包含的內容",
+    "receiveSub": "以下全部是為 Emma Wilson 這個名字實際生成的結果，與顧客收到的完全相同",
+    "receiveNames": "十個名字，互不重複",
+    "receiveNamesBody": "每個名字都附有漢字、每個字的含義、羅馬字拼寫，以及適合你的理由",
+    "receiveSeal": "刻有你名字的印章",
+    "receiveSealBody": "可下載的方形名章，可用於名片、信件和頭像",
+    "receiveCert": "證書和PDF",
+    "receiveCertBody": "一張紀念證書和一份完整報告，適合A4列印，也適合手機閱讀",
+    "colHangul": "韓文",
+    "colHanja": "漢字",
+    "colRoman": "羅馬字",
+    "colMeaning": "漢字的含義",
+    "servicesTitle": "走進韓國文化的九種方式",
+    "servicesSub": "每一項都根據你自己的資訊製作，並作為可以儲存的結果交付。各引擎透過檢驗後會依次開放",
+    "pricingTitle": "免費與付費對比",
+    "pricingSub": "價格以美元標示。本頁顯示的金額即為實際扣款金額",
+    "pricingFeature": "內容",
+    "pricingFreeCol": "免費體驗",
+    "pf1": "韓國名字",
+    "pf1Paid": "10個，互不重複",
+    "pf2": "漢字及每個字的含義",
+    "pf3": "每個名字適合你的理由",
+    "pf4": "可下載的名章",
+    "pf5": "證書和PDF報告",
+    "pf6": "在保管庫中儲存",
+    "pf6Paid": "{days}天",
+    "pf7": "是否需要賬號",
+    "pf7Value": "不需要",
+    "bundlesTitle": "套餐",
+    "bundlesNote": "套餐內所有服務就緒後才會開放",
+    "howTitle": "從你的名字到結果",
+    "how1": "輸入你的名字",
+    "how1Body": "選擇希望名字承載的含義。如果你的名字不是拉丁字母，請補充讀音",
+    "how2": "免費檢視一個名字",
+    "how2Body": "引擎從真實的韓國名字中挑選，並配上讀音和含義都已核對的漢字",
+    "how3": "驗證郵箱並付款",
+    "how3Body": "付款前你會看到確切的扣款金額、幣種和結果儲存期限",
+    "how4": "接收並儲存",
+    "how4Body": "十個名字、印章、證書和PDF會透過郵件送達，並儲存在你的保管庫中。你可以隨時刪除",
+    "faqTitle": "大家最先問的問題",
+    "faq1Q": "這是DNA檢測嗎？",
+    "faq1A": "不是。這裡的DNA是一種比喻，指你身上的“韓國一面”。本網站不檢測基因、祖源或民族。",
+    "faq2Q": "這些漢字是真實的嗎？",
+    "faq2A": "是的。每個字都來自經過兩重核對的字典：韓語讀音對照公開的漢字讀音表，含義對照Unicode Unihan資料庫。任何一項不符的字都會被剔除。",
+    "faq3Q": "這個名字可以正式使用嗎？",
+    "faq3A": "這個名字是一份文化紀念品。證書不是法律檔案或官方檔案，也不會更改你的法定姓名。",
+    "faq4Q": "我輸入的內容會怎樣處理？",
+    "faq4A": "你的名字和選擇會隨訂單儲存，以便再次顯示結果。它們絕不會出現在網址中。你可以從保管庫刪除訂單及其檔案，郵件中的連結也會過期。",
+    "faq5Q": "可以退款嗎？",
+    "faq5A": "如果無法生成結果，款項會自動退還。其他情況請從訂單頁面聯絡客服，會有專人答覆。",
+    "privacyTitle": "你的資訊屬於你",
+    "privacyBody": "我們只詢問最少的資訊，結果按付款前顯示的期限儲存，絕不會在公開網址上顯示"
+  },
+  "services": {
+    "kname": {
+      "desc": "用韓文和漢字寫成的韓國名字，附印章"
+    },
+    "ksaju": {
+      "desc": "根據出生時刻推算的四柱命盤"
+    },
+    "kface": {
+      "desc": "從你提供的照片解讀傳統象徵"
+    },
+    "klove": {
+      "desc": "在雙方同意下，看兩人五行如何相遇"
+    },
+    "kdream": {
+      "desc": "附韓國傳統夢境象徵的夢日記"
+    },
+    "kbeauty": {
+      "desc": "個人色彩、試妝和購物清單"
+    },
+    "kphoto": {
+      "desc": "韓服、宮殿和四格寫真"
+    },
+    "khistory": {
+      "desc": "朝鮮時代的你，附有出處的歷史"
+    },
+    "ktravel": {
+      "desc": "可以照著走的逐日韓國行程"
+    }
+  },
+  "bundles": {
+    "bundle_starter": {
+      "name": "入門",
+      "desc": "名字、基礎四柱和印章"
+    },
+    "bundle_destiny": {
+      "name": "命運",
+      "desc": "高階四柱、面相、手相、合婚和合並PDF"
+    },
+    "bundle_beauty": {
+      "name": "美妝套餐",
+      "desc": "個人色彩、妝容和五張照片"
+    },
+    "bundle_complete": {
+      "name": "全套",
+      "desc": "九項服務各一次，附合並報告和證書"
+    }
+  },
+  "themes": {
+    "wisdom": "智慧",
+    "kindness": "善良",
+    "beauty": "美麗",
+    "light": "光",
+    "nature": "自然",
+    "water": "水",
+    "sky": "天空",
+    "strength": "力量",
+    "joy": "喜悅",
+    "truth": "真實",
+    "prosperity": "興旺",
+    "peace": "和平",
+    "art": "藝術",
+    "nobility": "高貴"
+  },
+  "kname": {
+    "metaTitle": "K-NAME — 你的韓國名字",
+    "title": "你的韓國名字",
+    "lead": "告訴我們一點資訊，引擎就會寫出讀音像你、含義由你選擇的名字",
+    "stepInput": "你的資訊",
+    "stepPreview": "免費名字",
+    "stepPay": "付款",
+    "stepResult": "結果",
+    "fName": "你的名字",
+    "fNameHint": "先寫名，再寫姓。填寫姓氏會反映在韓國姓氏上",
+    "fPron": "讀音（拉丁字母）",
+    "fPronHint": "僅在你的名字不是拉丁字母時需要",
+    "fThemes": "希望包含的含義",
+    "fThemesHint": "最多選三個，最重要的排在前面",
+    "fVibe": "名字的感覺",
+    "vibeAny": "無偏好",
+    "vibe_soft": "柔和",
+    "vibe_strong": "有力",
+    "vibe_bright": "明亮",
+    "vibe_calm": "沉靜",
+    "fStyle": "風格",
+    "style_n": "不限",
+    "style_f": "女性化",
+    "style_m": "男性化",
+    "fSurname": "韓國姓氏",
+    "surnameAuto": "選一個與我名字讀音相近的",
+    "fLength": "長度",
+    "length3": "三個音節（最常見）",
+    "length2": "兩個音節",
+    "fBirth": "出生日期",
+    "fBirthHint": "選填。只印在證書上，不影響名字",
+    "showMore": "更多選項",
+    "submit": "檢視我的免費名字",
+    "submitBusy": "正在為你寫名字",
+    "previewTitle": "你的免費名字",
+    "previewRead": "讀作 {roman}",
+    "previewHanja": "{hanja}意為“{meaning}”",
+    "previewEcho": "它以你名字中的一個音開頭",
+    "listen": "聽韓語發音",
+    "listenUnavailable": "此瀏覽器沒有韓語語音",
+    "edit": "修改我的資訊",
+    "paidTitle": "完整結果",
+    "paidBody": "另外九個名字、每個名字的理由、印章、證書和PDF。在保管庫中儲存{days}天",
+    "paidCta": "前往付款，{price}",
+    "limitReached": "今天的免費名字已用完。請明天再來，或繼續檢視完整結果",
+    "invalid": "請檢查你的名字後重試",
+    "speak": "聽發音",
+    "saveSeal": "儲存印章（SVG）",
+    "saveCard": "儲存名字卡片"
+  },
+  "checkout": {
+    "title": "確認並付款",
+    "emailLabel": "接收結果的郵箱",
+    "emailHint": "我們會傳送6位驗證碼確認郵箱屬於你，隨後傳送結果和收據",
+    "sendCode": "傳送驗證碼",
+    "sendingCode": "傳送中",
+    "codeLabel": "6位驗證碼",
+    "codeSent": "驗證碼已傳送至 {email}",
+    "verify": "確認驗證碼",
+    "verifying": "確認中",
+    "changeEmail": "使用其他郵箱",
+    "verifiedAs": "結果將傳送至 {email}",
+    "summary": "訂單摘要",
+    "item": "K-NAME 完整結果",
+    "language": "結果語言",
+    "keep": "在保管庫中儲存",
+    "keepValue": "{days}天，或直到你刪除",
+    "currency": "扣款幣種",
+    "tax": "稅費",
+    "taxNone": "不另收",
+    "total": "扣款合計",
+    "consentTerms": "我同意服務條款和退款政策",
+    "consentPrivacy": "我同意隱私政策，包括在我所在國家之外處理我的名字",
+    "pay": "支付{price}",
+    "paying": "正在開啟支付頁面",
+    "testProvider": "測試支付（不會從卡中扣款）",
+    "secureNote": "卡片資訊在支付機構的頁面輸入。我們看不到也不會儲存",
+    "noProvider": "目前無法付款",
+    "coupon": "優惠碼",
+    "couponApply": "使用",
+    "couponOk": "已使用{code}，優惠{amount}",
+    "couponBad": "該優惠碼無法使用",
+    "discount": "優惠"
+  },
+  "testpay": {
+    "title": "測試支付頁面",
+    "notice": "這是代替支付機構的本地模擬頁面。不會有資金流動。它無法在正式環境中執行",
+    "order": "訂單",
+    "amount": "金額",
+    "approve": "批准測試支付",
+    "decline": "拒絕",
+    "cancel": "取消並返回"
+  },
+  "order": {
+    "title": "訂單 {no}",
+    "awaiting": "等待付款",
+    "awaitingBody": "此訂單尚未付款，還沒有生成任何內容",
+    "payNow": "前往付款",
+    "verifying": "正在與支付機構確認你的付款",
+    "verifyingBody": "通常只需幾秒。不會重複扣款。你可以關閉此頁面，我們會發郵件通知你",
+    "failed": "付款未成功",
+    "failedBody": "沒有扣款。你可以重試",
+    "mismatch": "無法將這筆付款與你的訂單匹配",
+    "mismatchBody": "沒有交付任何內容。如已扣款，款項會自動退回。請帶上訂單號聯絡客服",
+    "expired": "此訂單在付款前已過期",
+    "paid": "付款已確認",
+    "working": "正在製作你的結果",
+    "step_compute": "正在挑選十個名字",
+    "step_narrate": "正在撰寫每個名字的理由",
+    "step_validate": "正在逐字與字典核對",
+    "step_pdf": "正在排版證書和PDF",
+    "step_store": "正在儲存到你的私人保管庫",
+    "step_email": "正在傳送郵件",
+    "delayed": "這次比平時慢一些。你的訂單是安全的，無需再次付款",
+    "jobFailed": "我們未能完成這份結果",
+    "jobFailedBody": "已通知我們的團隊。如果無法完成，款項會全額退還",
+    "ready": "你的結果已準備好",
+    "names": "你的十個名字",
+    "rank": "序號",
+    "download": "下載PDF",
+    "seal": "你的印章",
+    "certificate": "證書",
+    "resend": "再次發到我的郵箱",
+    "resent": "已傳送",
+    "receipt": "收據",
+    "paidOn": "付款日期 {date}",
+    "keptUntil": "儲存至 {date}",
+    "testResult": "測試結果。說明文字由本地模板生成，而非正式的撰寫引擎",
+    "signIn": "請驗證郵箱以開啟此訂單",
+    "notFound": "在此郵箱下找不到該訂單",
+    "itemWaiting": "等待填寫資訊",
+    "itemWorking": "製作中",
+    "itemReady": "已完成",
+    "itemFailed": "未能完成",
+    "items": "此訂單包含",
+    "testOrder": "尚未開售服務的測試訂單",
+    "gstep_compute": "正在根據你的資訊計算",
+    "gstep_narrate": "正在撰寫解讀",
+    "gstep_validate": "正在將每個數值與計算結果核對",
+    "gstep_pdf": "正在排版PDF",
+    "gstep_store": "正在儲存到你的私人保管庫",
+    "gstep_email": "正在傳送郵件",
+    "waiting": "開始之前還差一步",
+    "refunded": "此訂單已退款",
+    "refundedBody": "款項已退回原支付方式。此訂單的結果已無法開啟",
+    "itemRefunded": "已退款",
+    "refundTitle": "申請退款",
+    "refundBody": "請告訴我們出了什麼問題。每個申請都由專人稽核，支付機構確認退款後你會收到郵件",
+    "refundReason": "發生了什麼",
+    "refundSend": "提交申請",
+    "refundSent": "已收到申請。確認後我們會發郵件通知你",
+    "refundPending": "已收到退款申請，正在稽核",
+    "allOrders": "我的全部訂單",
+    "back": "返回服務",
+    "resultOf": "{service}結果",
+    "saveImage": "儲存圖片"
+  },
+  "email": {
+    "footer": "KOREA DNA 是一種文化體驗。它不是基因檢測，其證書也不是官方檔案",
+    "testNote": "測試模式 — 由開發環境傳送",
+    "otpSubject": "{code} 是你的 KOREA DNA 驗證碼",
+    "otpTitle": "你的驗證碼",
+    "otpBody": "輸入此驗證碼以確認郵箱。僅可使用一次，{minutes}分鐘後失效",
+    "otpIgnore": "如果這不是你本人的操作，請忽略此郵件",
+    "paidSubject": "已收到訂單 {orderNo} 的付款",
+    "paidTitle": "我們已收到你的付款",
+    "paidBody": "訂單 {orderNo}，{total}，付款日期 {date}。結果正在製作中，完成後會再發一封郵件",
+    "readySubject": "你的韓國名字已準備好：{name}",
+    "readyTitle": "你的韓國名字已準備好",
+    "readyBody": "你的第一個名字是 {name}。開啟保管庫即可檢視全部十個名字、印章、證書和PDF",
+    "readyCta": "開啟我的結果",
+    "readyExpiry": "此連結在 {expires} 前有效。之後請在網站上驗證郵箱，重新開啟保管庫",
+    "readyGenericSubject": "你的{service}結果已準備好",
+    "readyGenericTitle": "你的{service}結果已準備好",
+    "readyGenericBody": "開啟保管庫閱讀並下載PDF",
+    "inviteSubject": "訂單 {orderNo} 的邀請連結",
+    "inviteTitle": "邀請對方",
+    "inviteBody": "把這個連結發給要與你比較的人。對方會私下輸入自己的資訊。連結7天內有效",
+    "inviteCta": "開啟邀請",
+    "refundSubject": "退款已確認，訂單 {orderNo}",
+    "refundTitle": "退款已確認",
+    "refundBody": "訂單 {orderNo} 的 {amount} 已退回原支付方式。銀行或髮卡機構可能需要幾天才會顯示。"
+  },
+  "report": {
+    "title": "韓國名字報告",
+    "preparedFor": "為 {name} 準備",
+    "intro": "這十個名字是為 {name} 寫的。每一個都是韓國人實際使用的名字，所配漢字的讀音和含義都經過兩個獨立來源核對。姓氏{surname}（{surnameRoman}）的選擇是為了與所有名字自然相配。",
+    "reasonTwo": "{h1}寫作{j1}，是表示{t1}的字；{h2}寫作{j2}，是表示{t2}的字。",
+    "reasonOne": "{h1}寫作{j1}，是表示{t1}的字。",
+    "reasonWish": "合起來承載著你希望的{themes}。",
+    "reasonEchoStrong": "{given}與{name}以相同的音開頭，被這樣稱呼時會感到熟悉。",
+    "reasonEchoLight": "{given}以{name}的第一個子音開頭。",
+    "reasonRoman": "用拉丁字母寫作 {roman}。",
+    "howToUse": "每個音節均勻發音，不要特別重讀某一個。在韓國，姓在前。自我介紹時，可以說全名，也可以只說姓後面的兩個音節。",
+    "sourceLine": "字義：Unicode Unihan資料庫。讀音：與公開的漢字讀音表核對。",
+    "disclaimer": "這是一份文化紀念品。它不是法定姓名，不是政府記錄，也不是任何形式的預測。",
+    "certTitle": "韓國名字證書",
+    "certBody": "茲證明 {name} 獲得了以下韓國名字",
+    "certDate": "{date} 頒發",
+    "certNote": "紀念證書，非官方檔案",
+    "whyTitle": "為什麼是這個名字",
+    "page": "第{n}頁",
+    "contents": "目錄",
+    "tocCert": "證書",
+    "tocNames": "你的十個名字",
+    "tocUse": "名字的讀法和用法"
+  },
+  "errors": {
+    "generic": "我們這邊出了問題。請稍後再試",
+    "rate_limited": "嘗試次數過多。請等幾分鐘後再試",
+    "invalid_code": "驗證碼不正確。請檢視郵件後重試",
+    "expired": "驗證碼已過期。請重新傳送",
+    "too_many_attempts": "錯誤次數過多。請重新傳送驗證碼",
+    "invalid_email": "請輸入有效的郵箱地址",
+    "sales_locked": "尚未開售",
+    "verifying": "此訂單的付款仍在確認中。你沒有被重複扣款",
+    "already_paid": "此訂單已付款",
+    "not_found": "找不到該內容",
+    "consents": "請同意兩項內容後繼續",
+    "offline": "你似乎處於離線狀態。你填寫的內容仍保留在此頁面"
+  },
+  "footer": {
+    "dna": "這裡的DNA是一種文化表達。KOREA DNA 不檢測基因，也不判定祖源或民族",
+    "privacy": "隱私",
+    "terms": "條款",
+    "support": "客服"
+  },
+  "legal": {
+    "draftNote": "草稿。本文尚未經律師審閱，服務也尚未開放實際銷售",
+    "privacyTitle": "隱私",
+    "p1h": "我們收集什麼",
+    "p1": "你的郵箱地址、你輸入的名字和選擇、訂單和付款狀態，以及為你製作的結果。卡片資訊在支付機構的頁面輸入，不會到達我們的伺服器。",
+    "p2h": "用途",
+    "p2": "用於製作結果、傳送給你、在你回來時再次顯示、辦理退款和答覆客服請求。營銷郵件僅在你另行同意時傳送。",
+    "p3h": "儲存多久",
+    "p3": "結果按付款前顯示的期限儲存，之後刪除。你也可以提前從保管庫刪除訂單及其檔案。免費體驗的輸入內容不會儲存。",
+    "p4h": "在哪裡處理",
+    "p4": "資料在你所在國家之外的伺服器上處理。如果由AI服務商撰寫結果的一部分，只會向其傳送該段文字所需的事實。",
+    "p5h": "你的選擇",
+    "p5": "你可以索取資料副本、更正或刪除資料。郵件中的連結會過期，結果絕不會放在公開網址上。",
+    "termsTitle": "條款與退款",
+    "t1h": "這是什麼",
+    "t1": "KOREA DNA 是一種文化體驗。它不是基因檢測，不是法律或醫療建議，也不是預測。證書是紀念品，不是官方檔案。",
+    "t2h": "訂單與價格",
+    "t2": "付款前顯示的價格和幣種即為實際扣款。只有在支付機構向我們的伺服器確認之後，訂單才算完成。",
+    "t3h": "交付",
+    "t3": "結果在付款後製作，並交付到你的保管庫和郵箱。如果無法生成結果，款項會自動退還。",
+    "t4h": "退款",
+    "t4": "由於結果在你付款後立即為你製作，交付後的退款由客服逐案處理。只有支付機構確認後，退款才算完成。",
+    "t5h": "合理使用",
+    "t5": "請使用你自己的資訊，或你有權使用的資訊。請勿用本服務冒充他人，或製作看似官方的檔案。"
+  },
+  "rep": {
+    "el": {
+      "wood": "木",
+      "fire": "火",
+      "earth": "土",
+      "metal": "金",
+      "water": "水"
+    },
+    "yang": "陽",
+    "yin": "陰",
+    "god": {
+      "bigyeon": "比肩（비견）",
+      "geopjae": "劫財（겁재）",
+      "siksin": "食神（식신）",
+      "sanggwan": "傷官（상관）",
+      "pyeonjae": "偏財（편재）",
+      "jeongjae": "正財（정재）",
+      "pyeongwan": "七殺（편관）",
+      "jeonggwan": "正官（정관）",
+      "pyeonin": "偏印（편인）",
+      "jeongin": "正印（정인）"
+    },
+    "godMean": {
+      "bigyeon": "與同輩並肩",
+      "geopjae": "競爭與分享",
+      "siksin": "創造與享受",
+      "sanggwan": "表達與質疑",
+      "pyeonjae": "開拓與廣泛往來",
+      "jeongjae": "穩健守成",
+      "pyeongwan": "壓力與動力",
+      "jeonggwan": "責任與秩序",
+      "pyeonin": "不尋常的學問",
+      "jeongin": "關懷與學習"
+    },
+    "dm": {
+      "wood": "你的日主是木。傳統把木比作樹：向上生長，保持方向，為他人遮蔭。人們把它解讀為重視成長與公正的人的象徵。",
+      "fire": "你的日主是火。傳統把火比作光與溫暖：讓事物顯現，把人吸引過來。人們把它解讀為重視坦率與禮節的人的象徵。",
+      "earth": "你的日主是土。傳統把土比作大地本身：承載、滋養、安住。人們把它解讀為重視信任與穩重的人的象徵。",
+      "metal": "你的日主是金。傳統把金比作礦石與刀刃：在壓力中成形，保持鋒利。人們把它解讀為重視原則與明確決斷的人的象徵。",
+      "water": "你的日主是水。傳統把水比作溪流與大海：繞路而行，積聚深度。人們把它解讀為重視洞察與適應力的人的象徵。"
+    },
+    "cat": {
+      "peer": "比劫之星主導你的命盤。按傳統解讀，人際關係在平等的人之間最順，工作適合獨立或合夥，錢財寧願並肩掙來而不是別人給予。",
+      "output": "食傷之星主導你的命盤。按傳統解讀，你透過所做所說與人相連，工作適合手藝、教學或表演，收入往往隨你的產出而來。",
+      "wealth": "財星主導你的命盤。按傳統解讀，你在關係中講求實際，工作適合經商和管理，擅長處理資源、打理事務。",
+      "officer": "官星主導你的命盤。按傳統解讀，你認真對待承諾，工作適合組織、公職和負責的崗位，你看重名聲勝過一時之利。",
+      "resource": "印星主導你的命盤。按傳統解讀，你會尋找可以學習的人，工作適合學問、研究和照護，你偏好慢慢建立起來的安穩。"
+    },
+    "sym": {
+      "wood": "青色、東方、春季",
+      "fire": "紅色、南方、夏季",
+      "earth": "黃色、中央、換季之時",
+      "metal": "白色、西方、秋季",
+      "water": "黑色、北方、冬季"
+    },
+    "review": {
+      "unreviewed": "尚未經專家審閱",
+      "reviewed": "已審閱"
+    },
+    "saju": {
+      "hPillars": "你的四柱",
+      "pHour": "時",
+      "pDay": "日",
+      "pMonth": "月",
+      "pYear": "年",
+      "self": "日主",
+      "stem": "天干",
+      "branch": "地支",
+      "hourUnknown": "出生時間未知，因此時柱及依賴它的內容均未確定",
+      "hToday": "今天",
+      "today": "今天 {date} 是 {pillar} 日。對你的日主來說是 {god} 星，傳統上與“{meaning}”相關。",
+      "lead": "你的日主是 {stem}，{yy}{element}。下面的命盤由你的出生時刻計算得出，而非語言模型撰寫。",
+      "hDayMaster": "你的日主",
+      "hElements": "命盤中的五行",
+      "elStrong": "最強的五行是{el}，共 {n}。",
+      "elMissing": "命盤中缺少：{els}。",
+      "elAll": "五行俱全。",
+      "yinYang": "陽 {yang}，陰 {yin}。",
+      "hGods": "十神",
+      "cPosition": "位置",
+      "cGod": "星",
+      "cMeaning": "傳統上與之相關",
+      "hYears": "今年與明年",
+      "year": "{year}年是 {pillar} 年，對你來說是 {god} 星：傳統上與“{meaning}”相關的一年。",
+      "hHidden": "藏幹",
+      "cHidden": "地支中所藏天干",
+      "hDaeun": "大運",
+      "cAge": "起始年齡",
+      "cPillar": "柱",
+      "daeunForward": "你的大運順行，第一步大運約從{age}歲開始。",
+      "daeunBackward": "你的大運逆行，第一步大運約從{age}歲開始。",
+      "daeunUnknown": "大運需要出生時間和傳統的男女區分。其中一項未提供，因此未確定。",
+      "hMonths": "{year}年逐月",
+      "cMonth": "月（節氣）",
+      "hThemes": "人際、工作與錢財",
+      "hColors": "顏色與象徵",
+      "colorsNote": "針對你的日主以及命盤中缺少的五行顯示",
+      "hBasis": "計算方法",
+      "basis": "公曆出生日期 {solar}。年柱在立春交替，月柱在各節氣的確切時刻交替；你的月份始於 {term}，{termUtc} UTC。日在當地時間23:00交替。使用當地標準時間，不做真太陽時校正。節氣時刻的計算精度約為15分鐘以內，因此節氣前後{guard}分鐘內的出生不予銷售。引擎 {version}。"
+    },
+    "love": {
+      "rel": {
+        "couple": "情侶",
+        "spouse": "夫妻",
+        "friend": "朋友",
+        "family": "家人",
+        "coworker": "同事"
+      },
+      "lead": "作為{relation}，你們的和諧分數為{score}分（滿分100）。這是對兩人五行相遇方式的文化解讀，完整算式列在下方。",
+      "hScore": "和諧分數",
+      "score": "分數",
+      "scoreNote": "分數是開啟對話的方式，而不是對一段關係的裁決",
+      "hFormula": "分數如何得出",
+      "cPart": "專案",
+      "cPoints": "分值",
+      "part": {
+        "base": "每一對的基礎分",
+        "dayStemCombine": "你們的日干構成傳統的相合",
+        "dayStemGenerate": "一方的日主生另一方",
+        "dayStemControl": "一方的日主克另一方",
+        "dayBranchCombine": "你們的日支相合",
+        "dayBranchClash": "你們的日支相沖",
+        "elementsComplement": "一方補足了另一方缺少的五行"
+      },
+      "hElements": "兩人合在一起的五行",
+      "hTips": "溝通與分歧",
+      "tips": {
+        "couple": "在需求變成抱怨之前說出來，並約定一個訊號，表示兩人把爭執暫停到第二天。",
+        "spouse": "保留一個只屬於兩人的小儀式，錢的問題用寫在紙上的數字解決，不要憑記憶。",
+        "friend": "輪流決定做什麼，需要安靜時直接說出來。",
+        "family": "給建議之前先問一問，讓年長和年幼的一方各有一件完全由自己決定的事。",
+        "coworker": "開工前先約定由誰決定，把分歧寫下來，讓它只關乎工作。"
+      },
+      "hActivity": "可以一起做的事",
+      "act": {
+        "wood": "你們之間{el}最強。去走一條林間小路，或種點什麼看它長大。",
+        "fire": "你們之間{el}最強。一起生火做飯，或去看一場燈會。",
+        "earth": "你們之間{el}最強。試試陶藝課，或在傳統市場慢慢吃一頓飯。",
+        "metal": "你們之間{el}最強。參觀手工藝作坊，或學幾個韓國樂器的音。",
+        "water": "你們之間{el}最強。在海邊或溪邊的茶館度過一天。"
+      },
+      "hPrivacy": "各自能看到什麼",
+      "privacy": "每個人各自輸入了自己的出生資訊。你們都看不到對方的出生日期或時間，只能看到共同的結果。"
+    },
+    "dream": {
+      "lead": "我們在你的夢裡找到了{n}個傳統象徵。",
+      "hSymbols": "傳統解讀",
+      "traditional": "傳統釋義",
+      "none": "這個夢裡沒有識別到傳統象徵。請從列表中選出夢裡出現的象徵後重試。",
+      "hMore": "完整解讀中包含",
+      "more": "夢中另外{n}個象徵、夢的感受，以及可放入日記的PDF。",
+      "hMood": "夢的感受",
+      "mood": {
+        "calm": "傳統上認為，平靜的夢要自己留一天，好兆頭才不會散掉。",
+        "joyful": "按傳統，喜悅的夢要講給親近的人聽，對方回以一句好話。",
+        "anxious": "按傳統，不安的夢要在清晨說出來，它就失去了分量。",
+        "strange": "按傳統，沒頭沒尾的夢要寫下來，過幾天再看。"
+      },
+      "hYourWords": "你寫下的內容",
+      "hSource": "關於這些解讀",
+      "sourceNote": "這些是韓國流傳下來的民間解讀。它們是文化，不是預測。"
+    },
+    "history": {
+      "lead": "這就是 {name} 在朝鮮時代可能的樣子。",
+      "hJob": "你在朝鮮時代的職分",
+      "job": "在朝鮮時代，{name} 會是一名{job}，在{office}任職。",
+      "hMore": "完整故事中包含",
+      "more": "你所在官署的歷史記載、你的雅號、象徵動物、韓服配色、一道菜，以及為你寫的一則小故事。",
+      "hFact": "出自歷史記載",
+      "hIdentity": "你的朝鮮身份",
+      "penName": "雅號",
+      "penNote": "按傳統二字格式創作的雅號",
+      "animal": "象徵動物",
+      "food": "你的菜餚",
+      "runnerUp": "你的第二職分",
+      "hHanbok": "你的韓服配色",
+      "hanbok1": "上衣（赤古裡）",
+      "hanbok2": "裙或褲",
+      "hanbok3": "衣帶與鑲邊",
+      "hanbokNote": "為想象中的裝束設計的配色，並非官服記載",
+      "hStory": "一則想象的故事",
+      "story": "以下為虛構。清晨，雅號{pen}的{name}走進{office}的大門。作為{job}的一天很長，宮牆上的{animal}望著，彷彿在數著時辰。傍晚有一碗{food}等著，{pen}睡前寫下一行字：今日用心所為，明日仍被記得。"
+    },
+    "animal": {
+      "crane": "鶴",
+      "tiger": "虎",
+      "deer": "鹿",
+      "magpie": "喜鵲",
+      "carp": "鯉魚",
+      "turtle": "龜",
+      "phoenix": "鳳凰"
+    },
+    "food": {
+      "tea": "綠茶配年糕",
+      "grilled_beef": "醃製烤牛肉",
+      "porridge": "松子粥",
+      "rice_cake": "蒸糕",
+      "noodles": "蕎麥麵",
+      "gukbap": "湯飯",
+      "sweets": "藥果（蜂蜜點心）",
+      "sinseollo": "神仙爐（宮廷火鍋）"
+    },
+    "travel": {
+      "lead": "{cities}{days}日行程。",
+      "min": "{n}分鐘",
+      "hDay": "第{n}天，{city}",
+      "cStop": "地點",
+      "cStay": "停留時間",
+      "cMove": "前往方式（估算）",
+      "move": {
+        "rail_or_bus": "先從{from}前往{to}：約{km}公里，乘火車或高速巴士約{min}分鐘（估算）。",
+        "flight": "先從{from}前往{to}：乘飛機，含機場時間約{min}分鐘（估算）。",
+        "car": "先從{from}駕車前往{to}：約{km}公里，約{min}分鐘（估算）。"
+      },
+      "dayTotal": "全天約{h}小時。",
+      "hMap": "地圖上的地點",
+      "mapNote": "按大致座標開啟地圖搜尋",
+      "hPhrases": "隨身帶的短語",
+      "cKorean": "韓語",
+      "cRoman": "讀法",
+      "cMeaning": "意思",
+      "ph": {
+        "hello": "你好",
+        "thanks": "謝謝",
+        "this": "請給我這個",
+        "howmuch": "多少錢？",
+        "notspicy": "請不要做辣",
+        "water": "請給我水",
+        "bill": "請結賬",
+        "where": "洗手間在哪裡？",
+        "station": "地鐵站在哪裡？",
+        "help": "請幫幫我"
+      },
+      "hDiet": "點餐時出示的卡片",
+      "diet": {
+        "vegetarian": "我吃素。不吃肉和魚",
+        "vegan": "我不吃肉、魚、蛋和奶製品",
+        "halal": "我只吃清真食品。裡面有豬肉或酒精嗎？",
+        "no_pork": "我不能吃豬肉",
+        "no_seafood": "我不能吃海鮮",
+        "peanut": "我對花生過敏。裡面有花生嗎？",
+        "shellfish": "我對蝦、蟹等甲殼類過敏",
+        "gluten": "我不能吃麵粉。裡面有面粉嗎？"
+      },
+      "dietNote": "請把韓語那一行給店員看。各家廚房不同，請每次確認",
+      "hPack": "行李清單",
+      "packBase": "護照、可在境外使用的銀行卡、適配C型和F型插座的轉換插頭、舒適的步行鞋。",
+      "pack": {
+        "spring": "春季：薄外套，沙塵天用的口罩。",
+        "summer": "夏季：雨傘、防曬用品，以及應對炎熱和降雨的輕便衣物。",
+        "autumn": "秋季：便於疊穿的衣物，應對早晚的涼意。",
+        "winter": "冬季：羽絨服、手套和保暖的鞋。"
+      },
+      "hNotes": "出發之前",
+      "notes": "韓國全年為UTC+9。營業時間、價格和預約規則未經我們核實，因此不予顯示：請在前往前逐一確認。匯率未顯示，因為沒有接入匯率來源。交通時間是根據直線距離估算的。"
+    },
+    "disclaimer": {
+      "ksaju": "對傳統命盤的文化解讀。它不預測疾病、死亡、收入或任何其他結果。",
+      "klove": "文化解讀。它不是關於是否開始、繼續或結束一段關係的建議。",
+      "kdream": "民間傳統，不是預測。它不能作為賭博或投資的依據，也不是心理健康評估。",
+      "khistory": "歷史記述標有出處。其餘內容均為為你想象的。",
+      "ktravel": "行程規劃的輔助材料。出行前請確認營業時間、價格、預約和交通。",
+      "kface": "出於興趣介紹傳統象徵。這裡不會根據外貌判斷性格、智力、健康或出身。",
+      "kpalm": "出於興趣介紹傳統象徵，依據的是你自己標出的線。這裡不判斷性格、健康或未來。",
+      "kbeauty": "供參考的配色建議。光線和螢幕會改變顏色的觀感。",
+      "kphoto": "紀念圖片。不適用於身份證件。"
+    },
+    "tag": {
+      "tradition": "傳統釋義",
+      "fact": "歷史記載",
+      "fiction": "虛構",
+      "note": "說明",
+      "source": "出處"
+    },
+    "card": {
+      "portrait": "肖像卡",
+      "palm": "你描出的手掌",
+      "palette": "你的色卡",
+      "fourcut_hanji": "韓紙四格",
+      "fourcut_ink": "墨色四格",
+      "frame_seal": "帶印章的單幅畫框",
+      "single_hanji": "韓紙單張",
+      "single_ink": "墨色單張",
+      "namecard": "名字卡片"
+    },
+    "kface": {
+      "lead": "你的肖像卡已準備好。它只為你的照片裝框，對你是怎樣的人不置一詞。",
+      "hCard": "你的肖像卡",
+      "hTradition": "什麼是觀相",
+      "tradition": "觀相（面相）是朝鮮時代廣為流行的民間技藝。相者把臉分成若干區域，為每個部位命名，再據此講述運勢的故事。它是娛樂和民間信仰，沒有科學依據。",
+      "source": "對韓國民間習俗的一般性描述。未與特定歷史文獻核對",
+      "hTerms": "這門傳統使用的詞",
+      "cTerm": "術語",
+      "cMeaning": "所指",
+      "term": {
+        "samjeong": "三停（삼정）",
+        "ogwan": "五官（오관）",
+        "sibigung": "十二宮（십이궁）"
+      },
+      "termDesc": {
+        "samjeong": "把臉分為三段：額頭、眉至鼻尖、鼻下",
+        "ogwan": "五個部位：耳、眉、眼、鼻、口",
+        "sibigung": "臉上的十二個區域，各自對應家宅、出行等主題"
+      },
+      "hNot": "這張卡片不做什麼",
+      "not": "沒有從你的臉上測量或推斷任何東西。這裡不會從照片解讀性格、能力、健康、出身或未來。"
+    },
+    "kpalm": {
+      "lead": "這是你描出的手掌，每條線都已測量。",
+      "hCard": "你描出的手掌",
+      "hLines": "你標出的線",
+      "cLine": "線",
+      "cMarked": "你所描的樣子",
+      "cTradition": "傳統上的叫法",
+      "line": {
+        "heart": "感情線（감정선）",
+        "head": "智慧線（지능선）",
+        "life": "生命線（생명선）",
+        "fate": "命運線（운명선）"
+      },
+      "len": {
+        "long": "偏長",
+        "medium": "中等",
+        "short": "偏短"
+      },
+      "shape": {
+        "straight": "近乎筆直",
+        "curved": "彎曲"
+      },
+      "notMarked": "未標出",
+      "tradition": {
+        "heart": "情感之線。民間故事把它與表達感情的方式聯絡起來",
+        "head": "思考之線。民間故事把它與做決定的方式聯絡起來",
+        "life": "活力之線。它從來不是壽命長短的尺度",
+        "fate": "道路之線。許多人的手上沒有它，傳統也不以此為缺憾"
+      },
+      "measureNote": "長度是你描出的路徑長度，以照片寬度為1。形狀是把兩端的直線距離與該路徑相比較。",
+      "hTradition": "關於手相",
+      "traditionBody": "手相（손금）經由古老的東亞傳統和後來的西方傳統傳入韓國，並作為一種消遣流傳下來。你描的是{hand}；看哪隻手，相者說法不一。請把它當作民俗來欣賞。",
+      "source": "對民間習俗的一般性描述。未與特定文獻核對",
+      "hand": {
+        "left": "左手",
+        "right": "右手"
+      },
+      "hNot": "這些測量值不說明什麼",
+      "not": "這些數字只描述你畫出的線。它們不描述你的性格、健康、壽命或未來。"
+    },
+    "kbeauty": {
+      "lead": "你的色卡已準備好。",
+      "leadSeason": "根據你點選位置的測量，你的顏色最接近{season}色盤。",
+      "hCard": "你的色卡",
+      "season": {
+        "spring": "春季型（暖而淺）",
+        "summer": "夏季型（冷而淺）",
+        "autumn": "秋季型（暖而深）",
+        "winter": "冬季型（冷而深）"
+      },
+      "hMeasured": "測量結果",
+      "skin": "膚色",
+      "hair": "髮色",
+      "eye": "瞳色",
+      "tone": {
+        "warm": "暖調",
+        "cool": "冷調"
+      },
+      "depth": {
+        "light": "偏淺",
+        "deep": "偏深"
+      },
+      "measuredNote": "膚色的CIELAB值：L {L}，a {a}，b {b}。判讀為{undertone}、{depth}。b 減 a 不小於4為暖調；L 不小於62為偏淺。",
+      "hWear": "可以在臉旁試試的顏色",
+      "hLip": "可以試試的唇色",
+      "hAvoid": "可能顯得氣色差的顏色",
+      "avoidNote": "只是建議，不是規定。喜歡什麼就穿什麼",
+      "hShop": "一份簡短的購物清單",
+      "shop": {
+        "base": "底妝",
+        "lip": "唇",
+        "cheek": "腮紅",
+        "eye": "眼妝"
+      },
+      "shopBody": {
+        "base": {
+          "warm": "帶黃調或蜜桃調的粉底或氣墊",
+          "cool": "帶粉調或中性調的粉底或氣墊"
+        },
+        "lip": {
+          "warm": "珊瑚色、杏色或磚紅色的唇釉",
+          "cool": "玫瑰色、莓果色或櫻桃色的唇釉"
+        },
+        "cheek": {
+          "warm": "蜜桃色或陶土色腮紅",
+          "cool": "玫瑰色或藕粉色腮紅"
+        },
+        "eye": {
+          "warm": "棕色、古銅色或橄欖色眼影",
+          "cool": "灰褐色、梅子色或灰色眼影"
+        }
+      },
+      "hHow": "計算方法",
+      "how": "你點選的每個位置的顏色取平均後轉換為CIELAB。相機、光線和螢幕都會使顏色偏移，請把它當作起點，並在自然光下確認。"
+    },
+    "kphoto": {
+      "lead": "你的五款相框已準備好，可以儲存。",
+      "hCard": "你的相框",
+      "hUse": "使用你的相框",
+      "use": "每張圖片可以單獨儲存。你上傳的照片在製作完成時已刪除，請儲存你需要的檔案。"
+    }
+  },
+  "svc": {
+    "common": {
+      "submitFree": "檢視免費預覽",
+      "submitBusy": "處理中",
+      "paidCta": "前往付款，{price}",
+      "freeTitle": "你的免費預覽",
+      "edit": "修改我的資訊",
+      "tier": "版本",
+      "tierBasic": "基礎版",
+      "tierPremium": "高階版",
+      "choose": "選擇",
+      "lockedTest": "此服務尚未開售。在測試模式下可以下一筆模擬訂單來試用",
+      "foldQ": "那天夜裡時鐘回撥，所以這個時間出現了兩次。是哪一次？",
+      "foldEarlier": "第一次（夏令時）",
+      "foldLater": "第二次（標準時間）",
+      "inviteTitle": "邀請對方",
+      "inviteBody": "對方開啟此連結，表示同意，並輸入自己的出生資訊。你看不到對方輸入的內容。連結7天內有效",
+      "inviteCopy": "複製連結",
+      "inviteCopied": "已複製",
+      "partnerTitle": "你收到了一份邀請",
+      "partnerLead": "有人想看看你們的五行如何相遇。你的出生資訊僅用於計算共同的結果，不會顯示給對方",
+      "partnerConsent": "我同意將我的出生資訊僅用於這一份結果",
+      "partnerSubmit": "填寫我的資訊",
+      "partnerDone": "謝謝。結果正在製作中，將傳送給邀請你的人",
+      "partnerInvalid": "此邀請已過期或已被使用",
+      "waitingTitle": "等待填寫資訊",
+      "waitingBody": "資訊填寫完整後，訂單的這一部分會立即開始",
+      "addDetails": "填寫資訊",
+      "photoSoon": "照片上傳"
+    },
+    "err": {
+      "out_of_range": "我們支援1900年至2100年的出生日期，農曆最晚至2050年",
+      "invalid_lunar_date": "這個農曆日期不存在。請檢查月、日和閏月",
+      "nonexistent_time": "那天因時鐘撥快，這個時間並不存在。請檢查時間",
+      "ambiguous_time": "這個時間出現了兩次。請選擇其中一次",
+      "term_boundary": "這個出生時刻離節氣交替太近，年柱和月柱無法確定，因此我們不銷售該解讀。如果你只知道日期，請補充出生時間",
+      "invalid_timezone": "請選擇時區",
+      "invalid_date": "請檢查日期和時間",
+      "invalid": "有些資訊缺失或無效",
+      "limit_reached": "今天的免費預覽已用完。請明天再來，或繼續檢視完整結果"
+    },
+    "ksaju": {
+      "title": "你的四柱",
+      "lead": "輸入你出生的時刻和地點。先計算命盤，再作解說",
+      "f": {
+        "name": "報告上的名字",
+        "calendar": "曆法",
+        "leapMonth": "閏月",
+        "date": "出生日期",
+        "time": "出生時間",
+        "timeZone": "出生地的時區",
+        "place": "城市和國家",
+        "sex": "用於大運"
+      },
+      "h": {
+        "date": "請填寫出生地當時的日期",
+        "time": "不知道請留空。時柱將保持未確定",
+        "timeZone": "會自動套用歷史時區規則和夏令時",
+        "sex": "傳統命盤以此決定大運的方向。不填則大運保持未確定"
+      },
+      "o": {
+        "calendar": {
+          "solar": "公曆",
+          "lunar": "農曆"
+        },
+        "sex": {
+          "none": "不填",
+          "female": "女",
+          "male": "男"
+        }
+      }
+    },
+    "klove": {
+      "title": "你們的五行如何相遇",
+      "lead": "輸入你自己的出生資訊。付款後邀請對方，由對方私下填寫",
+      "f": {
+        "relation": "你們是"
+      }
+    },
+    "kdream": {
+      "title": "用韓國的方式解讀你的夢",
+      "lead": "用任何語言寫下你的夢。我們會將它與韓國傳統的夢境象徵對照",
+      "f": {
+        "text": "你的夢",
+        "symbols": "夢裡出現了什麼",
+        "mood": "感受如何",
+        "dreamDate": "做夢的日期"
+      },
+      "h": {
+        "text": "至少一兩句話",
+        "symbols": "選出夢裡出現的。英語和韓語的詞語也會自動識別"
+      },
+      "o": {
+        "mood": {
+          "calm": "平靜",
+          "joyful": "喜悅",
+          "anxious": "不安",
+          "strange": "奇怪"
+        }
+      }
+    },
+    "khistory": {
+      "title": "朝鮮時代的你",
+      "lead": "六個問題，把你放進五百年前的韓國",
+      "f": {
+        "name": "你的名字",
+        "q_morning": "理想的早晨如何開始？",
+        "q_gift": "你最擅長什麼？",
+        "q_trouble": "遇到麻煩時，你會",
+        "q_place": "你更願意在哪裡度過一天？",
+        "q_praise": "哪句稱讚對你最重要？",
+        "q_night": "什麼讓你夜裡睡不著？"
+      },
+      "o": {
+        "q_morning": {
+          "read": "伴著一本書",
+          "train": "從運動開始",
+          "market": "在集市上",
+          "sky": "看著光線變化"
+        },
+        "q_gift": {
+          "words": "語言和文字",
+          "hands": "動手做東西",
+          "ears": "音樂和節奏",
+          "care": "照顧他人"
+        },
+        "q_trouble": {
+          "plan": "制定計劃",
+          "talk": "談一談",
+          "record": "把經過寫下來",
+          "heal": "照料受傷的人"
+        },
+        "q_place": {
+          "library": "書庫",
+          "port": "熱鬧的港口",
+          "studio": "作坊",
+          "tower": "瞭望臺"
+        },
+        "q_praise": {
+          "fair": "你很公正",
+          "brave": "你很勇敢",
+          "warm": "你很溫暖",
+          "deft": "你手很巧"
+        },
+        "q_night": {
+          "stars": "星星",
+          "song": "腦海裡的旋律",
+          "letters": "一封要寫的信",
+          "ledger": "要算清的賬目"
+        }
+      }
+    },
+    "ktravel": {
+      "title": "你的韓國，一天一天",
+      "lead": "選擇去哪裡、去多久。我們會排好地點順序，讓每天都順暢",
+      "f": {
+        "days": "天數",
+        "cities": "去哪裡",
+        "pace": "節奏",
+        "interests": "你喜歡什麼",
+        "transport": "出行方式",
+        "party": "人數",
+        "budget": "預算",
+        "diets": "飲食需求",
+        "from": "出發地",
+        "startDate": "第一天"
+      },
+      "h": {
+        "cities": "最多三個，按遊覽順序"
+      },
+      "o": {
+        "pace": {
+          "relaxed": "悠閒",
+          "standard": "標準",
+          "packed": "緊湊"
+        },
+        "interests": {
+          "history": "歷史",
+          "nature": "自然",
+          "food": "美食",
+          "view": "風景",
+          "art": "藝術",
+          "market": "市場",
+          "beach": "海灘",
+          "walk": "散步"
+        },
+        "transport": {
+          "public": "公共交通",
+          "car": "自駕"
+        },
+        "budget": {
+          "saver": "經濟",
+          "mid": "中檔",
+          "comfort": "舒適"
+        },
+        "diets": {
+          "vegetarian": "素食",
+          "vegan": "純素",
+          "halal": "清真",
+          "no_pork": "不吃豬肉",
+          "no_seafood": "不吃海鮮",
+          "peanut": "花生過敏",
+          "shellfish": "甲殼類過敏",
+          "gluten": "不吃小麥"
+        }
+      }
+    },
+    "photo": {
+      "payFirst": "照片在付款後上傳，這樣只有你本人能把照片加入訂單",
+      "consent": "我同意處理這張照片以製作我的結果。照片會去除位置和裝置資訊後重新編碼，並在結果完成後刪除",
+      "choose": "選擇照片",
+      "replace": "換一張照片",
+      "add": "再新增一張照片",
+      "uploading": "上傳中",
+      "formats": "JPEG、PNG或WebP，最大12MB",
+      "warn": {
+        "too_dark": "這張照片偏暗。更亮的照片效果更好",
+        "too_bright": "這張照片曝光過度。柔和的光線效果更好",
+        "blurry": "這張照片似乎沒有對焦。更清晰的照片效果更好"
+      },
+      "err": {
+        "consent_required": "新增照片前請先勾選同意",
+        "too_large": "檔案超過12MB",
+        "unsupported_type": "請使用JPEG、PNG或WebP照片",
+        "unreadable": "無法將該檔案讀取為照片",
+        "too_small": "照片太小。請使用短邊至少400畫素的照片",
+        "too_many": "已達到此訂單可新增照片的上限"
+      },
+      "undo": "撤銷上一個點",
+      "clear": "清除這一項",
+      "submit": "製作我的結果",
+      "points": "{n}個點",
+      "optional": "選填",
+      "tapHint": "點按照片新增點"
+    },
+    "kface": {
+      "title": "一張老式的肖像卡",
+      "lead": "把你的照片做成帶印章的掛軸肖像，並附上韓國觀相所用的詞彙。這張卡片不解讀也不評判你的臉",
+      "h": {
+        "photo": "一張清晰的單人正面照，看向鏡頭"
+      }
+    },
+    "kpalm": {
+      "title": "量一量你的掌紋",
+      "lead": "在手掌照片上描出掌紋。你會得到描線圖、測量值，以及傳統上對每條線的叫法",
+      "f": {
+        "hand": "哪隻手"
+      },
+      "o": {
+        "hand": {
+          "left": "左手",
+          "right": "右手"
+        }
+      },
+      "h": {
+        "photo": "光線均勻，手掌張開，手指併攏",
+        "lines": "選一條線，然後從一端到另一端沿線點按。三個點以上更貼合曲線"
+      },
+      "g": {
+        "heart": "感情線",
+        "head": "智慧線",
+        "life": "生命線",
+        "fate": "命運線"
+      }
+    },
+    "kbeauty": {
+      "title": "從你自己的照片量出的顏色",
+      "lead": "點按照片中的皮膚，即可測出顏色。你會得到一套可以嘗試的季節色盤，以及背後的數值",
+      "h": {
+        "photo": "自然光、無濾鏡、不化濃妝",
+        "lines": "在臉頰、額頭等素顏皮膚上點按一到五處。頭髮和眼睛為選填"
+      },
+      "g": {
+        "skin": "皮膚",
+        "hair": "頭髮",
+        "eye": "眼睛"
+      }
+    },
+    "kphoto": {
+      "title": "韓式裝框的四格照",
+      "lead": "最多四張照片，做成五款帶毛筆題字和印章的紀念相框",
+      "f": {
+        "style": "首選相框",
+        "caption": "題字"
+      },
+      "o": {
+        "style": {
+          "fourcut_hanji": "韓紙四格",
+          "fourcut_ink": "墨色四格",
+          "frame_seal": "帶印章的單幅畫框"
+        }
+      },
+      "h": {
+        "photo": "一到四張照片。不足四張時會重複填滿"
+      }
+    }
+  },
+  "dreams": {
+    "metaTitle": "夢日記",
+    "title": "夢日記",
+    "lead": "趁記憶還新鮮把夢寫下來。只有你能開啟這本日記",
+    "date": "做夢的夜晚",
+    "text": "你夢見了什麼",
+    "symbols": "你注意到的象徵",
+    "save": "儲存記錄",
+    "saved": "已儲存",
+    "empty": "還沒有記錄。把第一個夢寫在這裡",
+    "month": "本月",
+    "monthCount": "{n}條記錄",
+    "recurring": "出現過不止一次",
+    "noRecurring": "還沒有重複出現的象徵",
+    "delete": "刪除",
+    "signIn": "請驗證郵箱以開啟你的日記",
+    "read": "解讀這個夢",
+    "detected": "在你的文字中找到"
+  },
+  "account": {
+    "title": "我的資料",
+    "lead": "我們為這個郵箱儲存的一切，都由你掌握",
+    "exportTitle": "下載副本",
+    "exportBody": "你的訂單、填寫的資訊、結果和夢日記，合成一個JSON檔案",
+    "export": "下載我的資料",
+    "deleteTitle": "刪除我的資料",
+    "deleteBody": "立即刪除你的結果、檔案、照片、填寫的資訊和日記，並取消仍在製作的內容。付款和退款記錄依法保留。此操作無法撤銷",
+    "deleteConfirm": "請輸入 DELETE 以確認",
+    "delete": "全部刪除",
+    "deleted": "你的資料已刪除",
+    "signIn": "請驗證郵箱以管理你的資料"
+  }
+}

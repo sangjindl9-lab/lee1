@@ -1,0 +1,882 @@
+2	Descubre tu lado coreano.
+3	Tu nombre. Tu destino. Tu Corea.
+4	Modo de prueba. Los pagos son simulados y no se cobra a ninguna tarjeta
+5	Atrás
+6	Continuar
+7	Intentar de nuevo
+8	Cargando
+9	Idioma
+10	Próximamente
+11	Gratis
+12	Ejemplo
+13	Ir al contenido
+14	Menú
+15	Solo prueba
+16	Servicios
+17	Precios
+18	Cómo funciona
+19	Preguntas
+20	Mis pedidos
+21	Mis datos
+22	KOREA DNA — tu nombre coreano, escrito en hangul y hanja
+23	Recibe un nombre coreano formado con hanja reales, de lectura y significado comprobados, con un sello y un certificado. Prueba un nombre gratis, sin crear cuenta.
+24	Escribe tu nombre y recibe uno coreano, formado con hanja reales de lectura y significado comprobados. Un nombre es gratis y no hace falta cuenta
+25	Tu nombre
+27	Crear mi nombre coreano
+28	Escribiendo tu nombre
+29	Un nombre gratis. Sin registro
+30	Ejemplo creado por el motor de nombres para «{name}»
+31	Creado para «{name}»
+32	Recibe los 10 nombres con sello y certificado por {price}
+33	Rollo colgante con el nombre coreano {hangul}, escrito {hanja} en hanja
+34	Qué incluye el resultado completo
+35	Todo lo de abajo es un resultado real para el nombre Emma Wilson, tal como lo recibe un cliente
+36	Diez nombres, ninguno repetido
+37	Cada uno con sus hanja, el significado de cada carácter, la romanización y la razón por la que te queda bien
+38	Un sello con tu nombre
+39	Un sello cuadrado que puedes descargar y usar en tarjetas, cartas y fotos de perfil
+40	Un certificado y un PDF
+41	Un certificado de recuerdo y un informe completo, preparado para imprimir en A4 y para leer en el móvil
+42	Hangul
+43	Hanja
+44	Romanización
+45	Significado de los caracteres
+46	Nueve puertas a la cultura coreana
+47	Cada una se elabora con tus propios datos y se entrega como un resultado que conservas. Se abren una a una, cuando cada motor supera sus comprobaciones
+48	Gratis y de pago, lado a lado
+49	Los precios están en dólares estadounidenses. El importe de esta página es el que se cobra
+50	Qué recibes
+51	Prueba gratis
+53	Nombres coreanos
+55	10, ninguno repetido
+56	Hanja con el significado de cada carácter
+57	La razón por la que cada nombre te queda bien
+58	Sello descargable
+59	Certificado e informe en PDF
+60	Guardado en tu archivo
+61	{days} días
+62	Hace falta cuenta
+63	No
+64	Paquetes
+65	Los paquetes se abren cuando todos sus servicios están listos
+66	De tu nombre a tu resultado
+67	Escribe tu nombre
+68	Añade los significados que quieres que lleve el nombre. Tu pronunciación ayuda si tu nombre no está en letras latinas
+69	Mira un nombre gratis
+70	El motor elige entre nombres coreanos reales y los une a hanja de lectura y significado comprobados
+71	Confirma tu correo y paga
+72	Antes de pagar ves el importe exacto, la moneda y cuánto tiempo se guarda el resultado
+73	Recibe y conserva
+74	Tus diez nombres, el sello, el certificado y el PDF llegan por correo y quedan en tu archivo. Puedes borrarlos cuando quieras
+75	Lo que la gente pregunta primero
+76	¿Es una prueba de ADN?
+77	No. Aquí DNA es una forma de hablar de tu lado coreano. Nada en este sitio analiza genes, ascendencia ni etnia.
+78	¿Los hanja son reales?
+79	Sí. Cada carácter viene de un diccionario comprobado de dos maneras: su lectura coreana con una tabla publicada de lecturas de hanja, y su significado con la base de datos Unihan de Unicode. Un carácter que falla cualquiera de las dos se elimina.
+80	¿Puedo usar el nombre oficialmente?
+81	El nombre es un recuerdo cultural. El certificado no es un documento legal ni oficial y no cambia tu nombre legal.
+82	¿Qué pasa con lo que escribo?
+83	Tu nombre y tus elecciones se guardan con el pedido para poder mostrar el resultado otra vez. Nunca se ponen en una dirección web. Puedes borrar un pedido y sus archivos desde tu archivo, y los enlaces enviados por correo caducan.
+84	¿Puedo pedir un reembolso?
+85	Si no se puede producir un resultado, el pago se devuelve automáticamente. Para cualquier otra cosa, escribe a soporte desde la página de tu pedido y te responderá una persona.
+86	Tus datos siguen siendo tuyos
+87	Pedimos lo mínimo, guardamos los resultados durante el plazo indicado antes del pago y nunca los mostramos en una dirección pública
+90	Un nombre coreano en hangul y hanja, con sello
+93	Tu carta de los cuatro pilares, calculada desde tu nacimiento
+96	Símbolos tradicionales a partir de una foto tuya
+99	Cómo se encuentran los elementos de dos personas, con su consentimiento
+102	Un diario de sueños con símbolos tradicionales coreanos
+105	Color personal, prueba de maquillaje y lista de compras
+108	Retratos con hanbok, palacio y cuatro tomas
+111	Tu yo de la era Joseon, con historia documentada
+114	Un itinerario por Corea día a día que puedes seguir
+115	Inicial
+116	Nombre, saju básico y sello
+117	Destino
+118	Saju premium, rostro, palma, compatibilidad y un PDF combinado
+119	Paquete de belleza
+120	Color personal, maquillaje y cinco fotos
+121	Completo
+122	Los nueve servicios una vez, con informe combinado y certificado
+123	sabiduría
+124	bondad
+125	belleza
+126	luz
+127	naturaleza
+128	agua
+129	cielo
+130	fuerza
+131	alegría
+132	verdad
+133	prosperidad
+134	paz
+135	arte
+136	nobleza
+137	K-NAME — tu nombre coreano
+138	Tu nombre coreano
+139	Cuéntanos un poco y el motor escribe nombres que suenan como tú y significan lo que eliges
+140	Tus datos
+141	Nombre gratis
+142	Pago
+143	Resultado
+144	Tu nombre
+145	Primero el nombre y luego el apellido, si quieres que se refleje en el apellido coreano
+146	Cómo suena, en letras latinas
+147	Solo hace falta si tu nombre no se escribe en letras latinas
+148	Significados que te gustarían
+149	Elige hasta tres, el más importante primero
+150	Sensación del nombre
+151	Sin preferencia
+152	Suave
+153	Fuerte
+154	Luminoso
+155	Sereno
+156	Estilo
+157	Cualquiera
+158	Femenino
+159	Masculino
+160	Apellido coreano
+161	Elegir uno que recuerde al mío
+162	Longitud
+163	Tres sílabas, lo más común
+164	Dos sílabas
+165	Fecha de nacimiento
+166	Opcional. Solo se imprime en el certificado. No cambia los nombres
+167	Más opciones
+168	Ver mi nombre gratis
+169	Escribiendo tu nombre
+170	Tu nombre gratis
+171	Se lee {roman}
+172	{hanja} significa {meaning}
+173	Empieza con un sonido de tu propio nombre
+174	Escucharlo en coreano
+175	Este navegador no tiene voz en coreano
+176	Cambiar mis datos
+177	El resultado completo
+178	Nueve nombres más, la razón de cada uno, tu sello, un certificado y un PDF. Guardado en tu archivo durante {days} días
+179	Continuar al pago, {price}
+180	Ya usaste los nombres gratis de hoy. Vuelve mañana o continúa al resultado completo
+181	Revisa tu nombre e inténtalo de nuevo
+182	Escuchar
+183	Guardar sello (SVG)
+184	Guardar tarjeta del nombre
+185	Confirmar y pagar
+186	Correo para tu resultado
+187	Enviamos un código de 6 dígitos para confirmar que la dirección es tuya, y luego tu resultado y el recibo
+188	Enviar código
+189	Enviando
+190	Código de 6 dígitos
+191	Código enviado a {email}
+192	Confirmar código
+193	Confirmando
+194	Usar otro correo
+195	El resultado se enviará a {email}
+196	Resumen del pedido
+197	K-NAME, resultado completo
+198	Idioma del resultado
+199	Guardado en tu archivo
+200	{days} días, o hasta que lo borres
+201	Moneda del cobro
+202	Impuestos
+203	No se añaden
+204	Total a cobrar
+205	Acepto los términos del servicio y la política de reembolsos
+206	Acepto la política de privacidad, incluido el tratamiento de mi nombre fuera de mi país
+207	Pagar {price}
+208	Abriendo el pago
+209	Pago de prueba (no se cobra a ninguna tarjeta)
+210	Los datos de la tarjeta se introducen en la página del proveedor de pagos. Nunca los vemos ni los guardamos
+211	El pago no está disponible en este momento
+212	Código de cupón
+213	Aplicar
+214	{code} aplicado, {amount} de descuento
+215	Ese código no se puede usar
+216	Descuento
+217	Página de pago de prueba
+218	Esto es un sustituto local de un proveedor de pagos. No se mueve dinero. No puede funcionar en producción
+219	Pedido
+220	Importe
+221	Aprobar pago de prueba
+222	Rechazar
+223	Cancelar y volver
+224	Pedido {no}
+225	Esperando el pago
+226	Este pedido no se ha pagado. Todavía no se ha producido nada
+227	Ir al pago
+228	Confirmando tu pago con el proveedor
+229	Suele tardar unos segundos. No se te cobrará dos veces. Puedes cerrar esta página y te avisaremos por correo
+230	El pago no se completó
+231	No se te cobró. Puedes intentarlo de nuevo
+232	No se pudo asociar este pago con tu pedido
+233	No se entregó nada. Si se tomó algún importe, se está devolviendo automáticamente. Escribe a soporte con tu número de pedido
+234	Este pedido caducó antes del pago
+235	Pago confirmado
+236	Preparando tu resultado
+237	Eligiendo tus diez nombres
+238	Escribiendo la razón de cada nombre
+239	Comprobando cada carácter con el diccionario
+240	Componiendo el certificado y el PDF
+241	Guardando en tu archivo privado
+242	Enviando tu correo
+243	Está tardando más de lo habitual. Tu pedido está a salvo y no necesitas pagar otra vez
+244	No pudimos terminar este resultado
+245	Nuestro equipo ya está avisado. Si no se puede completar, tu pago se devuelve íntegro
+246	Tu resultado está listo
+247	Tus diez nombres
+248	N.º
+249	Descargar PDF
+250	Tu sello
+251	Certificado
+252	Enviármelo otra vez por correo
+253	Enviado
+254	Recibo
+255	Pagado el {date}
+256	Guardado hasta el {date}
+257	Resultado de prueba. Las explicaciones las escribió una plantilla local, no el redactor de producción
+258	Confirma tu correo para abrir este pedido
+259	No encontramos ese pedido para este correo
+260	Esperando datos
+261	En preparación
+262	Listo
+263	No se pudo completar
+264	En este pedido
+265	Pedido de prueba de un servicio que aún no está a la venta
+266	Calculando a partir de tus datos
+267	Escribiendo tu lectura
+268	Comprobando cada cifra con el cálculo
+269	Componiendo el PDF
+270	Guardando en tu archivo privado
+271	Enviando tu correo
+272	Falta un paso antes de empezar
+273	Este pedido fue reembolsado
+274	El pago se devolvió a tu método de pago original. Los resultados de este pedido ya no se pueden abrir
+275	Reembolsado
+276	Pedir un reembolso
+277	Cuéntanos qué salió mal. Una persona revisa cada solicitud y recibirás un correo cuando el proveedor de pagos confirme el reembolso
+278	Qué pasó
+279	Enviar solicitud
+280	Solicitud recibida. Te escribiremos cuando esté confirmada
+281	Solicitud de reembolso recibida. Se está revisando
+282	Todos mis pedidos
+283	Volver al servicio
+284	Resultado de {service}
+285	Guardar imagen
+286	KOREA DNA es una experiencia cultural. No es una prueba genética y sus certificados no son documentos oficiales
+287	MODO DE PRUEBA — enviado desde un entorno de desarrollo
+288	{code} es tu código de KOREA DNA
+289	Tu código de confirmación
+290	Introduce este código para confirmar tu correo. Funciona una sola vez y caduca en {minutes} minutos
+291	Si no lo pediste, puedes ignorar este correo
+292	Pago recibido del pedido {orderNo}
+293	Recibimos tu pago
+294	Pedido {orderNo}, {total}, pagado el {date}. Tu resultado se está preparando y recibirás un segundo correo cuando esté listo
+295	Tu nombre coreano está listo: {name}
+296	Tu nombre coreano está listo
+297	Tu primer nombre es {name}. Abre tu archivo para ver los diez, tu sello, el certificado y el PDF
+298	Abrir mi resultado
+299	Este enlace funciona hasta el {expires}. Después, confirma tu correo en el sitio para abrir tu archivo de nuevo
+300	Tu resultado de {service} está listo
+301	Tu resultado de {service} está listo
+302	Abre tu archivo para leerlo y descargar el PDF
+303	Tu enlace de invitación del pedido {orderNo}
+304	Invita a la otra persona
+305	Envía este enlace a la persona con quien te comparas. Ella introduce sus propios datos en privado. Funciona durante 7 días
+306	Abrir invitación
+307	Tu reembolso está confirmado, pedido {orderNo}
+308	Tu reembolso está confirmado
+309	Se devolvieron {amount} a tu método de pago original por el pedido {orderNo}. Tu banco o emisor de tarjeta puede tardar unos días en mostrarlo.
+310	Informe de nombre coreano
+311	Preparado para {name}
+312	Estos diez nombres se escribieron para {name}. Cada uno es un nombre que los coreanos usan de verdad, unido a hanja cuya lectura y significado se comprobaron con dos fuentes independientes. El apellido {surname} ({surnameRoman}) se eligió para que encaje de forma natural con todos.
+313	{h1} se escribe {j1}, un carácter de {t1}, y {h2} se escribe {j2}, un carácter de {t2}.
+314	{h1} se escribe {j1}, un carácter de {t1}.
+315	Juntos llevan lo que pediste: {themes}.
+316	{given} empieza con el mismo sonido que {name}, así que te resultará familiar cuando te llamen así.
+317	{given} empieza con la primera consonante de {name}.
+318	En letras latinas se escribe {roman}.
+319	Pronuncia cada sílaba por igual, sin acentuar una más que otra. En Corea el apellido va primero. Al presentarte puedes decir el nombre completo o solo las dos sílabas que siguen al apellido.
+320	Significados de los caracteres: base de datos Unihan de Unicode. Lecturas: comprobadas con una tabla publicada de lecturas de hanja.
+321	Esto es un recuerdo cultural. No es un nombre legal, ni un registro oficial, ni una predicción de ningún tipo.
+322	Certificado de nombre coreano
+323	Se certifica que {name} ha recibido el nombre coreano
+324	Emitido el {date}
+325	Certificado conmemorativo. No es un documento oficial
+326	Por qué este nombre
+327	Página {n}
+328	Contenido
+329	Certificado
+330	Tus diez nombres
+331	Cómo decir y usar tu nombre
+332	Algo falló de nuestro lado. Inténtalo de nuevo en un momento
+333	Demasiados intentos. Espera unos minutos e inténtalo de nuevo
+334	Ese código no es correcto. Revisa el correo e inténtalo de nuevo
+335	Ese código caducó. Envía uno nuevo
+336	Demasiados códigos incorrectos. Envía uno nuevo
+337	Introduce una dirección de correo válida
+338	Aún no está a la venta
+339	Un pago de este pedido todavía se está confirmando. No se te cobró dos veces
+340	Este pedido ya está pagado
+341	No lo encontramos
+342	Acepta ambos puntos para continuar
+343	Parece que no tienes conexión. Tus datos siguen en esta página
+344	DNA se usa aquí como expresión cultural. KOREA DNA no analiza genes ni determina ascendencia o etnia
+345	Privacidad
+346	Términos
+347	Soporte
+348	Borrador. Este texto no ha sido revisado por un abogado y el servicio aún no está abierto a ventas reales
+349	Privacidad
+350	Qué recogemos
+351	Tu correo, el nombre y las opciones que escribes, el estado de tu pedido y de tu pago, y el resultado creado para ti. Los datos de la tarjeta se introducen en la página del proveedor de pagos y nunca llegan a nuestros servidores.
+352	Para qué
+353	Para crear tu resultado, enviártelo, mostrarlo de nuevo cuando vuelvas, hacer reembolsos y responder a soporte. Solo enviamos correos de marketing si lo aceptas por separado.
+354	Cuánto tiempo
+355	Los resultados se guardan durante el plazo indicado antes del pago y luego se borran. Puedes borrar antes un pedido y sus archivos desde tu archivo. Los datos de la prueba gratis no se guardan.
+356	Dónde
+357	Los datos se tratan en servidores fuera de tu país. Si un proveedor de IA escribe parte de tu resultado, solo se le envían los hechos necesarios para ese texto.
+358	Tus opciones
+359	Puedes pedir una copia de tus datos, corregirlos o borrarlos. Los enlaces enviados por correo caducan y los resultados nunca se colocan en una dirección pública.
+360	Términos y reembolsos
+361	Qué es esto
+362	KOREA DNA es una experiencia cultural. No es una prueba genética, ni asesoramiento legal o médico, ni una predicción. Los certificados son recuerdos, no documentos oficiales.
+363	Pedidos y precios
+364	El precio y la moneda que se muestran antes del pago son lo que se te cobra. Un pedido solo está completo cuando el proveedor de pagos lo confirma a nuestro servidor.
+365	Entrega
+366	Los resultados se crean después del pago y se entregan en tu archivo y por correo. Si no se puede producir un resultado, el pago se devuelve automáticamente.
+367	Reembolsos
+368	Como los resultados se crean para ti en cuanto pagas, los reembolsos tras la entrega se tratan caso por caso a través de soporte. Un reembolso solo está completo cuando el proveedor de pagos lo confirma.
+369	Uso correcto
+370	Usa tus propios datos o datos que tengas permiso para usar. No uses el servicio para hacerte pasar por alguien ni para crear documentos que parezcan oficiales.
+371	madera
+372	fuego
+373	tierra
+374	metal
+375	agua
+376	yang
+377	yin
+378	Compañero (비견)
+379	Rival (겁재)
+380	Dios del sustento (식신)
+381	Oficial hiriente (상관)
+382	Riqueza indirecta (편재)
+383	Riqueza directa (정재)
+384	Siete muertes (편관)
+385	Oficial directo (정관)
+386	Recurso indirecto (편인)
+387	Recurso directo (정인)
+388	estar junto a los iguales
+389	competir y compartir
+390	crear y disfrutar
+391	expresión y cuestionamiento
+392	empresas y tratos amplios
+393	conservar con constancia
+394	presión e impulso
+395	deber y orden
+396	aprendizaje poco común
+397	cuidado y estudio
+398	Tu maestro del día es madera. La tradición imagina la madera como un árbol: crece hacia arriba, mantiene su dirección y da sombra a otros. Se lee como señal de alguien que valora el crecimiento y la justicia.
+399	Tu maestro del día es fuego. La tradición imagina el fuego como luz y calor: hace visibles las cosas y atrae a la gente. Se lee como señal de alguien que valora la franqueza y la cortesía.
+400	Tu maestro del día es tierra. La tradición imagina la tierra como el suelo mismo: sostiene, alimenta y permanece. Se lee como señal de alguien que valora la confianza y la estabilidad.
+401	Tu maestro del día es metal. La tradición imagina el metal como mineral y filo: la presión le da forma y conserva su corte. Se lee como señal de alguien que valora los principios y las decisiones claras.
+402	Tu maestro del día es agua. La tradición imagina el agua como arroyo y mar: encuentra el camino y gana profundidad. Se lee como señal de alguien que valora la perspicacia y la adaptación.
+403	Las estrellas de compañía dominan tu carta. En la lectura tradicional, las relaciones funcionan mejor entre iguales, el trabajo se presta a la independencia o a la sociedad, y prefieres ganar el dinero codo a codo antes que recibirlo.
+404	Las estrellas de producción dominan tu carta. En la lectura tradicional, conectas a través de lo que haces y dices, el trabajo se presta al oficio, la enseñanza o la escena, y los ingresos suelen seguir a lo que produces.
+405	Las estrellas de riqueza dominan tu carta. En la lectura tradicional, eres práctico en las relaciones, el trabajo se presta al comercio y la gestión, y te sientes cómodo manejando recursos y dirigiendo cosas.
+406	Las estrellas de oficial dominan tu carta. En la lectura tradicional, te tomas en serio los compromisos, el trabajo se presta a organizaciones, cargos públicos y responsabilidad, y la reputación te importa más que la ganancia rápida.
+407	Las estrellas de recurso dominan tu carta. En la lectura tradicional, buscas personas de quienes aprender, el trabajo se presta al estudio, la investigación y el cuidado, y prefieres una seguridad construida despacio.
+408	verde azulado, el este, la primavera
+409	rojo, el sur, el verano
+410	amarillo, el centro, el cambio de estación
+411	blanco, el oeste, el otoño
+412	negro, el norte, el invierno
+413	aún no revisado por un especialista
+414	revisado
+415	Tus cuatro pilares
+416	Hora
+417	Día
+418	Mes
+419	Año
+420	Maestro del día
+421	tronco
+422	rama
+423	No se conoce la hora de nacimiento, así que el pilar de la hora y todo lo que depende de él quedan sin determinar
+424	Hoy
+425	Hoy, {date}, es un día {pillar}. Para tu maestro del día es la estrella {god}, que la tradición asocia con {meaning}.
+426	Tu maestro del día es {stem}, {element} {yy}. La carta de abajo se calculó a partir de tu momento de nacimiento; no la escribió un modelo de lenguaje.
+427	Tu maestro del día
+428	Los cinco elementos en tu carta
+429	El elemento más fuerte es {el}, con {n}.
+430	Faltan en la carta: {els}.
+431	Están presentes los cinco elementos.
+432	Yang {yang}, yin {yin}.
+433	Las diez estrellas
+434	Posición
+435	Estrella
+436	La tradición la asocia con
+437	Este año y el próximo
+438	{year} es un año {pillar}, la estrella {god} para ti: un año que la tradición asocia con {meaning}.
+439	Troncos ocultos
+440	Troncos dentro de la rama
+441	Ciclos de diez años
+442	Desde la edad
+443	Pilar
+444	Tus ciclos avanzan hacia delante y el primero empieza hacia los {age} años.
+445	Tus ciclos avanzan hacia atrás y el primero empieza hacia los {age} años.
+446	Los ciclos de diez años necesitan la hora de nacimiento y la designación tradicional de hombre o mujer. Falta una de las dos, así que quedan sin determinar.
+447	Mes a mes en {year}
+448	Mes (término solar)
+449	Relaciones, trabajo y dinero
+450	Colores y símbolos
+451	Se muestran para tu maestro del día y para cualquier elemento que falte en tu carta
+452	Cómo se calculó
+453	Fecha solar de nacimiento {solar}. El pilar del año cambia en Ipchun y el del mes en el momento exacto de cada término solar; tu mes empezó en {term}, {termUtc} UTC. El día cambia a las 23:00 hora local. Se usa la hora estándar local, sin corrección de tiempo solar verdadero. Las horas de los términos solares se calculan con un margen de unos 15 minutos, por lo que no vendemos lecturas de nacimientos a menos de {guard} minutos de un término. Motor {version}.
+454	pareja
+455	cónyuges
+456	amigos
+457	familia
+458	compañeros de trabajo
+459	Su puntuación de armonía como {relation} es {score} de 100. Es una lectura cultural de cómo se encuentran sus elementos, y la fórmula completa se muestra abajo.
+460	Puntuación de armonía
+461	Puntuación
+462	Una puntuación sirve para empezar una conversación, no para juzgar una relación
+463	Cómo se forma la puntuación
+464	Parte
+465	Puntos
+466	Puntos de partida para toda pareja
+467	Sus troncos del día forman un par tradicional
+468	Un maestro del día nutre al otro
+469	Un maestro del día contiene al otro
+470	Sus ramas del día forman un par
+471	Sus ramas del día están opuestas
+472	Uno de ustedes aporta un elemento que al otro le falta
+473	Sus elementos juntos
+474	Hablar y discrepar
+475	Digan lo que necesitan antes de que se vuelva una queja, y acuerden una señal que signifique pausar la discusión hasta el día siguiente.
+476	Mantengan un pequeño ritual que sea solo de los dos, y resuelvan las cuestiones de dinero con números sobre el papel, no de memoria.
+477	Túrnense para elegir qué hacer, y díganlo directamente cuando necesiten un rato de calma.
+478	Pregunten antes de dar consejos, y dejen que la persona mayor y la menor tengan cada una una decisión que sea solo suya.
+479	Acuerden quién decide antes de empezar el trabajo, y pongan los desacuerdos por escrito para que sigan tratando del trabajo.
+480	Algo para hacer juntos
+481	{el} es lo más fuerte entre ustedes. Caminen por un sendero del bosque o planten algo y véanlo crecer.
+482	{el} es lo más fuerte entre ustedes. Cocinen juntos al fuego o vayan a un festival de faroles.
+483	{el} es lo más fuerte entre ustedes. Prueben una clase de cerámica o una comida sin prisa en un mercado tradicional.
+484	{el} es lo más fuerte entre ustedes. Visiten un taller de artesanía o aprendan unas notas en un instrumento coreano.
+485	{el} es lo más fuerte entre ustedes. Pasen un día junto al mar o en una casa de té junto a un arroyo.
+486	Qué puede ver cada uno
+487	Cada persona introdujo sus propios datos de nacimiento. A ninguno se le muestra la fecha ni la hora de nacimiento del otro, solo el resultado compartido.
+488	Encontramos {n} símbolos tradicionales en tu sueño.
+489	Lecturas tradicionales
+490	Interpretación tradicional
+491	No se reconoció ningún símbolo tradicional en este sueño. Elige de la lista los símbolos que aparecieron e inténtalo de nuevo.
+492	En la lectura completa
+493	{n} símbolos más de tu sueño, la sensación del sueño y un PDF para tu diario.
+494	La sensación del sueño
+495	La tradición trata un sueño sereno como algo que guardar para ti durante un día, para que su buen sentido no se gaste.
+496	Un sueño alegre se comparte tradicionalmente con alguien cercano, que responde con una palabra amable.
+497	Un sueño inquieto se cuenta tradicionalmente temprano por la mañana para que pierda su peso.
+498	Un sueño sin sentido se anota tradicionalmente y se vuelve a mirar unos días después.
+499	Lo que escribiste
+500	Sobre estas lecturas
+501	Son interpretaciones populares transmitidas en Corea. Son cultura, no predicción.
+502	Así podría haber sido {name} en la Corea de Joseon.
+503	Tu oficio en Joseon
+504	En Joseon, {name} habría sido {job}, con trabajo en {office}.
+505	En la historia completa
+506	El registro histórico de tu oficina, tu nombre de pluma, tu animal emblema, los colores de tu hanbok, un plato y un breve relato escrito para ti.
+507	Del registro histórico
+508	Tu identidad en Joseon
+509	Nombre de pluma
+510	Un nombre de pluma inventado al estilo tradicional de dos caracteres
+511	Animal emblema
+512	Tu plato
+513	Tu segundo oficio
+514	Los colores de tu hanbok
+515	Chaqueta
+516	Falda o pantalón
+517	Cinta y ribete
+518	Una combinación de colores para un atuendo imaginado, no un registro de vestimenta oficial
+519	Un relato imaginado
+520	Esta parte es ficción. Al amanecer, {name}, de nombre de pluma {pen}, cruzó la puerta de {office}. La jornada como {job} fue larga, y un animal, {animal}, miraba desde el muro del palacio como si llevara la cuenta de las horas. Por la tarde esperaba un cuenco de {food}, y {pen} escribió una línea antes de dormir: lo que hoy se hace con cuidado se recuerda mañana.
+521	grulla
+522	tigre
+523	ciervo
+524	urraca
+525	carpa
+526	tortuga
+527	fénix
+528	té verde con pasteles de arroz
+529	ternera marinada a la parrilla
+530	gachas de piñones
+531	pastel de arroz al vapor
+532	fideos de trigo sarraceno
+533	sopa con arroz
+534	galletas de miel
+535	olla real
+536	Un plan de {days} días para {cities}.
+537	{n} min
+538	Día {n}, {city}
+539	Parada
+540	Tiempo allí
+541	Cómo llegar (estimado)
+542	Primero viaja de {from} a {to}: unos {km} km, alrededor de {min} minutos en tren o autobús exprés (estimado).
+543	Primero viaja de {from} a {to}: un vuelo, alrededor de {min} minutos contando el aeropuerto (estimado).
+544	Primero conduce de {from} a {to}: unos {km} km, alrededor de {min} minutos (estimado).
+545	Unas {h} horas en total.
+546	Lugares en el mapa
+547	Abre una búsqueda en el mapa con coordenadas aproximadas
+548	Frases para llevar
+549	Coreano
+550	Cómo se dice
+551	Significado
+552	Hola
+553	Gracias
+554	Este, por favor
+555	¿Cuánto cuesta?
+556	Sin picante, por favor
+557	Agua, por favor
+558	La cuenta, por favor
+559	¿Dónde está el baño?
+560	¿Dónde está la estación de metro?
+561	Ayúdeme, por favor
+562	Tarjetas para mostrar al pedir
+563	Soy vegetariano. No como carne ni pescado
+564	No como carne, pescado, huevos ni lácteos
+565	Solo como comida halal. ¿Lleva cerdo o alcohol?
+566	No puedo comer cerdo
+567	No puedo comer mariscos ni pescado
+568	Soy alérgico al cacahuete. ¿Lleva cacahuete?
+569	Soy alérgico a crustáceos como gambas y cangrejo
+570	No puedo comer harina de trigo. ¿Lleva harina?
+571	Muestra la línea en coreano al personal. Las cocinas varían, así que confirma cada vez
+572	Qué llevar
+573	Pasaporte, una tarjeta que funcione en el extranjero, un adaptador para enchufes tipo C y F, calzado cómodo para caminar.
+574	Primavera: una chaqueta ligera y una mascarilla para los días de polvo.
+575	Verano: paraguas, protección solar y ropa ligera para el calor y la lluvia.
+576	Otoño: capas para las mañanas y noches frescas.
+577	Invierno: un abrigo acolchado, guantes y calzado abrigado.
+578	Antes de salir
+579	Corea está en UTC+9 todo el año. No se muestran horarios, precios ni normas de reserva porque no los hemos verificado: compruébalos antes de ir. No se muestran tipos de cambio porque no hay una fuente conectada. Los tiempos de viaje son estimaciones a partir de la distancia en línea recta.
+580	Una lectura cultural de una carta tradicional. No predice enfermedad, muerte, ingresos ni ningún otro resultado.
+581	Una lectura cultural. No es un consejo sobre empezar, continuar o terminar una relación.
+582	Tradición popular, no predicción. No sirve de base para apuestas o inversiones ni es una evaluación de salud mental.
+583	Las notas históricas llevan indicada su fuente. Todo lo demás está imaginado para ti.
+584	Una ayuda para planificar. Confirma horarios, precios, reservas y transporte antes de viajar.
+585	Simbolismo tradicional explicado por interés. Aquí nada juzga el carácter, la inteligencia, la salud ni el origen a partir de la apariencia.
+586	Simbolismo tradicional explicado por interés, a partir de las líneas que marcaste tú. Aquí nada juzga el carácter, la salud ni el futuro.
+587	Sugerencias de color de referencia. La luz y las pantallas cambian cómo se ven los colores.
+588	Una imagen de recuerdo. No sirve para documentos de identidad.
+589	Interpretación tradicional
+590	Registro histórico
+591	Ficción
+592	Nota
+593	Fuente
+594	Tarjeta de retrato
+595	Tu palma trazada
+596	Tu tarjeta de paleta
+597	Cuatro tomas sobre hanji
+598	Cuatro tomas sobre tinta
+599	Marco único con sello
+600	Foto única sobre hanji
+601	Foto única sobre tinta
+602	Tarjeta del nombre
+603	Tu tarjeta de retrato está lista. Enmarca tu foto y no dice nada sobre quién eres.
+604	Tu tarjeta de retrato
+605	Qué era la lectura del rostro
+606	El gwansang, la lectura del rostro, fue un arte popular en la Corea de Joseon. Sus practicantes dividían la cara en zonas, daban nombre a cada rasgo y contaban historias de fortuna a partir de ellos. Era entretenimiento y creencia popular, y no tiene base científica.
+607	Descripción general de una práctica popular coreana. No se ha cotejado con un texto histórico concreto
+608	Palabras que usaba la tradición
+609	Término
+610	Qué nombraba
+611	Samjeong (삼정, 三停)
+612	Ogwan (오관, 五官)
+613	Sibigung (십이궁, 十二宮)
+614	El rostro en tres franjas: la frente, de las cejas a la punta de la nariz, y bajo la nariz
+615	Los cinco rasgos: orejas, cejas, ojos, nariz y boca
+616	Doce zonas del rostro, cada una con un tema como el hogar o los viajes
+617	Lo que esta tarjeta no hace
+618	No se midió ni se dedujo nada de tu rostro. Aquí no se lee carácter, capacidad, salud, origen ni futuro a partir de una foto.
+619	Aquí está tu palma tal como la trazaste, con cada línea medida.
+620	Tu palma trazada
+621	Las líneas que marcaste
+622	Línea
+623	Como la marcaste
+624	Cómo la llamaba la tradición
+625	Línea del corazón (감정선)
+626	Línea de la cabeza (지능선)
+627	Línea de la vida (생명선)
+628	Línea del destino (운명선)
+629	Larga
+630	Media
+631	Corta
+632	casi recta
+633	curva
+634	Sin marcar
+635	La línea del sentimiento. Los relatos la unían a cómo se muestra el afecto
+636	La línea del pensamiento. Los relatos la unían a las formas de decidir
+637	La línea de la vitalidad. Nunca fue una medida de cuánto dura una vida
+638	La línea del camino. Muchas manos no la tienen, y la tradición no lo tomaba como un defecto
+639	La longitud es el recorrido que trazaste, tomando el ancho de la foto como 1. La forma compara la distancia recta entre los extremos con ese recorrido.
+640	Sobre la lectura de la palma
+641	El sonkeum, la lectura de la palma, llegó a Corea por tradiciones antiguas de Asia oriental y más tarde occidentales, y quedó como pasatiempo. Trazaste tu mano {hand}; los lectores no coincidían en qué mano leer. Disfrútalo como folclore.
+642	Descripción general de una práctica popular. No se ha cotejado con un texto concreto
+643	izquierda
+644	derecha
+645	Lo que estas medidas no dicen
+646	Los números describen solo las líneas que dibujaste. No describen tu carácter, tu salud, la duración de tu vida ni tu futuro.
+647	Tu tarjeta de paleta está lista.
+648	Según lo medido en los puntos que tocaste, tus colores quedan más cerca de la paleta de {season}.
+649	Tu tarjeta de paleta
+650	primavera (cálida y clara)
+651	verano (fría y clara)
+652	otoño (cálida y profunda)
+653	invierno (fría y profunda)
+654	Qué se midió
+655	Piel
+656	Cabello
+657	Ojos
+658	cálido
+659	frío
+660	claro
+661	profundo
+662	Piel en CIELAB: L {L}, a {a}, b {b}. Leído como {undertone} y {depth}. Cálido significa que b menos a es 4 o más; claro significa que L es 62 o más.
+663	Colores para probar cerca del rostro
+664	Colores de labios para probar
+665	Colores que pueden apagarte
+666	Una sugerencia, no una regla. Ponte lo que te guste
+667	Una lista de compras breve
+668	Base
+669	Labios
+670	Mejillas
+671	Ojos
+672	Una base o cushion de subtono amarillo o melocotón
+673	Una base o cushion de subtono rosado o neutro
+674	Un tinte en coral, albaricoque o ladrillo
+675	Un tinte en rosa, frutos rojos o cereza
+676	Un rubor melocotón o terracota
+677	Un rubor rosa o malva
+678	Sombra marrón, bronce u oliva
+679	Sombra topo, ciruela o gris
+680	Cómo se calculó
+681	Se promedió el color de cada punto que tocaste y se convirtió a CIELAB. La cámara, la luz y la pantalla alteran el color, así que tómalo como punto de partida y compruébalo con luz natural.
+682	Tus cinco marcos están listos para guardar.
+683	Tus marcos
+684	Cómo usar tus marcos
+685	Cada imagen se puede guardar por separado. Las fotos que subiste se borraron al crear estas, así que guarda los archivos que quieras.
+686	Ver mi vista previa gratis
+687	Procesando
+688	Continuar al pago, {price}
+689	Tu vista previa gratis
+690	Cambiar mis datos
+691	Edición
+692	Básica
+693	Premium
+694	Elegir
+695	Este servicio aún no está a la venta. En modo de prueba puedes hacer un pedido simulado para probarlo
+696	Esa noche se atrasaron los relojes, así que esta hora ocurrió dos veces. ¿Cuál?
+697	La primera (horario de verano)
+698	La segunda (horario estándar)
+699	Invita a la otra persona
+700	Ella abre este enlace, acepta e introduce sus propios datos de nacimiento. Tú no verás lo que introduzca. El enlace funciona durante 7 días
+701	Copiar enlace
+702	Copiado
+703	Te han invitado
+704	Alguien quiere ver cómo se encuentran tus elementos con los suyos. Tus datos de nacimiento solo se usan para calcular el resultado compartido y no se le muestran
+705	Acepto que mis datos de nacimiento se usen para este único resultado
+706	Añadir mis datos
+707	Gracias. El resultado se está preparando y llegará a la persona que te invitó
+708	Esta invitación caducó o ya se usó
+709	Esperando datos
+710	Esta parte de tu pedido empieza en cuanto sus datos estén completos
+711	Añadir datos
+712	Subir foto
+713	Admitimos nacimientos de 1900 a 2100, y fechas lunares hasta 2050
+714	Esa fecha lunar no existe. Revisa el mes, el día y el mes intercalar
+715	Esa hora no existió ese día porque se adelantaron los relojes. Revisa la hora
+716	Esa hora ocurrió dos veces. Elige cuál
+717	Este nacimiento cae demasiado cerca del cambio de un término solar para que los pilares del año y del mes sean seguros, así que no vendemos su lectura. Si solo conoces la fecha, añade la hora de nacimiento
+718	Elige una zona horaria
+719	Revisa la fecha y la hora
+720	Faltan algunos datos o no son válidos
+721	Ya usaste las vistas previas gratis de hoy. Vuelve mañana o continúa al resultado completo
+722	Tus cuatro pilares
+723	Introduce el momento y el lugar en que naciste. La carta se calcula y después se explica
+724	Nombre en el informe
+725	Calendario
+726	Mes intercalar
+727	Fecha de nacimiento
+728	Hora de nacimiento
+729	Zona horaria del lugar donde naciste
+730	Ciudad y país
+731	Para los ciclos de diez años
+732	Usa la fecha tal como era donde naciste
+733	Déjalo vacío si no la sabes. El pilar de la hora queda sin determinar
+734	Las reglas horarias del pasado y el horario de verano se aplican automáticamente
+735	Las cartas tradicionales fijan con esto el sentido de los ciclos de diez años. Si lo omites, los ciclos quedan sin determinar
+736	Solar
+737	Lunar
+738	Omitir
+739	Mujer
+740	Hombre
+741	Cómo se encuentran sus elementos
+742	Introduce tus propios datos de nacimiento. Después del pago invitas a la otra persona, que introduce los suyos en privado
+743	Ustedes son
+744	Tu sueño, leído a la manera coreana
+745	Escribe tu sueño en cualquier idioma. Lo cotejamos con símbolos tradicionales coreanos de los sueños
+746	Tu sueño
+747	Qué apareció en él
+748	Cómo se sintió
+749	Cuándo lo soñaste
+750	Al menos una o dos frases
+751	Elige lo que apareció. Las palabras en inglés y coreano también se detectan automáticamente
+752	Sereno
+753	Alegre
+754	Inquieto
+755	Extraño
+756	Tu yo de Joseon
+757	Seis preguntas te sitúan en la Corea de hace quinientos años
+758	Tu nombre
+759	¿Cómo empieza tu mañana ideal?
+760	¿Qué te resulta más fácil?
+761	Cuando llegan los problemas, tú
+762	¿Dónde preferirías pasar un día?
+763	¿Qué elogio significa más para ti?
+764	¿Qué te mantiene despierto por la noche?
+765	Con un libro
+766	Con ejercicio
+767	En el mercado
+768	Mirando cómo cambia la luz
+769	Los idiomas y las palabras
+770	Hacer cosas con las manos
+771	La música y el ritmo
+772	Cuidar de la gente
+773	Haces un plan
+774	Lo hablas
+775	Anotas lo ocurrido
+776	Atiendes a quien está herido
+777	Una biblioteca
+778	Un puerto bullicioso
+779	Un taller
+780	Una torre de vigía
+781	Eres justo
+782	Eres valiente
+783	Eres cálido
+784	Eres hábil
+785	Las estrellas
+786	Una melodía en la cabeza
+787	Una carta por escribir
+788	Cuentas por cuadrar
+789	Tu Corea, día a día
+790	Elige dónde y cuánto tiempo. Ordenamos las paradas para que cada día fluya
+791	Días
+792	Dónde
+793	Ritmo
+794	Qué disfrutas
+795	Cómo moverte
+796	Viajeros
+797	Presupuesto
+798	Necesidades de comida
+799	Vienes de
+800	Primer día
+801	Hasta tres, en el orden en que las visitarás
+802	Tranquilo
+803	Estándar
+804	Intenso
+805	Historia
+806	Naturaleza
+807	Comida
+808	Vistas
+809	Arte
+810	Mercados
+811	Playas
+812	Paseos
+813	Transporte público
+814	Coche
+815	Económico
+816	Medio
+817	Cómodo
+818	Vegetariano
+819	Vegano
+820	Halal
+821	Sin cerdo
+822	Sin mariscos
+823	Alergia al cacahuete
+824	Alergia a los crustáceos
+825	Sin trigo
+826	Las fotos se suben después del pago, para que solo tú puedas añadirlas a tu pedido
+827	Acepto que esta foto se procese para crear mi resultado. Se vuelve a codificar sin datos de ubicación ni del dispositivo y se borra cuando el resultado está listo
+828	Elegir una foto
+829	Usar otra foto
+830	Añadir otra foto
+831	Subiendo
+832	JPEG, PNG o WebP, hasta 12 MB
+833	Esta foto se ve oscura. Una más clara dará mejor resultado
+834	Esta foto se ve sobreexpuesta. Una luz más suave dará mejor resultado
+835	Esta foto se ve desenfocada. Una más nítida dará mejor resultado
+836	Marca la casilla para aceptar antes de añadir una foto
+837	Ese archivo supera los 12 MB
+838	Usa una foto JPEG, PNG o WebP
+839	No pudimos leer ese archivo como foto
+840	Esa foto es demasiado pequeña. Usa una de al menos 400 píxeles en su lado corto
+841	Ya añadiste el máximo de fotos que admite este pedido
+842	Deshacer el último punto
+843	Borrar este
+844	Crear mi resultado
+845	{n} puntos
+846	opcional
+847	Toca la foto para añadir puntos
+848	Una tarjeta de retrato, a la antigua
+849	Tu foto como retrato en rollo con sello, junto al vocabulario que usaba la lectura coreana del rostro. La tarjeta no lee ni juzga tu rostro
+850	Una foto nítida de un solo rostro, mirando a la cámara
+851	Las líneas de tu palma, medidas
+852	Traza las líneas sobre una foto de tu palma. Recibes tu trazado, sus medidas y cómo llamaba la tradición a cada línea
+853	Qué mano
+854	Izquierda
+855	Derecha
+856	Una palma abierta con luz uniforme y los dedos juntos
+857	Elige una línea y toca a lo largo de ella, de un extremo al otro. Con tres puntos o más se sigue mejor una curva
+858	Línea del corazón
+859	Línea de la cabeza
+860	Línea de la vida
+861	Línea del destino
+862	Tus colores, a partir de tu propia foto
+863	Toca tu piel en la foto y se mide el color. Recibes una paleta estacional para probar, con los números que la respaldan
+864	Luz de día, sin filtro, sin maquillaje cargado
+865	Toca de uno a cinco puntos de piel sin maquillaje, como mejilla y frente. Cabello y ojos son opcionales
+866	Piel
+867	Cabello
+868	Ojos
+869	Cuatro tomas, enmarcadas al estilo coreano
+870	Hasta cuatro fotos tuyas en cinco marcos de recuerdo, con una leyenda a pincel y un sello
+871	Primer marco
+872	Leyenda
+873	Cuatro tomas sobre hanji
+874	Cuatro tomas sobre tinta
+875	Marco único con sello
+876	De una a cuatro fotos. Si son menos de cuatro, se repiten para llenar la tira
+877	Diario de sueños
+878	Diario de sueños
+879	Anota los sueños mientras están frescos. Solo tú puedes abrir este diario
+880	Noche del
+881	Lo que soñaste
+882	Símbolos que notaste
+883	Guardar entrada
+884	Guardado
+885	Aún no hay entradas. Tu primer sueño va aquí
+886	Este mes
+887	{n} entradas
+888	Volvió más de una vez
+889	Todavía no se ha repetido nada
+890	Borrar
+891	Confirma tu correo para abrir tu diario
+892	Leer este sueño
+893	Encontrado en tus palabras
+894	Mis datos
+895	Todo lo que guardamos de este correo, en tus manos
+896	Descargar una copia
+897	Tus pedidos, los datos que introdujiste, tus resultados y tu diario de sueños en un solo archivo JSON
+898	Descargar mis datos
+899	Borrar mis datos
+900	Elimina ahora tus resultados, archivos, fotos, datos introducidos y diario, y cancela lo que aún se esté preparando. Los registros de pagos y reembolsos se conservan porque la ley lo exige. No se puede deshacer
+901	Escribe DELETE para confirmar
+902	Borrar todo
+903	Tus datos se han borrado
+904	Confirma tu correo para gestionar tus datos
