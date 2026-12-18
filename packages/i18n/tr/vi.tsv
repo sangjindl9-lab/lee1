@@ -1,0 +1,882 @@
+2	Khám phá nét Hàn Quốc trong bạn.
+3	Tên của bạn. Vận mệnh của bạn. Hàn Quốc của bạn.
+4	Chế độ thử nghiệm. Thanh toán chỉ là mô phỏng, thẻ không bị trừ tiền
+5	Quay lại
+6	Tiếp tục
+7	Thử lại
+8	Đang tải
+9	Ngôn ngữ
+10	Sắp ra mắt
+11	Miễn phí
+12	Ví dụ
+13	Chuyển đến nội dung
+14	Menu
+15	Chỉ thử nghiệm
+16	Dịch vụ
+17	Giá
+18	Cách hoạt động
+19	Câu hỏi
+20	Đơn hàng của tôi
+21	Dữ liệu của tôi
+22	KOREA DNA — tên tiếng Hàn của bạn, viết bằng Hangul và Hanja
+23	Nhận một tên tiếng Hàn ghép từ chữ Hanja thật, đã kiểm tra cách đọc và ý nghĩa, kèm con dấu và giấy chứng nhận. Thử một tên miễn phí, không cần tài khoản.
+24	Nhập tên của bạn để nhận một tên tiếng Hàn ghép từ chữ Hanja thật, đã kiểm tra cách đọc và ý nghĩa. Một tên miễn phí, không cần tài khoản
+25	Tên của bạn
+27	Tạo tên tiếng Hàn của tôi
+28	Đang viết tên của bạn
+29	Một tên miễn phí. Không cần đăng ký
+30	Ví dụ do bộ máy đặt tên tạo cho “{name}”
+31	Tạo cho “{name}”
+32	Nhận đủ 10 tên kèm con dấu và giấy chứng nhận với giá {price}
+33	Cuộn tranh treo ghi tên tiếng Hàn {hangul}, viết bằng Hanja là {hanja}
+34	Kết quả đầy đủ gồm những gì
+35	Mọi thứ dưới đây là kết quả thật cho tên Emma Wilson, đúng như khách hàng nhận được
+36	Mười tên, không tên nào trùng
+37	Mỗi tên có chữ Hanja, ý nghĩa từng chữ, phiên âm Latin và lý do tên đó hợp với bạn
+38	Con dấu mang tên bạn
+39	Con dấu tên hình vuông để tải về và dùng trên thiệp, thư và ảnh đại diện
+40	Giấy chứng nhận và PDF
+41	Giấy chứng nhận kỷ niệm và báo cáo đầy đủ, trình bày để in khổ A4 và đọc trên điện thoại
+42	Hangul
+43	Hanja
+44	Phiên âm Latin
+45	Ý nghĩa chữ
+46	Chín cánh cửa vào văn hóa Hàn Quốc
+47	Mỗi dịch vụ được tạo từ thông tin của chính bạn và gửi đến bạn dưới dạng kết quả để lưu giữ. Từng dịch vụ sẽ mở khi bộ máy của nó vượt qua kiểm tra
+48	So sánh miễn phí và trả phí
+49	Giá tính bằng đô la Mỹ. Số tiền trên trang này là số tiền bị trừ
+50	Bạn nhận được gì
+51	Dùng thử miễn phí
+53	Tên tiếng Hàn
+55	10, không tên nào trùng
+56	Hanja kèm ý nghĩa từng chữ
+57	Lý do mỗi tên hợp với bạn
+58	Con dấu tên để tải về
+59	Giấy chứng nhận và báo cáo PDF
+60	Lưu trong kho của bạn
+61	{days} ngày
+62	Cần tài khoản
+63	Không
+64	Gói
+65	Gói sẽ mở khi mọi dịch vụ trong gói đã sẵn sàng
+66	Từ tên của bạn đến kết quả
+67	Nhập tên của bạn
+68	Thêm những ý nghĩa bạn muốn tên mang theo. Cách phát âm sẽ giúp ích nếu tên bạn không viết bằng chữ Latin
+69	Xem một tên miễn phí
+70	Bộ máy chọn trong các tên người Hàn thật sự dùng và ghép với Hanja đã kiểm tra cách đọc và ý nghĩa
+71	Xác nhận email và thanh toán
+72	Trước khi thanh toán, bạn thấy số tiền chính xác, loại tiền và thời gian lưu kết quả
+73	Nhận và lưu giữ
+74	Mười tên, con dấu, giấy chứng nhận và PDF được gửi qua email và nằm trong kho của bạn. Bạn có thể xóa bất cứ lúc nào
+75	Những điều mọi người hỏi trước tiên
+76	Đây có phải xét nghiệm DNA không?
+77	Không. DNA ở đây là cách nói ví von về nét Hàn Quốc trong bạn. Trang này không phân tích gen, nguồn gốc tổ tiên hay dân tộc.
+78	Chữ Hanja có thật không?
+79	Có. Mỗi chữ lấy từ một từ điển được kiểm tra hai lần: cách đọc tiếng Hàn đối chiếu với bảng âm đọc Hanja đã công bố, ý nghĩa đối chiếu với cơ sở dữ liệu Unihan của Unicode. Chữ nào không qua một trong hai bước đều bị loại.
+80	Tôi có thể dùng tên này chính thức không?
+81	Tên này là một kỷ vật văn hóa. Giấy chứng nhận không phải giấy tờ pháp lý hay chính thức và không thay đổi tên hợp pháp của bạn.
+82	Những gì tôi nhập sẽ ra sao?
+83	Tên và lựa chọn của bạn được lưu cùng đơn hàng để có thể hiển thị lại kết quả. Chúng không bao giờ nằm trong địa chỉ web. Bạn có thể xóa đơn hàng và tệp của nó khỏi kho, và các liên kết trong email đều có hạn.
+84	Tôi có được hoàn tiền không?
+85	Nếu không tạo được kết quả, khoản thanh toán được hoàn tự động. Với các trường hợp khác, hãy nhắn bộ phận hỗ trợ từ trang đơn hàng, sẽ có người trả lời.
+86	Thông tin của bạn vẫn là của bạn
+87	Chúng tôi chỉ hỏi mức tối thiểu, lưu kết quả đúng thời gian đã nêu trước khi thanh toán và không bao giờ hiển thị ở địa chỉ công khai
+90	Tên tiếng Hàn bằng Hangul và Hanja, kèm con dấu
+93	Lá số tứ trụ của bạn, tính từ lúc sinh
+96	Biểu tượng truyền thống từ ảnh của bạn
+99	Ngũ hành của hai người gặp nhau thế nào, khi cả hai đồng ý
+102	Nhật ký giấc mơ với biểu tượng truyền thống Hàn Quốc
+105	Màu cá nhân, thử trang điểm và danh sách mua sắm
+108	Ảnh chân dung với hanbok, cung điện và bốn khung hình
+111	Con người thời Joseon của bạn, có sử liệu dẫn nguồn
+114	Lịch trình Hàn Quốc theo từng ngày để đi theo
+115	Khởi đầu
+116	Tên, saju cơ bản và con dấu
+117	Vận mệnh
+118	Saju cao cấp, khuôn mặt, bàn tay, hòa hợp và một PDF gộp
+119	Gói làm đẹp
+120	Màu cá nhân, trang điểm và năm tấm ảnh
+121	Trọn bộ
+122	Cả chín dịch vụ mỗi thứ một lần, kèm báo cáo gộp và giấy chứng nhận
+123	trí tuệ
+124	nhân hậu
+125	vẻ đẹp
+126	ánh sáng
+127	thiên nhiên
+128	nước
+129	bầu trời
+130	sức mạnh
+131	niềm vui
+132	chân thật
+133	thịnh vượng
+134	bình yên
+135	nghệ thuật
+136	cao quý
+137	K-NAME — tên tiếng Hàn của bạn
+138	Tên tiếng Hàn của bạn
+139	Cho chúng tôi biết đôi điều, bộ máy sẽ viết những cái tên nghe giống tên bạn và mang ý nghĩa bạn chọn
+140	Thông tin của bạn
+141	Tên miễn phí
+142	Thanh toán
+143	Kết quả
+144	Tên của bạn
+145	Tên trước, rồi đến họ nếu bạn muốn họ được phản ánh trong họ tiếng Hàn
+146	Cách đọc, viết bằng chữ Latin
+147	Chỉ cần khi tên bạn không viết bằng chữ Latin
+148	Ý nghĩa bạn mong muốn
+149	Chọn tối đa ba, điều quan trọng nhất trước
+150	Cảm giác của tên
+151	Không có ưu tiên
+152	Dịu dàng
+153	Mạnh mẽ
+154	Tươi sáng
+155	Điềm tĩnh
+156	Phong cách
+157	Sao cũng được
+158	Nữ tính
+159	Nam tính
+160	Họ tiếng Hàn
+161	Chọn họ gần giống họ của tôi
+162	Độ dài
+163	Ba âm tiết, phổ biến nhất
+164	Hai âm tiết
+165	Ngày sinh
+166	Không bắt buộc. Chỉ in trên giấy chứng nhận. Không làm thay đổi các tên
+167	Tùy chọn khác
+168	Xem tên miễn phí của tôi
+169	Đang viết tên của bạn
+170	Tên miễn phí của bạn
+171	Đọc là {roman}
+172	{hanja} nghĩa là {meaning}
+173	Mở đầu bằng một âm trong tên của bạn
+174	Nghe bằng tiếng Hàn
+175	Trình duyệt này không có giọng đọc tiếng Hàn
+176	Sửa thông tin của tôi
+177	Kết quả đầy đủ
+178	Thêm chín tên, lý do của từng tên, con dấu, giấy chứng nhận và PDF. Lưu trong kho của bạn {days} ngày
+179	Tiếp tục thanh toán, {price}
+180	Bạn đã dùng hết lượt tên miễn phí hôm nay. Hãy quay lại ngày mai hoặc tiếp tục với kết quả đầy đủ
+181	Kiểm tra tên rồi thử lại
+182	Nghe
+183	Lưu con dấu (SVG)
+184	Lưu thẻ tên
+185	Xác nhận và thanh toán
+186	Email nhận kết quả
+187	Chúng tôi gửi mã 6 chữ số để xác nhận địa chỉ là của bạn, sau đó gửi kết quả và biên nhận
+188	Gửi mã
+189	Đang gửi
+190	Mã 6 chữ số
+191	Đã gửi mã đến {email}
+192	Xác nhận mã
+193	Đang xác nhận
+194	Dùng email khác
+195	Kết quả sẽ được gửi đến {email}
+196	Tóm tắt đơn hàng
+197	K-NAME, kết quả đầy đủ
+198	Ngôn ngữ kết quả
+199	Lưu trong kho của bạn
+200	{days} ngày, hoặc đến khi bạn xóa
+201	Loại tiền thanh toán
+202	Thuế
+203	Không cộng thêm
+204	Tổng tiền bị trừ
+205	Tôi đồng ý với điều khoản dịch vụ và chính sách hoàn tiền
+206	Tôi đồng ý với chính sách quyền riêng tư, bao gồm việc xử lý tên của tôi ở ngoài nước tôi
+207	Thanh toán {price}
+208	Đang mở thanh toán
+209	Thanh toán thử (thẻ không bị trừ tiền)
+210	Thông tin thẻ được nhập trên trang của nhà cung cấp thanh toán. Chúng tôi không bao giờ thấy hay lưu
+211	Hiện chưa thể thanh toán
+212	Mã giảm giá
+213	Áp dụng
+214	Đã áp dụng {code}, giảm {amount}
+215	Không dùng được mã đó
+216	Giảm giá
+217	Trang thanh toán thử
+218	Đây là bản thay thế cục bộ cho nhà cung cấp thanh toán. Không có tiền di chuyển. Không thể chạy ở môi trường vận hành thật
+219	Đơn hàng
+220	Số tiền
+221	Chấp thuận thanh toán thử
+222	Từ chối
+223	Hủy và quay lại
+224	Đơn hàng {no}
+225	Chờ thanh toán
+226	Đơn hàng này chưa được thanh toán. Chưa có gì được tạo
+227	Đến trang thanh toán
+228	Đang xác nhận thanh toán với nhà cung cấp
+229	Thường chỉ mất vài giây. Bạn sẽ không bị trừ tiền hai lần. Bạn có thể đóng trang này, chúng tôi sẽ gửi email
+230	Thanh toán không thành công
+231	Bạn chưa bị trừ tiền. Bạn có thể thử lại
+232	Không thể khớp khoản thanh toán này với đơn hàng của bạn
+233	Chưa có gì được giao. Nếu có tiền bị trừ, khoản đó đang được hoàn tự động. Hãy liên hệ hỗ trợ kèm mã đơn hàng
+234	Đơn hàng này đã hết hạn trước khi thanh toán
+235	Đã xác nhận thanh toán
+236	Đang chuẩn bị kết quả của bạn
+237	Đang chọn mười tên của bạn
+238	Đang viết lý do cho từng tên
+239	Đang đối chiếu từng chữ với từ điển
+240	Đang trình bày giấy chứng nhận và PDF
+241	Đang lưu vào kho riêng của bạn
+242	Đang gửi email cho bạn
+243	Việc này lâu hơn thường lệ. Đơn hàng của bạn an toàn và bạn không cần thanh toán lại
+244	Chúng tôi không thể hoàn tất kết quả này
+245	Đội ngũ đã được báo. Nếu không hoàn tất được, khoản thanh toán của bạn được hoàn đầy đủ
+246	Kết quả của bạn đã sẵn sàng
+247	Mười tên của bạn
+248	STT
+249	Tải PDF
+250	Con dấu của bạn
+251	Giấy chứng nhận
+252	Gửi lại vào email của tôi
+253	Đã gửi
+254	Biên nhận
+255	Thanh toán ngày {date}
+256	Lưu đến {date}
+257	Kết quả thử nghiệm. Phần giải thích do mẫu cục bộ viết, không phải trình viết của bản vận hành
+258	Xác nhận email để mở đơn hàng này
+259	Không tìm thấy đơn hàng đó cho email này
+260	Chờ thông tin
+261	Đang chuẩn bị
+262	Sẵn sàng
+263	Không thể hoàn tất
+264	Trong đơn hàng này
+265	Đơn thử cho một dịch vụ chưa mở bán
+266	Đang tính từ thông tin của bạn
+267	Đang viết bài luận giải
+268	Đang đối chiếu từng con số với phép tính
+269	Đang trình bày PDF
+270	Đang lưu vào kho riêng của bạn
+271	Đang gửi email cho bạn
+272	Còn một bước trước khi bắt đầu
+273	Đơn hàng này đã được hoàn tiền
+274	Khoản thanh toán đã trở về phương thức thanh toán ban đầu. Không thể mở kết quả của đơn hàng này nữa
+275	Đã hoàn tiền
+276	Yêu cầu hoàn tiền
+277	Hãy cho chúng tôi biết điều gì trục trặc. Mỗi yêu cầu đều có người xem xét, và bạn sẽ nhận email khi nhà cung cấp thanh toán xác nhận hoàn tiền
+278	Chuyện gì đã xảy ra
+279	Gửi yêu cầu
+280	Đã nhận yêu cầu. Chúng tôi sẽ gửi email khi được xác nhận
+281	Đã nhận yêu cầu hoàn tiền. Đang được xem xét
+282	Tất cả đơn hàng của tôi
+283	Quay lại dịch vụ
+284	Kết quả {service}
+285	Lưu ảnh
+286	KOREA DNA là một trải nghiệm văn hóa. Đây không phải xét nghiệm di truyền và giấy chứng nhận không phải giấy tờ chính thức
+287	CHẾ ĐỘ THỬ NGHIỆM — gửi từ môi trường phát triển
+288	{code} là mã KOREA DNA của bạn
+289	Mã xác nhận của bạn
+290	Nhập mã này để xác nhận email. Mã dùng được một lần và hết hạn sau {minutes} phút
+291	Nếu bạn không yêu cầu, hãy bỏ qua email này
+292	Đã nhận thanh toán cho đơn hàng {orderNo}
+293	Chúng tôi đã nhận thanh toán của bạn
+294	Đơn hàng {orderNo}, {total}, thanh toán ngày {date}. Kết quả đang được chuẩn bị và một email thứ hai sẽ đến khi sẵn sàng
+295	Tên tiếng Hàn của bạn đã sẵn sàng: {name}
+296	Tên tiếng Hàn của bạn đã sẵn sàng
+297	Tên đầu tiên của bạn là {name}. Mở kho để xem đủ mười tên, con dấu, giấy chứng nhận và PDF
+298	Mở kết quả của tôi
+299	Liên kết này dùng được đến {expires}. Sau đó, hãy xác nhận email trên trang web để mở lại kho
+300	Kết quả {service} của bạn đã sẵn sàng
+301	Kết quả {service} của bạn đã sẵn sàng
+302	Mở kho để đọc và tải PDF
+303	Liên kết mời của bạn cho đơn hàng {orderNo}
+304	Mời người còn lại
+305	Gửi liên kết này cho người bạn muốn so sánh. Họ tự nhập thông tin của mình một cách riêng tư. Có hiệu lực 7 ngày
+306	Mở lời mời
+307	Đã xác nhận hoàn tiền, đơn hàng {orderNo}
+308	Đã xác nhận hoàn tiền
+309	{amount} đã được trả về phương thức thanh toán ban đầu cho đơn hàng {orderNo}. Ngân hàng hoặc đơn vị phát hành thẻ có thể mất vài ngày mới hiển thị.
+310	Báo cáo tên tiếng Hàn
+311	Chuẩn bị cho {name}
+312	Mười tên này được viết cho {name}. Mỗi tên đều là tên người Hàn thật sự dùng, ghép với Hanja đã kiểm tra cách đọc và ý nghĩa ở hai nguồn độc lập. Họ {surname} ({surnameRoman}) được chọn để hợp tự nhiên với tất cả.
+313	{h1} viết là {j1}, chữ mang nghĩa {t1}, và {h2} viết là {j2}, chữ mang nghĩa {t2}.
+314	{h1} viết là {j1}, chữ mang nghĩa {t1}.
+315	Cùng nhau, chúng mang điều bạn mong: {themes}.
+316	{given} mở đầu bằng cùng âm với {name}, nên sẽ nghe quen thuộc khi ai đó gọi bạn như vậy.
+317	{given} mở đầu bằng phụ âm đầu của {name}.
+318	Viết bằng chữ Latin là {roman}.
+319	Đọc đều từng âm tiết, không nhấn âm nào hơn âm nào. Ở Hàn Quốc, họ đứng trước. Khi tự giới thiệu, bạn có thể nói cả họ tên hoặc chỉ hai âm tiết sau họ.
+320	Ý nghĩa chữ: cơ sở dữ liệu Unihan của Unicode. Cách đọc: đối chiếu với bảng âm đọc Hanja đã công bố.
+321	Đây là kỷ vật văn hóa. Đây không phải tên hợp pháp, không phải hồ sơ chính thức và không phải lời tiên đoán nào.
+322	Giấy chứng nhận tên tiếng Hàn
+323	Chứng nhận rằng {name} được đặt tên tiếng Hàn
+324	Cấp ngày {date}
+325	Giấy chứng nhận kỷ niệm. Không phải giấy tờ chính thức
+326	Vì sao là tên này
+327	Trang {n}
+328	Mục lục
+329	Giấy chứng nhận
+330	Mười tên của bạn
+331	Cách đọc và dùng tên của bạn
+332	Có trục trặc từ phía chúng tôi. Vui lòng thử lại sau giây lát
+333	Thử quá nhiều lần. Hãy chờ vài phút rồi thử lại
+334	Mã không đúng. Kiểm tra email rồi thử lại
+335	Mã đã hết hạn. Hãy gửi mã mới
+336	Nhập sai mã quá nhiều lần. Hãy gửi mã mới
+337	Nhập địa chỉ email hợp lệ
+338	Dịch vụ này chưa mở bán
+339	Một khoản thanh toán cho đơn hàng này vẫn đang được xác nhận. Bạn không bị trừ tiền hai lần
+340	Đơn hàng này đã được thanh toán
+341	Chúng tôi không tìm thấy mục đó
+342	Hãy đồng ý cả hai mục để tiếp tục
+343	Có vẻ bạn đang ngoại tuyến. Thông tin bạn nhập vẫn còn trên trang này
+344	DNA ở đây được dùng như một cách nói văn hóa. KOREA DNA không phân tích gen, không xác định nguồn gốc tổ tiên hay dân tộc
+345	Quyền riêng tư
+346	Điều khoản
+347	Hỗ trợ
+348	Bản nháp. Văn bản này chưa được luật sư xem xét và dịch vụ chưa mở bán thật
+349	Quyền riêng tư
+350	Chúng tôi thu thập gì
+351	Địa chỉ email, tên và các lựa chọn bạn nhập, trạng thái đơn hàng và thanh toán, cùng kết quả được tạo cho bạn. Thông tin thẻ được nhập trên trang của nhà cung cấp thanh toán và không bao giờ đến máy chủ của chúng tôi.
+352	Để làm gì
+353	Để tạo kết quả, gửi cho bạn, hiển thị lại khi bạn quay lại, hoàn tiền và trả lời yêu cầu hỗ trợ. Email tiếp thị chỉ được gửi khi bạn đồng ý riêng.
+354	Trong bao lâu
+355	Kết quả được lưu đúng thời gian đã nêu trước khi thanh toán rồi bị xóa. Bạn có thể xóa đơn hàng và tệp của nó sớm hơn trong kho. Thông tin nhập ở bản dùng thử miễn phí không được lưu.
+356	Ở đâu
+357	Dữ liệu được xử lý trên máy chủ ngoài nước bạn. Nếu nhà cung cấp AI viết một phần kết quả, họ chỉ nhận những dữ kiện cần cho phần viết đó.
+358	Lựa chọn của bạn
+359	Bạn có thể yêu cầu bản sao dữ liệu, sửa hoặc xóa dữ liệu. Liên kết trong email đều có hạn và kết quả không bao giờ nằm ở địa chỉ công khai.
+360	Điều khoản và hoàn tiền
+361	Đây là gì
+362	KOREA DNA là một trải nghiệm văn hóa. Đây không phải xét nghiệm di truyền, không phải tư vấn pháp lý hay y tế và không phải lời tiên đoán. Giấy chứng nhận là kỷ vật, không phải giấy tờ chính thức.
+363	Đơn hàng và giá
+364	Giá và loại tiền hiển thị trước khi thanh toán là khoản bạn bị trừ. Đơn hàng chỉ hoàn tất sau khi nhà cung cấp thanh toán xác nhận với máy chủ của chúng tôi.
+365	Giao kết quả
+366	Kết quả được tạo sau khi thanh toán và giao vào kho cùng email của bạn. Nếu không tạo được kết quả, khoản thanh toán được hoàn tự động.
+367	Hoàn tiền
+368	Vì kết quả được tạo riêng cho bạn ngay khi thanh toán, việc hoàn tiền sau khi giao do bộ phận hỗ trợ xem xét từng trường hợp. Hoàn tiền chỉ hoàn tất khi nhà cung cấp thanh toán xác nhận.
+369	Sử dụng đúng mực
+370	Hãy dùng thông tin của chính bạn hoặc thông tin bạn được phép dùng. Không dùng dịch vụ để mạo danh người khác hay tạo giấy tờ trông như chính thức.
+371	mộc
+372	hỏa
+373	thổ
+374	kim
+375	thủy
+376	dương
+377	âm
+378	Tỷ Kiên (비견)
+379	Kiếp Tài (겁재)
+380	Thực Thần (식신)
+381	Thương Quan (상관)
+382	Thiên Tài (편재)
+383	Chính Tài (정재)
+384	Thất Sát (편관)
+385	Chính Quan (정관)
+386	Thiên Ấn (편인)
+387	Chính Ấn (정인)
+388	sánh vai cùng người ngang hàng
+389	cạnh tranh và chia sẻ
+390	sáng tạo và tận hưởng
+391	bày tỏ và chất vấn
+392	kinh doanh và giao dịch rộng
+393	gìn giữ bền bỉ
+394	áp lực và động lực
+395	bổn phận và trật tự
+396	cách học khác thường
+397	chăm sóc và học tập
+398	Nhật chủ của bạn là mộc. Truyền thống hình dung mộc như cái cây: vươn lên, giữ hướng và che bóng cho người khác. Người ta đọc đó là dấu hiệu của người coi trọng sự trưởng thành và công bằng.
+399	Nhật chủ của bạn là hỏa. Truyền thống hình dung hỏa như ánh sáng và hơi ấm: làm mọi thứ hiện rõ và kéo người lại gần. Người ta đọc đó là dấu hiệu của người coi trọng sự cởi mở và lễ độ.
+400	Nhật chủ của bạn là thổ. Truyền thống hình dung thổ như chính mặt đất: nâng đỡ, nuôi dưỡng và ở yên. Người ta đọc đó là dấu hiệu của người coi trọng lòng tin và sự vững vàng.
+401	Nhật chủ của bạn là kim. Truyền thống hình dung kim như quặng và lưỡi dao: áp lực tạo hình cho nó và nó giữ được độ sắc. Người ta đọc đó là dấu hiệu của người coi trọng nguyên tắc và quyết định rõ ràng.
+402	Nhật chủ của bạn là thủy. Truyền thống hình dung thủy như suối và biển: tìm được lối đi và sâu dần thêm. Người ta đọc đó là dấu hiệu của người coi trọng sự sáng suốt và khả năng thích nghi.
+403	Các sao đồng hành dẫn đầu lá số của bạn. Theo cách luận truyền thống, quan hệ thuận nhất giữa những người ngang hàng, công việc hợp với sự độc lập hoặc hợp tác, và bạn thích cùng làm ra tiền hơn là được cho.
+404	Các sao sáng tạo dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn gắn kết qua những gì mình làm và nói, công việc hợp với nghề thủ công, giảng dạy hoặc biểu diễn, và thu nhập thường đi theo thứ bạn tạo ra.
+405	Các sao tài lộc dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn thực tế trong các mối quan hệ, công việc hợp với buôn bán và quản lý, và bạn thoải mái khi nắm nguồn lực và điều hành công việc.
+406	Các sao quan dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn coi trọng cam kết, công việc hợp với tổ chức, vai trò công và trách nhiệm, và danh tiếng quan trọng với bạn hơn lợi nhanh.
+407	Các sao ấn dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn tìm những người để học hỏi, công việc hợp với học tập, nghiên cứu và chăm sóc, và bạn chuộng sự an ổn xây dựng từ từ.
+408	xanh lam lục, phương đông, mùa xuân
+409	đỏ, phương nam, mùa hạ
+410	vàng, trung tâm, lúc giao mùa
+411	trắng, phương tây, mùa thu
+412	đen, phương bắc, mùa đông
+413	chưa được chuyên gia duyệt
+414	đã duyệt
+415	Tứ trụ của bạn
+416	Giờ
+417	Ngày
+418	Tháng
+419	Năm
+420	Nhật chủ
+421	thiên can
+422	địa chi
+423	Không rõ giờ sinh nên trụ giờ và mọi thứ phụ thuộc vào đó được để ngỏ
+424	Hôm nay
+425	Hôm nay, {date}, là ngày {pillar}. Với nhật chủ của bạn, đây là sao {god}, được truyền thống gắn với: {meaning}.
+426	Nhật chủ của bạn là {stem}, {yy} {element}. Lá số dưới đây được tính từ thời điểm bạn sinh, không phải do mô hình ngôn ngữ viết.
+427	Nhật chủ của bạn
+428	Ngũ hành trong lá số của bạn
+429	Hành mạnh nhất là {el}, với {n}.
+430	Lá số thiếu: {els}.
+431	Đủ cả năm hành.
+432	Dương {yang}, âm {yin}.
+433	Thập thần
+434	Vị trí
+435	Sao
+436	Truyền thống gắn với
+437	Năm nay và năm tới
+438	{year} là năm {pillar}, với bạn là sao {god}: năm được truyền thống gắn với: {meaning}.
+439	Tàng can
+440	Can ẩn trong chi
+441	Đại vận mười năm
+442	Từ tuổi
+443	Trụ
+444	Đại vận của bạn đi thuận, vận đầu bắt đầu khoảng {age} tuổi.
+445	Đại vận của bạn đi nghịch, vận đầu bắt đầu khoảng {age} tuổi.
+446	Đại vận mười năm cần giờ sinh và cách ghi nam hoặc nữ theo truyền thống. Thiếu một trong hai nên được để ngỏ.
+447	Từng tháng trong năm {year}
+448	Tháng (tiết khí)
+449	Quan hệ, công việc và tiền bạc
+450	Màu sắc và biểu tượng
+451	Hiển thị cho nhật chủ của bạn và cho hành nào thiếu trong lá số
+452	Cách tính
+453	Ngày sinh dương lịch {solar}. Trụ năm đổi tại Ipchun (lập xuân) và trụ tháng đổi đúng thời khắc mỗi tiết khí; tháng của bạn bắt đầu từ {term}, {termUtc} UTC. Ngày đổi lúc 23:00 giờ địa phương. Dùng giờ chuẩn địa phương, không hiệu chỉnh theo giờ mặt trời thực. Thời điểm tiết khí được tính với sai số khoảng 15 phút, nên chúng tôi không bán bài luận cho ca sinh cách tiết khí dưới {guard} phút. Bộ máy {version}.
+454	cặp đôi
+455	vợ chồng
+456	bạn bè
+457	gia đình
+458	đồng nghiệp
+459	Điểm hòa hợp của hai bạn với tư cách {relation} là {score} trên 100. Đây là cách luận văn hóa về việc ngũ hành của hai bạn gặp nhau, công thức đầy đủ có ở dưới.
+460	Điểm hòa hợp
+461	Điểm
+462	Điểm số là cớ để trò chuyện, không phải phán quyết về một mối quan hệ
+463	Điểm được tính thế nào
+464	Thành phần
+465	Điểm
+466	Điểm khởi đầu của mọi cặp
+467	Thiên can ngày của hai bạn tạo thành một cặp truyền thống
+468	Nhật chủ của một người nuôi dưỡng người kia
+469	Nhật chủ của một người kiềm chế người kia
+470	Địa chi ngày của hai bạn tạo thành một cặp
+471	Địa chi ngày của hai bạn đối nhau
+472	Một người mang hành mà người kia thiếu
+473	Ngũ hành của hai bạn gộp lại
+474	Trò chuyện và bất đồng
+475	Hãy nói điều mình cần trước khi nó thành lời trách, và thống nhất một tín hiệu nghĩa là tạm dừng tranh cãi đến hôm sau.
+476	Giữ một thói quen nhỏ chỉ của riêng hai người, và giải quyết chuyện tiền bạc bằng con số trên giấy thay vì trí nhớ.
+477	Lần lượt chọn việc để làm, và nói rõ khi cần chút yên tĩnh.
+478	Hỏi trước khi khuyên, và để người lớn hơn lẫn người nhỏ hơn mỗi người có một quyết định của riêng mình.
+479	Thống nhất ai quyết định trước khi bắt tay vào việc, và ghi bất đồng ra giấy để chúng chỉ xoay quanh công việc.
+480	Một việc để làm cùng nhau
+481	{el} là hành mạnh nhất giữa hai bạn. Hãy đi một lối mòn trong rừng hoặc trồng thứ gì đó và ngắm nó lớn.
+482	{el} là hành mạnh nhất giữa hai bạn. Hãy cùng nấu trên bếp lửa hoặc đi xem lễ hội đèn lồng.
+483	{el} là hành mạnh nhất giữa hai bạn. Hãy thử một lớp làm gốm hoặc bữa ăn thong thả ở chợ truyền thống.
+484	{el} là hành mạnh nhất giữa hai bạn. Hãy ghé xưởng thủ công hoặc học vài nốt trên một nhạc cụ Hàn Quốc.
+485	{el} là hành mạnh nhất giữa hai bạn. Hãy dành một ngày bên biển hoặc ở quán trà cạnh suối.
+486	Mỗi người thấy gì
+487	Mỗi người tự nhập thông tin sinh của mình. Không ai thấy ngày hay giờ sinh của người kia, chỉ thấy kết quả chung.
+488	Chúng tôi tìm thấy {n} biểu tượng truyền thống trong giấc mơ của bạn.
+489	Luận giải truyền thống
+490	Cách hiểu truyền thống
+491	Không nhận ra biểu tượng truyền thống nào trong giấc mơ này. Hãy chọn các biểu tượng đã xuất hiện trong danh sách rồi thử lại.
+492	Trong bản luận đầy đủ
+493	Thêm {n} biểu tượng từ giấc mơ, sắc thái của giấc mơ và một PDF cho nhật ký của bạn.
+494	Sắc thái của giấc mơ
+495	Theo truyền thống, giấc mơ êm đềm nên giữ cho riêng mình một ngày để ý tốt lành của nó không hao đi.
+496	Theo truyền thống, giấc mơ vui được kể cho người thân thiết, người sẽ đáp lại bằng một lời tốt đẹp.
+497	Theo truyền thống, giấc mơ bất an được kể vào sáng sớm để nó nhẹ đi.
+498	Theo truyền thống, giấc mơ khó hiểu được ghi lại và xem lại sau vài ngày.
+499	Điều bạn đã viết
+500	Về các luận giải này
+501	Đây là những cách hiểu dân gian lưu truyền ở Hàn Quốc. Đây là văn hóa, không phải tiên đoán.
+502	Đây là hình dung về {name} nếu sống ở Hàn Quốc thời Joseon.
+503	Thiên hướng của bạn ở Joseon
+504	Ở thời Joseon, nghề của {name} là: {job}, làm việc tại: {office}.
+505	Trong câu chuyện đầy đủ
+506	Ghi chép lịch sử về cơ quan của bạn, bút danh, con vật biểu trưng, màu hanbok, một món ăn và một truyện ngắn viết riêng cho bạn.
+507	Từ ghi chép lịch sử
+508	Danh tính Joseon của bạn
+509	Bút danh
+510	Một bút danh hư cấu theo kiểu hai chữ truyền thống
+511	Con vật biểu trưng
+512	Món ăn của bạn
+513	Thiên hướng thứ hai của bạn
+514	Màu hanbok của bạn
+515	Áo
+516	Váy hoặc quần
+517	Dây buộc và viền
+518	Phối màu cho một bộ trang phục tưởng tượng, không phải ghi chép về phục trang chính thức
+519	Một câu chuyện tưởng tượng
+520	Phần này là hư cấu. Lúc rạng đông, {name}, bút danh {pen}, bước qua cổng cơ quan ({office}). Ngày làm việc ({job}) thật dài, và từ tường cung điện có một con vật dõi theo ({animal}), như đang đếm giờ. Tối đến, một bát thức ăn đã chờ sẵn ({food}), và {pen} viết một dòng trước khi ngủ: việc hôm nay làm cẩn thận, ngày mai sẽ được nhớ.
+521	hạc
+522	hổ
+523	hươu
+524	chim ác là
+525	cá chép
+526	rùa
+527	phượng hoàng
+528	trà xanh với bánh gạo
+529	thịt bò ướp nướng
+530	cháo hạt thông
+531	bánh gạo hấp
+532	mì kiều mạch
+533	canh ăn với cơm
+534	bánh mật ong
+535	lẩu cung đình
+536	Kế hoạch {days} ngày cho {cities}.
+537	{n} phút
+538	Ngày {n}, {city}
+539	Điểm dừng
+540	Thời gian tại chỗ
+541	Cách đến (ước tính)
+542	Trước tiên đi từ {from} đến {to}: khoảng {km} km, chừng {min} phút bằng tàu hoặc xe buýt tốc hành (ước tính).
+543	Trước tiên đi từ {from} đến {to}: một chuyến bay, chừng {min} phút kể cả thời gian ở sân bay (ước tính).
+544	Trước tiên lái xe từ {from} đến {to}: khoảng {km} km, chừng {min} phút (ước tính).
+545	Tổng cộng khoảng {h} giờ.
+546	Các địa điểm trên bản đồ
+547	Mở tìm kiếm bản đồ tại tọa độ gần đúng
+548	Những câu nên mang theo
+549	Tiếng Hàn
+550	Cách đọc
+551	Nghĩa
+552	Xin chào
+553	Cảm ơn
+554	Cho tôi cái này
+555	Cái này bao nhiêu tiền?
+556	Xin đừng làm cay
+557	Cho tôi xin nước
+558	Cho tôi xin hóa đơn
+559	Nhà vệ sinh ở đâu?
+560	Ga tàu điện ngầm ở đâu?
+561	Xin hãy giúp tôi
+562	Thẻ để đưa ra khi gọi món
+563	Tôi ăn chay. Không thịt, không cá
+564	Tôi không ăn thịt, cá, trứng và sữa
+565	Tôi chỉ ăn đồ halal. Món này có thịt lợn hay rượu không?
+566	Tôi không ăn được thịt lợn
+567	Tôi không ăn được hải sản
+568	Tôi dị ứng đậu phộng. Món này có đậu phộng không?
+569	Tôi dị ứng động vật giáp xác như tôm và cua
+570	Tôi không ăn được bột mì. Món này có bột mì không?
+571	Hãy đưa dòng tiếng Hàn cho nhân viên xem. Mỗi bếp một khác, nên hãy hỏi lại mỗi lần
+572	Nên mang gì
+573	Hộ chiếu, một thẻ dùng được ở nước ngoài, bộ chuyển đổi cho ổ cắm loại C và F, giày đi bộ thoải mái.
+574	Mùa xuân: áo khoác mỏng và khẩu trang cho những ngày bụi.
+575	Mùa hạ: ô, đồ chống nắng và quần áo nhẹ cho trời nóng và mưa.
+576	Mùa thu: mặc nhiều lớp cho sáng và tối se lạnh.
+577	Mùa đông: áo phao, găng tay và giày ấm.
+578	Trước khi đi
+579	Hàn Quốc dùng UTC+9 quanh năm. Giờ mở cửa, giá và quy định đặt chỗ không được hiển thị vì chúng tôi chưa kiểm chứng: hãy kiểm tra từng nơi trước khi đi. Tỷ giá không được hiển thị vì chưa kết nối nguồn tỷ giá. Thời gian di chuyển là ước tính theo đường chim bay.
+580	Một cách luận văn hóa về lá số truyền thống. Nó không tiên đoán bệnh tật, cái chết, thu nhập hay bất cứ kết cục nào.
+581	Một cách luận văn hóa. Đây không phải lời khuyên về việc bắt đầu, tiếp tục hay kết thúc một mối quan hệ.
+582	Truyền thống dân gian, không phải tiên đoán. Đây không phải căn cứ để đánh bạc hay đầu tư, cũng không phải đánh giá sức khỏe tinh thần.
+583	Ghi chú lịch sử đều ghi nguồn. Mọi thứ còn lại được tưởng tượng cho bạn.
+584	Công cụ hỗ trợ lên kế hoạch. Hãy kiểm tra giờ mở cửa, giá, đặt chỗ và phương tiện trước chuyến đi.
+585	Biểu tượng truyền thống được giải thích cho vui. Không có gì ở đây đánh giá tính cách, trí tuệ, sức khỏe hay xuất thân qua ngoại hình.
+586	Biểu tượng truyền thống được giải thích cho vui, dựa trên các đường bạn tự đánh dấu. Không có gì ở đây đánh giá tính cách, sức khỏe hay tương lai.
+587	Gợi ý màu để tham khảo. Ánh sáng và màn hình làm màu trông khác đi.
+588	Ảnh kỷ niệm. Không dùng được cho giấy tờ tùy thân.
+589	Cách hiểu truyền thống
+590	Ghi chép lịch sử
+591	Hư cấu
+592	Ghi chú
+593	Nguồn
+594	Thẻ chân dung
+595	Bàn tay bạn đã vẽ theo
+596	Thẻ bảng màu của bạn
+597	Bốn khung hình trên giấy hanji
+598	Bốn khung hình trên nền mực
+599	Khung đơn có con dấu
+600	Ảnh đơn trên giấy hanji
+601	Ảnh đơn trên nền mực
+602	Thẻ tên
+603	Thẻ chân dung của bạn đã sẵn sàng. Thẻ đóng khung tấm ảnh và không nói gì về con người bạn.
+604	Thẻ chân dung của bạn
+605	Xem tướng mặt từng là gì
+606	Gwansang, xem tướng mặt, là một thuật được ưa chuộng ở Hàn Quốc thời Joseon. Người hành nghề chia khuôn mặt thành các vùng, đặt tên từng nét và kể chuyện may rủi từ đó. Đó là thú tiêu khiển và tín ngưỡng dân gian, không có cơ sở khoa học.
+607	Mô tả chung về một tập tục dân gian Hàn Quốc. Chưa đối chiếu với một văn bản lịch sử cụ thể
+608	Những từ truyền thống này dùng
+609	Thuật ngữ
+610	Chỉ điều gì
+611	Samjeong (삼정, 三停)
+612	Ogwan (오관, 五官)
+613	Sibigung (십이궁, 十二宮)
+614	Khuôn mặt chia ba phần: trán, từ lông mày đến đầu mũi, và dưới mũi
+615	Năm nét: tai, lông mày, mắt, mũi và miệng
+616	Mười hai vùng trên mặt, mỗi vùng mang một chủ đề như nhà cửa hay đi xa
+617	Điều thẻ này không làm
+618	Không có gì được đo hay suy ra từ khuôn mặt bạn. Ở đây không đọc tính cách, năng lực, sức khỏe, xuất thân hay tương lai từ một tấm ảnh.
+619	Đây là bàn tay bạn đã vẽ theo, với từng đường được đo.
+620	Bàn tay bạn đã vẽ theo
+621	Các đường bạn đã đánh dấu
+622	Đường
+623	Bạn đánh dấu thế nào
+624	Truyền thống gọi là gì
+625	Đường tâm đạo (감정선)
+626	Đường trí đạo (지능선)
+627	Đường sinh đạo (생명선)
+628	Đường định mệnh (운명선)
+629	Dài
+630	Vừa
+631	Ngắn
+632	gần như thẳng
+633	cong
+634	Chưa đánh dấu
+635	Đường của cảm xúc. Chuyện xưa gắn nó với cách bày tỏ tình cảm
+636	Đường của suy nghĩ. Chuyện xưa gắn nó với cách ra quyết định
+637	Đường của sinh lực. Nó chưa bao giờ là thước đo tuổi thọ
+638	Đường của lối đi. Nhiều bàn tay không có, và truyền thống không coi đó là khiếm khuyết
+639	Độ dài là quãng bạn đã vẽ, lấy chiều rộng ảnh là 1. Hình dạng so khoảng cách thẳng giữa hai đầu với quãng đó.
+640	Về xem chỉ tay
+641	Sonkeum, xem chỉ tay, vào Hàn Quốc qua các truyền thống Đông Á cổ hơn rồi cả phương Tây, và còn lại như một thú vui. Bàn tay đã vẽ: {hand}; người xem không thống nhất nên xem tay nào. Hãy thưởng thức như chuyện dân gian.
+642	Mô tả chung về một tập tục dân gian. Chưa đối chiếu với một văn bản cụ thể
+643	trái
+644	phải
+645	Điều các số đo này không nói
+646	Các con số chỉ mô tả những đường bạn đã vẽ. Chúng không mô tả tính cách, sức khỏe, tuổi thọ hay tương lai của bạn.
+647	Thẻ bảng màu của bạn đã sẵn sàng.
+648	Đo tại những điểm bạn chạm, màu của bạn gần nhất với bảng màu này: {season}.
+649	Thẻ bảng màu của bạn
+650	xuân (ấm và sáng)
+651	hạ (lạnh và sáng)
+652	thu (ấm và sâu)
+653	đông (lạnh và sâu)
+654	Những gì đã đo
+655	Da
+656	Tóc
+657	Mắt
+658	ấm
+659	lạnh
+660	sáng
+661	sâu
+662	Da theo CIELAB: L {L}, a {a}, b {b}. Đọc là {undertone} và {depth}. Ấm nghĩa là b trừ a từ 4 trở lên; sáng nghĩa là L từ 62 trở lên.
+663	Màu nên thử gần khuôn mặt
+664	Màu son nên thử
+665	Màu có thể làm bạn nhợt nhạt
+666	Gợi ý, không phải quy tắc. Hãy mặc thứ bạn thích
+667	Danh sách mua sắm ngắn
+668	Nền
+669	Môi
+670	Má
+671	Mắt
+672	Kem nền hoặc cushion tông vàng hoặc đào
+673	Kem nền hoặc cushion tông hồng hoặc trung tính
+674	Son tint san hô, mơ hoặc đỏ gạch
+675	Son tint hồng, đỏ mọng hoặc anh đào
+676	Má hồng màu đào hoặc đất nung
+677	Má hồng màu hồng hoặc tím hoa cà nhạt
+678	Phấn mắt nâu, đồng hoặc ô liu
+679	Phấn mắt nâu xám, mận hoặc xám
+680	Cách xác định
+681	Màu tại mỗi điểm bạn chạm được lấy trung bình và chuyển sang CIELAB. Máy ảnh, ánh sáng và màn hình làm lệch màu, nên hãy coi đây là điểm khởi đầu và kiểm tra dưới ánh sáng ban ngày.
+682	Năm khung hình của bạn đã sẵn sàng để lưu.
+683	Khung hình của bạn
+684	Cách dùng khung hình
+685	Mỗi ảnh có thể lưu riêng. Ảnh bạn tải lên đã bị xóa khi tạo khung, nên hãy lưu những tệp bạn muốn giữ.
+686	Xem bản xem trước miễn phí
+687	Đang xử lý
+688	Tiếp tục thanh toán, {price}
+689	Bản xem trước miễn phí của bạn
+690	Sửa thông tin của tôi
+691	Phiên bản
+692	Cơ bản
+693	Cao cấp
+694	Chọn
+695	Dịch vụ này chưa mở bán. Ở chế độ thử nghiệm, bạn có thể đặt một đơn mô phỏng để dùng thử
+696	Đêm đó đồng hồ được vặn lùi, nên giờ này xảy ra hai lần. Là lần nào?
+697	Lần đầu (giờ mùa hè)
+698	Lần sau (giờ chuẩn)
+699	Mời người còn lại
+700	Họ mở liên kết này, đồng ý và tự nhập thông tin sinh của mình. Bạn sẽ không thấy những gì họ nhập. Liên kết có hiệu lực 7 ngày
+701	Sao chép liên kết
+702	Đã sao chép
+703	Bạn được mời
+704	Có người muốn xem ngũ hành của bạn gặp ngũ hành của họ ra sao. Thông tin sinh của bạn chỉ dùng để tính kết quả chung và không hiển thị cho họ
+705	Tôi đồng ý cho dùng thông tin sinh của tôi cho riêng kết quả này
+706	Nhập thông tin của tôi
+707	Cảm ơn bạn. Kết quả đang được chuẩn bị và sẽ gửi đến người đã mời bạn
+708	Lời mời này đã hết hạn hoặc đã được dùng
+709	Chờ thông tin
+710	Phần này của đơn hàng sẽ bắt đầu ngay khi đủ thông tin
+711	Nhập thông tin
+712	Tải ảnh lên
+713	Chúng tôi hỗ trợ năm sinh từ 1900 đến 2100, và ngày âm lịch đến năm 2050
+714	Ngày âm lịch đó không tồn tại. Hãy kiểm tra tháng, ngày và tháng nhuận
+715	Giờ đó không tồn tại trong ngày ấy vì đồng hồ được vặn tới. Hãy kiểm tra giờ
+716	Giờ đó xảy ra hai lần. Hãy chọn lần nào
+717	Ca sinh này quá sát thời điểm chuyển tiết khí nên trụ năm và trụ tháng không chắc chắn, vì vậy chúng tôi không bán bài luận. Nếu bạn chỉ biết ngày, hãy thêm giờ sinh
+718	Chọn múi giờ
+719	Kiểm tra ngày và giờ
+720	Một số thông tin còn thiếu hoặc không hợp lệ
+721	Bạn đã dùng hết lượt xem trước miễn phí hôm nay. Hãy quay lại ngày mai hoặc tiếp tục với kết quả đầy đủ
+722	Tứ trụ của bạn
+723	Nhập thời điểm và nơi bạn sinh. Lá số được tính rồi được giải thích
+724	Tên trên báo cáo
+725	Lịch
+726	Tháng nhuận
+727	Ngày sinh
+728	Giờ sinh
+729	Múi giờ nơi bạn sinh
+730	Thành phố và quốc gia
+731	Dùng cho đại vận mười năm
+732	Dùng ngày theo nơi bạn sinh
+733	Bỏ trống nếu không biết. Trụ giờ sẽ được để ngỏ
+734	Quy tắc múi giờ cũ và giờ mùa hè được áp dụng tự động
+735	Lá số truyền thống dùng mục này để định chiều đại vận. Không có thì đại vận được để ngỏ
+736	Dương lịch
+737	Âm lịch
+738	Không muốn nêu
+739	Nữ
+740	Nam
+741	Ngũ hành của hai bạn gặp nhau thế nào
+742	Nhập thông tin sinh của chính bạn. Sau khi thanh toán, bạn mời người còn lại và họ tự nhập riêng
+743	Hai bạn là
+744	Giấc mơ của bạn, đọc theo cách Hàn Quốc
+745	Viết giấc mơ bằng bất kỳ ngôn ngữ nào. Chúng tôi đối chiếu với các biểu tượng giấc mơ truyền thống Hàn Quốc
+746	Giấc mơ của bạn
+747	Điều gì đã xuất hiện
+748	Cảm giác ra sao
+749	Bạn mơ khi nào
+750	Ít nhất một hai câu
+751	Chọn những gì đã xuất hiện. Từ tiếng Anh và tiếng Hàn cũng được tìm tự động
+752	Êm đềm
+753	Vui
+754	Bất an
+755	Kỳ lạ
+756	Bạn ở thời Joseon
+757	Sáu câu hỏi đặt bạn vào Hàn Quốc năm trăm năm trước
+758	Tên của bạn
+759	Buổi sáng lý tưởng của bạn bắt đầu thế nào?
+760	Điều gì đến với bạn dễ nhất?
+761	Khi có rắc rối, bạn
+762	Bạn thích dành một ngày ở đâu hơn?
+763	Lời khen nào có ý nghĩa nhất với bạn?
+764	Điều gì khiến bạn thao thức ban đêm?
+765	Với một cuốn sách
+766	Với việc tập luyện
+767	Ở chợ
+768	Ngắm ánh sáng đổi thay
+769	Ngôn ngữ và chữ nghĩa
+770	Làm đồ bằng tay
+771	Âm nhạc và nhịp điệu
+772	Chăm sóc mọi người
+773	lập kế hoạch
+774	nói chuyện cho ra lẽ
+775	ghi lại chuyện đã xảy ra
+776	chăm sóc người bị thương
+777	Thư viện
+778	Bến cảng tấp nập
+779	Xưởng thủ công
+780	Vọng gác
+781	Bạn công bằng
+782	Bạn can đảm
+783	Bạn ấm áp
+784	Bạn khéo léo
+785	Những vì sao
+786	Một giai điệu trong đầu
+787	Một lá thư cần viết
+788	Những con số cần cân đối
+789	Hàn Quốc của bạn, từng ngày
+790	Chọn nơi đến và số ngày. Chúng tôi sắp xếp các điểm dừng để mỗi ngày trôi chảy
+791	Số ngày
+792	Nơi đến
+793	Nhịp độ
+794	Điều bạn thích
+795	Cách di chuyển
+796	Người đi cùng
+797	Ngân sách
+798	Yêu cầu ăn uống
+799	Xuất phát từ
+800	Ngày đầu tiên
+801	Tối đa ba, theo thứ tự bạn sẽ ghé
+802	Thong thả
+803	Bình thường
+804	Dày đặc
+805	Lịch sử
+806	Thiên nhiên
+807	Ẩm thực
+808	Cảnh đẹp
+809	Nghệ thuật
+810	Chợ
+811	Bãi biển
+812	Đi bộ
+813	Giao thông công cộng
+814	Ô tô
+815	Tiết kiệm
+816	Trung bình
+817	Thoải mái
+818	Ăn chay
+819	Thuần chay
+820	Halal
+821	Không thịt lợn
+822	Không hải sản
+823	Dị ứng đậu phộng
+824	Dị ứng giáp xác
+825	Không lúa mì
+826	Ảnh được tải lên sau khi thanh toán, để chỉ bạn mới thêm được vào đơn hàng của mình
+827	Tôi đồng ý cho xử lý ảnh này để tạo kết quả. Ảnh được mã hóa lại, bỏ dữ liệu vị trí và thiết bị, và bị xóa ngay khi kết quả hoàn tất
+828	Chọn ảnh
+829	Dùng ảnh khác
+830	Thêm ảnh nữa
+831	Đang tải lên
+832	JPEG, PNG hoặc WebP, tối đa 12 MB
+833	Ảnh này có vẻ tối. Ảnh sáng hơn sẽ cho kết quả tốt hơn
+834	Ảnh này có vẻ cháy sáng. Ánh sáng dịu hơn sẽ cho kết quả tốt hơn
+835	Ảnh này có vẻ mờ. Ảnh nét hơn sẽ cho kết quả tốt hơn
+836	Đánh dấu ô đồng ý trước khi thêm ảnh
+837	Tệp đó lớn hơn 12 MB
+838	Hãy dùng ảnh JPEG, PNG hoặc WebP
+839	Chúng tôi không đọc được tệp đó như một tấm ảnh
+840	Ảnh đó quá nhỏ. Hãy dùng ảnh có cạnh ngắn ít nhất 400 điểm ảnh
+841	Bạn đã thêm số ảnh tối đa cho đơn hàng này
+842	Hoàn tác điểm cuối
+843	Xóa đường này
+844	Tạo kết quả của tôi
+845	{n} điểm
+846	không bắt buộc
+847	Chạm vào ảnh để thêm điểm
+848	Thẻ chân dung, theo lối xưa
+849	Ảnh của bạn thành chân dung trên cuộn tranh có con dấu, kèm vốn từ của thuật xem tướng mặt Hàn Quốc. Thẻ không đọc hay đánh giá khuôn mặt bạn
+850	Ảnh rõ một khuôn mặt nhìn thẳng vào máy ảnh
+851	Các đường chỉ tay của bạn, được đo
+852	Vẽ theo các đường trên ảnh lòng bàn tay. Bạn nhận bản vẽ, số đo và tên truyền thống của từng đường
+853	Tay nào
+854	Trái
+855	Phải
+856	Lòng bàn tay mở dưới ánh sáng đều, các ngón khép lại
+857	Chọn một đường rồi chạm dọc theo nó từ đầu này đến đầu kia. Ba điểm trở lên sẽ bám đường cong tốt hơn
+858	Đường tâm đạo
+859	Đường trí đạo
+860	Đường sinh đạo
+861	Đường định mệnh
+862	Màu của bạn, từ chính ảnh của bạn
+863	Chạm vào da trong ảnh và màu sẽ được đo. Bạn nhận bảng màu theo mùa để thử, kèm các con số phía sau
+864	Ánh sáng ban ngày, không bộ lọc, không trang điểm đậm
+865	Chạm một đến năm điểm da không trang điểm, như má và trán. Tóc và mắt không bắt buộc
+866	Da
+867	Tóc
+868	Mắt
+869	Bốn khung hình, đóng khung kiểu Hàn
+870	Tối đa bốn ảnh của bạn trong năm khung kỷ niệm, có chú thích nét bút lông và con dấu
+871	Khung đầu tiên
+872	Chú thích
+873	Bốn khung hình trên giấy hanji
+874	Bốn khung hình trên nền mực
+875	Khung đơn có con dấu
+876	Một đến bốn ảnh. Nếu ít hơn bốn, ảnh được lặp lại cho đủ dải
+877	Nhật ký giấc mơ
+878	Nhật ký giấc mơ
+879	Ghi lại giấc mơ khi còn nhớ rõ. Chỉ bạn mở được nhật ký này
+880	Đêm ngày
+881	Bạn đã mơ gì
+882	Biểu tượng bạn để ý
+883	Lưu mục
+884	Đã lưu
+885	Chưa có mục nào. Giấc mơ đầu tiên của bạn sẽ nằm ở đây
+886	Tháng này
+887	{n} mục
+888	Xuất hiện hơn một lần
+889	Chưa có gì lặp lại
+890	Xóa
+891	Xác nhận email để mở nhật ký
+892	Luận giấc mơ này
+893	Tìm thấy trong lời bạn viết
+894	Dữ liệu của tôi
+895	Mọi thứ chúng tôi lưu cho email này, nằm trong tay bạn
+896	Tải bản sao
+897	Đơn hàng, thông tin bạn nhập, kết quả và nhật ký giấc mơ trong một tệp JSON
+898	Tải dữ liệu của tôi
+899	Xóa dữ liệu của tôi
+900	Xóa ngay kết quả, tệp, ảnh, thông tin đã nhập và nhật ký của bạn, đồng thời hủy những gì đang được tạo. Hồ sơ thanh toán và hoàn tiền được giữ lại vì luật yêu cầu. Không thể hoàn tác
+901	Gõ DELETE để xác nhận
+902	Xóa tất cả
+903	Dữ liệu của bạn đã được xóa
+904	Xác nhận email để quản lý dữ liệu của bạn

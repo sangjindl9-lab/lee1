@@ -1,1 +1,1144 @@
-{}
+{
+  "common": {
+    "slogan": "Temukan sisi Korea dalam dirimu.",
+    "tagline": "Namamu. Takdirmu. Koreamu.",
+    "testBanner": "Mode uji. Pembayaran hanya simulasi dan kartu tidak ditagih",
+    "back": "Kembali",
+    "continue": "Lanjutkan",
+    "retry": "Coba lagi",
+    "loading": "Memuat",
+    "language": "Bahasa",
+    "openingSoon": "Segera hadir",
+    "free": "Gratis",
+    "example": "Contoh",
+    "skipToContent": "Langsung ke konten",
+    "menu": "Menu",
+    "testOnly": "Hanya uji"
+  },
+  "nav": {
+    "services": "Layanan",
+    "pricing": "Harga",
+    "how": "Cara kerja",
+    "faq": "Pertanyaan",
+    "orders": "Pesanan saya",
+    "account": "Data saya"
+  },
+  "home": {
+    "metaTitle": "KOREA DNA — nama Koreamu, ditulis dalam Hangul dan Hanja",
+    "metaDescription": "Dapatkan nama Korea dari Hanja asli dengan bacaan dan arti yang sudah diperiksa, plus stempel dan sertifikat. Coba satu nama gratis, tanpa akun.",
+    "sub": "Ketik namamu dan dapatkan nama Korea yang disusun dari Hanja asli dengan bacaan dan arti yang sudah diperiksa. Satu nama gratis dan tidak perlu akun",
+    "nameLabel": "Namamu",
+    "cta": "Buat nama Korea saya",
+    "ctaBusy": "Menulis namamu",
+    "freeNote": "Satu nama gratis. Tanpa daftar",
+    "exampleCaption": "Contoh yang dibuat mesin nama untuk “{name}”",
+    "yourCaption": "Dibuat untuk “{name}”",
+    "seeAll": "Dapatkan 10 nama lengkap dengan stempel dan sertifikat seharga {price}",
+    "scrollLabel": "Gulungan gantung bertuliskan nama Korea {hangul}, dalam Hanja {hanja}",
+    "receiveTitle": "Isi hasil lengkap",
+    "receiveSub": "Semua di bawah ini adalah hasil nyata untuk nama Emma Wilson, persis seperti yang diterima pelanggan",
+    "receiveNames": "Sepuluh nama, tidak ada yang sama",
+    "receiveNamesBody": "Tiap nama dilengkapi Hanja, arti setiap aksara, romanisasi, dan alasan mengapa cocok untukmu",
+    "receiveSeal": "Stempel dengan namamu",
+    "receiveSealBody": "Stempel nama persegi yang bisa diunduh dan dipakai di kartu, surat, dan foto profil",
+    "receiveCert": "Sertifikat dan PDF",
+    "receiveCertBody": "Sertifikat kenang-kenangan dan laporan lengkap, ditata untuk cetak A4 dan dibaca di ponsel",
+    "colHangul": "Hangul",
+    "colHanja": "Hanja",
+    "colRoman": "Romanisasi",
+    "colMeaning": "Arti aksara",
+    "servicesTitle": "Sembilan pintu menuju budaya Korea",
+    "servicesSub": "Masing-masing dibuat dari datamu sendiri dan dikirim sebagai hasil yang bisa kamu simpan. Dibuka satu per satu setelah tiap mesin lolos pemeriksaan",
+    "pricingTitle": "Gratis dan berbayar, berdampingan",
+    "pricingSub": "Harga dalam dolar AS. Jumlah di halaman ini adalah jumlah yang ditagih",
+    "pricingFeature": "Yang kamu dapatkan",
+    "pricingFreeCol": "Coba gratis",
+    "pf1": "Nama Korea",
+    "pf1Paid": "10, tidak ada yang sama",
+    "pf2": "Hanja dengan arti setiap aksara",
+    "pf3": "Alasan tiap nama cocok untukmu",
+    "pf4": "Stempel nama yang bisa diunduh",
+    "pf5": "Sertifikat dan laporan PDF",
+    "pf6": "Disimpan di brankasmu",
+    "pf6Paid": "{days} hari",
+    "pf7": "Perlu akun",
+    "pf7Value": "Tidak",
+    "bundlesTitle": "Paket",
+    "bundlesNote": "Paket dibuka setelah semua layanan di dalamnya siap",
+    "howTitle": "Dari namamu hingga hasilmu",
+    "how1": "Ketik namamu",
+    "how1Body": "Tambahkan makna yang ingin dibawa nama itu. Cara pengucapan membantu jika namamu tidak ditulis dengan huruf Latin",
+    "how2": "Lihat satu nama gratis",
+    "how2Body": "Mesin memilih dari nama Korea yang benar-benar dipakai dan memasangkan Hanja yang bacaan dan artinya sudah diperiksa",
+    "how3": "Konfirmasi email dan bayar",
+    "how3Body": "Sebelum membayar, kamu melihat jumlah pasti, mata uang, dan berapa lama hasil disimpan",
+    "how4": "Terima dan simpan",
+    "how4Body": "Sepuluh nama, stempel, sertifikat, dan PDF dikirim lewat email dan tersimpan di brankasmu. Kamu bisa menghapusnya kapan saja",
+    "faqTitle": "Yang paling sering ditanyakan",
+    "faq1Q": "Apakah ini tes DNA?",
+    "faq1A": "Bukan. DNA di sini adalah kiasan untuk sisi Korea dalam dirimu. Tidak ada bagian situs ini yang menganalisis gen, garis keturunan, atau etnis.",
+    "faq2Q": "Apakah Hanja-nya asli?",
+    "faq2A": "Ya. Setiap aksara berasal dari kamus yang diperiksa dua kali: bacaan Korea dicocokkan dengan tabel bacaan Hanja yang diterbitkan, dan arti dicocokkan dengan basis data Unihan milik Unicode. Aksara yang gagal di salah satu pemeriksaan dibuang.",
+    "faq3Q": "Bolehkah nama ini dipakai secara resmi?",
+    "faq3A": "Nama ini adalah kenang-kenangan budaya. Sertifikatnya bukan dokumen hukum atau resmi dan tidak mengubah nama sahmu.",
+    "faq4Q": "Apa yang terjadi dengan yang saya ketik?",
+    "faq4A": "Nama dan pilihanmu disimpan bersama pesanan agar hasil bisa ditampilkan lagi. Data itu tidak pernah dimasukkan ke alamat web. Kamu bisa menghapus pesanan beserta berkasnya dari brankas, dan tautan di email akan kedaluwarsa.",
+    "faq5Q": "Bisakah saya minta pengembalian dana?",
+    "faq5A": "Jika hasil tidak dapat dibuat, pembayaran dikembalikan secara otomatis. Untuk hal lain, hubungi dukungan dari halaman pesanan dan seorang petugas akan membalas.",
+    "privacyTitle": "Datamu tetap milikmu",
+    "privacyBody": "Kami hanya meminta seperlunya, menyimpan hasil selama waktu yang ditunjukkan sebelum pembayaran, dan tidak pernah menampilkannya di alamat publik"
+  },
+  "services": {
+    "kname": {
+      "desc": "Nama Korea dalam Hangul dan Hanja, dengan stempel"
+    },
+    "ksaju": {
+      "desc": "Bagan empat pilarmu, dihitung dari kelahiranmu"
+    },
+    "kface": {
+      "desc": "Simbol tradisional dari fotomu"
+    },
+    "klove": {
+      "desc": "Bagaimana unsur dua orang bertemu, dengan persetujuan keduanya"
+    },
+    "kdream": {
+      "desc": "Buku harian mimpi dengan simbol tradisional Korea"
+    },
+    "kbeauty": {
+      "desc": "Warna personal, coba riasan, dan daftar belanja"
+    },
+    "kphoto": {
+      "desc": "Potret berhanbok, di istana, dan empat jepretan"
+    },
+    "khistory": {
+      "desc": "Dirimu di era Joseon, dengan sejarah bersumber"
+    },
+    "ktravel": {
+      "desc": "Rencana perjalanan Korea hari demi hari yang bisa diikuti"
+    }
+  },
+  "bundles": {
+    "bundle_starter": {
+      "name": "Pemula",
+      "desc": "Nama, saju dasar, dan stempel"
+    },
+    "bundle_destiny": {
+      "name": "Takdir",
+      "desc": "Saju premium, wajah, telapak tangan, kecocokan, dan satu PDF gabungan"
+    },
+    "bundle_beauty": {
+      "name": "Paket kecantikan",
+      "desc": "Warna personal, riasan, dan lima foto"
+    },
+    "bundle_complete": {
+      "name": "Lengkap",
+      "desc": "Kesembilan layanan masing-masing sekali, dengan laporan gabungan dan sertifikat"
+    }
+  },
+  "themes": {
+    "wisdom": "kebijaksanaan",
+    "kindness": "kebaikan",
+    "beauty": "keindahan",
+    "light": "cahaya",
+    "nature": "alam",
+    "water": "air",
+    "sky": "langit",
+    "strength": "kekuatan",
+    "joy": "sukacita",
+    "truth": "kebenaran",
+    "prosperity": "kemakmuran",
+    "peace": "kedamaian",
+    "art": "seni",
+    "nobility": "kemuliaan"
+  },
+  "kname": {
+    "metaTitle": "K-NAME — nama Koreamu",
+    "title": "Nama Koreamu",
+    "lead": "Ceritakan sedikit, lalu mesin menulis nama yang bunyinya mirip namamu dan bermakna sesuai pilihanmu",
+    "stepInput": "Datamu",
+    "stepPreview": "Nama gratis",
+    "stepPay": "Pembayaran",
+    "stepResult": "Hasil",
+    "fName": "Namamu",
+    "fNameHint": "Nama depan dulu, lalu nama keluarga jika ingin tercermin pada marga Korea",
+    "fPron": "Cara pengucapan, dalam huruf Latin",
+    "fPronHint": "Hanya perlu jika namamu tidak ditulis dengan huruf Latin",
+    "fThemes": "Makna yang kamu inginkan",
+    "fThemesHint": "Pilih hingga tiga, yang terpenting lebih dulu",
+    "fVibe": "Kesan nama",
+    "vibeAny": "Tidak ada preferensi",
+    "vibe_soft": "Lembut",
+    "vibe_strong": "Kuat",
+    "vibe_bright": "Cerah",
+    "vibe_calm": "Tenang",
+    "fStyle": "Gaya",
+    "style_n": "Bebas",
+    "style_f": "Feminin",
+    "style_m": "Maskulin",
+    "fSurname": "Marga Korea",
+    "surnameAuto": "Pilihkan yang mirip dengan milikku",
+    "fLength": "Panjang",
+    "length3": "Tiga suku kata, paling umum",
+    "length2": "Dua suku kata",
+    "fBirth": "Tanggal lahir",
+    "fBirthHint": "Opsional. Hanya dicetak di sertifikat. Tidak mengubah nama",
+    "showMore": "Opsi lainnya",
+    "submit": "Tampilkan nama gratis saya",
+    "submitBusy": "Menulis namamu",
+    "previewTitle": "Nama gratismu",
+    "previewRead": "Dibaca {roman}",
+    "previewHanja": "{hanja} berarti {meaning}",
+    "previewEcho": "Diawali bunyi dari namamu sendiri",
+    "listen": "Dengarkan dalam bahasa Korea",
+    "listenUnavailable": "Peramban ini tidak punya suara bahasa Korea",
+    "edit": "Ubah data saya",
+    "paidTitle": "Hasil lengkap",
+    "paidBody": "Sembilan nama lagi, alasan tiap nama, stempelmu, sertifikat, dan PDF. Disimpan di brankasmu selama {days} hari",
+    "paidCta": "Lanjut ke pembayaran, {price}",
+    "limitReached": "Jatah nama gratis hari ini sudah habis. Kembali besok atau lanjut ke hasil lengkap",
+    "invalid": "Periksa namamu lalu coba lagi",
+    "speak": "Dengarkan",
+    "saveSeal": "Simpan stempel (SVG)",
+    "saveCard": "Simpan kartu nama"
+  },
+  "checkout": {
+    "title": "Konfirmasi dan bayar",
+    "emailLabel": "Email untuk hasilmu",
+    "emailHint": "Kami mengirim kode 6 digit untuk memastikan alamat ini milikmu, lalu mengirim hasil dan tanda terima",
+    "sendCode": "Kirim kode",
+    "sendingCode": "Mengirim",
+    "codeLabel": "Kode 6 digit",
+    "codeSent": "Kode dikirim ke {email}",
+    "verify": "Konfirmasi kode",
+    "verifying": "Mengonfirmasi",
+    "changeEmail": "Pakai email lain",
+    "verifiedAs": "Hasil akan dikirim ke {email}",
+    "summary": "Ringkasan pesanan",
+    "item": "K-NAME, hasil lengkap",
+    "language": "Bahasa hasil",
+    "keep": "Disimpan di brankasmu",
+    "keepValue": "{days} hari, atau sampai kamu menghapusnya",
+    "currency": "Ditagih dalam",
+    "tax": "Pajak",
+    "taxNone": "Tidak ada tambahan",
+    "total": "Total ditagih",
+    "consentTerms": "Saya menyetujui ketentuan layanan dan kebijakan pengembalian dana",
+    "consentPrivacy": "Saya menyetujui kebijakan privasi, termasuk pemrosesan nama saya di luar negara saya",
+    "pay": "Bayar {price}",
+    "paying": "Membuka pembayaran",
+    "testProvider": "Pembayaran uji (kartu tidak ditagih)",
+    "secureNote": "Detail kartu dimasukkan di halaman penyedia pembayaran. Kami tidak pernah melihat atau menyimpannya",
+    "noProvider": "Pembayaran sedang tidak tersedia",
+    "coupon": "Kode kupon",
+    "couponApply": "Terapkan",
+    "couponOk": "{code} diterapkan, potongan {amount}",
+    "couponBad": "Kode itu tidak dapat digunakan",
+    "discount": "Diskon"
+  },
+  "testpay": {
+    "title": "Halaman pembayaran uji",
+    "notice": "Ini pengganti lokal untuk penyedia pembayaran. Tidak ada uang yang berpindah. Tidak bisa dijalankan di lingkungan produksi",
+    "order": "Pesanan",
+    "amount": "Jumlah",
+    "approve": "Setujui pembayaran uji",
+    "decline": "Tolak",
+    "cancel": "Batalkan dan kembali"
+  },
+  "order": {
+    "title": "Pesanan {no}",
+    "awaiting": "Menunggu pembayaran",
+    "awaitingBody": "Pesanan ini belum dibayar. Belum ada yang dibuat",
+    "payNow": "Ke pembayaran",
+    "verifying": "Mengonfirmasi pembayaranmu ke penyedia",
+    "verifyingBody": "Biasanya hanya beberapa detik. Kamu tidak akan ditagih dua kali. Halaman ini boleh ditutup, kami akan mengirim email",
+    "failed": "Pembayaran tidak berhasil",
+    "failedBody": "Kamu tidak ditagih. Silakan coba lagi",
+    "mismatch": "Pembayaran ini tidak dapat dicocokkan dengan pesananmu",
+    "mismatchBody": "Tidak ada yang dikirim. Jika ada dana yang terpotong, dana itu dikembalikan otomatis. Hubungi dukungan dengan nomor pesananmu",
+    "expired": "Pesanan ini kedaluwarsa sebelum dibayar",
+    "paid": "Pembayaran dikonfirmasi",
+    "working": "Menyiapkan hasilmu",
+    "step_compute": "Memilih sepuluh namamu",
+    "step_narrate": "Menulis alasan tiap nama",
+    "step_validate": "Memeriksa setiap aksara dengan kamus",
+    "step_pdf": "Menata sertifikat dan PDF",
+    "step_store": "Menyimpan ke brankas pribadimu",
+    "step_email": "Mengirim emailmu",
+    "delayed": "Ini lebih lama dari biasanya. Pesananmu aman dan kamu tidak perlu membayar lagi",
+    "jobFailed": "Kami tidak dapat menyelesaikan hasil ini",
+    "jobFailedBody": "Tim kami sudah diberi tahu. Jika tidak dapat diselesaikan, pembayaranmu dikembalikan penuh",
+    "ready": "Hasilmu sudah siap",
+    "names": "Sepuluh namamu",
+    "rank": "No.",
+    "download": "Unduh PDF",
+    "seal": "Stempelmu",
+    "certificate": "Sertifikat",
+    "resend": "Kirim lagi ke email saya",
+    "resent": "Terkirim",
+    "receipt": "Tanda terima",
+    "paidOn": "Dibayar pada {date}",
+    "keptUntil": "Disimpan sampai {date}",
+    "testResult": "Hasil uji. Penjelasan ditulis oleh templat lokal, bukan penulis produksi",
+    "signIn": "Konfirmasi emailmu untuk membuka pesanan ini",
+    "notFound": "Kami tidak menemukan pesanan itu untuk email ini",
+    "itemWaiting": "Menunggu data",
+    "itemWorking": "Sedang disiapkan",
+    "itemReady": "Siap",
+    "itemFailed": "Tidak dapat diselesaikan",
+    "items": "Dalam pesanan ini",
+    "testOrder": "Pesanan uji untuk layanan yang belum dijual",
+    "gstep_compute": "Menghitung dari datamu",
+    "gstep_narrate": "Menulis tafsiranmu",
+    "gstep_validate": "Mencocokkan setiap angka dengan perhitungan",
+    "gstep_pdf": "Menata PDF",
+    "gstep_store": "Menyimpan ke brankas pribadimu",
+    "gstep_email": "Mengirim emailmu",
+    "waiting": "Satu langkah lagi sebelum kami mulai",
+    "refunded": "Dana pesanan ini sudah dikembalikan",
+    "refundedBody": "Pembayaran kembali ke metode pembayaran semula. Hasil dari pesanan ini tidak bisa dibuka lagi",
+    "itemRefunded": "Dana dikembalikan",
+    "refundTitle": "Minta pengembalian dana",
+    "refundBody": "Ceritakan apa yang salah. Setiap permintaan ditinjau oleh petugas, dan kamu akan menerima email saat penyedia pembayaran mengonfirmasi pengembalian",
+    "refundReason": "Apa yang terjadi",
+    "refundSend": "Kirim permintaan",
+    "refundSent": "Permintaan diterima. Kami akan mengirim email saat sudah dikonfirmasi",
+    "refundPending": "Permintaan pengembalian dana diterima. Sedang ditinjau",
+    "allOrders": "Semua pesanan saya",
+    "back": "Kembali ke layanan",
+    "resultOf": "Hasil {service}",
+    "saveImage": "Simpan gambar"
+  },
+  "email": {
+    "footer": "KOREA DNA adalah pengalaman budaya. Ini bukan tes genetik dan sertifikatnya bukan dokumen resmi",
+    "testNote": "MODE UJI — dikirim dari lingkungan pengembangan",
+    "otpSubject": "{code} adalah kode KOREA DNA-mu",
+    "otpTitle": "Kode konfirmasimu",
+    "otpBody": "Masukkan kode ini untuk mengonfirmasi emailmu. Berlaku satu kali dan kedaluwarsa dalam {minutes} menit",
+    "otpIgnore": "Jika kamu tidak memintanya, abaikan email ini",
+    "paidSubject": "Pembayaran diterima untuk pesanan {orderNo}",
+    "paidTitle": "Kami sudah menerima pembayaranmu",
+    "paidBody": "Pesanan {orderNo}, {total}, dibayar pada {date}. Hasilmu sedang disiapkan dan email kedua akan menyusul saat sudah siap",
+    "readySubject": "Nama Koreamu sudah siap: {name}",
+    "readyTitle": "Nama Koreamu sudah siap",
+    "readyBody": "Nama pertamamu adalah {name}. Buka brankasmu untuk melihat kesepuluhnya, stempel, sertifikat, dan PDF",
+    "readyCta": "Buka hasil saya",
+    "readyExpiry": "Tautan ini berlaku sampai {expires}. Setelah itu, konfirmasi emailmu di situs untuk membuka brankas lagi",
+    "readyGenericSubject": "Hasil {service}-mu sudah siap",
+    "readyGenericTitle": "Hasil {service}-mu sudah siap",
+    "readyGenericBody": "Buka brankasmu untuk membacanya dan mengunduh PDF",
+    "inviteSubject": "Tautan undanganmu untuk pesanan {orderNo}",
+    "inviteTitle": "Undang orang satunya",
+    "inviteBody": "Kirim tautan ini ke orang yang ingin kamu bandingkan. Ia mengisi datanya sendiri secara tertutup. Berlaku 7 hari",
+    "inviteCta": "Buka undangan",
+    "refundSubject": "Pengembalian danamu dikonfirmasi, pesanan {orderNo}",
+    "refundTitle": "Pengembalian danamu dikonfirmasi",
+    "refundBody": "{amount} telah dikembalikan ke metode pembayaran semula untuk pesanan {orderNo}. Bank atau penerbit kartumu mungkin perlu beberapa hari untuk menampilkannya."
+  },
+  "report": {
+    "title": "Laporan nama Korea",
+    "preparedFor": "Disiapkan untuk {name}",
+    "intro": "Sepuluh nama ini ditulis untuk {name}. Masing-masing adalah nama yang benar-benar dipakai orang Korea, dipasangkan dengan Hanja yang bacaan dan artinya sudah diperiksa pada dua sumber terpisah. Marga {surname} ({surnameRoman}) dipilih agar serasi dengan semuanya.",
+    "reasonTwo": "{h1} ditulis {j1}, aksara untuk {t1}, dan {h2} ditulis {j2}, aksara untuk {t2}.",
+    "reasonOne": "{h1} ditulis {j1}, aksara untuk {t1}.",
+    "reasonWish": "Bersama-sama keduanya membawa yang kamu minta: {themes}.",
+    "reasonEchoStrong": "{given} diawali bunyi yang sama dengan {name}, jadi akan terasa akrab saat kamu dipanggil begitu.",
+    "reasonEchoLight": "{given} diawali konsonan pertama dari {name}.",
+    "reasonRoman": "Dalam huruf Latin ditulis {roman}.",
+    "howToUse": "Ucapkan setiap suku kata dengan rata, tanpa menekan salah satunya. Di Korea, marga disebut lebih dulu. Saat memperkenalkan diri, kamu boleh menyebut nama lengkap atau hanya dua suku kata setelah marga.",
+    "sourceLine": "Arti aksara: basis data Unihan milik Unicode. Bacaan: dicocokkan dengan tabel bacaan Hanja yang diterbitkan.",
+    "disclaimer": "Ini kenang-kenangan budaya. Ini bukan nama sah, bukan catatan resmi, dan bukan ramalan apa pun.",
+    "certTitle": "Sertifikat nama Korea",
+    "certBody": "Dengan ini dinyatakan bahwa {name} diberi nama Korea",
+    "certDate": "Diterbitkan pada {date}",
+    "certNote": "Sertifikat kenang-kenangan. Bukan dokumen resmi",
+    "whyTitle": "Mengapa nama ini",
+    "page": "Halaman {n}",
+    "contents": "Daftar isi",
+    "tocCert": "Sertifikat",
+    "tocNames": "Sepuluh namamu",
+    "tocUse": "Mengucapkan dan memakai namamu"
+  },
+  "errors": {
+    "generic": "Ada yang salah di pihak kami. Coba lagi sebentar lagi",
+    "rate_limited": "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi",
+    "invalid_code": "Kode itu tidak tepat. Periksa email lalu coba lagi",
+    "expired": "Kode itu sudah kedaluwarsa. Kirim kode baru",
+    "too_many_attempts": "Terlalu banyak kode salah. Kirim kode baru",
+    "invalid_email": "Masukkan alamat email yang valid",
+    "sales_locked": "Ini belum dijual",
+    "verifying": "Pembayaran untuk pesanan ini masih dikonfirmasi. Kamu tidak ditagih dua kali",
+    "already_paid": "Pesanan ini sudah dibayar",
+    "not_found": "Kami tidak menemukannya",
+    "consents": "Setujui kedua butir untuk melanjutkan",
+    "offline": "Sepertinya kamu sedang luring. Datamu masih ada di halaman ini"
+  },
+  "footer": {
+    "dna": "DNA di sini dipakai sebagai ungkapan budaya. KOREA DNA tidak menganalisis gen atau menentukan garis keturunan maupun etnis",
+    "privacy": "Privasi",
+    "terms": "Ketentuan",
+    "support": "Dukungan"
+  },
+  "legal": {
+    "draftNote": "Draf. Teks ini belum ditinjau oleh ahli hukum dan layanan belum dibuka untuk penjualan nyata",
+    "privacyTitle": "Privasi",
+    "p1h": "Yang kami kumpulkan",
+    "p1": "Alamat emailmu, nama dan pilihan yang kamu ketik, status pesanan dan pembayaran, serta hasil yang dibuat untukmu. Detail kartu dimasukkan di halaman penyedia pembayaran dan tidak pernah sampai ke server kami.",
+    "p2h": "Untuk apa",
+    "p2": "Untuk membuat hasilmu, mengirimkannya, menampilkannya lagi saat kamu kembali, mengembalikan dana, dan menjawab permintaan dukungan. Email pemasaran hanya dikirim jika kamu menyetujuinya secara terpisah.",
+    "p3h": "Berapa lama",
+    "p3": "Hasil disimpan selama waktu yang ditunjukkan sebelum pembayaran, lalu dihapus. Kamu bisa menghapus pesanan dan berkasnya lebih awal dari brankas. Data percobaan gratis tidak disimpan.",
+    "p4h": "Di mana",
+    "p4": "Data diproses di server di luar negaramu. Jika penyedia AI menulis sebagian hasilmu, hanya fakta yang diperlukan untuk tulisan itu yang dikirim.",
+    "p5h": "Pilihanmu",
+    "p5": "Kamu bisa meminta salinan datamu, memperbaikinya, atau menghapusnya. Tautan di email kedaluwarsa, dan hasil tidak pernah ditempatkan di alamat publik.",
+    "termsTitle": "Ketentuan dan pengembalian dana",
+    "t1h": "Apa ini",
+    "t1": "KOREA DNA adalah pengalaman budaya. Ini bukan tes genetik, bukan nasihat hukum atau medis, dan bukan ramalan. Sertifikat adalah kenang-kenangan, bukan dokumen resmi.",
+    "t2h": "Pesanan dan harga",
+    "t2": "Harga dan mata uang yang ditampilkan sebelum pembayaran adalah yang ditagihkan. Pesanan baru selesai setelah penyedia pembayaran mengonfirmasinya ke server kami.",
+    "t3h": "Pengiriman",
+    "t3": "Hasil dibuat setelah pembayaran dan dikirim ke brankas serta emailmu. Jika hasil tidak dapat dibuat, pembayaran dikembalikan otomatis.",
+    "t4h": "Pengembalian dana",
+    "t4": "Karena hasil langsung dibuat untukmu setelah pembayaran, pengembalian dana setelah pengiriman ditangani kasus per kasus oleh dukungan. Pengembalian baru selesai setelah penyedia pembayaran mengonfirmasinya.",
+    "t5h": "Penggunaan wajar",
+    "t5": "Gunakan datamu sendiri atau data yang boleh kamu gunakan. Jangan gunakan layanan ini untuk menyamar sebagai orang lain atau membuat dokumen yang tampak resmi."
+  },
+  "rep": {
+    "el": {
+      "wood": "kayu",
+      "fire": "api",
+      "earth": "tanah",
+      "metal": "logam",
+      "water": "air"
+    },
+    "yang": "yang",
+    "yin": "yin",
+    "god": {
+      "bigyeon": "Pendamping (비견)",
+      "geopjae": "Pesaing (겁재)",
+      "siksin": "Dewa makanan (식신)",
+      "sanggwan": "Pejabat yang melukai (상관)",
+      "pyeonjae": "Kekayaan tidak langsung (편재)",
+      "jeongjae": "Kekayaan langsung (정재)",
+      "pyeongwan": "Tujuh pembunuhan (편관)",
+      "jeonggwan": "Pejabat langsung (정관)",
+      "pyeonin": "Sumber daya tidak langsung (편인)",
+      "jeongin": "Sumber daya langsung (정인)"
+    },
+    "godMean": {
+      "bigyeon": "berdiri sejajar dengan sesama",
+      "geopjae": "persaingan dan berbagi",
+      "siksin": "berkarya dan menikmati",
+      "sanggwan": "ekspresi dan mempertanyakan",
+      "pyeonjae": "usaha dan urusan yang luas",
+      "jeongjae": "menjaga dengan tekun",
+      "pyeongwan": "tekanan dan dorongan",
+      "jeonggwan": "kewajiban dan keteraturan",
+      "pyeonin": "cara belajar yang tidak biasa",
+      "jeongin": "kepedulian dan belajar"
+    },
+    "dm": {
+      "wood": "Penguasa harimu adalah kayu. Tradisi membayangkan kayu sebagai pohon: tumbuh ke atas, menjaga arah, dan menaungi yang lain. Ini dibaca sebagai tanda orang yang menghargai pertumbuhan dan keadilan.",
+      "fire": "Penguasa harimu adalah api. Tradisi membayangkan api sebagai cahaya dan kehangatan: membuat segala sesuatu terlihat dan menarik orang mendekat. Ini dibaca sebagai tanda orang yang menghargai keterbukaan dan sopan santun.",
+      "earth": "Penguasa harimu adalah tanah. Tradisi membayangkan tanah sebagai bumi itu sendiri: menopang, menghidupi, dan tetap di tempat. Ini dibaca sebagai tanda orang yang menghargai kepercayaan dan keteguhan.",
+      "metal": "Penguasa harimu adalah logam. Tradisi membayangkan logam sebagai bijih dan bilah: tekanan membentuknya dan ia tetap tajam. Ini dibaca sebagai tanda orang yang menghargai prinsip dan keputusan yang jelas.",
+      "water": "Penguasa harimu adalah air. Tradisi membayangkan air sebagai sungai kecil dan laut: menemukan jalan dan bertambah dalam. Ini dibaca sebagai tanda orang yang menghargai kearifan dan kemampuan menyesuaikan diri."
+    },
+    "cat": {
+      "peer": "Bintang pendamping memimpin baganmu. Dalam tafsir tradisional, hubungan paling lancar antarsesama yang setara, pekerjaan cocok dengan kemandirian atau kemitraan, dan kamu lebih suka mencari uang berdampingan daripada menerimanya.",
+      "output": "Bintang karya memimpin baganmu. Dalam tafsir tradisional, kamu terhubung lewat apa yang kamu buat dan ucapkan, pekerjaan cocok dengan kerajinan, mengajar, atau tampil, dan penghasilan cenderung mengikuti apa yang kamu hasilkan.",
+      "wealth": "Bintang kekayaan memimpin baganmu. Dalam tafsir tradisional, kamu praktis dalam hubungan, pekerjaan cocok dengan perdagangan dan pengelolaan, dan kamu nyaman mengurus sumber daya serta menjalankan berbagai hal.",
+      "officer": "Bintang pejabat memimpin baganmu. Dalam tafsir tradisional, kamu memegang komitmen dengan sungguh-sungguh, pekerjaan cocok dengan organisasi, peran publik, dan tanggung jawab, dan nama baik lebih penting bagimu daripada keuntungan cepat.",
+      "resource": "Bintang sumber daya memimpin baganmu. Dalam tafsir tradisional, kamu mencari orang yang bisa dijadikan tempat belajar, pekerjaan cocok dengan studi, penelitian, dan perawatan, dan kamu memilih rasa aman yang dibangun perlahan."
+    },
+    "sym": {
+      "wood": "hijau kebiruan, timur, musim semi",
+      "fire": "merah, selatan, musim panas",
+      "earth": "kuning, pusat, pergantian musim",
+      "metal": "putih, barat, musim gugur",
+      "water": "hitam, utara, musim dingin"
+    },
+    "review": {
+      "unreviewed": "belum ditinjau ahli",
+      "reviewed": "sudah ditinjau"
+    },
+    "saju": {
+      "hPillars": "Empat pilarmu",
+      "pHour": "Jam",
+      "pDay": "Hari",
+      "pMonth": "Bulan",
+      "pYear": "Tahun",
+      "self": "Penguasa hari",
+      "stem": "batang",
+      "branch": "cabang",
+      "hourUnknown": "Waktu lahir tidak diketahui, jadi pilar jam dan semua yang bergantung padanya dibiarkan belum ditentukan",
+      "hToday": "Hari ini",
+      "today": "Hari ini, {date}, adalah hari {pillar}. Bagi penguasa harimu ini bintang {god}, yang oleh tradisi dikaitkan dengan: {meaning}.",
+      "lead": "Penguasa harimu adalah {stem}, {element} {yy}. Bagan di bawah dihitung dari saat kelahiranmu, bukan ditulis oleh model bahasa.",
+      "hDayMaster": "Penguasa harimu",
+      "hElements": "Lima unsur dalam baganmu",
+      "elStrong": "Unsur terkuat adalah {el}, dengan {n}.",
+      "elMissing": "Tidak ada dalam bagan: {els}.",
+      "elAll": "Kelima unsur semuanya ada.",
+      "yinYang": "Yang {yang}, yin {yin}.",
+      "hGods": "Sepuluh bintang",
+      "cPosition": "Posisi",
+      "cGod": "Bintang",
+      "cMeaning": "Secara tradisional dikaitkan dengan",
+      "hYears": "Tahun ini dan tahun depan",
+      "year": "{year} adalah tahun {pillar}, bintang {god} bagimu: tahun yang oleh tradisi dikaitkan dengan: {meaning}.",
+      "hHidden": "Batang tersembunyi",
+      "cHidden": "Batang di dalam cabang",
+      "hDaeun": "Siklus sepuluh tahun",
+      "cAge": "Mulai usia",
+      "cPillar": "Pilar",
+      "daeunForward": "Siklusmu berjalan maju dan yang pertama dimulai sekitar usia {age}.",
+      "daeunBackward": "Siklusmu berjalan mundur dan yang pertama dimulai sekitar usia {age}.",
+      "daeunUnknown": "Siklus sepuluh tahun memerlukan waktu lahir dan penanda tradisional pria atau wanita. Salah satunya tidak diberikan, jadi dibiarkan belum ditentukan.",
+      "hMonths": "Bulan demi bulan di {year}",
+      "cMonth": "Bulan (titik musim matahari)",
+      "hThemes": "Hubungan, pekerjaan, dan uang",
+      "hColors": "Warna dan simbol",
+      "colorsNote": "Ditampilkan untuk penguasa harimu dan untuk unsur yang tidak ada dalam baganmu",
+      "hBasis": "Cara perhitungannya",
+      "basis": "Tanggal lahir matahari {solar}. Pilar tahun berganti pada Ipchun dan pilar bulan pada saat tepat setiap titik musim matahari; bulanmu dimulai pada {term}, {termUtc} UTC. Hari berganti pukul 23.00 waktu setempat. Yang dipakai adalah waktu standar setempat, tanpa koreksi waktu matahari sejati. Saat titik musim dihitung dengan ketelitian sekitar 15 menit, jadi kami tidak menjual tafsiran untuk kelahiran dalam {guard} menit dari sebuah titik musim. Mesin {version}."
+    },
+    "love": {
+      "rel": {
+        "couple": "pasangan",
+        "spouse": "suami istri",
+        "friend": "teman",
+        "family": "keluarga",
+        "coworker": "rekan kerja"
+      },
+      "lead": "Skor keselarasan kalian sebagai {relation} adalah {score} dari 100. Ini tafsir budaya tentang cara unsur kalian bertemu, dan rumus lengkapnya ditampilkan di bawah.",
+      "hScore": "Skor keselarasan",
+      "score": "Skor",
+      "scoreNote": "Skor adalah pembuka obrolan, bukan vonis atas sebuah hubungan",
+      "hFormula": "Cara skor disusun",
+      "cPart": "Bagian",
+      "cPoints": "Poin",
+      "part": {
+        "base": "Poin awal untuk setiap pasangan",
+        "dayStemCombine": "Batang hari kalian membentuk pasangan tradisional",
+        "dayStemGenerate": "Satu penguasa hari menghidupi yang lain",
+        "dayStemControl": "Satu penguasa hari menahan yang lain",
+        "dayBranchCombine": "Cabang hari kalian membentuk pasangan",
+        "dayBranchClash": "Cabang hari kalian saling berhadapan",
+        "elementsComplement": "Salah satu dari kalian membawa unsur yang tidak dimiliki yang lain"
+      },
+      "hElements": "Unsur kalian bersama",
+      "hTips": "Berbicara dan berbeda pendapat",
+      "tips": {
+        "couple": "Sampaikan apa yang kalian butuhkan sebelum berubah menjadi keluhan, dan sepakati satu isyarat yang berarti pertengkaran dijeda sampai esok hari.",
+        "spouse": "Jaga satu ritual kecil yang hanya milik kalian berdua, dan selesaikan urusan uang dengan angka di atas kertas, bukan dari ingatan.",
+        "friend": "Bergantianlah memilih kegiatan, dan katakan dengan jelas saat kalian butuh waktu tenang.",
+        "family": "Bertanyalah sebelum memberi nasihat, dan biarkan yang lebih tua dan yang lebih muda masing-masing punya satu keputusan yang hanya miliknya.",
+        "coworker": "Sepakati siapa yang memutuskan sebelum pekerjaan dimulai, dan tuliskan perbedaan pendapat agar tetap seputar pekerjaan."
+      },
+      "hActivity": "Sesuatu untuk dilakukan bersama",
+      "act": {
+        "wood": "{el} adalah yang terkuat di antara kalian. Susuri jalan setapak di hutan atau tanam sesuatu dan lihat ia tumbuh.",
+        "fire": "{el} adalah yang terkuat di antara kalian. Masak bersama di atas api atau pergi melihat festival lentera.",
+        "earth": "{el} adalah yang terkuat di antara kalian. Coba kelas tembikar atau makan santai di pasar tradisional.",
+        "metal": "{el} adalah yang terkuat di antara kalian. Kunjungi bengkel kerajinan atau pelajari beberapa nada pada alat musik Korea.",
+        "water": "{el} adalah yang terkuat di antara kalian. Habiskan sehari di tepi laut atau di rumah teh dekat sungai kecil."
+      },
+      "hPrivacy": "Yang bisa dilihat masing-masing",
+      "privacy": "Tiap orang mengisi data kelahirannya sendiri. Tak satu pun dari kalian melihat tanggal atau waktu lahir yang lain, hanya hasil bersama."
+    },
+    "dream": {
+      "lead": "Kami menemukan {n} simbol tradisional dalam mimpimu.",
+      "hSymbols": "Tafsir tradisional",
+      "traditional": "Penafsiran tradisional",
+      "none": "Tidak ada simbol tradisional yang dikenali dalam mimpi ini. Pilih simbol yang muncul dari daftar lalu coba lagi.",
+      "hMore": "Dalam tafsir lengkap",
+      "more": "{n} simbol lagi dari mimpimu, suasana mimpi, dan PDF untuk buku harianmu.",
+      "hMood": "Suasana mimpi",
+      "mood": {
+        "calm": "Menurut tradisi, mimpi yang tenang disimpan sendiri selama sehari agar makna baiknya tidak habis.",
+        "joyful": "Menurut tradisi, mimpi yang gembira dibagikan kepada orang dekat yang membalas dengan kata-kata baik.",
+        "anxious": "Menurut tradisi, mimpi yang gelisah diceritakan pagi-pagi agar bebannya hilang.",
+        "strange": "Menurut tradisi, mimpi yang tak masuk akal dicatat lalu dilihat lagi beberapa hari kemudian."
+      },
+      "hYourWords": "Yang kamu tulis",
+      "hSource": "Tentang tafsir ini",
+      "sourceNote": "Ini penafsiran rakyat yang diwariskan di Korea. Ini budaya, bukan ramalan."
+    },
+    "history": {
+      "lead": "Inilah sosok {name} seandainya hidup di Korea zaman Joseon.",
+      "hJob": "Panggilan hidupmu di Joseon",
+      "job": "Di Joseon, pekerjaan {name} adalah: {job}, bertugas di: {office}.",
+      "hMore": "Dalam kisah lengkap",
+      "more": "Catatan sejarah tentang kantormu, nama penamu, hewan lambang, warna hanbok, satu hidangan, dan cerita pendek yang ditulis untukmu.",
+      "hFact": "Dari catatan sejarah",
+      "hIdentity": "Identitas Joseon-mu",
+      "penName": "Nama pena",
+      "penNote": "Nama pena rekaan bergaya tradisional dua aksara",
+      "animal": "Hewan lambang",
+      "food": "Hidanganmu",
+      "runnerUp": "Panggilan hidup keduamu",
+      "hHanbok": "Warna hanbokmu",
+      "hanbok1": "Jaket",
+      "hanbok2": "Rok atau celana",
+      "hanbok3": "Pita dan pinggiran",
+      "hanbokNote": "Paduan warna untuk busana khayalan, bukan catatan tentang pakaian resmi",
+      "hStory": "Cerita khayalan",
+      "story": "Bagian ini fiksi. Saat fajar, {name}, bernama pena {pen}, melewati gerbang kantor ({office}). Hari kerja ({job}) terasa panjang, dan dari tembok istana seekor hewan memperhatikan ({animal}), seakan menghitung jam. Malamnya semangkuk hidangan sudah menunggu ({food}), dan {pen} menulis satu baris sebelum tidur: yang dikerjakan dengan saksama hari ini akan diingat esok."
+    },
+    "animal": {
+      "crane": "bangau",
+      "tiger": "harimau",
+      "deer": "rusa",
+      "magpie": "murai",
+      "carp": "ikan mas",
+      "turtle": "kura-kura",
+      "phoenix": "phoenix"
+    },
+    "food": {
+      "tea": "teh hijau dengan kue beras",
+      "grilled_beef": "daging sapi berbumbu panggang",
+      "porridge": "bubur kacang pinus",
+      "rice_cake": "kue beras kukus",
+      "noodles": "mi soba",
+      "gukbap": "sup dengan nasi",
+      "sweets": "kue madu",
+      "sinseollo": "hotpot kerajaan"
+    },
+    "travel": {
+      "lead": "Rencana {days} hari untuk {cities}.",
+      "min": "{n} mnt",
+      "hDay": "Hari {n}, {city}",
+      "cStop": "Perhentian",
+      "cStay": "Waktu di lokasi",
+      "cMove": "Cara ke sana (perkiraan)",
+      "move": {
+        "rail_or_bus": "Pertama, pergi dari {from} ke {to}: sekitar {km} km, kira-kira {min} menit dengan kereta atau bus ekspres (perkiraan).",
+        "flight": "Pertama, pergi dari {from} ke {to}: satu penerbangan, kira-kira {min} menit termasuk bandara (perkiraan).",
+        "car": "Pertama, berkendara dari {from} ke {to}: sekitar {km} km, kira-kira {min} menit (perkiraan)."
+      },
+      "dayTotal": "Sekitar {h} jam seluruhnya.",
+      "hMap": "Tempat di peta",
+      "mapNote": "Membuka pencarian peta pada koordinat perkiraan",
+      "hPhrases": "Frasa untuk dibawa",
+      "cKorean": "Bahasa Korea",
+      "cRoman": "Cara mengucapkan",
+      "cMeaning": "Arti",
+      "ph": {
+        "hello": "Halo",
+        "thanks": "Terima kasih",
+        "this": "Tolong yang ini",
+        "howmuch": "Berapa harganya?",
+        "notspicy": "Tolong jangan pedas",
+        "water": "Minta air",
+        "bill": "Minta tagihannya",
+        "where": "Di mana toilet?",
+        "station": "Di mana stasiun kereta bawah tanah?",
+        "help": "Tolong bantu saya"
+      },
+      "hDiet": "Kartu untuk ditunjukkan saat memesan",
+      "diet": {
+        "vegetarian": "Saya vegetarian. Tanpa daging dan ikan",
+        "vegan": "Saya tidak makan daging, ikan, telur, dan produk susu",
+        "halal": "Saya hanya makan makanan halal. Apakah ada babi atau alkohol?",
+        "no_pork": "Saya tidak bisa makan daging babi",
+        "no_seafood": "Saya tidak bisa makan makanan laut",
+        "peanut": "Saya alergi kacang tanah. Apakah ada kacang tanah?",
+        "shellfish": "Saya alergi krustasea seperti udang dan kepiting",
+        "gluten": "Saya tidak bisa makan tepung terigu. Apakah ada tepung?"
+      },
+      "dietNote": "Tunjukkan baris bahasa Korea kepada pelayan. Dapur berbeda-beda, jadi pastikan setiap kali",
+      "hPack": "Yang perlu dibawa",
+      "packBase": "Paspor, kartu yang bisa dipakai di luar negeri, adaptor untuk stopkontak tipe C dan F, sepatu jalan yang nyaman.",
+      "pack": {
+        "spring": "Musim semi: jaket tipis dan masker untuk hari berdebu.",
+        "summer": "Musim panas: payung, pelindung matahari, dan pakaian ringan untuk panas dan hujan.",
+        "autumn": "Musim gugur: pakaian berlapis untuk pagi dan malam yang sejuk.",
+        "winter": "Musim dingin: mantel tebal, sarung tangan, dan sepatu hangat."
+      },
+      "hNotes": "Sebelum berangkat",
+      "notes": "Korea memakai UTC+9 sepanjang tahun. Jam buka, harga, dan aturan pemesanan tidak ditampilkan karena belum kami periksa: cek tiap tempat sebelum pergi. Kurs tidak ditampilkan karena belum ada sumber kurs yang terhubung. Waktu tempuh adalah perkiraan dari jarak garis lurus."
+    },
+    "disclaimer": {
+      "ksaju": "Tafsir budaya atas bagan tradisional. Ini tidak meramalkan penyakit, kematian, penghasilan, atau hasil apa pun.",
+      "klove": "Tafsir budaya. Ini bukan nasihat untuk memulai, melanjutkan, atau mengakhiri hubungan.",
+      "kdream": "Tradisi rakyat, bukan ramalan. Ini bukan dasar untuk berjudi atau berinvestasi, dan bukan penilaian kesehatan jiwa.",
+      "khistory": "Catatan sejarah diberi label sumbernya. Selebihnya dikhayalkan untukmu.",
+      "ktravel": "Alat bantu perencanaan. Periksa jam buka, harga, pemesanan, dan transportasi sebelum bepergian.",
+      "kface": "Simbolisme tradisional yang dijelaskan sebagai pengetahuan. Tidak ada di sini yang menilai watak, kecerdasan, kesehatan, atau latar belakang dari penampilan.",
+      "kpalm": "Simbolisme tradisional yang dijelaskan sebagai pengetahuan, berdasarkan garis yang kamu tandai sendiri. Tidak ada di sini yang menilai watak, kesehatan, atau masa depan.",
+      "kbeauty": "Saran warna sebagai acuan. Pencahayaan dan layar mengubah tampilan warna.",
+      "kphoto": "Gambar kenang-kenangan. Tidak cocok untuk dokumen identitas."
+    },
+    "tag": {
+      "tradition": "Penafsiran tradisional",
+      "fact": "Catatan sejarah",
+      "fiction": "Fiksi",
+      "note": "Catatan",
+      "source": "Sumber"
+    },
+    "card": {
+      "portrait": "Kartu potret",
+      "palm": "Telapak tanganmu yang dijiplak",
+      "palette": "Kartu paletmu",
+      "fourcut_hanji": "Empat jepretan di atas hanji",
+      "fourcut_ink": "Empat jepretan di atas tinta",
+      "frame_seal": "Bingkai tunggal dengan stempel",
+      "single_hanji": "Foto tunggal di atas hanji",
+      "single_ink": "Foto tunggal di atas tinta",
+      "namecard": "Kartu nama"
+    },
+    "kface": {
+      "lead": "Kartu potretmu sudah siap. Kartu ini membingkai fotomu dan tidak mengatakan apa pun tentang siapa dirimu.",
+      "hCard": "Kartu potretmu",
+      "hTradition": "Apa itu membaca wajah",
+      "tradition": "Gwansang, membaca wajah, adalah seni yang populer di Korea zaman Joseon. Para pelakunya membagi wajah menjadi beberapa zona, menamai setiap ciri, dan merangkai cerita peruntungan darinya. Itu hiburan dan kepercayaan rakyat, tanpa dasar ilmiah.",
+      "source": "Uraian umum tentang kebiasaan rakyat Korea. Belum diperiksa terhadap teks sejarah tertentu",
+      "hTerms": "Kata-kata yang dipakai tradisi ini",
+      "cTerm": "Istilah",
+      "cMeaning": "Yang dimaksud",
+      "term": {
+        "samjeong": "Samjeong (삼정, 三停)",
+        "ogwan": "Ogwan (오관, 五官)",
+        "sibigung": "Sibigung (십이궁, 十二宮)"
+      },
+      "termDesc": {
+        "samjeong": "Wajah dalam tiga bagian: dahi, dari alis sampai ujung hidung, dan di bawah hidung",
+        "ogwan": "Lima ciri: telinga, alis, mata, hidung, dan mulut",
+        "sibigung": "Dua belas area wajah, masing-masing bertema seperti rumah atau perjalanan"
+      },
+      "hNot": "Yang tidak dilakukan kartu ini",
+      "not": "Tidak ada yang diukur atau disimpulkan dari wajahmu. Di sini watak, kemampuan, kesehatan, latar belakang, atau masa depan tidak dibaca dari foto."
+    },
+    "kpalm": {
+      "lead": "Inilah telapak tanganmu seperti yang kamu jiplak, dengan setiap garis diukur.",
+      "hCard": "Telapak tanganmu yang dijiplak",
+      "hLines": "Garis yang kamu tandai",
+      "cLine": "Garis",
+      "cMarked": "Caramu menandainya",
+      "cTradition": "Sebutan dalam tradisi",
+      "line": {
+        "heart": "Garis hati (감정선)",
+        "head": "Garis kepala (지능선)",
+        "life": "Garis kehidupan (생명선)",
+        "fate": "Garis nasib (운명선)"
+      },
+      "len": {
+        "long": "Panjang",
+        "medium": "Sedang",
+        "short": "Pendek"
+      },
+      "shape": {
+        "straight": "hampir lurus",
+        "curved": "melengkung"
+      },
+      "notMarked": "Tidak ditandai",
+      "tradition": {
+        "heart": "Garis perasaan. Cerita lama mengaitkannya dengan cara menunjukkan kasih sayang",
+        "head": "Garis pikiran. Cerita lama mengaitkannya dengan cara mengambil keputusan",
+        "life": "Garis daya hidup. Garis ini tidak pernah menjadi ukuran panjang umur",
+        "fate": "Garis jalan hidup. Banyak tangan tidak memilikinya, dan tradisi tidak menganggap itu kekurangan"
+      },
+      "measureNote": "Panjang adalah jalur yang kamu jiplak, dengan lebar foto dihitung 1. Bentuk membandingkan jarak lurus antara kedua ujung dengan jalur itu.",
+      "hTradition": "Tentang membaca telapak tangan",
+      "traditionBody": "Sonkeum, membaca telapak tangan, masuk ke Korea melalui tradisi Asia Timur yang lebih tua dan kemudian tradisi Barat, lalu bertahan sebagai hiburan. Tangan yang dijiplak: {hand}; para pembaca berbeda pendapat soal tangan mana yang dibaca. Nikmati sebagai cerita rakyat.",
+      "source": "Uraian umum tentang kebiasaan rakyat. Belum diperiksa terhadap teks tertentu",
+      "hand": {
+        "left": "kiri",
+        "right": "kanan"
+      },
+      "hNot": "Yang tidak dikatakan ukuran ini",
+      "not": "Angka-angka ini hanya menggambarkan garis yang kamu gambar. Angka ini tidak menggambarkan watak, kesehatan, panjang umur, atau masa depanmu."
+    },
+    "kbeauty": {
+      "lead": "Kartu paletmu sudah siap.",
+      "leadSeason": "Diukur dari titik yang kamu ketuk, warnamu paling dekat dengan palet ini: {season}.",
+      "hCard": "Kartu paletmu",
+      "season": {
+        "spring": "musim semi (hangat dan terang)",
+        "summer": "musim panas (sejuk dan terang)",
+        "autumn": "musim gugur (hangat dan dalam)",
+        "winter": "musim dingin (sejuk dan dalam)"
+      },
+      "hMeasured": "Yang diukur",
+      "skin": "Kulit",
+      "hair": "Rambut",
+      "eye": "Mata",
+      "tone": {
+        "warm": "hangat",
+        "cool": "sejuk"
+      },
+      "depth": {
+        "light": "terang",
+        "deep": "dalam"
+      },
+      "measuredNote": "Kulit dalam CIELAB: L {L}, a {a}, b {b}. Dibaca sebagai {undertone} dan {depth}. Hangat berarti b dikurangi a bernilai 4 atau lebih; terang berarti L bernilai 62 atau lebih.",
+      "hWear": "Warna untuk dicoba di dekat wajah",
+      "hLip": "Warna bibir untuk dicoba",
+      "hAvoid": "Warna yang bisa membuatmu tampak pucat",
+      "avoidNote": "Saran, bukan aturan. Pakailah yang kamu sukai",
+      "hShop": "Daftar belanja singkat",
+      "shop": {
+        "base": "Dasar",
+        "lip": "Bibir",
+        "cheek": "Pipi",
+        "eye": "Mata"
+      },
+      "shopBody": {
+        "base": {
+          "warm": "Foundation atau cushion dengan undertone kuning atau persik",
+          "cool": "Foundation atau cushion dengan undertone merah muda atau netral"
+        },
+        "lip": {
+          "warm": "Tint koral, aprikot, atau merah bata",
+          "cool": "Tint mawar, beri, atau ceri"
+        },
+        "cheek": {
+          "warm": "Perona pipi persik atau terakota",
+          "cool": "Perona pipi mawar atau mauve"
+        },
+        "eye": {
+          "warm": "Perona mata cokelat, perunggu, atau zaitun",
+          "cool": "Perona mata taupe, plum, atau abu-abu"
+        }
+      },
+      "hHow": "Cara menentukannya",
+      "how": "Warna setiap titik yang kamu ketuk dirata-rata dan diubah ke CIELAB. Kamera, pencahayaan, dan layar menggeser warna, jadi anggap ini titik awal dan periksa di cahaya siang."
+    },
+    "kphoto": {
+      "lead": "Lima bingkaimu siap disimpan.",
+      "hCard": "Bingkaimu",
+      "hUse": "Memakai bingkaimu",
+      "use": "Setiap gambar bisa disimpan sendiri-sendiri. Foto yang kamu unggah sudah dihapus saat bingkai dibuat, jadi simpan berkas yang kamu inginkan."
+    }
+  },
+  "svc": {
+    "common": {
+      "submitFree": "Tampilkan pratinjau gratis saya",
+      "submitBusy": "Sedang diproses",
+      "paidCta": "Lanjut ke pembayaran, {price}",
+      "freeTitle": "Pratinjau gratismu",
+      "edit": "Ubah data saya",
+      "tier": "Edisi",
+      "tierBasic": "Dasar",
+      "tierPremium": "Premium",
+      "choose": "Pilih",
+      "lockedTest": "Layanan ini belum dijual. Dalam mode uji kamu bisa membuat pesanan simulasi untuk mencobanya",
+      "foldQ": "Malam itu jam dimundurkan, jadi waktu ini terjadi dua kali. Yang mana?",
+      "foldEarlier": "Yang pertama (waktu musim panas)",
+      "foldLater": "Yang kedua (waktu standar)",
+      "inviteTitle": "Undang orang satunya",
+      "inviteBody": "Ia membuka tautan ini, menyetujui, lalu mengisi data kelahirannya sendiri. Kamu tidak akan melihat yang ia isi. Tautan berlaku 7 hari",
+      "inviteCopy": "Salin tautan",
+      "inviteCopied": "Tersalin",
+      "partnerTitle": "Kamu diundang",
+      "partnerLead": "Seseorang ingin melihat bagaimana unsurmu bertemu dengan unsurnya. Data kelahiranmu hanya dipakai untuk menghitung hasil bersama dan tidak ditunjukkan kepadanya",
+      "partnerConsent": "Saya setuju data kelahiran saya dipakai untuk satu hasil ini",
+      "partnerSubmit": "Isi data saya",
+      "partnerDone": "Terima kasih. Hasil sedang disiapkan dan akan dikirim ke orang yang mengundangmu",
+      "partnerInvalid": "Undangan ini sudah kedaluwarsa atau sudah dipakai",
+      "waitingTitle": "Menunggu data",
+      "waitingBody": "Bagian pesananmu ini dimulai begitu datanya lengkap",
+      "addDetails": "Isi data",
+      "photoSoon": "Unggah foto"
+    },
+    "err": {
+      "out_of_range": "Kami mendukung kelahiran tahun 1900 sampai 2100, dan tanggal kalender bulan sampai 2050",
+      "invalid_lunar_date": "Tanggal kalender bulan itu tidak ada. Periksa bulan, hari, dan bulan kabisat",
+      "nonexistent_time": "Waktu itu tidak ada pada hari tersebut karena jam dimajukan. Periksa waktunya",
+      "ambiguous_time": "Waktu itu terjadi dua kali. Pilih yang mana",
+      "term_boundary": "Kelahiran ini terlalu dekat dengan pergantian titik musim matahari sehingga pilar tahun dan bulan tidak pasti, jadi kami tidak menjual tafsirannya. Jika kamu hanya tahu tanggalnya, tambahkan waktu lahir",
+      "invalid_timezone": "Pilih zona waktu",
+      "invalid_date": "Periksa tanggal dan waktu",
+      "invalid": "Ada data yang kosong atau tidak valid",
+      "limit_reached": "Jatah pratinjau gratis hari ini sudah habis. Kembali besok atau lanjut ke hasil lengkap"
+    },
+    "ksaju": {
+      "title": "Empat pilarmu",
+      "lead": "Masukkan saat dan tempat kamu lahir. Bagan dihitung, lalu dijelaskan",
+      "f": {
+        "name": "Nama di laporan",
+        "calendar": "Kalender",
+        "leapMonth": "Bulan kabisat",
+        "date": "Tanggal lahir",
+        "time": "Waktu lahir",
+        "timeZone": "Zona waktu tempat kamu lahir",
+        "place": "Kota dan negara",
+        "sex": "Untuk siklus sepuluh tahun"
+      },
+      "h": {
+        "date": "Pakai tanggal menurut tempat kamu lahir",
+        "time": "Kosongkan jika tidak tahu. Pilar jam dibiarkan belum ditentukan",
+        "timeZone": "Aturan zona waktu lama dan waktu musim panas diterapkan otomatis",
+        "sex": "Bagan tradisional memakainya untuk menentukan arah siklus sepuluh tahun. Tanpa ini, siklus dibiarkan belum ditentukan"
+      },
+      "o": {
+        "calendar": {
+          "solar": "Matahari",
+          "lunar": "Bulan"
+        },
+        "sex": {
+          "none": "Tidak ingin menyebutkan",
+          "female": "Wanita",
+          "male": "Pria"
+        }
+      }
+    },
+    "klove": {
+      "title": "Bagaimana unsur kalian bertemu",
+      "lead": "Masukkan data kelahiranmu sendiri. Setelah membayar, kamu mengundang orang satunya, yang mengisi datanya secara tertutup",
+      "f": {
+        "relation": "Kalian adalah"
+      }
+    },
+    "kdream": {
+      "title": "Mimpimu, dibaca cara Korea",
+      "lead": "Tulis mimpimu dalam bahasa apa pun. Kami mencocokkannya dengan simbol mimpi tradisional Korea",
+      "f": {
+        "text": "Mimpimu",
+        "symbols": "Yang muncul di dalamnya",
+        "mood": "Bagaimana rasanya",
+        "dreamDate": "Kapan kamu memimpikannya"
+      },
+      "h": {
+        "text": "Setidaknya satu atau dua kalimat",
+        "symbols": "Pilih yang muncul. Kata dalam bahasa Inggris dan Korea juga ditemukan otomatis"
+      },
+      "o": {
+        "mood": {
+          "calm": "Tenang",
+          "joyful": "Gembira",
+          "anxious": "Gelisah",
+          "strange": "Aneh"
+        }
+      }
+    },
+    "khistory": {
+      "title": "Dirimu di Joseon",
+      "lead": "Enam pertanyaan menempatkanmu di Korea lima ratus tahun lalu",
+      "f": {
+        "name": "Namamu",
+        "q_morning": "Bagaimana pagi idealmu dimulai?",
+        "q_gift": "Apa yang paling mudah bagimu?",
+        "q_trouble": "Saat ada masalah, kamu",
+        "q_place": "Di mana kamu lebih suka menghabiskan sehari?",
+        "q_praise": "Pujian mana yang paling berarti bagimu?",
+        "q_night": "Apa yang membuatmu terjaga di malam hari?"
+      },
+      "o": {
+        "q_morning": {
+          "read": "Dengan buku",
+          "train": "Dengan olahraga",
+          "market": "Di pasar",
+          "sky": "Memandangi cahaya berubah"
+        },
+        "q_gift": {
+          "words": "Bahasa dan kata-kata",
+          "hands": "Membuat sesuatu dengan tangan",
+          "ears": "Musik dan irama",
+          "care": "Merawat orang"
+        },
+        "q_trouble": {
+          "plan": "membuat rencana",
+          "talk": "membicarakannya",
+          "record": "mencatat apa yang terjadi",
+          "heal": "merawat yang terluka"
+        },
+        "q_place": {
+          "library": "Perpustakaan",
+          "port": "Pelabuhan yang ramai",
+          "studio": "Bengkel kerja",
+          "tower": "Menara jaga"
+        },
+        "q_praise": {
+          "fair": "Kamu adil",
+          "brave": "Kamu berani",
+          "warm": "Kamu hangat",
+          "deft": "Kamu terampil"
+        },
+        "q_night": {
+          "stars": "Bintang-bintang",
+          "song": "Lagu di kepala",
+          "letters": "Surat yang harus ditulis",
+          "ledger": "Angka yang harus dicocokkan"
+        }
+      }
+    },
+    "ktravel": {
+      "title": "Koreamu, hari demi hari",
+      "lead": "Pilih tujuan dan lamanya. Kami mengurutkan perhentian agar tiap hari mengalir",
+      "f": {
+        "days": "Hari",
+        "cities": "Ke mana",
+        "pace": "Tempo",
+        "interests": "Yang kamu sukai",
+        "transport": "Cara berkeliling",
+        "party": "Pelancong",
+        "budget": "Anggaran",
+        "diets": "Kebutuhan makanan",
+        "from": "Datang dari",
+        "startDate": "Hari pertama"
+      },
+      "h": {
+        "cities": "Hingga tiga, sesuai urutan kunjunganmu"
+      },
+      "o": {
+        "pace": {
+          "relaxed": "Santai",
+          "standard": "Standar",
+          "packed": "Padat"
+        },
+        "interests": {
+          "history": "Sejarah",
+          "nature": "Alam",
+          "food": "Kuliner",
+          "view": "Pemandangan",
+          "art": "Seni",
+          "market": "Pasar",
+          "beach": "Pantai",
+          "walk": "Jalan kaki"
+        },
+        "transport": {
+          "public": "Transportasi umum",
+          "car": "Mobil"
+        },
+        "budget": {
+          "saver": "Hemat",
+          "mid": "Menengah",
+          "comfort": "Nyaman"
+        },
+        "diets": {
+          "vegetarian": "Vegetarian",
+          "vegan": "Vegan",
+          "halal": "Halal",
+          "no_pork": "Tanpa babi",
+          "no_seafood": "Tanpa makanan laut",
+          "peanut": "Alergi kacang tanah",
+          "shellfish": "Alergi krustasea",
+          "gluten": "Tanpa gandum"
+        }
+      }
+    },
+    "photo": {
+      "payFirst": "Foto diunggah setelah pembayaran, agar hanya kamu yang bisa menambahkannya ke pesananmu",
+      "consent": "Saya setuju foto ini diproses untuk membuat hasil saya. Foto dikodekan ulang tanpa data lokasi atau perangkat dan dihapus begitu hasil selesai",
+      "choose": "Pilih foto",
+      "replace": "Pakai foto lain",
+      "add": "Tambah foto lagi",
+      "uploading": "Mengunggah",
+      "formats": "JPEG, PNG, atau WebP, hingga 12 MB",
+      "warn": {
+        "too_dark": "Foto ini tampak gelap. Foto yang lebih terang akan memberi hasil lebih baik",
+        "too_bright": "Foto ini tampak terlalu terang. Cahaya yang lebih lembut akan memberi hasil lebih baik",
+        "blurry": "Foto ini tampak buram. Foto yang lebih tajam akan memberi hasil lebih baik"
+      },
+      "err": {
+        "consent_required": "Centang kotak persetujuan sebelum menambahkan foto",
+        "too_large": "Berkas itu lebih dari 12 MB",
+        "unsupported_type": "Gunakan foto JPEG, PNG, atau WebP",
+        "unreadable": "Kami tidak dapat membaca berkas itu sebagai foto",
+        "too_small": "Foto itu terlalu kecil. Gunakan yang sisi pendeknya minimal 400 piksel",
+        "too_many": "Kamu sudah menambahkan jumlah foto maksimal untuk pesanan ini"
+      },
+      "undo": "Urungkan titik terakhir",
+      "clear": "Kosongkan yang ini",
+      "submit": "Buat hasil saya",
+      "points": "{n} titik",
+      "optional": "opsional",
+      "tapHint": "Ketuk foto untuk menambah titik"
+    },
+    "kface": {
+      "title": "Kartu potret, gaya lama",
+      "lead": "Fotomu sebagai potret gulungan dengan stempel, beserta kosakata yang dipakai seni membaca wajah Korea. Kartu ini tidak membaca atau menilai wajahmu",
+      "h": {
+        "photo": "Foto jelas satu wajah yang menghadap kamera"
+      }
+    },
+    "kpalm": {
+      "title": "Garis telapak tanganmu, diukur",
+      "lead": "Jiplak garis pada foto telapak tanganmu. Kamu mendapat hasil jiplakan, ukurannya, dan sebutan tradisi untuk tiap garis",
+      "f": {
+        "hand": "Tangan yang mana"
+      },
+      "o": {
+        "hand": {
+          "left": "Kiri",
+          "right": "Kanan"
+        }
+      },
+      "h": {
+        "photo": "Telapak terbuka dengan cahaya merata, jari dirapatkan",
+        "lines": "Pilih satu garis, lalu ketuk sepanjang garis itu dari ujung ke ujung. Tiga titik atau lebih mengikuti lengkungan dengan lebih baik"
+      },
+      "g": {
+        "heart": "Garis hati",
+        "head": "Garis kepala",
+        "life": "Garis kehidupan",
+        "fate": "Garis nasib"
+      }
+    },
+    "kbeauty": {
+      "title": "Warnamu, dari fotomu sendiri",
+      "lead": "Ketuk kulitmu di foto dan warnanya diukur. Kamu mendapat palet musim untuk dicoba, beserta angka di baliknya",
+      "h": {
+        "photo": "Cahaya siang, tanpa filter, tanpa riasan tebal",
+        "lines": "Ketuk satu sampai lima titik kulit tanpa riasan, misalnya pipi dan dahi. Rambut dan mata opsional"
+      },
+      "g": {
+        "skin": "Kulit",
+        "hair": "Rambut",
+        "eye": "Mata"
+      }
+    },
+    "kphoto": {
+      "title": "Empat jepretan, dibingkai gaya Korea",
+      "lead": "Hingga empat fotomu dalam lima bingkai kenang-kenangan, dengan keterangan goresan kuas dan stempel",
+      "f": {
+        "style": "Bingkai pertama",
+        "caption": "Keterangan"
+      },
+      "o": {
+        "style": {
+          "fourcut_hanji": "Empat jepretan di atas hanji",
+          "fourcut_ink": "Empat jepretan di atas tinta",
+          "frame_seal": "Bingkai tunggal dengan stempel"
+        }
+      },
+      "h": {
+        "photo": "Satu sampai empat foto. Jika kurang dari empat, foto diulang untuk mengisi strip"
+      }
+    }
+  },
+  "dreams": {
+    "metaTitle": "Buku harian mimpi",
+    "title": "Buku harian mimpi",
+    "lead": "Catat mimpi selagi masih segar. Hanya kamu yang bisa membuka buku harian ini",
+    "date": "Malam tanggal",
+    "text": "Yang kamu mimpikan",
+    "symbols": "Simbol yang kamu perhatikan",
+    "save": "Simpan catatan",
+    "saved": "Tersimpan",
+    "empty": "Belum ada catatan. Mimpi pertamamu akan muncul di sini",
+    "month": "Bulan ini",
+    "monthCount": "{n} catatan",
+    "recurring": "Muncul lebih dari sekali",
+    "noRecurring": "Belum ada yang berulang",
+    "delete": "Hapus",
+    "signIn": "Konfirmasi emailmu untuk membuka buku harian",
+    "read": "Tafsirkan mimpi ini",
+    "detected": "Ditemukan dalam kata-katamu"
+  },
+  "account": {
+    "title": "Data saya",
+    "lead": "Semua yang kami simpan untuk email ini, ada di tanganmu",
+    "exportTitle": "Unduh salinan",
+    "exportBody": "Pesanan, data yang kamu isi, hasil, dan buku harian mimpimu dalam satu berkas JSON",
+    "export": "Unduh data saya",
+    "deleteTitle": "Hapus data saya",
+    "deleteBody": "Langsung menghapus hasil, berkas, foto, data yang kamu isi, dan buku harianmu, serta membatalkan yang masih dibuat. Catatan pembayaran dan pengembalian dana tetap disimpan karena diwajibkan hukum. Tindakan ini tidak bisa dibatalkan",
+    "deleteConfirm": "Ketik DELETE untuk mengonfirmasi",
+    "delete": "Hapus semuanya",
+    "deleted": "Datamu sudah dihapus",
+    "signIn": "Konfirmasi emailmu untuk mengelola datamu"
+  }
+}

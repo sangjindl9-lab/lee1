@@ -1,0 +1,882 @@
+2	Entdecke deine koreanische Seite.
+3	Dein Name. Dein Schicksal. Dein Korea.
+4	Testmodus. Zahlungen sind simuliert, es wird keine Karte belastet
+5	Zurück
+6	Weiter
+7	Erneut versuchen
+8	Wird geladen
+9	Sprache
+10	Demnächst
+11	Kostenlos
+12	Beispiel
+13	Zum Inhalt springen
+14	Menü
+15	Nur Test
+16	Angebote
+17	Preise
+18	So funktioniert es
+19	Fragen
+20	Meine Bestellungen
+21	Meine Daten
+22	KOREA DNA — dein koreanischer Name in Hangul und Hanja
+23	Erhalte einen koreanischen Namen aus echten Hanja mit geprüfter Lesung und Bedeutung, dazu ein Siegel und eine Urkunde. Ein Name ist kostenlos, ohne Konto.
+24	Gib deinen Namen ein und erhalte einen koreanischen, gebildet aus echten Hanja mit geprüfter Lesung und Bedeutung. Ein Name ist kostenlos und braucht kein Konto
+25	Dein Name
+27	Meinen koreanischen Namen erstellen
+28	Dein Name wird geschrieben
+29	Ein Name kostenlos. Keine Anmeldung
+30	Beispiel der Namens-Engine für „{name}“
+31	Erstellt für „{name}“
+32	Alle 10 Namen mit Siegel und Urkunde für {price}
+33	Hängerolle mit dem koreanischen Namen {hangul}, in Hanja {hanja}
+34	Was das vollständige Ergebnis enthält
+35	Alles Folgende ist ein echtes Ergebnis für den Namen Emma Wilson, genau so, wie es Kundinnen und Kunden erhalten
+36	Zehn Namen, keiner doppelt
+37	Jeder mit seinen Hanja, der Bedeutung jedes Zeichens, der Umschrift und dem Grund, warum er zu dir passt
+38	Ein Siegel mit deinem Namen
+39	Ein quadratisches Namenssiegel zum Herunterladen, für Karten, Briefe und Profilbilder
+40	Eine Urkunde und ein PDF
+41	Eine Erinnerungsurkunde und ein vollständiger Bericht, gesetzt für den A4-Druck und zum Lesen auf dem Handy
+42	Hangul
+43	Hanja
+44	Umschrift
+45	Bedeutung der Zeichen
+46	Neun Wege in die koreanische Kultur
+47	Jeder entsteht aus deinen eigenen Angaben und wird als Ergebnis geliefert, das du behältst. Sie öffnen nacheinander, sobald jede Engine ihre Prüfungen bestanden hat
+48	Kostenlos und bezahlt im Vergleich
+49	Die Preise sind in US-Dollar. Der Betrag auf dieser Seite ist der Betrag, der abgebucht wird
+50	Was du bekommst
+51	Kostenlose Probe
+53	Koreanische Namen
+55	10, keiner doppelt
+56	Hanja mit der Bedeutung jedes Zeichens
+57	Warum jeder Name zu dir passt
+58	Namenssiegel zum Herunterladen
+59	Urkunde und PDF-Bericht
+60	Aufbewahrt in deinem Tresor
+61	{days} Tage
+62	Konto nötig
+63	Nein
+64	Pakete
+65	Pakete öffnen, wenn alle enthaltenen Angebote bereit sind
+66	Von deinem Namen zum Ergebnis
+67	Gib deinen Namen ein
+68	Wähle die Bedeutungen, die der Name tragen soll. Deine Aussprache hilft, wenn dein Name nicht in lateinischen Buchstaben steht
+69	Sieh einen Namen kostenlos
+70	Die Engine wählt aus echten koreanischen Namen und ordnet Hanja zu, deren Lesung und Bedeutung geprüft sind
+71	E-Mail bestätigen und bezahlen
+72	Vor dem Bezahlen siehst du den genauen Betrag, die Währung und wie lange das Ergebnis aufbewahrt wird
+73	Erhalten und behalten
+74	Deine zehn Namen, Siegel, Urkunde und PDF kommen per E-Mail und bleiben in deinem Tresor. Du kannst sie jederzeit löschen
+75	Was zuerst gefragt wird
+76	Ist das ein DNA-Test?
+77	Nein. DNA ist hier ein Bild für deine koreanische Seite. Nichts auf dieser Seite untersucht Gene, Abstammung oder Ethnie.
+78	Sind die Hanja echt?
+79	Ja. Jedes Zeichen stammt aus einem Wörterbuch, das doppelt geprüft wird: die koreanische Lesung gegen eine veröffentlichte Hanja-Lesetabelle, die Bedeutung gegen die Unihan-Datenbank von Unicode. Ein Zeichen, das eine der Prüfungen nicht besteht, wird entfernt.
+80	Kann ich den Namen offiziell verwenden?
+81	Der Name ist ein kulturelles Andenken. Die Urkunde ist kein rechtliches oder amtliches Dokument und ändert deinen gesetzlichen Namen nicht.
+82	Was geschieht mit meinen Eingaben?
+83	Dein Name und deine Auswahl werden mit der Bestellung gespeichert, damit das Ergebnis erneut angezeigt werden kann. Sie stehen nie in einer Webadresse. Du kannst eine Bestellung und ihre Dateien aus deinem Tresor löschen, und Links aus E-Mails laufen ab.
+84	Kann ich eine Erstattung bekommen?
+85	Kann ein Ergebnis nicht erstellt werden, wird die Zahlung automatisch erstattet. Für alles andere schreib dem Support über deine Bestellseite, dort antwortet ein Mensch.
+86	Deine Angaben bleiben deine
+87	Wir fragen nur das Nötigste, bewahren Ergebnisse für die vor der Zahlung genannte Dauer auf und zeigen sie nie unter einer öffentlichen Adresse
+90	Ein koreanischer Name in Hangul und Hanja, mit Siegel
+93	Deine Vier-Säulen-Tafel, berechnet aus deiner Geburt
+96	Traditionelle Symbole aus einem Foto von dir
+99	Wie die Elemente zweier Menschen zusammentreffen, mit beider Einverständnis
+102	Ein Traumtagebuch mit traditionellen koreanischen Traumsymbolen
+105	Farbtyp, Make-up-Probe und Einkaufsliste
+108	Porträts in Hanbok, im Palast und im Vier-Bilder-Streifen
+111	Dein Ich der Joseon-Zeit, mit belegter Geschichte
+114	Ein Korea-Reiseplan Tag für Tag, dem du folgen kannst
+115	Starter
+116	Name, einfaches Saju und Siegel
+117	Schicksal
+118	Premium-Saju, Gesicht, Hand, Harmonie und ein gemeinsames PDF
+119	Beauty-Paket
+120	Farbtyp, Make-up und fünf Fotos
+121	Komplett
+122	Alle neun Angebote je einmal, mit gemeinsamem Bericht und Urkunde
+123	Weisheit
+124	Güte
+125	Schönheit
+126	Licht
+127	Natur
+128	Wasser
+129	Himmel
+130	Stärke
+131	Freude
+132	Wahrheit
+133	Wohlstand
+134	Frieden
+135	Kunst
+136	Würde
+137	K-NAME — dein koreanischer Name
+138	Dein koreanischer Name
+139	Erzähl uns ein wenig, und die Engine schreibt Namen, die nach dir klingen und bedeuten, was du wählst
+140	Deine Angaben
+141	Kostenloser Name
+142	Zahlung
+143	Ergebnis
+144	Dein Name
+145	Erst der Vorname, dann der Familienname, wenn er sich im koreanischen Familiennamen spiegeln soll
+146	Aussprache, in lateinischen Buchstaben
+147	Nur nötig, wenn dein Name nicht in lateinischen Buchstaben geschrieben wird
+148	Gewünschte Bedeutungen
+149	Wähle bis zu drei, die wichtigste zuerst
+150	Wirkung des Namens
+151	Keine Vorliebe
+152	Sanft
+153	Kraftvoll
+154	Hell
+155	Ruhig
+156	Stil
+157	Egal
+158	Weiblich
+159	Männlich
+160	Koreanischer Familienname
+161	Einen wählen, der an meinen anklingt
+162	Länge
+163	Drei Silben, am häufigsten
+164	Zwei Silben
+165	Geburtsdatum
+166	Freiwillig. Wird nur auf der Urkunde gedruckt. Es ändert die Namen nicht
+167	Weitere Optionen
+168	Meinen kostenlosen Namen zeigen
+169	Dein Name wird geschrieben
+170	Dein kostenloser Name
+171	Gelesen als {roman}
+172	{hanja} bedeutet {meaning}
+173	Er beginnt mit einem Laut aus deinem eigenen Namen
+174	Auf Koreanisch anhören
+175	Dieser Browser hat keine koreanische Stimme
+176	Meine Angaben ändern
+177	Das vollständige Ergebnis
+178	Neun weitere Namen, der Grund für jeden, dein Siegel, eine Urkunde und ein PDF. {days} Tage in deinem Tresor aufbewahrt
+179	Weiter zur Zahlung, {price}
+180	Die kostenlosen Namen für heute sind aufgebraucht. Komm morgen wieder oder geh weiter zum vollständigen Ergebnis
+181	Prüfe deinen Namen und versuch es erneut
+182	Anhören
+183	Siegel speichern (SVG)
+184	Namenskarte speichern
+185	Bestätigen und bezahlen
+186	E-Mail für dein Ergebnis
+187	Wir senden einen 6-stelligen Code, um zu bestätigen, dass die Adresse dir gehört, danach dein Ergebnis und die Quittung
+188	Code senden
+189	Wird gesendet
+190	6-stelliger Code
+191	Code an {email} gesendet
+192	Code bestätigen
+193	Wird bestätigt
+194	Andere E-Mail verwenden
+195	Das Ergebnis geht an {email}
+196	Bestellübersicht
+197	K-NAME, vollständiges Ergebnis
+198	Sprache des Ergebnisses
+199	Aufbewahrt in deinem Tresor
+200	{days} Tage oder bis du es löschst
+201	Abbuchung in
+202	Steuer
+203	Keine
+204	Gesamtbetrag
+205	Ich stimme den Nutzungsbedingungen und den Erstattungsregeln zu
+206	Ich stimme der Datenschutzerklärung zu, einschließlich der Verarbeitung meines Namens außerhalb meines Landes
+207	{price} bezahlen
+208	Zahlung wird geöffnet
+209	Testzahlung (es wird keine Karte belastet)
+210	Kartendaten gibst du auf der Seite des Zahlungsanbieters ein. Wir sehen und speichern sie nie
+211	Die Zahlung ist gerade nicht verfügbar
+212	Gutscheincode
+213	Einlösen
+214	{code} eingelöst, {amount} Rabatt
+215	Dieser Code kann nicht verwendet werden
+216	Rabatt
+217	Testzahlungsseite
+218	Dies ist ein lokaler Ersatz für einen Zahlungsanbieter. Es fließt kein Geld. Im Produktivbetrieb kann sie nicht laufen
+219	Bestellung
+220	Betrag
+221	Testzahlung genehmigen
+222	Ablehnen
+223	Abbrechen und zurück
+224	Bestellung {no}
+225	Warten auf Zahlung
+226	Diese Bestellung ist nicht bezahlt. Es wurde noch nichts erstellt
+227	Zur Zahlung
+228	Deine Zahlung wird beim Anbieter bestätigt
+229	Das dauert meist ein paar Sekunden. Du wirst nicht doppelt belastet. Du kannst diese Seite schließen, wir schreiben dir eine E-Mail
+230	Die Zahlung ist nicht durchgegangen
+231	Es wurde nichts abgebucht. Du kannst es erneut versuchen
+232	Diese Zahlung konnte deiner Bestellung nicht zugeordnet werden
+233	Es wurde nichts geliefert. Falls ein Betrag abgebucht wurde, wird er automatisch zurückgegeben. Wende dich mit deiner Bestellnummer an den Support
+234	Diese Bestellung ist vor der Zahlung abgelaufen
+235	Zahlung bestätigt
+236	Dein Ergebnis wird erstellt
+237	Deine zehn Namen werden ausgewählt
+238	Der Grund für jeden Namen wird geschrieben
+239	Jedes Zeichen wird mit dem Wörterbuch abgeglichen
+240	Urkunde und PDF werden gesetzt
+241	Wird in deinem privaten Tresor gespeichert
+242	Deine E-Mail wird gesendet
+243	Das dauert länger als üblich. Deine Bestellung ist sicher, du musst nicht noch einmal bezahlen
+244	Wir konnten dieses Ergebnis nicht fertigstellen
+245	Unser Team ist informiert. Kann es nicht fertiggestellt werden, wird deine Zahlung vollständig erstattet
+246	Dein Ergebnis ist fertig
+247	Deine zehn Namen
+248	Nr.
+249	PDF herunterladen
+250	Dein Siegel
+251	Urkunde
+252	Noch einmal per E-Mail senden
+253	Gesendet
+254	Quittung
+255	Bezahlt am {date}
+256	Aufbewahrt bis {date}
+257	Testergebnis. Die Erklärungen stammen von einer lokalen Vorlage, nicht vom Produktiv-Texter
+258	Bestätige deine E-Mail, um diese Bestellung zu öffnen
+259	Zu dieser E-Mail haben wir diese Bestellung nicht gefunden
+260	Wartet auf Angaben
+261	In Arbeit
+262	Fertig
+263	Konnte nicht fertiggestellt werden
+264	In dieser Bestellung
+265	Testbestellung für ein Angebot, das noch nicht verkauft wird
+266	Berechnung aus deinen Angaben
+267	Deine Deutung wird geschrieben
+268	Jede Zahl wird mit der Berechnung abgeglichen
+269	PDF wird gesetzt
+270	Wird in deinem privaten Tresor gespeichert
+271	Deine E-Mail wird gesendet
+272	Noch ein Schritt, bevor wir beginnen
+273	Diese Bestellung wurde erstattet
+274	Die Zahlung ging an dein ursprüngliches Zahlungsmittel zurück. Die Ergebnisse dieser Bestellung lassen sich nicht mehr öffnen
+275	Erstattet
+276	Erstattung anfragen
+277	Sag uns, was schiefgelaufen ist. Jede Anfrage prüft ein Mensch, und du erhältst eine E-Mail, sobald der Zahlungsanbieter die Erstattung bestätigt
+278	Was ist passiert
+279	Anfrage senden
+280	Anfrage erhalten. Wir schreiben dir, sobald sie bestätigt ist
+281	Erstattungsanfrage erhalten. Sie wird geprüft
+282	Alle meine Bestellungen
+283	Zurück zum Angebot
+284	Ergebnis {service}
+285	Bild speichern
+286	KOREA DNA ist ein Kulturerlebnis. Es ist kein Gentest, und seine Urkunden sind keine amtlichen Dokumente
+287	TESTMODUS — aus einer Entwicklungsumgebung gesendet
+288	{code} ist dein KOREA-DNA-Code
+289	Dein Bestätigungscode
+290	Gib diesen Code ein, um deine E-Mail zu bestätigen. Er gilt einmal und läuft in {minutes} Minuten ab
+291	Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren
+292	Zahlung für Bestellung {orderNo} erhalten
+293	Wir haben deine Zahlung erhalten
+294	Bestellung {orderNo}, {total}, bezahlt am {date}. Dein Ergebnis wird jetzt erstellt, eine zweite E-Mail folgt, sobald es fertig ist
+295	Dein koreanischer Name ist fertig: {name}
+296	Dein koreanischer Name ist fertig
+297	Dein erster Name ist {name}. Öffne deinen Tresor für alle zehn, dein Siegel, die Urkunde und das PDF
+298	Mein Ergebnis öffnen
+299	Dieser Link gilt bis {expires}. Danach bestätigst du deine E-Mail auf der Website, um den Tresor wieder zu öffnen
+300	Dein Ergebnis für {service} ist fertig
+301	Dein Ergebnis für {service} ist fertig
+302	Öffne deinen Tresor, um es zu lesen und das PDF herunterzuladen
+303	Dein Einladungslink für Bestellung {orderNo}
+304	Lade die andere Person ein
+305	Sende diesen Link an die Person, mit der du dich vergleichst. Sie gibt ihre eigenen Angaben privat ein. Er gilt 7 Tage
+306	Einladung öffnen
+307	Deine Erstattung ist bestätigt, Bestellung {orderNo}
+308	Deine Erstattung ist bestätigt
+309	{amount} wurden für Bestellung {orderNo} an dein ursprüngliches Zahlungsmittel zurückgegeben. Bei deiner Bank oder deinem Kartenanbieter kann es einige Tage dauern, bis es sichtbar ist.
+310	Bericht zum koreanischen Namen
+311	Erstellt für {name}
+312	Diese zehn Namen wurden für {name} geschrieben. Jeder ist ein Name, den Menschen in Korea wirklich tragen, verbunden mit Hanja, deren Lesung und Bedeutung an zwei unabhängigen Quellen geprüft wurden. Der Familienname {surname} ({surnameRoman}) wurde so gewählt, dass er zu allen natürlich passt.
+313	{h1} wird {j1} geschrieben, ein Zeichen für {t1}, und {h2} wird {j2} geschrieben, ein Zeichen für {t2}.
+314	{h1} wird {j1} geschrieben, ein Zeichen für {t1}.
+315	Zusammen tragen sie, was du dir gewünscht hast: {themes}.
+316	{given} beginnt mit demselben Laut wie {name}, er wird dir also vertraut vorkommen, wenn man dich so ruft.
+317	{given} beginnt mit dem ersten Konsonanten von {name}.
+318	In lateinischen Buchstaben schreibt man ihn {roman}.
+319	Sprich jede Silbe gleichmäßig, ohne eine besonders zu betonen. In Korea steht der Familienname vorn. Wenn du dich vorstellst, kannst du den ganzen Namen nennen oder nur die zwei Silben nach dem Familiennamen.
+320	Zeichenbedeutungen: Unihan-Datenbank von Unicode. Lesungen: mit einer veröffentlichten Hanja-Lesetabelle abgeglichen.
+321	Dies ist ein kulturelles Andenken. Es ist kein gesetzlicher Name, kein amtlicher Eintrag und keinerlei Vorhersage.
+322	Urkunde über den koreanischen Namen
+323	Hiermit wird bescheinigt, dass {name} den koreanischen Namen erhalten hat
+324	Ausgestellt am {date}
+325	Eine Erinnerungsurkunde. Kein amtliches Dokument
+326	Warum dieser Name
+327	Seite {n}
+328	Inhalt
+329	Urkunde
+330	Deine zehn Namen
+331	Deinen Namen sprechen und verwenden
+332	Bei uns ist etwas schiefgegangen. Versuch es gleich noch einmal
+333	Zu viele Versuche. Warte ein paar Minuten und versuch es erneut
+334	Dieser Code stimmt nicht. Prüfe die E-Mail und versuch es erneut
+335	Dieser Code ist abgelaufen. Sende einen neuen
+336	Zu viele falsche Codes. Sende einen neuen
+337	Gib eine gültige E-Mail-Adresse ein
+338	Das wird noch nicht verkauft
+339	Eine Zahlung für diese Bestellung wird noch bestätigt. Du wurdest nicht doppelt belastet
+340	Diese Bestellung ist bereits bezahlt
+341	Das konnten wir nicht finden
+342	Bitte stimme beiden Punkten zu, um fortzufahren
+343	Du scheinst offline zu sein. Deine Angaben bleiben auf dieser Seite erhalten
+344	DNA steht hier als kultureller Ausdruck. KOREA DNA untersucht keine Gene und bestimmt weder Abstammung noch Ethnie
+345	Datenschutz
+346	Bedingungen
+347	Support
+348	Entwurf. Dieser Text wurde nicht juristisch geprüft, und der Dienst ist noch nicht für echte Verkäufe geöffnet
+349	Datenschutz
+350	Was wir erheben
+351	Deine E-Mail-Adresse, den Namen und die Auswahl, die du eingibst, den Stand deiner Bestellung und Zahlung sowie das für dich erstellte Ergebnis. Kartendaten gibst du auf der Seite des Zahlungsanbieters ein, sie erreichen unsere Server nie.
+352	Wozu
+353	Um dein Ergebnis zu erstellen, es dir zu senden, es bei deiner Rückkehr erneut zu zeigen, Erstattungen zu leisten und Supportanfragen zu beantworten. Werbe-E-Mails gibt es nur, wenn du gesondert zustimmst.
+354	Wie lange
+355	Ergebnisse werden für die vor der Zahlung genannte Dauer aufbewahrt und dann gelöscht. Du kannst eine Bestellung und ihre Dateien früher aus deinem Tresor löschen. Eingaben der kostenlosen Probe werden nicht gespeichert.
+356	Wo
+357	Die Daten werden auf Servern außerhalb deines Landes verarbeitet. Schreibt ein KI-Anbieter einen Teil deines Ergebnisses, erhält er nur die dafür nötigen Fakten.
+358	Deine Möglichkeiten
+359	Du kannst eine Kopie deiner Daten verlangen, sie berichtigen oder löschen. Links aus E-Mails laufen ab, und Ergebnisse liegen nie unter einer öffentlichen Adresse.
+360	Bedingungen und Erstattungen
+361	Was das ist
+362	KOREA DNA ist ein Kulturerlebnis. Es ist kein Gentest, keine Rechts- oder Gesundheitsberatung und keine Vorhersage. Urkunden sind Andenken, keine amtlichen Dokumente.
+363	Bestellungen und Preise
+364	Preis und Währung, die vor der Zahlung angezeigt werden, werden dir berechnet. Eine Bestellung ist erst abgeschlossen, wenn der Zahlungsanbieter sie unserem Server bestätigt hat.
+365	Lieferung
+366	Ergebnisse werden nach der Zahlung erstellt und in deinen Tresor sowie per E-Mail geliefert. Kann ein Ergebnis nicht erstellt werden, wird die Zahlung automatisch erstattet.
+367	Erstattungen
+368	Da Ergebnisse sofort nach der Zahlung für dich erstellt werden, klärt der Support Erstattungen nach der Lieferung im Einzelfall. Eine Erstattung ist erst abgeschlossen, wenn der Zahlungsanbieter sie bestätigt.
+369	Faire Nutzung
+370	Verwende deine eigenen Angaben oder Angaben, die du verwenden darfst. Nutze den Dienst nicht, um dich als jemand anderes auszugeben oder amtlich wirkende Dokumente zu erstellen.
+371	Holz
+372	Feuer
+373	Erde
+374	Metall
+375	Wasser
+376	Yang
+377	Yin
+378	Gefährte (비견)
+379	Rivale (겁재)
+380	Gott der Speisen (식신)
+381	Verletzender Beamter (상관)
+382	Indirekter Reichtum (편재)
+383	Direkter Reichtum (정재)
+384	Sieben Tötungen (편관)
+385	Direkter Beamter (정관)
+386	Indirekte Ressource (편인)
+387	Direkte Ressource (정인)
+388	Seite an Seite mit Gleichen
+389	Wettbewerb und Teilen
+390	Schaffen und Genießen
+391	Ausdruck und Hinterfragen
+392	Unternehmungen und weite Geschäfte
+393	beständiges Bewahren
+394	Druck und Antrieb
+395	Pflicht und Ordnung
+396	ungewöhnliches Lernen
+397	Fürsorge und Studium
+398	Dein Tagesmeister ist Holz. Die Tradition stellt sich Holz als Baum vor: Er wächst nach oben, hält seine Richtung und spendet anderen Schatten. Man liest darin das Zeichen eines Menschen, dem Wachstum und Fairness wichtig sind.
+399	Dein Tagesmeister ist Feuer. Die Tradition stellt sich Feuer als Licht und Wärme vor: Es macht Dinge sichtbar und zieht Menschen an. Man liest darin das Zeichen eines Menschen, dem Offenheit und Höflichkeit wichtig sind.
+400	Dein Tagesmeister ist Erde. Die Tradition stellt sich Erde als den Boden selbst vor: Er trägt, nährt und bleibt. Man liest darin das Zeichen eines Menschen, dem Vertrauen und Beständigkeit wichtig sind.
+401	Dein Tagesmeister ist Metall. Die Tradition stellt sich Metall als Erz und Klinge vor: Druck formt es, und es behält seine Schärfe. Man liest darin das Zeichen eines Menschen, dem Grundsätze und klare Entscheidungen wichtig sind.
+402	Dein Tagesmeister ist Wasser. Die Tradition stellt sich Wasser als Bach und Meer vor: Es findet einen Weg und gewinnt an Tiefe. Man liest darin das Zeichen eines Menschen, dem Einsicht und Anpassungsfähigkeit wichtig sind.
+403	Gefährtensterne bestimmen deine Tafel. In der traditionellen Deutung gelingen Beziehungen am besten unter Gleichen, die Arbeit passt zu Selbstständigkeit oder Partnerschaft, und Geld verdienst du lieber Seite an Seite, als es zu bekommen.
+404	Schaffenssterne bestimmen deine Tafel. In der traditionellen Deutung knüpfst du Verbindungen durch das, was du machst und sagst, die Arbeit passt zu Handwerk, Lehre oder Bühne, und das Einkommen folgt meist dem, was du hervorbringst.
+405	Reichtumssterne bestimmen deine Tafel. In der traditionellen Deutung bist du in Beziehungen praktisch, die Arbeit passt zu Handel und Leitung, und du gehst gern mit Mitteln um und führst Dinge.
+406	Beamtensterne bestimmen deine Tafel. In der traditionellen Deutung nimmst du Verpflichtungen ernst, die Arbeit passt zu Organisationen, öffentlichen Aufgaben und Verantwortung, und der Ruf zählt für dich mehr als schneller Gewinn.
+407	Ressourcensterne bestimmen deine Tafel. In der traditionellen Deutung suchst du Menschen, von denen du lernen kannst, die Arbeit passt zu Studium, Forschung und Fürsorge, und du ziehst langsam aufgebaute Sicherheit vor.
+408	Blaugrün, der Osten, der Frühling
+409	Rot, der Süden, der Sommer
+410	Gelb, die Mitte, der Wechsel der Jahreszeiten
+411	Weiß, der Westen, der Herbst
+412	Schwarz, der Norden, der Winter
+413	noch nicht fachlich geprüft
+414	geprüft
+415	Deine vier Säulen
+416	Stunde
+417	Tag
+418	Monat
+419	Jahr
+420	Tagesmeister
+421	Stamm
+422	Zweig
+423	Die Geburtszeit ist unbekannt, daher bleiben die Stundensäule und alles, was von ihr abhängt, unbestimmt
+424	Heute
+425	Heute, {date}, ist ein {pillar}-Tag. Für deinen Tagesmeister ist es der Stern {god}, den die Tradition verbindet mit: {meaning}.
+426	Dein Tagesmeister ist {stem}, {yy} {element}. Die Tafel unten wurde aus deinem Geburtsmoment berechnet, nicht von einem Sprachmodell geschrieben.
+427	Dein Tagesmeister
+428	Die fünf Elemente in deiner Tafel
+429	Das stärkste Element ist {el}, mit {n}.
+430	In der Tafel fehlen: {els}.
+431	Alle fünf Elemente sind vorhanden.
+432	Yang {yang}, Yin {yin}.
+433	Die zehn Sterne
+434	Position
+435	Stern
+436	Traditionell verbunden mit
+437	Dieses und nächstes Jahr
+438	{year} ist ein {pillar}-Jahr, für dich der Stern {god}: ein Jahr, das die Tradition verbindet mit: {meaning}.
+439	Verborgene Stämme
+440	Stämme im Zweig
+441	Zehnjahreszyklen
+442	Ab Alter
+443	Säule
+444	Deine Zyklen laufen vorwärts, der erste beginnt etwa mit {age} Jahren.
+445	Deine Zyklen laufen rückwärts, der erste beginnt etwa mit {age} Jahren.
+446	Zehnjahreszyklen brauchen die Geburtszeit und die traditionelle Angabe männlich oder weiblich. Eine davon fehlt, daher bleiben sie unbestimmt.
+447	Monat für Monat in {year}
+448	Monat (Solarterm)
+449	Beziehungen, Arbeit und Geld
+450	Farben und Symbole
+451	Angezeigt für deinen Tagesmeister und für jedes Element, das in deiner Tafel fehlt
+452	So wurde gerechnet
+453	Solares Geburtsdatum {solar}. Die Jahressäule wechselt zu Ipchun, die Monatssäule im genauen Augenblick jedes Solarterms; dein Monat begann mit {term}, {termUtc} UTC. Der Tag wechselt um 23:00 Ortszeit. Es gilt die örtliche Standardzeit ohne Korrektur auf wahre Sonnenzeit. Solarterm-Zeiten werden auf etwa 15 Minuten genau berechnet, deshalb verkaufen wir keine Deutung für Geburten innerhalb von {guard} Minuten um einen Term. Engine {version}.
+454	Paar
+455	Eheleute
+456	Freunde
+457	Familie
+458	Kollegen
+459	Euer Harmoniewert als {relation} beträgt {score} von 100. Er ist eine kulturelle Deutung dessen, wie eure Elemente zusammentreffen, die ganze Formel steht unten.
+460	Harmoniewert
+461	Wert
+462	Ein Wert ist ein Gesprächsanlass, kein Urteil über eine Beziehung
+463	Wie der Wert entsteht
+464	Bestandteil
+465	Punkte
+466	Ausgangspunkte für jedes Paar
+467	Eure Tagesstämme bilden ein traditionelles Paar
+468	Ein Tagesmeister nährt den anderen
+469	Ein Tagesmeister zügelt den anderen
+470	Eure Tageszweige bilden ein Paar
+471	Eure Tageszweige stehen einander gegenüber
+472	Einer von euch bringt ein Element mit, das dem anderen fehlt
+473	Eure Elemente zusammen
+474	Reden und uneins sein
+475	Sagt, was ihr braucht, bevor es zum Vorwurf wird, und vereinbart ein Zeichen, das einen Streit bis zum nächsten Tag unterbricht.
+476	Behaltet ein kleines Ritual, das nur euch beiden gehört, und klärt Geldfragen mit Zahlen auf Papier, nicht aus dem Gedächtnis.
+477	Wechselt euch ab, wer aussucht, was ihr unternehmt, und sagt offen, wenn ihr Ruhe braucht.
+478	Fragt, bevor ihr Ratschläge gebt, und lasst der älteren wie der jüngeren Person je eine Entscheidung, die nur ihr gehört.
+479	Klärt vor Arbeitsbeginn, wer entscheidet, und haltet Meinungsverschiedenheiten schriftlich fest, damit es um die Arbeit geht.
+480	Etwas zum gemeinsamen Tun
+481	{el} ist zwischen euch am stärksten. Geht einen Waldweg oder pflanzt etwas und seht ihm beim Wachsen zu.
+482	{el} ist zwischen euch am stärksten. Kocht zusammen über der Flamme oder besucht ein Laternenfest.
+483	{el} ist zwischen euch am stärksten. Probiert einen Töpferkurs oder ein gemächliches Essen auf einem traditionellen Markt.
+484	{el} ist zwischen euch am stärksten. Besucht eine Handwerkswerkstatt oder lernt ein paar Töne auf einem koreanischen Instrument.
+485	{el} ist zwischen euch am stärksten. Verbringt einen Tag am Meer oder in einem Teehaus am Bach.
+486	Was jeder von euch sieht
+487	Jede Person hat ihre eigenen Geburtsangaben eingegeben. Keiner von euch sieht Geburtsdatum oder -zeit des anderen, nur das gemeinsame Ergebnis.
+488	Wir haben {n} traditionelle Symbole in deinem Traum gefunden.
+489	Traditionelle Deutungen
+490	Traditionelle Auslegung
+491	In diesem Traum wurde kein traditionelles Symbol erkannt. Wähle die Symbole, die vorkamen, aus der Liste und versuch es erneut.
+492	In der vollständigen Deutung
+493	{n} weitere Symbole aus deinem Traum, die Stimmung des Traums und ein PDF für dein Tagebuch.
+494	Die Stimmung des Traums
+495	Einen ruhigen Traum behält man nach der Tradition einen Tag für sich, damit sein guter Sinn nicht verbraucht wird.
+496	Einen freudigen Traum teilt man nach der Tradition mit jemandem, der einem nahesteht und mit einem freundlichen Wort antwortet.
+497	Einen unruhigen Traum erzählt man nach der Tradition früh am Morgen, damit er sein Gewicht verliert.
+498	Einen Traum ohne Sinn schreibt man nach der Tradition auf und sieht ihn nach ein paar Tagen noch einmal an.
+499	Was du geschrieben hast
+500	Über diese Deutungen
+501	Das sind in Korea überlieferte Volksdeutungen. Sie sind Kultur, keine Vorhersage.
+502	So könnte {name} im Korea der Joseon-Zeit gewesen sein.
+503	Deine Berufung in Joseon
+504	In Joseon wäre {name} dies gewesen: {job}, tätig hier: {office}.
+505	In der ganzen Geschichte
+506	Die historischen Aufzeichnungen zu deinem Amt, dein Künstlername, dein Wappentier, deine Hanbok-Farben, ein Gericht und eine kurze Erzählung, für dich geschrieben.
+507	Aus den historischen Aufzeichnungen
+508	Deine Joseon-Identität
+509	Künstlername
+510	Ein erfundener Künstlername im traditionellen Stil aus zwei Zeichen
+511	Wappentier
+512	Dein Gericht
+513	Deine zweite Berufung
+514	Deine Hanbok-Farben
+515	Jacke
+516	Rock oder Hose
+517	Band und Besatz
+518	Ein Farbschema für ein gedachtes Gewand, keine Aufzeichnung offizieller Kleidung
+519	Eine erdachte Erzählung
+520	Dieser Teil ist erfunden. Im Morgengrauen ging {name}, bekannt unter dem Künstlernamen {pen}, durch das Tor des Amtes ({office}). Der Arbeitstag ({job}) war lang, und von der Palastmauer sah ein Tier zu ({animal}), als zählte es die Stunden. Am Abend wartete eine Schale ({food}), und {pen} schrieb vor dem Schlafen eine Zeile: Was heute mit Sorgfalt getan wird, bleibt morgen in Erinnerung.
+521	Kranich
+522	Tiger
+523	Hirsch
+524	Elster
+525	Karpfen
+526	Schildkröte
+527	Phönix
+528	grüner Tee mit Reiskuchen
+529	gegrilltes mariniertes Rindfleisch
+530	Pinienkernbrei
+531	gedämpfter Reiskuchen
+532	Buchweizennudeln
+533	Suppe mit Reis
+534	Honiggebäck
+535	königlicher Feuertopf
+536	Ein Plan für {days} Tage: {cities}.
+537	{n} Min.
+538	Tag {n}, {city}
+539	Station
+540	Zeit vor Ort
+541	Anreise (Schätzung)
+542	Reise zuerst von {from} nach {to}: etwa {km} km, rund {min} Minuten mit Zug oder Expressbus (Schätzung).
+543	Reise zuerst von {from} nach {to}: ein Flug, rund {min} Minuten einschließlich Flughafen (Schätzung).
+544	Fahre zuerst von {from} nach {to}: etwa {km} km, rund {min} Minuten (Schätzung).
+545	Insgesamt etwa {h} Stunden.
+546	Orte auf der Karte
+547	Öffnet eine Kartensuche bei ungefähren Koordinaten
+548	Sätze zum Mitnehmen
+549	Koreanisch
+550	Aussprache
+551	Bedeutung
+552	Hallo
+553	Danke
+554	Dieses bitte
+555	Wie viel kostet das?
+556	Bitte nicht scharf
+557	Wasser bitte
+558	Die Rechnung bitte
+559	Wo ist die Toilette?
+560	Wo ist die U-Bahn-Station?
+561	Bitte helfen Sie mir
+562	Karten zum Vorzeigen beim Bestellen
+563	Ich bin Vegetarier. Kein Fleisch, kein Fisch
+564	Ich esse kein Fleisch, keinen Fisch, keine Eier und keine Milchprodukte
+565	Ich esse nur Halal. Ist Schweinefleisch oder Alkohol enthalten?
+566	Ich kann kein Schweinefleisch essen
+567	Ich kann keine Meeresfrüchte essen
+568	Ich bin gegen Erdnüsse allergisch. Sind Erdnüsse enthalten?
+569	Ich bin gegen Krebstiere wie Garnelen und Krabben allergisch
+570	Ich kann kein Weizenmehl essen. Ist Mehl enthalten?
+571	Zeig dem Personal die koreanische Zeile. Küchen sind verschieden, frag jedes Mal nach
+572	Was einpacken
+573	Reisepass, eine Karte, die im Ausland funktioniert, ein Adapter für Steckdosen Typ C und F, bequeme Laufschuhe.
+574	Frühling: eine leichte Jacke und eine Maske für staubige Tage.
+575	Sommer: ein Regenschirm, Sonnenschutz und leichte Kleidung für Hitze und Regen.
+576	Herbst: mehrere Lagen für kühle Morgen und Abende.
+577	Winter: ein wattierter Mantel, Handschuhe und warme Schuhe.
+578	Vor der Reise
+579	Korea liegt das ganze Jahr bei UTC+9. Öffnungszeiten, Preise und Buchungsregeln zeigen wir nicht, weil wir sie nicht geprüft haben: Prüfe jeden Ort vorher. Wechselkurse zeigen wir nicht, weil keine Kursquelle angebunden ist. Reisezeiten sind Schätzungen aus der Luftlinie.
+580	Eine kulturelle Deutung einer traditionellen Tafel. Sie sagt weder Krankheit noch Tod, Einkommen oder sonst etwas voraus.
+581	Eine kulturelle Deutung. Sie ist kein Rat, eine Beziehung zu beginnen, fortzuführen oder zu beenden.
+582	Volkstradition, keine Vorhersage. Sie ist keine Grundlage für Glücksspiel oder Geldanlage und keine Einschätzung der seelischen Gesundheit.
+583	Historische Angaben sind mit ihrer Quelle gekennzeichnet. Alles andere ist für dich erdacht.
+584	Eine Planungshilfe. Prüfe Öffnungszeiten, Preise, Buchungen und Verkehr vor der Reise.
+585	Traditionelle Symbolik, aus Interesse erklärt. Nichts hier beurteilt Charakter, Intelligenz, Gesundheit oder Herkunft nach dem Aussehen.
+586	Traditionelle Symbolik, aus Interesse erklärt, anhand der Linien, die du selbst markiert hast. Nichts hier beurteilt Charakter, Gesundheit oder Zukunft.
+587	Farbvorschläge zur Orientierung. Licht und Bildschirme verändern, wie Farben wirken.
+588	Ein Erinnerungsbild. Für Ausweisdokumente nicht geeignet.
+589	Traditionelle Auslegung
+590	Historische Aufzeichnung
+591	Erfunden
+592	Hinweis
+593	Quelle
+594	Porträtkarte
+595	Deine nachgezeichnete Hand
+596	Deine Palettenkarte
+597	Vier Bilder auf Hanji
+598	Vier Bilder auf Tusche
+599	Einzelrahmen mit Siegel
+600	Einzelfoto auf Hanji
+601	Einzelfoto auf Tusche
+602	Namenskarte
+603	Deine Porträtkarte ist fertig. Sie rahmt dein Foto und sagt nichts darüber, wer du bist.
+604	Deine Porträtkarte
+605	Was das Gesichtslesen war
+606	Gwansang, das Gesichtslesen, war im Korea der Joseon-Zeit eine beliebte Kunst. Die Kundigen teilten das Gesicht in Zonen, benannten jedes Merkmal und erzählten daraus Geschichten über das Glück. Es war Unterhaltung und Volksglaube und hat keine wissenschaftliche Grundlage.
+607	Allgemeine Beschreibung eines koreanischen Volksbrauchs. Nicht an einem bestimmten historischen Text geprüft
+608	Wörter dieser Tradition
+609	Begriff
+610	Was er bezeichnete
+611	Samjeong (삼정, 三停)
+612	Ogwan (오관, 五官)
+613	Sibigung (십이궁, 十二宮)
+614	Das Gesicht in drei Abschnitten: Stirn, Brauen bis Nasenspitze, unter der Nase
+615	Die fünf Merkmale: Ohren, Brauen, Augen, Nase und Mund
+616	Zwölf Bereiche des Gesichts, jeder mit einem Thema wie Heim oder Reise
+617	Was diese Karte nicht tut
+618	Aus deinem Gesicht wurde nichts gemessen oder abgeleitet. Hier wird aus einem Foto weder Charakter noch Fähigkeit, Gesundheit, Herkunft oder Zukunft gelesen.
+619	Hier ist deine Hand, wie du sie nachgezeichnet hast, mit jeder Linie vermessen.
+620	Deine nachgezeichnete Hand
+621	Die Linien, die du markiert hast
+622	Linie
+623	Wie du sie markiert hast
+624	Wie die Tradition sie nannte
+625	Herzlinie (감정선)
+626	Kopflinie (지능선)
+627	Lebenslinie (생명선)
+628	Schicksalslinie (운명선)
+629	Lang
+630	Mittel
+631	Kurz
+632	fast gerade
+633	gebogen
+634	Nicht markiert
+635	Die Linie des Gefühls. Geschichten verbanden sie damit, wie Zuneigung gezeigt wird
+636	Die Linie des Denkens. Geschichten verbanden sie mit Arten zu entscheiden
+637	Die Linie der Lebenskraft. Sie war nie ein Maß dafür, wie lang ein Leben ist
+638	Die Linie des Weges. Viele Hände haben keine, und die Tradition legte das niemandem zur Last
+639	Die Länge ist der Weg, den du nachgezeichnet hast, bei Fotobreite 1. Die Form vergleicht den geraden Abstand der Enden mit diesem Weg.
+640	Über das Handlesen
+641	Sonkeum, das Handlesen, kam über ältere ostasiatische und später westliche Traditionen nach Korea und blieb als Zeitvertreib. Nachgezeichnete Hand: {hand}; welche Hand zu lesen sei, war umstritten. Genieße es als Folklore.
+642	Allgemeine Beschreibung eines Volksbrauchs. Nicht an einem bestimmten Text geprüft
+643	links
+644	rechts
+645	Was diese Messwerte nicht sagen
+646	Die Zahlen beschreiben nur die Linien, die du gezeichnet hast. Sie beschreiben weder deinen Charakter noch Gesundheit, Lebensdauer oder Zukunft.
+647	Deine Palettenkarte ist fertig.
+648	Gemessen an den Stellen, die du angetippt hast, liegen deine Farben am nächsten an dieser Palette: {season}.
+649	Deine Palettenkarte
+650	Frühling (warm und hell)
+651	Sommer (kühl und hell)
+652	Herbst (warm und tief)
+653	Winter (kühl und tief)
+654	Was gemessen wurde
+655	Haut
+656	Haar
+657	Auge
+658	warm
+659	kühl
+660	hell
+661	tief
+662	Haut in CIELAB: L {L}, a {a}, b {b}. Gelesen als {undertone} und {depth}. Warm heißt, b minus a ist 4 oder mehr; hell heißt, L ist 62 oder mehr.
+663	Farben, die du nah am Gesicht probieren kannst
+664	Lippenfarben zum Probieren
+665	Farben, die dich blass wirken lassen können
+666	Ein Vorschlag, keine Regel. Trag, was dir gefällt
+667	Eine kurze Einkaufsliste
+668	Teint
+669	Lippen
+670	Wangen
+671	Augen
+672	Eine Foundation oder ein Cushion mit gelbem oder pfirsichfarbenem Unterton
+673	Eine Foundation oder ein Cushion mit rosa oder neutralem Unterton
+674	Ein Tint in Koralle, Aprikose oder Ziegelrot
+675	Ein Tint in Rosé, Beere oder Kirsche
+676	Ein Rouge in Pfirsich oder Terrakotta
+677	Ein Rouge in Rosé oder Mauve
+678	Lidschatten in Braun, Bronze oder Oliv
+679	Lidschatten in Taupe, Pflaume oder Grau
+680	Wie das ermittelt wurde
+681	Die Farbe jeder angetippten Stelle wurde gemittelt und in CIELAB umgerechnet. Kamera, Licht und Bildschirm verschieben Farben, nimm dies also als Ausgangspunkt und prüfe bei Tageslicht.
+682	Deine fünf Rahmen sind bereit zum Speichern.
+683	Deine Rahmen
+684	Deine Rahmen verwenden
+685	Jedes Bild lässt sich einzeln speichern. Die hochgeladenen Fotos wurden beim Erstellen gelöscht, bewahre also die Dateien auf, die du möchtest.
+686	Meine kostenlose Vorschau zeigen
+687	Wird bearbeitet
+688	Weiter zur Zahlung, {price}
+689	Deine kostenlose Vorschau
+690	Meine Angaben ändern
+691	Ausgabe
+692	Basis
+693	Premium
+694	Wählen
+695	Dieses Angebot wird noch nicht verkauft. Im Testmodus kannst du es mit einer simulierten Bestellung ausprobieren
+696	In jener Nacht wurden die Uhren zurückgestellt, diese Zeit gab es also zweimal. Welche?
+697	Die erste (Sommerzeit)
+698	Die zweite (Normalzeit)
+699	Lade die andere Person ein
+700	Sie öffnet diesen Link, stimmt zu und gibt ihre eigenen Geburtsangaben ein. Du siehst nicht, was sie eingibt. Der Link gilt 7 Tage
+701	Link kopieren
+702	Kopiert
+703	Du wurdest eingeladen
+704	Jemand möchte sehen, wie deine Elemente auf seine treffen. Deine Geburtsangaben dienen nur zur Berechnung des gemeinsamen Ergebnisses und werden der Person nicht gezeigt
+705	Ich stimme zu, dass meine Geburtsangaben für dieses eine Ergebnis verwendet werden
+706	Meine Angaben eintragen
+707	Danke. Das Ergebnis wird erstellt und geht an die Person, die dich eingeladen hat
+708	Diese Einladung ist abgelaufen oder wurde bereits verwendet
+709	Wartet auf Angaben
+710	Dieser Teil deiner Bestellung beginnt, sobald seine Angaben vollständig sind
+711	Angaben eintragen
+712	Foto hochladen
+713	Wir unterstützen Geburten von 1900 bis 2100 und Mondkalenderdaten bis 2050
+714	Dieses Mondkalenderdatum gibt es nicht. Prüfe Monat, Tag und Schaltmonat
+715	Diese Uhrzeit gab es an dem Tag nicht, weil die Uhren vorgestellt wurden. Prüfe die Zeit
+716	Diese Uhrzeit gab es zweimal. Wähle, welche
+717	Diese Geburt liegt zu nah am Wechsel eines Solarterms, als dass Jahres- und Monatssäule sicher wären, deshalb verkaufen wir dafür keine Deutung. Wenn du nur das Datum kennst, ergänze die Geburtszeit
+718	Wähle eine Zeitzone
+719	Prüfe Datum und Uhrzeit
+720	Einige Angaben fehlen oder sind ungültig
+721	Die kostenlosen Vorschauen für heute sind aufgebraucht. Komm morgen wieder oder geh weiter zum vollständigen Ergebnis
+722	Deine vier Säulen
+723	Gib den Moment und den Ort deiner Geburt ein. Die Tafel wird berechnet und dann erklärt
+724	Name im Bericht
+725	Kalender
+726	Schaltmonat
+727	Geburtsdatum
+728	Geburtszeit
+729	Zeitzone deines Geburtsorts
+730	Stadt und Land
+731	Für die Zehnjahreszyklen
+732	Nimm das Datum, wie es an deinem Geburtsort galt
+733	Leer lassen, wenn du sie nicht kennst. Die Stundensäule bleibt dann unbestimmt
+734	Frühere Zeitzonenregeln und Sommerzeit werden für dich angewendet
+735	Traditionelle Tafeln legen damit die Richtung der Zehnjahreszyklen fest. Ohne Angabe bleiben die Zyklen unbestimmt
+736	Sonnenkalender
+737	Mondkalender
+738	Keine Angabe
+739	Weiblich
+740	Männlich
+741	Wie eure Elemente zusammentreffen
+742	Gib deine eigenen Geburtsangaben ein. Nach der Zahlung lädst du die andere Person ein, die ihre privat eingibt
+743	Ihr seid
+744	Dein Traum, auf koreanische Art gelesen
+745	Schreib deinen Traum in einer beliebigen Sprache. Wir gleichen ihn mit traditionellen koreanischen Traumsymbolen ab
+746	Dein Traum
+747	Was darin vorkam
+748	Wie er sich anfühlte
+749	Wann du ihn geträumt hast
+750	Mindestens ein oder zwei Sätze
+751	Wähle, was vorkam. Wörter auf Englisch und Koreanisch werden auch automatisch gefunden
+752	Ruhig
+753	Freudig
+754	Unruhig
+755	Seltsam
+756	Dein Joseon-Ich
+757	Sechs Fragen versetzen dich ins Korea vor fünfhundert Jahren
+758	Dein Name
+759	Wie beginnt dein idealer Morgen?
+760	Was fällt dir am leichtesten?
+761	Wenn es Ärger gibt,
+762	Wo würdest du lieber einen Tag verbringen?
+763	Welches Lob bedeutet dir am meisten?
+764	Was hält dich nachts wach?
+765	Mit einem Buch
+766	Mit Bewegung
+767	Auf dem Markt
+768	Beim Blick auf das wechselnde Licht
+769	Sprachen und Wörter
+770	Dinge mit den Händen machen
+771	Musik und Rhythmus
+772	Für Menschen sorgen
+773	mache ich einen Plan
+774	rede ich darüber
+775	schreibe ich auf, was geschah
+776	kümmere ich mich um Verletzte
+777	Eine Bibliothek
+778	Ein belebter Hafen
+779	Eine Werkstatt
+780	Ein Wachturm
+781	Du bist gerecht
+782	Du bist mutig
+783	Du bist warmherzig
+784	Du bist geschickt
+785	Die Sterne
+786	Eine Melodie im Kopf
+787	Ein Brief, der zu schreiben ist
+788	Zahlen, die aufgehen müssen
+789	Dein Korea, Tag für Tag
+790	Wähle, wohin und wie lange. Wir ordnen die Stationen so, dass jeder Tag fließt
+791	Tage
+792	Wohin
+793	Tempo
+794	Was dir Freude macht
+795	Unterwegs mit
+796	Reisende
+797	Budget
+798	Ernährung
+799	Anreise aus
+800	Erster Tag
+801	Bis zu drei, in der Reihenfolge deines Besuchs
+802	Entspannt
+803	Normal
+804	Dicht
+805	Geschichte
+806	Natur
+807	Essen
+808	Aussichten
+809	Kunst
+810	Märkte
+811	Strände
+812	Spaziergänge
+813	Öffentliche Verkehrsmittel
+814	Auto
+815	Sparsam
+816	Mittel
+817	Komfort
+818	Vegetarisch
+819	Vegan
+820	Halal
+821	Kein Schweinefleisch
+822	Keine Meeresfrüchte
+823	Erdnussallergie
+824	Krebstierallergie
+825	Kein Weizen
+826	Fotos werden nach der Zahlung hochgeladen, damit nur du sie deiner Bestellung hinzufügen kannst
+827	Ich stimme zu, dass dieses Foto verarbeitet wird, um mein Ergebnis zu erstellen. Es wird ohne Orts- und Gerätedaten neu kodiert und gelöscht, sobald das Ergebnis fertig ist
+828	Foto auswählen
+829	Anderes Foto verwenden
+830	Weiteres Foto hinzufügen
+831	Wird hochgeladen
+832	JPEG, PNG oder WebP, bis 12 MB
+833	Dieses Foto wirkt dunkel. Ein helleres liefert ein besseres Ergebnis
+834	Dieses Foto wirkt überbelichtet. Weicheres Licht liefert ein besseres Ergebnis
+835	Dieses Foto wirkt unscharf. Ein schärferes liefert ein besseres Ergebnis
+836	Setze das Häkchen zur Zustimmung, bevor du ein Foto hinzufügst
+837	Diese Datei ist größer als 12 MB
+838	Verwende ein Foto als JPEG, PNG oder WebP
+839	Wir konnten diese Datei nicht als Foto lesen
+840	Dieses Foto ist zu klein. Verwende eines mit mindestens 400 Pixeln an der kurzen Seite
+841	Du hast die Höchstzahl an Fotos für diese Bestellung erreicht
+842	Letzten Punkt zurücknehmen
+843	Diesen leeren
+844	Mein Ergebnis erstellen
+845	{n} Punkte
+846	freiwillig
+847	Tippe auf das Foto, um Punkte zu setzen
+848	Eine Porträtkarte nach alter Art
+849	Dein Foto als Rollbild-Porträt mit Siegel, dazu der Wortschatz des koreanischen Gesichtslesens. Die Karte liest und beurteilt dein Gesicht nicht
+850	Ein klares Foto eines Gesichts mit Blick in die Kamera
+851	Deine Handlinien, vermessen
+852	Zeichne die Linien auf einem Foto deiner Handfläche nach. Du erhältst deine Zeichnung, ihre Maße und wie die Tradition jede Linie nannte
+853	Welche Hand
+854	Links
+855	Rechts
+856	Eine offene Handfläche bei gleichmäßigem Licht, Finger geschlossen
+857	Wähle eine Linie und tippe dann an ihr entlang von einem Ende zum anderen. Drei oder mehr Punkte folgen einer Kurve besser
+858	Herzlinie
+859	Kopflinie
+860	Lebenslinie
+861	Schicksalslinie
+862	Deine Farben, aus deinem eigenen Foto
+863	Tippe im Foto auf deine Haut, und die Farbe wird gemessen. Du erhältst eine Jahreszeiten-Palette zum Ausprobieren, mit den Zahlen dahinter
+864	Tageslicht, kein Filter, kein starkes Make-up
+865	Tippe auf eine bis fünf Stellen ungeschminkter Haut, etwa Wange und Stirn. Haar und Auge sind freiwillig
+866	Haut
+867	Haar
+868	Auge
+869	Vier Bilder, koreanisch gerahmt
+870	Bis zu vier deiner Fotos in fünf Erinnerungsrahmen, mit gepinselter Bildzeile und Siegel
+871	Erster Rahmen
+872	Bildzeile
+873	Vier Bilder auf Hanji
+874	Vier Bilder auf Tusche
+875	Einzelrahmen mit Siegel
+876	Ein bis vier Fotos. Sind es weniger als vier, werden sie wiederholt, bis der Streifen voll ist
+877	Traumtagebuch
+878	Traumtagebuch
+879	Schreib Träume auf, solange sie frisch sind. Nur du kannst dieses Tagebuch öffnen
+880	Nacht vom
+881	Was du geträumt hast
+882	Symbole, die dir auffielen
+883	Eintrag speichern
+884	Gespeichert
+885	Noch keine Einträge. Hier steht dein erster Traum
+886	Diesen Monat
+887	{n} Einträge
+888	Kam mehr als einmal wieder
+889	Bisher hat sich nichts wiederholt
+890	Löschen
+891	Bestätige deine E-Mail, um dein Tagebuch zu öffnen
+892	Diesen Traum deuten
+893	In deinen Worten gefunden
+894	Meine Daten
+895	Alles, was wir zu dieser E-Mail aufbewahren, in deiner Hand
+896	Kopie herunterladen
+897	Deine Bestellungen, deine Eingaben, deine Ergebnisse und dein Traumtagebuch als eine JSON-Datei
+898	Meine Daten herunterladen
+899	Meine Daten löschen
+900	Löscht jetzt deine Ergebnisse, Dateien, Fotos, Eingaben und dein Tagebuch und bricht ab, was noch erstellt wird. Zahlungs- und Erstattungsdaten bleiben erhalten, weil das Gesetz es verlangt. Das lässt sich nicht rückgängig machen
+901	Gib zur Bestätigung DELETE ein
+902	Alles löschen
+903	Deine Daten wurden gelöscht
+904	Bestätige deine E-Mail, um deine Daten zu verwalten

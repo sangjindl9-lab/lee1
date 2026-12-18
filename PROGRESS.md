@@ -104,3 +104,12 @@ K-NAME 만 판매 중이다. 나머지 17개 상품은 계속 잠겨 있고, 운
 - 통합 48/48 (`pnpm test:int`: 결제·복구 21, 서비스·묶음·환불·관리자·쿠폰·내 정보 22, 이행 5)
 - E2E 8/8 (`pnpm test:e2e`: K-NAME, K-SAJU, K-LOVE, K-PALM, K-BEAUTY, K-PHOTO, K-FACE, 관리자)
 - 증빙: `evidence/t07`, `evidence/t10`
+
+
+## 3차 작업 — 14개 언어 번역 (2026-12-18)
+
+- en·ko 외 14개 언어(ja, zh-CN, zh-TW, es, fr, de, pt-BR, id, th, vi, ar, it, hi, ru) 화면·메일·PDF 문구를 번역해 반영했다. `pnpm i18n:check` 결과 각 언어 881~882/904, 자리표시자 불일치 0.
+- 남은 22~23개 키는 상표·서비스 이름(K-NAME 등)과 한글 병기 표기로, 의도적으로 영어 원문을 그대로 쓴다.
+- 번역은 기계 번역이며 원어민 검수를 거치지 않았다. zh-TW 는 zh-CN 을 OpenCC(s2twp)로 변환한 것이다. 원어민 검수 전에는 '검수 완료'로 표시하지 않는다.
+- 번역 원본은 `packages/i18n/tr/<언어>.tsv`, 반영은 `node scripts/apply-translation.mjs <언어>`.
+- 위 '2차 작업'의 '번역 미완료' 서술은 이 항목으로 대체한다.

@@ -1,1 +1,1144 @@
-{}
+{
+  "common": {
+    "slogan": "Khám phá nét Hàn Quốc trong bạn.",
+    "tagline": "Tên của bạn. Vận mệnh của bạn. Hàn Quốc của bạn.",
+    "testBanner": "Chế độ thử nghiệm. Thanh toán chỉ là mô phỏng, thẻ không bị trừ tiền",
+    "back": "Quay lại",
+    "continue": "Tiếp tục",
+    "retry": "Thử lại",
+    "loading": "Đang tải",
+    "language": "Ngôn ngữ",
+    "openingSoon": "Sắp ra mắt",
+    "free": "Miễn phí",
+    "example": "Ví dụ",
+    "skipToContent": "Chuyển đến nội dung",
+    "menu": "Menu",
+    "testOnly": "Chỉ thử nghiệm"
+  },
+  "nav": {
+    "services": "Dịch vụ",
+    "pricing": "Giá",
+    "how": "Cách hoạt động",
+    "faq": "Câu hỏi",
+    "orders": "Đơn hàng của tôi",
+    "account": "Dữ liệu của tôi"
+  },
+  "home": {
+    "metaTitle": "KOREA DNA — tên tiếng Hàn của bạn, viết bằng Hangul và Hanja",
+    "metaDescription": "Nhận một tên tiếng Hàn ghép từ chữ Hanja thật, đã kiểm tra cách đọc và ý nghĩa, kèm con dấu và giấy chứng nhận. Thử một tên miễn phí, không cần tài khoản.",
+    "sub": "Nhập tên của bạn để nhận một tên tiếng Hàn ghép từ chữ Hanja thật, đã kiểm tra cách đọc và ý nghĩa. Một tên miễn phí, không cần tài khoản",
+    "nameLabel": "Tên của bạn",
+    "cta": "Tạo tên tiếng Hàn của tôi",
+    "ctaBusy": "Đang viết tên của bạn",
+    "freeNote": "Một tên miễn phí. Không cần đăng ký",
+    "exampleCaption": "Ví dụ do bộ máy đặt tên tạo cho “{name}”",
+    "yourCaption": "Tạo cho “{name}”",
+    "seeAll": "Nhận đủ 10 tên kèm con dấu và giấy chứng nhận với giá {price}",
+    "scrollLabel": "Cuộn tranh treo ghi tên tiếng Hàn {hangul}, viết bằng Hanja là {hanja}",
+    "receiveTitle": "Kết quả đầy đủ gồm những gì",
+    "receiveSub": "Mọi thứ dưới đây là kết quả thật cho tên Emma Wilson, đúng như khách hàng nhận được",
+    "receiveNames": "Mười tên, không tên nào trùng",
+    "receiveNamesBody": "Mỗi tên có chữ Hanja, ý nghĩa từng chữ, phiên âm Latin và lý do tên đó hợp với bạn",
+    "receiveSeal": "Con dấu mang tên bạn",
+    "receiveSealBody": "Con dấu tên hình vuông để tải về và dùng trên thiệp, thư và ảnh đại diện",
+    "receiveCert": "Giấy chứng nhận và PDF",
+    "receiveCertBody": "Giấy chứng nhận kỷ niệm và báo cáo đầy đủ, trình bày để in khổ A4 và đọc trên điện thoại",
+    "colHangul": "Hangul",
+    "colHanja": "Hanja",
+    "colRoman": "Phiên âm Latin",
+    "colMeaning": "Ý nghĩa chữ",
+    "servicesTitle": "Chín cánh cửa vào văn hóa Hàn Quốc",
+    "servicesSub": "Mỗi dịch vụ được tạo từ thông tin của chính bạn và gửi đến bạn dưới dạng kết quả để lưu giữ. Từng dịch vụ sẽ mở khi bộ máy của nó vượt qua kiểm tra",
+    "pricingTitle": "So sánh miễn phí và trả phí",
+    "pricingSub": "Giá tính bằng đô la Mỹ. Số tiền trên trang này là số tiền bị trừ",
+    "pricingFeature": "Bạn nhận được gì",
+    "pricingFreeCol": "Dùng thử miễn phí",
+    "pf1": "Tên tiếng Hàn",
+    "pf1Paid": "10, không tên nào trùng",
+    "pf2": "Hanja kèm ý nghĩa từng chữ",
+    "pf3": "Lý do mỗi tên hợp với bạn",
+    "pf4": "Con dấu tên để tải về",
+    "pf5": "Giấy chứng nhận và báo cáo PDF",
+    "pf6": "Lưu trong kho của bạn",
+    "pf6Paid": "{days} ngày",
+    "pf7": "Cần tài khoản",
+    "pf7Value": "Không",
+    "bundlesTitle": "Gói",
+    "bundlesNote": "Gói sẽ mở khi mọi dịch vụ trong gói đã sẵn sàng",
+    "howTitle": "Từ tên của bạn đến kết quả",
+    "how1": "Nhập tên của bạn",
+    "how1Body": "Thêm những ý nghĩa bạn muốn tên mang theo. Cách phát âm sẽ giúp ích nếu tên bạn không viết bằng chữ Latin",
+    "how2": "Xem một tên miễn phí",
+    "how2Body": "Bộ máy chọn trong các tên người Hàn thật sự dùng và ghép với Hanja đã kiểm tra cách đọc và ý nghĩa",
+    "how3": "Xác nhận email và thanh toán",
+    "how3Body": "Trước khi thanh toán, bạn thấy số tiền chính xác, loại tiền và thời gian lưu kết quả",
+    "how4": "Nhận và lưu giữ",
+    "how4Body": "Mười tên, con dấu, giấy chứng nhận và PDF được gửi qua email và nằm trong kho của bạn. Bạn có thể xóa bất cứ lúc nào",
+    "faqTitle": "Những điều mọi người hỏi trước tiên",
+    "faq1Q": "Đây có phải xét nghiệm DNA không?",
+    "faq1A": "Không. DNA ở đây là cách nói ví von về nét Hàn Quốc trong bạn. Trang này không phân tích gen, nguồn gốc tổ tiên hay dân tộc.",
+    "faq2Q": "Chữ Hanja có thật không?",
+    "faq2A": "Có. Mỗi chữ lấy từ một từ điển được kiểm tra hai lần: cách đọc tiếng Hàn đối chiếu với bảng âm đọc Hanja đã công bố, ý nghĩa đối chiếu với cơ sở dữ liệu Unihan của Unicode. Chữ nào không qua một trong hai bước đều bị loại.",
+    "faq3Q": "Tôi có thể dùng tên này chính thức không?",
+    "faq3A": "Tên này là một kỷ vật văn hóa. Giấy chứng nhận không phải giấy tờ pháp lý hay chính thức và không thay đổi tên hợp pháp của bạn.",
+    "faq4Q": "Những gì tôi nhập sẽ ra sao?",
+    "faq4A": "Tên và lựa chọn của bạn được lưu cùng đơn hàng để có thể hiển thị lại kết quả. Chúng không bao giờ nằm trong địa chỉ web. Bạn có thể xóa đơn hàng và tệp của nó khỏi kho, và các liên kết trong email đều có hạn.",
+    "faq5Q": "Tôi có được hoàn tiền không?",
+    "faq5A": "Nếu không tạo được kết quả, khoản thanh toán được hoàn tự động. Với các trường hợp khác, hãy nhắn bộ phận hỗ trợ từ trang đơn hàng, sẽ có người trả lời.",
+    "privacyTitle": "Thông tin của bạn vẫn là của bạn",
+    "privacyBody": "Chúng tôi chỉ hỏi mức tối thiểu, lưu kết quả đúng thời gian đã nêu trước khi thanh toán và không bao giờ hiển thị ở địa chỉ công khai"
+  },
+  "services": {
+    "kname": {
+      "desc": "Tên tiếng Hàn bằng Hangul và Hanja, kèm con dấu"
+    },
+    "ksaju": {
+      "desc": "Lá số tứ trụ của bạn, tính từ lúc sinh"
+    },
+    "kface": {
+      "desc": "Biểu tượng truyền thống từ ảnh của bạn"
+    },
+    "klove": {
+      "desc": "Ngũ hành của hai người gặp nhau thế nào, khi cả hai đồng ý"
+    },
+    "kdream": {
+      "desc": "Nhật ký giấc mơ với biểu tượng truyền thống Hàn Quốc"
+    },
+    "kbeauty": {
+      "desc": "Màu cá nhân, thử trang điểm và danh sách mua sắm"
+    },
+    "kphoto": {
+      "desc": "Ảnh chân dung với hanbok, cung điện và bốn khung hình"
+    },
+    "khistory": {
+      "desc": "Con người thời Joseon của bạn, có sử liệu dẫn nguồn"
+    },
+    "ktravel": {
+      "desc": "Lịch trình Hàn Quốc theo từng ngày để đi theo"
+    }
+  },
+  "bundles": {
+    "bundle_starter": {
+      "name": "Khởi đầu",
+      "desc": "Tên, saju cơ bản và con dấu"
+    },
+    "bundle_destiny": {
+      "name": "Vận mệnh",
+      "desc": "Saju cao cấp, khuôn mặt, bàn tay, hòa hợp và một PDF gộp"
+    },
+    "bundle_beauty": {
+      "name": "Gói làm đẹp",
+      "desc": "Màu cá nhân, trang điểm và năm tấm ảnh"
+    },
+    "bundle_complete": {
+      "name": "Trọn bộ",
+      "desc": "Cả chín dịch vụ mỗi thứ một lần, kèm báo cáo gộp và giấy chứng nhận"
+    }
+  },
+  "themes": {
+    "wisdom": "trí tuệ",
+    "kindness": "nhân hậu",
+    "beauty": "vẻ đẹp",
+    "light": "ánh sáng",
+    "nature": "thiên nhiên",
+    "water": "nước",
+    "sky": "bầu trời",
+    "strength": "sức mạnh",
+    "joy": "niềm vui",
+    "truth": "chân thật",
+    "prosperity": "thịnh vượng",
+    "peace": "bình yên",
+    "art": "nghệ thuật",
+    "nobility": "cao quý"
+  },
+  "kname": {
+    "metaTitle": "K-NAME — tên tiếng Hàn của bạn",
+    "title": "Tên tiếng Hàn của bạn",
+    "lead": "Cho chúng tôi biết đôi điều, bộ máy sẽ viết những cái tên nghe giống tên bạn và mang ý nghĩa bạn chọn",
+    "stepInput": "Thông tin của bạn",
+    "stepPreview": "Tên miễn phí",
+    "stepPay": "Thanh toán",
+    "stepResult": "Kết quả",
+    "fName": "Tên của bạn",
+    "fNameHint": "Tên trước, rồi đến họ nếu bạn muốn họ được phản ánh trong họ tiếng Hàn",
+    "fPron": "Cách đọc, viết bằng chữ Latin",
+    "fPronHint": "Chỉ cần khi tên bạn không viết bằng chữ Latin",
+    "fThemes": "Ý nghĩa bạn mong muốn",
+    "fThemesHint": "Chọn tối đa ba, điều quan trọng nhất trước",
+    "fVibe": "Cảm giác của tên",
+    "vibeAny": "Không có ưu tiên",
+    "vibe_soft": "Dịu dàng",
+    "vibe_strong": "Mạnh mẽ",
+    "vibe_bright": "Tươi sáng",
+    "vibe_calm": "Điềm tĩnh",
+    "fStyle": "Phong cách",
+    "style_n": "Sao cũng được",
+    "style_f": "Nữ tính",
+    "style_m": "Nam tính",
+    "fSurname": "Họ tiếng Hàn",
+    "surnameAuto": "Chọn họ gần giống họ của tôi",
+    "fLength": "Độ dài",
+    "length3": "Ba âm tiết, phổ biến nhất",
+    "length2": "Hai âm tiết",
+    "fBirth": "Ngày sinh",
+    "fBirthHint": "Không bắt buộc. Chỉ in trên giấy chứng nhận. Không làm thay đổi các tên",
+    "showMore": "Tùy chọn khác",
+    "submit": "Xem tên miễn phí của tôi",
+    "submitBusy": "Đang viết tên của bạn",
+    "previewTitle": "Tên miễn phí của bạn",
+    "previewRead": "Đọc là {roman}",
+    "previewHanja": "{hanja} nghĩa là {meaning}",
+    "previewEcho": "Mở đầu bằng một âm trong tên của bạn",
+    "listen": "Nghe bằng tiếng Hàn",
+    "listenUnavailable": "Trình duyệt này không có giọng đọc tiếng Hàn",
+    "edit": "Sửa thông tin của tôi",
+    "paidTitle": "Kết quả đầy đủ",
+    "paidBody": "Thêm chín tên, lý do của từng tên, con dấu, giấy chứng nhận và PDF. Lưu trong kho của bạn {days} ngày",
+    "paidCta": "Tiếp tục thanh toán, {price}",
+    "limitReached": "Bạn đã dùng hết lượt tên miễn phí hôm nay. Hãy quay lại ngày mai hoặc tiếp tục với kết quả đầy đủ",
+    "invalid": "Kiểm tra tên rồi thử lại",
+    "speak": "Nghe",
+    "saveSeal": "Lưu con dấu (SVG)",
+    "saveCard": "Lưu thẻ tên"
+  },
+  "checkout": {
+    "title": "Xác nhận và thanh toán",
+    "emailLabel": "Email nhận kết quả",
+    "emailHint": "Chúng tôi gửi mã 6 chữ số để xác nhận địa chỉ là của bạn, sau đó gửi kết quả và biên nhận",
+    "sendCode": "Gửi mã",
+    "sendingCode": "Đang gửi",
+    "codeLabel": "Mã 6 chữ số",
+    "codeSent": "Đã gửi mã đến {email}",
+    "verify": "Xác nhận mã",
+    "verifying": "Đang xác nhận",
+    "changeEmail": "Dùng email khác",
+    "verifiedAs": "Kết quả sẽ được gửi đến {email}",
+    "summary": "Tóm tắt đơn hàng",
+    "item": "K-NAME, kết quả đầy đủ",
+    "language": "Ngôn ngữ kết quả",
+    "keep": "Lưu trong kho của bạn",
+    "keepValue": "{days} ngày, hoặc đến khi bạn xóa",
+    "currency": "Loại tiền thanh toán",
+    "tax": "Thuế",
+    "taxNone": "Không cộng thêm",
+    "total": "Tổng tiền bị trừ",
+    "consentTerms": "Tôi đồng ý với điều khoản dịch vụ và chính sách hoàn tiền",
+    "consentPrivacy": "Tôi đồng ý với chính sách quyền riêng tư, bao gồm việc xử lý tên của tôi ở ngoài nước tôi",
+    "pay": "Thanh toán {price}",
+    "paying": "Đang mở thanh toán",
+    "testProvider": "Thanh toán thử (thẻ không bị trừ tiền)",
+    "secureNote": "Thông tin thẻ được nhập trên trang của nhà cung cấp thanh toán. Chúng tôi không bao giờ thấy hay lưu",
+    "noProvider": "Hiện chưa thể thanh toán",
+    "coupon": "Mã giảm giá",
+    "couponApply": "Áp dụng",
+    "couponOk": "Đã áp dụng {code}, giảm {amount}",
+    "couponBad": "Không dùng được mã đó",
+    "discount": "Giảm giá"
+  },
+  "testpay": {
+    "title": "Trang thanh toán thử",
+    "notice": "Đây là bản thay thế cục bộ cho nhà cung cấp thanh toán. Không có tiền di chuyển. Không thể chạy ở môi trường vận hành thật",
+    "order": "Đơn hàng",
+    "amount": "Số tiền",
+    "approve": "Chấp thuận thanh toán thử",
+    "decline": "Từ chối",
+    "cancel": "Hủy và quay lại"
+  },
+  "order": {
+    "title": "Đơn hàng {no}",
+    "awaiting": "Chờ thanh toán",
+    "awaitingBody": "Đơn hàng này chưa được thanh toán. Chưa có gì được tạo",
+    "payNow": "Đến trang thanh toán",
+    "verifying": "Đang xác nhận thanh toán với nhà cung cấp",
+    "verifyingBody": "Thường chỉ mất vài giây. Bạn sẽ không bị trừ tiền hai lần. Bạn có thể đóng trang này, chúng tôi sẽ gửi email",
+    "failed": "Thanh toán không thành công",
+    "failedBody": "Bạn chưa bị trừ tiền. Bạn có thể thử lại",
+    "mismatch": "Không thể khớp khoản thanh toán này với đơn hàng của bạn",
+    "mismatchBody": "Chưa có gì được giao. Nếu có tiền bị trừ, khoản đó đang được hoàn tự động. Hãy liên hệ hỗ trợ kèm mã đơn hàng",
+    "expired": "Đơn hàng này đã hết hạn trước khi thanh toán",
+    "paid": "Đã xác nhận thanh toán",
+    "working": "Đang chuẩn bị kết quả của bạn",
+    "step_compute": "Đang chọn mười tên của bạn",
+    "step_narrate": "Đang viết lý do cho từng tên",
+    "step_validate": "Đang đối chiếu từng chữ với từ điển",
+    "step_pdf": "Đang trình bày giấy chứng nhận và PDF",
+    "step_store": "Đang lưu vào kho riêng của bạn",
+    "step_email": "Đang gửi email cho bạn",
+    "delayed": "Việc này lâu hơn thường lệ. Đơn hàng của bạn an toàn và bạn không cần thanh toán lại",
+    "jobFailed": "Chúng tôi không thể hoàn tất kết quả này",
+    "jobFailedBody": "Đội ngũ đã được báo. Nếu không hoàn tất được, khoản thanh toán của bạn được hoàn đầy đủ",
+    "ready": "Kết quả của bạn đã sẵn sàng",
+    "names": "Mười tên của bạn",
+    "rank": "STT",
+    "download": "Tải PDF",
+    "seal": "Con dấu của bạn",
+    "certificate": "Giấy chứng nhận",
+    "resend": "Gửi lại vào email của tôi",
+    "resent": "Đã gửi",
+    "receipt": "Biên nhận",
+    "paidOn": "Thanh toán ngày {date}",
+    "keptUntil": "Lưu đến {date}",
+    "testResult": "Kết quả thử nghiệm. Phần giải thích do mẫu cục bộ viết, không phải trình viết của bản vận hành",
+    "signIn": "Xác nhận email để mở đơn hàng này",
+    "notFound": "Không tìm thấy đơn hàng đó cho email này",
+    "itemWaiting": "Chờ thông tin",
+    "itemWorking": "Đang chuẩn bị",
+    "itemReady": "Sẵn sàng",
+    "itemFailed": "Không thể hoàn tất",
+    "items": "Trong đơn hàng này",
+    "testOrder": "Đơn thử cho một dịch vụ chưa mở bán",
+    "gstep_compute": "Đang tính từ thông tin của bạn",
+    "gstep_narrate": "Đang viết bài luận giải",
+    "gstep_validate": "Đang đối chiếu từng con số với phép tính",
+    "gstep_pdf": "Đang trình bày PDF",
+    "gstep_store": "Đang lưu vào kho riêng của bạn",
+    "gstep_email": "Đang gửi email cho bạn",
+    "waiting": "Còn một bước trước khi bắt đầu",
+    "refunded": "Đơn hàng này đã được hoàn tiền",
+    "refundedBody": "Khoản thanh toán đã trở về phương thức thanh toán ban đầu. Không thể mở kết quả của đơn hàng này nữa",
+    "itemRefunded": "Đã hoàn tiền",
+    "refundTitle": "Yêu cầu hoàn tiền",
+    "refundBody": "Hãy cho chúng tôi biết điều gì trục trặc. Mỗi yêu cầu đều có người xem xét, và bạn sẽ nhận email khi nhà cung cấp thanh toán xác nhận hoàn tiền",
+    "refundReason": "Chuyện gì đã xảy ra",
+    "refundSend": "Gửi yêu cầu",
+    "refundSent": "Đã nhận yêu cầu. Chúng tôi sẽ gửi email khi được xác nhận",
+    "refundPending": "Đã nhận yêu cầu hoàn tiền. Đang được xem xét",
+    "allOrders": "Tất cả đơn hàng của tôi",
+    "back": "Quay lại dịch vụ",
+    "resultOf": "Kết quả {service}",
+    "saveImage": "Lưu ảnh"
+  },
+  "email": {
+    "footer": "KOREA DNA là một trải nghiệm văn hóa. Đây không phải xét nghiệm di truyền và giấy chứng nhận không phải giấy tờ chính thức",
+    "testNote": "CHẾ ĐỘ THỬ NGHIỆM — gửi từ môi trường phát triển",
+    "otpSubject": "{code} là mã KOREA DNA của bạn",
+    "otpTitle": "Mã xác nhận của bạn",
+    "otpBody": "Nhập mã này để xác nhận email. Mã dùng được một lần và hết hạn sau {minutes} phút",
+    "otpIgnore": "Nếu bạn không yêu cầu, hãy bỏ qua email này",
+    "paidSubject": "Đã nhận thanh toán cho đơn hàng {orderNo}",
+    "paidTitle": "Chúng tôi đã nhận thanh toán của bạn",
+    "paidBody": "Đơn hàng {orderNo}, {total}, thanh toán ngày {date}. Kết quả đang được chuẩn bị và một email thứ hai sẽ đến khi sẵn sàng",
+    "readySubject": "Tên tiếng Hàn của bạn đã sẵn sàng: {name}",
+    "readyTitle": "Tên tiếng Hàn của bạn đã sẵn sàng",
+    "readyBody": "Tên đầu tiên của bạn là {name}. Mở kho để xem đủ mười tên, con dấu, giấy chứng nhận và PDF",
+    "readyCta": "Mở kết quả của tôi",
+    "readyExpiry": "Liên kết này dùng được đến {expires}. Sau đó, hãy xác nhận email trên trang web để mở lại kho",
+    "readyGenericSubject": "Kết quả {service} của bạn đã sẵn sàng",
+    "readyGenericTitle": "Kết quả {service} của bạn đã sẵn sàng",
+    "readyGenericBody": "Mở kho để đọc và tải PDF",
+    "inviteSubject": "Liên kết mời của bạn cho đơn hàng {orderNo}",
+    "inviteTitle": "Mời người còn lại",
+    "inviteBody": "Gửi liên kết này cho người bạn muốn so sánh. Họ tự nhập thông tin của mình một cách riêng tư. Có hiệu lực 7 ngày",
+    "inviteCta": "Mở lời mời",
+    "refundSubject": "Đã xác nhận hoàn tiền, đơn hàng {orderNo}",
+    "refundTitle": "Đã xác nhận hoàn tiền",
+    "refundBody": "{amount} đã được trả về phương thức thanh toán ban đầu cho đơn hàng {orderNo}. Ngân hàng hoặc đơn vị phát hành thẻ có thể mất vài ngày mới hiển thị."
+  },
+  "report": {
+    "title": "Báo cáo tên tiếng Hàn",
+    "preparedFor": "Chuẩn bị cho {name}",
+    "intro": "Mười tên này được viết cho {name}. Mỗi tên đều là tên người Hàn thật sự dùng, ghép với Hanja đã kiểm tra cách đọc và ý nghĩa ở hai nguồn độc lập. Họ {surname} ({surnameRoman}) được chọn để hợp tự nhiên với tất cả.",
+    "reasonTwo": "{h1} viết là {j1}, chữ mang nghĩa {t1}, và {h2} viết là {j2}, chữ mang nghĩa {t2}.",
+    "reasonOne": "{h1} viết là {j1}, chữ mang nghĩa {t1}.",
+    "reasonWish": "Cùng nhau, chúng mang điều bạn mong: {themes}.",
+    "reasonEchoStrong": "{given} mở đầu bằng cùng âm với {name}, nên sẽ nghe quen thuộc khi ai đó gọi bạn như vậy.",
+    "reasonEchoLight": "{given} mở đầu bằng phụ âm đầu của {name}.",
+    "reasonRoman": "Viết bằng chữ Latin là {roman}.",
+    "howToUse": "Đọc đều từng âm tiết, không nhấn âm nào hơn âm nào. Ở Hàn Quốc, họ đứng trước. Khi tự giới thiệu, bạn có thể nói cả họ tên hoặc chỉ hai âm tiết sau họ.",
+    "sourceLine": "Ý nghĩa chữ: cơ sở dữ liệu Unihan của Unicode. Cách đọc: đối chiếu với bảng âm đọc Hanja đã công bố.",
+    "disclaimer": "Đây là kỷ vật văn hóa. Đây không phải tên hợp pháp, không phải hồ sơ chính thức và không phải lời tiên đoán nào.",
+    "certTitle": "Giấy chứng nhận tên tiếng Hàn",
+    "certBody": "Chứng nhận rằng {name} được đặt tên tiếng Hàn",
+    "certDate": "Cấp ngày {date}",
+    "certNote": "Giấy chứng nhận kỷ niệm. Không phải giấy tờ chính thức",
+    "whyTitle": "Vì sao là tên này",
+    "page": "Trang {n}",
+    "contents": "Mục lục",
+    "tocCert": "Giấy chứng nhận",
+    "tocNames": "Mười tên của bạn",
+    "tocUse": "Cách đọc và dùng tên của bạn"
+  },
+  "errors": {
+    "generic": "Có trục trặc từ phía chúng tôi. Vui lòng thử lại sau giây lát",
+    "rate_limited": "Thử quá nhiều lần. Hãy chờ vài phút rồi thử lại",
+    "invalid_code": "Mã không đúng. Kiểm tra email rồi thử lại",
+    "expired": "Mã đã hết hạn. Hãy gửi mã mới",
+    "too_many_attempts": "Nhập sai mã quá nhiều lần. Hãy gửi mã mới",
+    "invalid_email": "Nhập địa chỉ email hợp lệ",
+    "sales_locked": "Dịch vụ này chưa mở bán",
+    "verifying": "Một khoản thanh toán cho đơn hàng này vẫn đang được xác nhận. Bạn không bị trừ tiền hai lần",
+    "already_paid": "Đơn hàng này đã được thanh toán",
+    "not_found": "Chúng tôi không tìm thấy mục đó",
+    "consents": "Hãy đồng ý cả hai mục để tiếp tục",
+    "offline": "Có vẻ bạn đang ngoại tuyến. Thông tin bạn nhập vẫn còn trên trang này"
+  },
+  "footer": {
+    "dna": "DNA ở đây được dùng như một cách nói văn hóa. KOREA DNA không phân tích gen, không xác định nguồn gốc tổ tiên hay dân tộc",
+    "privacy": "Quyền riêng tư",
+    "terms": "Điều khoản",
+    "support": "Hỗ trợ"
+  },
+  "legal": {
+    "draftNote": "Bản nháp. Văn bản này chưa được luật sư xem xét và dịch vụ chưa mở bán thật",
+    "privacyTitle": "Quyền riêng tư",
+    "p1h": "Chúng tôi thu thập gì",
+    "p1": "Địa chỉ email, tên và các lựa chọn bạn nhập, trạng thái đơn hàng và thanh toán, cùng kết quả được tạo cho bạn. Thông tin thẻ được nhập trên trang của nhà cung cấp thanh toán và không bao giờ đến máy chủ của chúng tôi.",
+    "p2h": "Để làm gì",
+    "p2": "Để tạo kết quả, gửi cho bạn, hiển thị lại khi bạn quay lại, hoàn tiền và trả lời yêu cầu hỗ trợ. Email tiếp thị chỉ được gửi khi bạn đồng ý riêng.",
+    "p3h": "Trong bao lâu",
+    "p3": "Kết quả được lưu đúng thời gian đã nêu trước khi thanh toán rồi bị xóa. Bạn có thể xóa đơn hàng và tệp của nó sớm hơn trong kho. Thông tin nhập ở bản dùng thử miễn phí không được lưu.",
+    "p4h": "Ở đâu",
+    "p4": "Dữ liệu được xử lý trên máy chủ ngoài nước bạn. Nếu nhà cung cấp AI viết một phần kết quả, họ chỉ nhận những dữ kiện cần cho phần viết đó.",
+    "p5h": "Lựa chọn của bạn",
+    "p5": "Bạn có thể yêu cầu bản sao dữ liệu, sửa hoặc xóa dữ liệu. Liên kết trong email đều có hạn và kết quả không bao giờ nằm ở địa chỉ công khai.",
+    "termsTitle": "Điều khoản và hoàn tiền",
+    "t1h": "Đây là gì",
+    "t1": "KOREA DNA là một trải nghiệm văn hóa. Đây không phải xét nghiệm di truyền, không phải tư vấn pháp lý hay y tế và không phải lời tiên đoán. Giấy chứng nhận là kỷ vật, không phải giấy tờ chính thức.",
+    "t2h": "Đơn hàng và giá",
+    "t2": "Giá và loại tiền hiển thị trước khi thanh toán là khoản bạn bị trừ. Đơn hàng chỉ hoàn tất sau khi nhà cung cấp thanh toán xác nhận với máy chủ của chúng tôi.",
+    "t3h": "Giao kết quả",
+    "t3": "Kết quả được tạo sau khi thanh toán và giao vào kho cùng email của bạn. Nếu không tạo được kết quả, khoản thanh toán được hoàn tự động.",
+    "t4h": "Hoàn tiền",
+    "t4": "Vì kết quả được tạo riêng cho bạn ngay khi thanh toán, việc hoàn tiền sau khi giao do bộ phận hỗ trợ xem xét từng trường hợp. Hoàn tiền chỉ hoàn tất khi nhà cung cấp thanh toán xác nhận.",
+    "t5h": "Sử dụng đúng mực",
+    "t5": "Hãy dùng thông tin của chính bạn hoặc thông tin bạn được phép dùng. Không dùng dịch vụ để mạo danh người khác hay tạo giấy tờ trông như chính thức."
+  },
+  "rep": {
+    "el": {
+      "wood": "mộc",
+      "fire": "hỏa",
+      "earth": "thổ",
+      "metal": "kim",
+      "water": "thủy"
+    },
+    "yang": "dương",
+    "yin": "âm",
+    "god": {
+      "bigyeon": "Tỷ Kiên (비견)",
+      "geopjae": "Kiếp Tài (겁재)",
+      "siksin": "Thực Thần (식신)",
+      "sanggwan": "Thương Quan (상관)",
+      "pyeonjae": "Thiên Tài (편재)",
+      "jeongjae": "Chính Tài (정재)",
+      "pyeongwan": "Thất Sát (편관)",
+      "jeonggwan": "Chính Quan (정관)",
+      "pyeonin": "Thiên Ấn (편인)",
+      "jeongin": "Chính Ấn (정인)"
+    },
+    "godMean": {
+      "bigyeon": "sánh vai cùng người ngang hàng",
+      "geopjae": "cạnh tranh và chia sẻ",
+      "siksin": "sáng tạo và tận hưởng",
+      "sanggwan": "bày tỏ và chất vấn",
+      "pyeonjae": "kinh doanh và giao dịch rộng",
+      "jeongjae": "gìn giữ bền bỉ",
+      "pyeongwan": "áp lực và động lực",
+      "jeonggwan": "bổn phận và trật tự",
+      "pyeonin": "cách học khác thường",
+      "jeongin": "chăm sóc và học tập"
+    },
+    "dm": {
+      "wood": "Nhật chủ của bạn là mộc. Truyền thống hình dung mộc như cái cây: vươn lên, giữ hướng và che bóng cho người khác. Người ta đọc đó là dấu hiệu của người coi trọng sự trưởng thành và công bằng.",
+      "fire": "Nhật chủ của bạn là hỏa. Truyền thống hình dung hỏa như ánh sáng và hơi ấm: làm mọi thứ hiện rõ và kéo người lại gần. Người ta đọc đó là dấu hiệu của người coi trọng sự cởi mở và lễ độ.",
+      "earth": "Nhật chủ của bạn là thổ. Truyền thống hình dung thổ như chính mặt đất: nâng đỡ, nuôi dưỡng và ở yên. Người ta đọc đó là dấu hiệu của người coi trọng lòng tin và sự vững vàng.",
+      "metal": "Nhật chủ của bạn là kim. Truyền thống hình dung kim như quặng và lưỡi dao: áp lực tạo hình cho nó và nó giữ được độ sắc. Người ta đọc đó là dấu hiệu của người coi trọng nguyên tắc và quyết định rõ ràng.",
+      "water": "Nhật chủ của bạn là thủy. Truyền thống hình dung thủy như suối và biển: tìm được lối đi và sâu dần thêm. Người ta đọc đó là dấu hiệu của người coi trọng sự sáng suốt và khả năng thích nghi."
+    },
+    "cat": {
+      "peer": "Các sao đồng hành dẫn đầu lá số của bạn. Theo cách luận truyền thống, quan hệ thuận nhất giữa những người ngang hàng, công việc hợp với sự độc lập hoặc hợp tác, và bạn thích cùng làm ra tiền hơn là được cho.",
+      "output": "Các sao sáng tạo dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn gắn kết qua những gì mình làm và nói, công việc hợp với nghề thủ công, giảng dạy hoặc biểu diễn, và thu nhập thường đi theo thứ bạn tạo ra.",
+      "wealth": "Các sao tài lộc dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn thực tế trong các mối quan hệ, công việc hợp với buôn bán và quản lý, và bạn thoải mái khi nắm nguồn lực và điều hành công việc.",
+      "officer": "Các sao quan dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn coi trọng cam kết, công việc hợp với tổ chức, vai trò công và trách nhiệm, và danh tiếng quan trọng với bạn hơn lợi nhanh.",
+      "resource": "Các sao ấn dẫn đầu lá số của bạn. Theo cách luận truyền thống, bạn tìm những người để học hỏi, công việc hợp với học tập, nghiên cứu và chăm sóc, và bạn chuộng sự an ổn xây dựng từ từ."
+    },
+    "sym": {
+      "wood": "xanh lam lục, phương đông, mùa xuân",
+      "fire": "đỏ, phương nam, mùa hạ",
+      "earth": "vàng, trung tâm, lúc giao mùa",
+      "metal": "trắng, phương tây, mùa thu",
+      "water": "đen, phương bắc, mùa đông"
+    },
+    "review": {
+      "unreviewed": "chưa được chuyên gia duyệt",
+      "reviewed": "đã duyệt"
+    },
+    "saju": {
+      "hPillars": "Tứ trụ của bạn",
+      "pHour": "Giờ",
+      "pDay": "Ngày",
+      "pMonth": "Tháng",
+      "pYear": "Năm",
+      "self": "Nhật chủ",
+      "stem": "thiên can",
+      "branch": "địa chi",
+      "hourUnknown": "Không rõ giờ sinh nên trụ giờ và mọi thứ phụ thuộc vào đó được để ngỏ",
+      "hToday": "Hôm nay",
+      "today": "Hôm nay, {date}, là ngày {pillar}. Với nhật chủ của bạn, đây là sao {god}, được truyền thống gắn với: {meaning}.",
+      "lead": "Nhật chủ của bạn là {stem}, {yy} {element}. Lá số dưới đây được tính từ thời điểm bạn sinh, không phải do mô hình ngôn ngữ viết.",
+      "hDayMaster": "Nhật chủ của bạn",
+      "hElements": "Ngũ hành trong lá số của bạn",
+      "elStrong": "Hành mạnh nhất là {el}, với {n}.",
+      "elMissing": "Lá số thiếu: {els}.",
+      "elAll": "Đủ cả năm hành.",
+      "yinYang": "Dương {yang}, âm {yin}.",
+      "hGods": "Thập thần",
+      "cPosition": "Vị trí",
+      "cGod": "Sao",
+      "cMeaning": "Truyền thống gắn với",
+      "hYears": "Năm nay và năm tới",
+      "year": "{year} là năm {pillar}, với bạn là sao {god}: năm được truyền thống gắn với: {meaning}.",
+      "hHidden": "Tàng can",
+      "cHidden": "Can ẩn trong chi",
+      "hDaeun": "Đại vận mười năm",
+      "cAge": "Từ tuổi",
+      "cPillar": "Trụ",
+      "daeunForward": "Đại vận của bạn đi thuận, vận đầu bắt đầu khoảng {age} tuổi.",
+      "daeunBackward": "Đại vận của bạn đi nghịch, vận đầu bắt đầu khoảng {age} tuổi.",
+      "daeunUnknown": "Đại vận mười năm cần giờ sinh và cách ghi nam hoặc nữ theo truyền thống. Thiếu một trong hai nên được để ngỏ.",
+      "hMonths": "Từng tháng trong năm {year}",
+      "cMonth": "Tháng (tiết khí)",
+      "hThemes": "Quan hệ, công việc và tiền bạc",
+      "hColors": "Màu sắc và biểu tượng",
+      "colorsNote": "Hiển thị cho nhật chủ của bạn và cho hành nào thiếu trong lá số",
+      "hBasis": "Cách tính",
+      "basis": "Ngày sinh dương lịch {solar}. Trụ năm đổi tại Ipchun (lập xuân) và trụ tháng đổi đúng thời khắc mỗi tiết khí; tháng của bạn bắt đầu từ {term}, {termUtc} UTC. Ngày đổi lúc 23:00 giờ địa phương. Dùng giờ chuẩn địa phương, không hiệu chỉnh theo giờ mặt trời thực. Thời điểm tiết khí được tính với sai số khoảng 15 phút, nên chúng tôi không bán bài luận cho ca sinh cách tiết khí dưới {guard} phút. Bộ máy {version}."
+    },
+    "love": {
+      "rel": {
+        "couple": "cặp đôi",
+        "spouse": "vợ chồng",
+        "friend": "bạn bè",
+        "family": "gia đình",
+        "coworker": "đồng nghiệp"
+      },
+      "lead": "Điểm hòa hợp của hai bạn với tư cách {relation} là {score} trên 100. Đây là cách luận văn hóa về việc ngũ hành của hai bạn gặp nhau, công thức đầy đủ có ở dưới.",
+      "hScore": "Điểm hòa hợp",
+      "score": "Điểm",
+      "scoreNote": "Điểm số là cớ để trò chuyện, không phải phán quyết về một mối quan hệ",
+      "hFormula": "Điểm được tính thế nào",
+      "cPart": "Thành phần",
+      "cPoints": "Điểm",
+      "part": {
+        "base": "Điểm khởi đầu của mọi cặp",
+        "dayStemCombine": "Thiên can ngày của hai bạn tạo thành một cặp truyền thống",
+        "dayStemGenerate": "Nhật chủ của một người nuôi dưỡng người kia",
+        "dayStemControl": "Nhật chủ của một người kiềm chế người kia",
+        "dayBranchCombine": "Địa chi ngày của hai bạn tạo thành một cặp",
+        "dayBranchClash": "Địa chi ngày của hai bạn đối nhau",
+        "elementsComplement": "Một người mang hành mà người kia thiếu"
+      },
+      "hElements": "Ngũ hành của hai bạn gộp lại",
+      "hTips": "Trò chuyện và bất đồng",
+      "tips": {
+        "couple": "Hãy nói điều mình cần trước khi nó thành lời trách, và thống nhất một tín hiệu nghĩa là tạm dừng tranh cãi đến hôm sau.",
+        "spouse": "Giữ một thói quen nhỏ chỉ của riêng hai người, và giải quyết chuyện tiền bạc bằng con số trên giấy thay vì trí nhớ.",
+        "friend": "Lần lượt chọn việc để làm, và nói rõ khi cần chút yên tĩnh.",
+        "family": "Hỏi trước khi khuyên, và để người lớn hơn lẫn người nhỏ hơn mỗi người có một quyết định của riêng mình.",
+        "coworker": "Thống nhất ai quyết định trước khi bắt tay vào việc, và ghi bất đồng ra giấy để chúng chỉ xoay quanh công việc."
+      },
+      "hActivity": "Một việc để làm cùng nhau",
+      "act": {
+        "wood": "{el} là hành mạnh nhất giữa hai bạn. Hãy đi một lối mòn trong rừng hoặc trồng thứ gì đó và ngắm nó lớn.",
+        "fire": "{el} là hành mạnh nhất giữa hai bạn. Hãy cùng nấu trên bếp lửa hoặc đi xem lễ hội đèn lồng.",
+        "earth": "{el} là hành mạnh nhất giữa hai bạn. Hãy thử một lớp làm gốm hoặc bữa ăn thong thả ở chợ truyền thống.",
+        "metal": "{el} là hành mạnh nhất giữa hai bạn. Hãy ghé xưởng thủ công hoặc học vài nốt trên một nhạc cụ Hàn Quốc.",
+        "water": "{el} là hành mạnh nhất giữa hai bạn. Hãy dành một ngày bên biển hoặc ở quán trà cạnh suối."
+      },
+      "hPrivacy": "Mỗi người thấy gì",
+      "privacy": "Mỗi người tự nhập thông tin sinh của mình. Không ai thấy ngày hay giờ sinh của người kia, chỉ thấy kết quả chung."
+    },
+    "dream": {
+      "lead": "Chúng tôi tìm thấy {n} biểu tượng truyền thống trong giấc mơ của bạn.",
+      "hSymbols": "Luận giải truyền thống",
+      "traditional": "Cách hiểu truyền thống",
+      "none": "Không nhận ra biểu tượng truyền thống nào trong giấc mơ này. Hãy chọn các biểu tượng đã xuất hiện trong danh sách rồi thử lại.",
+      "hMore": "Trong bản luận đầy đủ",
+      "more": "Thêm {n} biểu tượng từ giấc mơ, sắc thái của giấc mơ và một PDF cho nhật ký của bạn.",
+      "hMood": "Sắc thái của giấc mơ",
+      "mood": {
+        "calm": "Theo truyền thống, giấc mơ êm đềm nên giữ cho riêng mình một ngày để ý tốt lành của nó không hao đi.",
+        "joyful": "Theo truyền thống, giấc mơ vui được kể cho người thân thiết, người sẽ đáp lại bằng một lời tốt đẹp.",
+        "anxious": "Theo truyền thống, giấc mơ bất an được kể vào sáng sớm để nó nhẹ đi.",
+        "strange": "Theo truyền thống, giấc mơ khó hiểu được ghi lại và xem lại sau vài ngày."
+      },
+      "hYourWords": "Điều bạn đã viết",
+      "hSource": "Về các luận giải này",
+      "sourceNote": "Đây là những cách hiểu dân gian lưu truyền ở Hàn Quốc. Đây là văn hóa, không phải tiên đoán."
+    },
+    "history": {
+      "lead": "Đây là hình dung về {name} nếu sống ở Hàn Quốc thời Joseon.",
+      "hJob": "Thiên hướng của bạn ở Joseon",
+      "job": "Ở thời Joseon, nghề của {name} là: {job}, làm việc tại: {office}.",
+      "hMore": "Trong câu chuyện đầy đủ",
+      "more": "Ghi chép lịch sử về cơ quan của bạn, bút danh, con vật biểu trưng, màu hanbok, một món ăn và một truyện ngắn viết riêng cho bạn.",
+      "hFact": "Từ ghi chép lịch sử",
+      "hIdentity": "Danh tính Joseon của bạn",
+      "penName": "Bút danh",
+      "penNote": "Một bút danh hư cấu theo kiểu hai chữ truyền thống",
+      "animal": "Con vật biểu trưng",
+      "food": "Món ăn của bạn",
+      "runnerUp": "Thiên hướng thứ hai của bạn",
+      "hHanbok": "Màu hanbok của bạn",
+      "hanbok1": "Áo",
+      "hanbok2": "Váy hoặc quần",
+      "hanbok3": "Dây buộc và viền",
+      "hanbokNote": "Phối màu cho một bộ trang phục tưởng tượng, không phải ghi chép về phục trang chính thức",
+      "hStory": "Một câu chuyện tưởng tượng",
+      "story": "Phần này là hư cấu. Lúc rạng đông, {name}, bút danh {pen}, bước qua cổng cơ quan ({office}). Ngày làm việc ({job}) thật dài, và từ tường cung điện có một con vật dõi theo ({animal}), như đang đếm giờ. Tối đến, một bát thức ăn đã chờ sẵn ({food}), và {pen} viết một dòng trước khi ngủ: việc hôm nay làm cẩn thận, ngày mai sẽ được nhớ."
+    },
+    "animal": {
+      "crane": "hạc",
+      "tiger": "hổ",
+      "deer": "hươu",
+      "magpie": "chim ác là",
+      "carp": "cá chép",
+      "turtle": "rùa",
+      "phoenix": "phượng hoàng"
+    },
+    "food": {
+      "tea": "trà xanh với bánh gạo",
+      "grilled_beef": "thịt bò ướp nướng",
+      "porridge": "cháo hạt thông",
+      "rice_cake": "bánh gạo hấp",
+      "noodles": "mì kiều mạch",
+      "gukbap": "canh ăn với cơm",
+      "sweets": "bánh mật ong",
+      "sinseollo": "lẩu cung đình"
+    },
+    "travel": {
+      "lead": "Kế hoạch {days} ngày cho {cities}.",
+      "min": "{n} phút",
+      "hDay": "Ngày {n}, {city}",
+      "cStop": "Điểm dừng",
+      "cStay": "Thời gian tại chỗ",
+      "cMove": "Cách đến (ước tính)",
+      "move": {
+        "rail_or_bus": "Trước tiên đi từ {from} đến {to}: khoảng {km} km, chừng {min} phút bằng tàu hoặc xe buýt tốc hành (ước tính).",
+        "flight": "Trước tiên đi từ {from} đến {to}: một chuyến bay, chừng {min} phút kể cả thời gian ở sân bay (ước tính).",
+        "car": "Trước tiên lái xe từ {from} đến {to}: khoảng {km} km, chừng {min} phút (ước tính)."
+      },
+      "dayTotal": "Tổng cộng khoảng {h} giờ.",
+      "hMap": "Các địa điểm trên bản đồ",
+      "mapNote": "Mở tìm kiếm bản đồ tại tọa độ gần đúng",
+      "hPhrases": "Những câu nên mang theo",
+      "cKorean": "Tiếng Hàn",
+      "cRoman": "Cách đọc",
+      "cMeaning": "Nghĩa",
+      "ph": {
+        "hello": "Xin chào",
+        "thanks": "Cảm ơn",
+        "this": "Cho tôi cái này",
+        "howmuch": "Cái này bao nhiêu tiền?",
+        "notspicy": "Xin đừng làm cay",
+        "water": "Cho tôi xin nước",
+        "bill": "Cho tôi xin hóa đơn",
+        "where": "Nhà vệ sinh ở đâu?",
+        "station": "Ga tàu điện ngầm ở đâu?",
+        "help": "Xin hãy giúp tôi"
+      },
+      "hDiet": "Thẻ để đưa ra khi gọi món",
+      "diet": {
+        "vegetarian": "Tôi ăn chay. Không thịt, không cá",
+        "vegan": "Tôi không ăn thịt, cá, trứng và sữa",
+        "halal": "Tôi chỉ ăn đồ halal. Món này có thịt lợn hay rượu không?",
+        "no_pork": "Tôi không ăn được thịt lợn",
+        "no_seafood": "Tôi không ăn được hải sản",
+        "peanut": "Tôi dị ứng đậu phộng. Món này có đậu phộng không?",
+        "shellfish": "Tôi dị ứng động vật giáp xác như tôm và cua",
+        "gluten": "Tôi không ăn được bột mì. Món này có bột mì không?"
+      },
+      "dietNote": "Hãy đưa dòng tiếng Hàn cho nhân viên xem. Mỗi bếp một khác, nên hãy hỏi lại mỗi lần",
+      "hPack": "Nên mang gì",
+      "packBase": "Hộ chiếu, một thẻ dùng được ở nước ngoài, bộ chuyển đổi cho ổ cắm loại C và F, giày đi bộ thoải mái.",
+      "pack": {
+        "spring": "Mùa xuân: áo khoác mỏng và khẩu trang cho những ngày bụi.",
+        "summer": "Mùa hạ: ô, đồ chống nắng và quần áo nhẹ cho trời nóng và mưa.",
+        "autumn": "Mùa thu: mặc nhiều lớp cho sáng và tối se lạnh.",
+        "winter": "Mùa đông: áo phao, găng tay và giày ấm."
+      },
+      "hNotes": "Trước khi đi",
+      "notes": "Hàn Quốc dùng UTC+9 quanh năm. Giờ mở cửa, giá và quy định đặt chỗ không được hiển thị vì chúng tôi chưa kiểm chứng: hãy kiểm tra từng nơi trước khi đi. Tỷ giá không được hiển thị vì chưa kết nối nguồn tỷ giá. Thời gian di chuyển là ước tính theo đường chim bay."
+    },
+    "disclaimer": {
+      "ksaju": "Một cách luận văn hóa về lá số truyền thống. Nó không tiên đoán bệnh tật, cái chết, thu nhập hay bất cứ kết cục nào.",
+      "klove": "Một cách luận văn hóa. Đây không phải lời khuyên về việc bắt đầu, tiếp tục hay kết thúc một mối quan hệ.",
+      "kdream": "Truyền thống dân gian, không phải tiên đoán. Đây không phải căn cứ để đánh bạc hay đầu tư, cũng không phải đánh giá sức khỏe tinh thần.",
+      "khistory": "Ghi chú lịch sử đều ghi nguồn. Mọi thứ còn lại được tưởng tượng cho bạn.",
+      "ktravel": "Công cụ hỗ trợ lên kế hoạch. Hãy kiểm tra giờ mở cửa, giá, đặt chỗ và phương tiện trước chuyến đi.",
+      "kface": "Biểu tượng truyền thống được giải thích cho vui. Không có gì ở đây đánh giá tính cách, trí tuệ, sức khỏe hay xuất thân qua ngoại hình.",
+      "kpalm": "Biểu tượng truyền thống được giải thích cho vui, dựa trên các đường bạn tự đánh dấu. Không có gì ở đây đánh giá tính cách, sức khỏe hay tương lai.",
+      "kbeauty": "Gợi ý màu để tham khảo. Ánh sáng và màn hình làm màu trông khác đi.",
+      "kphoto": "Ảnh kỷ niệm. Không dùng được cho giấy tờ tùy thân."
+    },
+    "tag": {
+      "tradition": "Cách hiểu truyền thống",
+      "fact": "Ghi chép lịch sử",
+      "fiction": "Hư cấu",
+      "note": "Ghi chú",
+      "source": "Nguồn"
+    },
+    "card": {
+      "portrait": "Thẻ chân dung",
+      "palm": "Bàn tay bạn đã vẽ theo",
+      "palette": "Thẻ bảng màu của bạn",
+      "fourcut_hanji": "Bốn khung hình trên giấy hanji",
+      "fourcut_ink": "Bốn khung hình trên nền mực",
+      "frame_seal": "Khung đơn có con dấu",
+      "single_hanji": "Ảnh đơn trên giấy hanji",
+      "single_ink": "Ảnh đơn trên nền mực",
+      "namecard": "Thẻ tên"
+    },
+    "kface": {
+      "lead": "Thẻ chân dung của bạn đã sẵn sàng. Thẻ đóng khung tấm ảnh và không nói gì về con người bạn.",
+      "hCard": "Thẻ chân dung của bạn",
+      "hTradition": "Xem tướng mặt từng là gì",
+      "tradition": "Gwansang, xem tướng mặt, là một thuật được ưa chuộng ở Hàn Quốc thời Joseon. Người hành nghề chia khuôn mặt thành các vùng, đặt tên từng nét và kể chuyện may rủi từ đó. Đó là thú tiêu khiển và tín ngưỡng dân gian, không có cơ sở khoa học.",
+      "source": "Mô tả chung về một tập tục dân gian Hàn Quốc. Chưa đối chiếu với một văn bản lịch sử cụ thể",
+      "hTerms": "Những từ truyền thống này dùng",
+      "cTerm": "Thuật ngữ",
+      "cMeaning": "Chỉ điều gì",
+      "term": {
+        "samjeong": "Samjeong (삼정, 三停)",
+        "ogwan": "Ogwan (오관, 五官)",
+        "sibigung": "Sibigung (십이궁, 十二宮)"
+      },
+      "termDesc": {
+        "samjeong": "Khuôn mặt chia ba phần: trán, từ lông mày đến đầu mũi, và dưới mũi",
+        "ogwan": "Năm nét: tai, lông mày, mắt, mũi và miệng",
+        "sibigung": "Mười hai vùng trên mặt, mỗi vùng mang một chủ đề như nhà cửa hay đi xa"
+      },
+      "hNot": "Điều thẻ này không làm",
+      "not": "Không có gì được đo hay suy ra từ khuôn mặt bạn. Ở đây không đọc tính cách, năng lực, sức khỏe, xuất thân hay tương lai từ một tấm ảnh."
+    },
+    "kpalm": {
+      "lead": "Đây là bàn tay bạn đã vẽ theo, với từng đường được đo.",
+      "hCard": "Bàn tay bạn đã vẽ theo",
+      "hLines": "Các đường bạn đã đánh dấu",
+      "cLine": "Đường",
+      "cMarked": "Bạn đánh dấu thế nào",
+      "cTradition": "Truyền thống gọi là gì",
+      "line": {
+        "heart": "Đường tâm đạo (감정선)",
+        "head": "Đường trí đạo (지능선)",
+        "life": "Đường sinh đạo (생명선)",
+        "fate": "Đường định mệnh (운명선)"
+      },
+      "len": {
+        "long": "Dài",
+        "medium": "Vừa",
+        "short": "Ngắn"
+      },
+      "shape": {
+        "straight": "gần như thẳng",
+        "curved": "cong"
+      },
+      "notMarked": "Chưa đánh dấu",
+      "tradition": {
+        "heart": "Đường của cảm xúc. Chuyện xưa gắn nó với cách bày tỏ tình cảm",
+        "head": "Đường của suy nghĩ. Chuyện xưa gắn nó với cách ra quyết định",
+        "life": "Đường của sinh lực. Nó chưa bao giờ là thước đo tuổi thọ",
+        "fate": "Đường của lối đi. Nhiều bàn tay không có, và truyền thống không coi đó là khiếm khuyết"
+      },
+      "measureNote": "Độ dài là quãng bạn đã vẽ, lấy chiều rộng ảnh là 1. Hình dạng so khoảng cách thẳng giữa hai đầu với quãng đó.",
+      "hTradition": "Về xem chỉ tay",
+      "traditionBody": "Sonkeum, xem chỉ tay, vào Hàn Quốc qua các truyền thống Đông Á cổ hơn rồi cả phương Tây, và còn lại như một thú vui. Bàn tay đã vẽ: {hand}; người xem không thống nhất nên xem tay nào. Hãy thưởng thức như chuyện dân gian.",
+      "source": "Mô tả chung về một tập tục dân gian. Chưa đối chiếu với một văn bản cụ thể",
+      "hand": {
+        "left": "trái",
+        "right": "phải"
+      },
+      "hNot": "Điều các số đo này không nói",
+      "not": "Các con số chỉ mô tả những đường bạn đã vẽ. Chúng không mô tả tính cách, sức khỏe, tuổi thọ hay tương lai của bạn."
+    },
+    "kbeauty": {
+      "lead": "Thẻ bảng màu của bạn đã sẵn sàng.",
+      "leadSeason": "Đo tại những điểm bạn chạm, màu của bạn gần nhất với bảng màu này: {season}.",
+      "hCard": "Thẻ bảng màu của bạn",
+      "season": {
+        "spring": "xuân (ấm và sáng)",
+        "summer": "hạ (lạnh và sáng)",
+        "autumn": "thu (ấm và sâu)",
+        "winter": "đông (lạnh và sâu)"
+      },
+      "hMeasured": "Những gì đã đo",
+      "skin": "Da",
+      "hair": "Tóc",
+      "eye": "Mắt",
+      "tone": {
+        "warm": "ấm",
+        "cool": "lạnh"
+      },
+      "depth": {
+        "light": "sáng",
+        "deep": "sâu"
+      },
+      "measuredNote": "Da theo CIELAB: L {L}, a {a}, b {b}. Đọc là {undertone} và {depth}. Ấm nghĩa là b trừ a từ 4 trở lên; sáng nghĩa là L từ 62 trở lên.",
+      "hWear": "Màu nên thử gần khuôn mặt",
+      "hLip": "Màu son nên thử",
+      "hAvoid": "Màu có thể làm bạn nhợt nhạt",
+      "avoidNote": "Gợi ý, không phải quy tắc. Hãy mặc thứ bạn thích",
+      "hShop": "Danh sách mua sắm ngắn",
+      "shop": {
+        "base": "Nền",
+        "lip": "Môi",
+        "cheek": "Má",
+        "eye": "Mắt"
+      },
+      "shopBody": {
+        "base": {
+          "warm": "Kem nền hoặc cushion tông vàng hoặc đào",
+          "cool": "Kem nền hoặc cushion tông hồng hoặc trung tính"
+        },
+        "lip": {
+          "warm": "Son tint san hô, mơ hoặc đỏ gạch",
+          "cool": "Son tint hồng, đỏ mọng hoặc anh đào"
+        },
+        "cheek": {
+          "warm": "Má hồng màu đào hoặc đất nung",
+          "cool": "Má hồng màu hồng hoặc tím hoa cà nhạt"
+        },
+        "eye": {
+          "warm": "Phấn mắt nâu, đồng hoặc ô liu",
+          "cool": "Phấn mắt nâu xám, mận hoặc xám"
+        }
+      },
+      "hHow": "Cách xác định",
+      "how": "Màu tại mỗi điểm bạn chạm được lấy trung bình và chuyển sang CIELAB. Máy ảnh, ánh sáng và màn hình làm lệch màu, nên hãy coi đây là điểm khởi đầu và kiểm tra dưới ánh sáng ban ngày."
+    },
+    "kphoto": {
+      "lead": "Năm khung hình của bạn đã sẵn sàng để lưu.",
+      "hCard": "Khung hình của bạn",
+      "hUse": "Cách dùng khung hình",
+      "use": "Mỗi ảnh có thể lưu riêng. Ảnh bạn tải lên đã bị xóa khi tạo khung, nên hãy lưu những tệp bạn muốn giữ."
+    }
+  },
+  "svc": {
+    "common": {
+      "submitFree": "Xem bản xem trước miễn phí",
+      "submitBusy": "Đang xử lý",
+      "paidCta": "Tiếp tục thanh toán, {price}",
+      "freeTitle": "Bản xem trước miễn phí của bạn",
+      "edit": "Sửa thông tin của tôi",
+      "tier": "Phiên bản",
+      "tierBasic": "Cơ bản",
+      "tierPremium": "Cao cấp",
+      "choose": "Chọn",
+      "lockedTest": "Dịch vụ này chưa mở bán. Ở chế độ thử nghiệm, bạn có thể đặt một đơn mô phỏng để dùng thử",
+      "foldQ": "Đêm đó đồng hồ được vặn lùi, nên giờ này xảy ra hai lần. Là lần nào?",
+      "foldEarlier": "Lần đầu (giờ mùa hè)",
+      "foldLater": "Lần sau (giờ chuẩn)",
+      "inviteTitle": "Mời người còn lại",
+      "inviteBody": "Họ mở liên kết này, đồng ý và tự nhập thông tin sinh của mình. Bạn sẽ không thấy những gì họ nhập. Liên kết có hiệu lực 7 ngày",
+      "inviteCopy": "Sao chép liên kết",
+      "inviteCopied": "Đã sao chép",
+      "partnerTitle": "Bạn được mời",
+      "partnerLead": "Có người muốn xem ngũ hành của bạn gặp ngũ hành của họ ra sao. Thông tin sinh của bạn chỉ dùng để tính kết quả chung và không hiển thị cho họ",
+      "partnerConsent": "Tôi đồng ý cho dùng thông tin sinh của tôi cho riêng kết quả này",
+      "partnerSubmit": "Nhập thông tin của tôi",
+      "partnerDone": "Cảm ơn bạn. Kết quả đang được chuẩn bị và sẽ gửi đến người đã mời bạn",
+      "partnerInvalid": "Lời mời này đã hết hạn hoặc đã được dùng",
+      "waitingTitle": "Chờ thông tin",
+      "waitingBody": "Phần này của đơn hàng sẽ bắt đầu ngay khi đủ thông tin",
+      "addDetails": "Nhập thông tin",
+      "photoSoon": "Tải ảnh lên"
+    },
+    "err": {
+      "out_of_range": "Chúng tôi hỗ trợ năm sinh từ 1900 đến 2100, và ngày âm lịch đến năm 2050",
+      "invalid_lunar_date": "Ngày âm lịch đó không tồn tại. Hãy kiểm tra tháng, ngày và tháng nhuận",
+      "nonexistent_time": "Giờ đó không tồn tại trong ngày ấy vì đồng hồ được vặn tới. Hãy kiểm tra giờ",
+      "ambiguous_time": "Giờ đó xảy ra hai lần. Hãy chọn lần nào",
+      "term_boundary": "Ca sinh này quá sát thời điểm chuyển tiết khí nên trụ năm và trụ tháng không chắc chắn, vì vậy chúng tôi không bán bài luận. Nếu bạn chỉ biết ngày, hãy thêm giờ sinh",
+      "invalid_timezone": "Chọn múi giờ",
+      "invalid_date": "Kiểm tra ngày và giờ",
+      "invalid": "Một số thông tin còn thiếu hoặc không hợp lệ",
+      "limit_reached": "Bạn đã dùng hết lượt xem trước miễn phí hôm nay. Hãy quay lại ngày mai hoặc tiếp tục với kết quả đầy đủ"
+    },
+    "ksaju": {
+      "title": "Tứ trụ của bạn",
+      "lead": "Nhập thời điểm và nơi bạn sinh. Lá số được tính rồi được giải thích",
+      "f": {
+        "name": "Tên trên báo cáo",
+        "calendar": "Lịch",
+        "leapMonth": "Tháng nhuận",
+        "date": "Ngày sinh",
+        "time": "Giờ sinh",
+        "timeZone": "Múi giờ nơi bạn sinh",
+        "place": "Thành phố và quốc gia",
+        "sex": "Dùng cho đại vận mười năm"
+      },
+      "h": {
+        "date": "Dùng ngày theo nơi bạn sinh",
+        "time": "Bỏ trống nếu không biết. Trụ giờ sẽ được để ngỏ",
+        "timeZone": "Quy tắc múi giờ cũ và giờ mùa hè được áp dụng tự động",
+        "sex": "Lá số truyền thống dùng mục này để định chiều đại vận. Không có thì đại vận được để ngỏ"
+      },
+      "o": {
+        "calendar": {
+          "solar": "Dương lịch",
+          "lunar": "Âm lịch"
+        },
+        "sex": {
+          "none": "Không muốn nêu",
+          "female": "Nữ",
+          "male": "Nam"
+        }
+      }
+    },
+    "klove": {
+      "title": "Ngũ hành của hai bạn gặp nhau thế nào",
+      "lead": "Nhập thông tin sinh của chính bạn. Sau khi thanh toán, bạn mời người còn lại và họ tự nhập riêng",
+      "f": {
+        "relation": "Hai bạn là"
+      }
+    },
+    "kdream": {
+      "title": "Giấc mơ của bạn, đọc theo cách Hàn Quốc",
+      "lead": "Viết giấc mơ bằng bất kỳ ngôn ngữ nào. Chúng tôi đối chiếu với các biểu tượng giấc mơ truyền thống Hàn Quốc",
+      "f": {
+        "text": "Giấc mơ của bạn",
+        "symbols": "Điều gì đã xuất hiện",
+        "mood": "Cảm giác ra sao",
+        "dreamDate": "Bạn mơ khi nào"
+      },
+      "h": {
+        "text": "Ít nhất một hai câu",
+        "symbols": "Chọn những gì đã xuất hiện. Từ tiếng Anh và tiếng Hàn cũng được tìm tự động"
+      },
+      "o": {
+        "mood": {
+          "calm": "Êm đềm",
+          "joyful": "Vui",
+          "anxious": "Bất an",
+          "strange": "Kỳ lạ"
+        }
+      }
+    },
+    "khistory": {
+      "title": "Bạn ở thời Joseon",
+      "lead": "Sáu câu hỏi đặt bạn vào Hàn Quốc năm trăm năm trước",
+      "f": {
+        "name": "Tên của bạn",
+        "q_morning": "Buổi sáng lý tưởng của bạn bắt đầu thế nào?",
+        "q_gift": "Điều gì đến với bạn dễ nhất?",
+        "q_trouble": "Khi có rắc rối, bạn",
+        "q_place": "Bạn thích dành một ngày ở đâu hơn?",
+        "q_praise": "Lời khen nào có ý nghĩa nhất với bạn?",
+        "q_night": "Điều gì khiến bạn thao thức ban đêm?"
+      },
+      "o": {
+        "q_morning": {
+          "read": "Với một cuốn sách",
+          "train": "Với việc tập luyện",
+          "market": "Ở chợ",
+          "sky": "Ngắm ánh sáng đổi thay"
+        },
+        "q_gift": {
+          "words": "Ngôn ngữ và chữ nghĩa",
+          "hands": "Làm đồ bằng tay",
+          "ears": "Âm nhạc và nhịp điệu",
+          "care": "Chăm sóc mọi người"
+        },
+        "q_trouble": {
+          "plan": "lập kế hoạch",
+          "talk": "nói chuyện cho ra lẽ",
+          "record": "ghi lại chuyện đã xảy ra",
+          "heal": "chăm sóc người bị thương"
+        },
+        "q_place": {
+          "library": "Thư viện",
+          "port": "Bến cảng tấp nập",
+          "studio": "Xưởng thủ công",
+          "tower": "Vọng gác"
+        },
+        "q_praise": {
+          "fair": "Bạn công bằng",
+          "brave": "Bạn can đảm",
+          "warm": "Bạn ấm áp",
+          "deft": "Bạn khéo léo"
+        },
+        "q_night": {
+          "stars": "Những vì sao",
+          "song": "Một giai điệu trong đầu",
+          "letters": "Một lá thư cần viết",
+          "ledger": "Những con số cần cân đối"
+        }
+      }
+    },
+    "ktravel": {
+      "title": "Hàn Quốc của bạn, từng ngày",
+      "lead": "Chọn nơi đến và số ngày. Chúng tôi sắp xếp các điểm dừng để mỗi ngày trôi chảy",
+      "f": {
+        "days": "Số ngày",
+        "cities": "Nơi đến",
+        "pace": "Nhịp độ",
+        "interests": "Điều bạn thích",
+        "transport": "Cách di chuyển",
+        "party": "Người đi cùng",
+        "budget": "Ngân sách",
+        "diets": "Yêu cầu ăn uống",
+        "from": "Xuất phát từ",
+        "startDate": "Ngày đầu tiên"
+      },
+      "h": {
+        "cities": "Tối đa ba, theo thứ tự bạn sẽ ghé"
+      },
+      "o": {
+        "pace": {
+          "relaxed": "Thong thả",
+          "standard": "Bình thường",
+          "packed": "Dày đặc"
+        },
+        "interests": {
+          "history": "Lịch sử",
+          "nature": "Thiên nhiên",
+          "food": "Ẩm thực",
+          "view": "Cảnh đẹp",
+          "art": "Nghệ thuật",
+          "market": "Chợ",
+          "beach": "Bãi biển",
+          "walk": "Đi bộ"
+        },
+        "transport": {
+          "public": "Giao thông công cộng",
+          "car": "Ô tô"
+        },
+        "budget": {
+          "saver": "Tiết kiệm",
+          "mid": "Trung bình",
+          "comfort": "Thoải mái"
+        },
+        "diets": {
+          "vegetarian": "Ăn chay",
+          "vegan": "Thuần chay",
+          "halal": "Halal",
+          "no_pork": "Không thịt lợn",
+          "no_seafood": "Không hải sản",
+          "peanut": "Dị ứng đậu phộng",
+          "shellfish": "Dị ứng giáp xác",
+          "gluten": "Không lúa mì"
+        }
+      }
+    },
+    "photo": {
+      "payFirst": "Ảnh được tải lên sau khi thanh toán, để chỉ bạn mới thêm được vào đơn hàng của mình",
+      "consent": "Tôi đồng ý cho xử lý ảnh này để tạo kết quả. Ảnh được mã hóa lại, bỏ dữ liệu vị trí và thiết bị, và bị xóa ngay khi kết quả hoàn tất",
+      "choose": "Chọn ảnh",
+      "replace": "Dùng ảnh khác",
+      "add": "Thêm ảnh nữa",
+      "uploading": "Đang tải lên",
+      "formats": "JPEG, PNG hoặc WebP, tối đa 12 MB",
+      "warn": {
+        "too_dark": "Ảnh này có vẻ tối. Ảnh sáng hơn sẽ cho kết quả tốt hơn",
+        "too_bright": "Ảnh này có vẻ cháy sáng. Ánh sáng dịu hơn sẽ cho kết quả tốt hơn",
+        "blurry": "Ảnh này có vẻ mờ. Ảnh nét hơn sẽ cho kết quả tốt hơn"
+      },
+      "err": {
+        "consent_required": "Đánh dấu ô đồng ý trước khi thêm ảnh",
+        "too_large": "Tệp đó lớn hơn 12 MB",
+        "unsupported_type": "Hãy dùng ảnh JPEG, PNG hoặc WebP",
+        "unreadable": "Chúng tôi không đọc được tệp đó như một tấm ảnh",
+        "too_small": "Ảnh đó quá nhỏ. Hãy dùng ảnh có cạnh ngắn ít nhất 400 điểm ảnh",
+        "too_many": "Bạn đã thêm số ảnh tối đa cho đơn hàng này"
+      },
+      "undo": "Hoàn tác điểm cuối",
+      "clear": "Xóa đường này",
+      "submit": "Tạo kết quả của tôi",
+      "points": "{n} điểm",
+      "optional": "không bắt buộc",
+      "tapHint": "Chạm vào ảnh để thêm điểm"
+    },
+    "kface": {
+      "title": "Thẻ chân dung, theo lối xưa",
+      "lead": "Ảnh của bạn thành chân dung trên cuộn tranh có con dấu, kèm vốn từ của thuật xem tướng mặt Hàn Quốc. Thẻ không đọc hay đánh giá khuôn mặt bạn",
+      "h": {
+        "photo": "Ảnh rõ một khuôn mặt nhìn thẳng vào máy ảnh"
+      }
+    },
+    "kpalm": {
+      "title": "Các đường chỉ tay của bạn, được đo",
+      "lead": "Vẽ theo các đường trên ảnh lòng bàn tay. Bạn nhận bản vẽ, số đo và tên truyền thống của từng đường",
+      "f": {
+        "hand": "Tay nào"
+      },
+      "o": {
+        "hand": {
+          "left": "Trái",
+          "right": "Phải"
+        }
+      },
+      "h": {
+        "photo": "Lòng bàn tay mở dưới ánh sáng đều, các ngón khép lại",
+        "lines": "Chọn một đường rồi chạm dọc theo nó từ đầu này đến đầu kia. Ba điểm trở lên sẽ bám đường cong tốt hơn"
+      },
+      "g": {
+        "heart": "Đường tâm đạo",
+        "head": "Đường trí đạo",
+        "life": "Đường sinh đạo",
+        "fate": "Đường định mệnh"
+      }
+    },
+    "kbeauty": {
+      "title": "Màu của bạn, từ chính ảnh của bạn",
+      "lead": "Chạm vào da trong ảnh và màu sẽ được đo. Bạn nhận bảng màu theo mùa để thử, kèm các con số phía sau",
+      "h": {
+        "photo": "Ánh sáng ban ngày, không bộ lọc, không trang điểm đậm",
+        "lines": "Chạm một đến năm điểm da không trang điểm, như má và trán. Tóc và mắt không bắt buộc"
+      },
+      "g": {
+        "skin": "Da",
+        "hair": "Tóc",
+        "eye": "Mắt"
+      }
+    },
+    "kphoto": {
+      "title": "Bốn khung hình, đóng khung kiểu Hàn",
+      "lead": "Tối đa bốn ảnh của bạn trong năm khung kỷ niệm, có chú thích nét bút lông và con dấu",
+      "f": {
+        "style": "Khung đầu tiên",
+        "caption": "Chú thích"
+      },
+      "o": {
+        "style": {
+          "fourcut_hanji": "Bốn khung hình trên giấy hanji",
+          "fourcut_ink": "Bốn khung hình trên nền mực",
+          "frame_seal": "Khung đơn có con dấu"
+        }
+      },
+      "h": {
+        "photo": "Một đến bốn ảnh. Nếu ít hơn bốn, ảnh được lặp lại cho đủ dải"
+      }
+    }
+  },
+  "dreams": {
+    "metaTitle": "Nhật ký giấc mơ",
+    "title": "Nhật ký giấc mơ",
+    "lead": "Ghi lại giấc mơ khi còn nhớ rõ. Chỉ bạn mở được nhật ký này",
+    "date": "Đêm ngày",
+    "text": "Bạn đã mơ gì",
+    "symbols": "Biểu tượng bạn để ý",
+    "save": "Lưu mục",
+    "saved": "Đã lưu",
+    "empty": "Chưa có mục nào. Giấc mơ đầu tiên của bạn sẽ nằm ở đây",
+    "month": "Tháng này",
+    "monthCount": "{n} mục",
+    "recurring": "Xuất hiện hơn một lần",
+    "noRecurring": "Chưa có gì lặp lại",
+    "delete": "Xóa",
+    "signIn": "Xác nhận email để mở nhật ký",
+    "read": "Luận giấc mơ này",
+    "detected": "Tìm thấy trong lời bạn viết"
+  },
+  "account": {
+    "title": "Dữ liệu của tôi",
+    "lead": "Mọi thứ chúng tôi lưu cho email này, nằm trong tay bạn",
+    "exportTitle": "Tải bản sao",
+    "exportBody": "Đơn hàng, thông tin bạn nhập, kết quả và nhật ký giấc mơ trong một tệp JSON",
+    "export": "Tải dữ liệu của tôi",
+    "deleteTitle": "Xóa dữ liệu của tôi",
+    "deleteBody": "Xóa ngay kết quả, tệp, ảnh, thông tin đã nhập và nhật ký của bạn, đồng thời hủy những gì đang được tạo. Hồ sơ thanh toán và hoàn tiền được giữ lại vì luật yêu cầu. Không thể hoàn tác",
+    "deleteConfirm": "Gõ DELETE để xác nhận",
+    "delete": "Xóa tất cả",
+    "deleted": "Dữ liệu của bạn đã được xóa",
+    "signIn": "Xác nhận email để quản lý dữ liệu của bạn"
+  }
+}
