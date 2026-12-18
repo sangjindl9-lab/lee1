@@ -16,6 +16,8 @@ export const users = pgTable('users', {
   email: text().notNull().unique(),
   emailVerifiedAt: ts(),
   displayName: text(),
+  /** argon2 해시. 소셜·코드 로그인만 쓰는 회원은 비어 있다. */
+  passwordHash: text(),
   locale: text().notNull().default('en'),
   marketingOptIn: boolean().notNull().default(false),
   googleSub: text().unique(),
@@ -456,6 +458,16 @@ export const uploads = pgTable('uploads', {
   deletedAt: ts(),
   createdAt: createdAt(),
 }, (t) => [index().on(t.guestId), index().on(t.expiresAt)]);
+
+/** 장바구니. 이메일을 확인한 주체(guest 행, 회원은 연결된 guest)에 묶인다. 가격은 담을 때가 아니라 결제할 때 다시 읽는다. */
+export const cartItems = pgTable('cart_items', {
+  id: id(),
+  guestId: uuid().notNull().references(() => guests.id, { onDelete: 'cascade' }),
+  productId: text().notNull().references(() => products.id),
+  /** 서비스 코드별 입력(주문의 input 과 같은 모양) */
+  input: jsonb().$type<Record<string, unknown>>().notNull(),
+  createdAt: createdAt(),
+}, (t) => [unique().on(t.guestId, t.productId)]);
 
 /** 고객 문의·환불 접수 */
 export const tickets = pgTable('tickets', {

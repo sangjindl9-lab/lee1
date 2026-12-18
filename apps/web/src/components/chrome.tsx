@@ -1,4 +1,7 @@
+import { cartCount } from '@kdna/core';
+import { ShoppingBag, UserRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { readSession } from '@/lib/server';
 import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from './locale-switcher';
 import { SealMark } from './seal';
@@ -14,6 +17,8 @@ export function Wordmark({ night = false }: { night?: boolean }) {
 
 export async function Header({ night = false, testMode }: { night?: boolean; testMode: boolean }) {
   const t = await getTranslations();
+  const session = await readSession().catch(() => null);
+  const inCart = session ? await cartCount(session).catch(() => 0) : 0;
   const link = night ? 'text-night-2 hover:text-night' : 'text-fg-2 hover:text-fg';
   const nav = [
     { href: '/#services', label: t('nav.services') },
@@ -27,14 +32,22 @@ export async function Header({ night = false, testMode }: { night?: boolean; tes
         <p className="bg-ink-deep px-4 py-2 text-center text-[12px] leading-4 text-night-2" role="status">{t('common.testBanner')}</p>
       )}
       <header className="wrap flex h-16 items-center justify-between gap-4">
-        <Link href="/" aria-label={t('common.brand')}><Wordmark night={night} /></Link>
+        <Link href="/" aria-label={t('common.brand')} className="shrink-0 whitespace-nowrap"><Wordmark night={night} /></Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label={t('common.menu')}>
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className={`text-[14px] transition-colors ${link}`}>{n.label}</Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <Link href="/orders" className={`hidden text-[14px] transition-colors sm:inline ${link}`}>{t('nav.orders')}</Link>
+        <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+          <Link href="/cart" className={`relative inline-flex h-10 w-10 items-center justify-center transition-colors ${link}`} aria-label={inCart ? `${t('cart.title')} (${inCart})` : t('cart.title')}>
+            <ShoppingBag size={20} strokeWidth={1.5} aria-hidden="true" />
+            {inCart > 0 && <span className="tnum absolute end-0 top-0 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-seal px-1 text-[11px] font-medium leading-none text-white">{inCart}</span>}
+          </Link>
+          <Link href={session ? '/account' : '/login'} className={`inline-flex h-10 items-center gap-2 whitespace-nowrap text-[14px] transition-colors ${link}`} aria-label={session ? t('member.mypage') : t('member.login')}>
+            <UserRound size={20} strokeWidth={1.5} aria-hidden="true" className="sm:hidden" />
+            <span className="hidden sm:inline">{session ? t('member.mypage') : t('member.login')}</span>
+          </Link>
+          {!session && <Link href="/signup" className={`hidden whitespace-nowrap text-[14px] transition-colors md:inline ${link}`}>{t('member.signup')}</Link>}
           <LocaleSwitcher night={night} label={t('common.language')} />
         </div>
       </header>

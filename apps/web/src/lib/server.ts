@@ -1,5 +1,5 @@
 // 라우트 핸들러 공통 도구: 세션 쿠키, 같은 출처 검사, 오류 응답.
-import { AdminError, AuthError, OrderError, env, getSession, type SessionInfo } from '@kdna/core';
+import { AdminError, AuthError, MemberError, OrderError, env, getSession, type SessionInfo } from '@kdna/core';
 import { ServiceInputError } from '@kdna/engines/services';
 import { cookies, headers } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -15,6 +15,10 @@ export async function setSessionCookie(token: string): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: 'lax', secure: env().APP_URL.startsWith('https://'), path: '/', maxAge: 60 * 60 * 24 * 30,
   });
+}
+
+export async function clearSessionCookie(): Promise<void> {
+  (await cookies()).delete(SESSION_COOKIE);
 }
 
 export async function clientIp(): Promise<string | null> {
@@ -36,6 +40,7 @@ export class HttpError extends Error {
 
 export function fail(e: unknown): NextResponse {
   if (e instanceof HttpError) return NextResponse.json({ error: e.code }, { status: e.status });
+  if (e instanceof MemberError) return NextResponse.json({ error: e.code }, { status: e.code === 'rate_limited' ? 429 : e.code === 'unauthenticated' ? 401 : e.code === 'cart_duplicate' ? 409 : 400 });
   if (e instanceof AuthError) return NextResponse.json({ error: e.code }, { status: e.code === 'rate_limited' ? 429 : 400 });
   if (e instanceof OrderError) {
     if (e.code === 'invalid_coupon') return NextResponse.json({ error: e.code }, { status: 422 });

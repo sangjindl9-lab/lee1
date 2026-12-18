@@ -1155,5 +1155,42 @@
     "sending": "提交中",
     "sent": "谢谢。我们会阅读每一条反馈",
     "error": "请再多写几个字"
+  },
+  "member": {
+    "login": "登录",
+    "signup": "注册",
+    "logout": "退出登录",
+    "mypage": "我的页面",
+    "password": "密码",
+    "passwordHint": "至少8个字符",
+    "loginTitle": "登录 KOREA DNA",
+    "signupTitle": "创建账户",
+    "signupLead": "购买记录和结果会保存在账户中，付款时也不必每次验证邮箱",
+    "resetTitle": "设置新密码",
+    "forgot": "忘记密码？",
+    "haveAccount": "已有账户？",
+    "noAccount": "第一次来？",
+    "createAccount": "注册",
+    "savePassword": "保存密码",
+    "wrongLogin": "邮箱或密码不正确",
+    "weakPassword": "请至少输入8个字符",
+    "purchases": "购买记录",
+    "noPurchases": "还没有购买记录。购买后会显示在这里",
+    "name": "姓名（选填）"
+  },
+  "cart": {
+    "title": "购物车",
+    "add": "加入购物车",
+    "added": "已加入购物车",
+    "go": "去购物车",
+    "empty": "购物车是空的",
+    "remove": "删除",
+    "total": "合计",
+    "checkout": "全部付款，{price}",
+    "payNow": "立即付款",
+    "duplicate": "该商品已在购物车中",
+    "browse": "查看服务",
+    "needEmail": "请先验证邮箱，然后即可加入购物车",
+    "note": "购物车中的商品一次付清。优惠券仅在直接购买单件商品时可用"
   }
 }

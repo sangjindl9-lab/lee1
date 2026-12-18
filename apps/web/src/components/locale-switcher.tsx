@@ -17,7 +17,7 @@ export function LocaleSwitcher({ night, label }: { night: boolean; label: string
       <Globe size={16} strokeWidth={1.5} aria-hidden="true" />
       <span className="sr-only">{label}</span>
       <select
-        className="cursor-pointer appearance-none bg-transparent pe-1 outline-none [&>option]:text-fg"
+        className="max-w-[92px] cursor-pointer appearance-none truncate bg-transparent pe-1 outline-none sm:max-w-none [&>option]:text-fg"
         value={locale}
         onChange={(e) => start(() => router.replace(pathname, { locale: e.target.value as Locale }))}
       >

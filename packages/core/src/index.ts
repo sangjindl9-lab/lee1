@@ -10,6 +10,7 @@ export * from './free';
 export * from './reports';
 export * from './preview';
 export * from './account';
+export * from './members';
 export * from './dreams';
 export * from './photo';
 export * from './admin';

@@ -1156,5 +1156,42 @@
     "sending": "Mengirim",
     "sent": "Terima kasih. Kami membaca setiap pesan",
     "error": "Tulis setidaknya beberapa kata"
+  },
+  "member": {
+    "login": "Masuk",
+    "signup": "Daftar",
+    "logout": "Keluar",
+    "mypage": "Halaman saya",
+    "password": "Kata sandi",
+    "passwordHint": "Minimal 8 karakter",
+    "loginTitle": "Masuk ke KOREA DNA",
+    "signupTitle": "Buat akunmu",
+    "signupLead": "Pembelian dan hasilmu tersimpan di akun, dan kamu bisa membayar tanpa konfirmasi email setiap kali",
+    "resetTitle": "Atur kata sandi baru",
+    "forgot": "Lupa kata sandi?",
+    "haveAccount": "Sudah punya akun?",
+    "noAccount": "Baru di sini?",
+    "createAccount": "Buat akun",
+    "savePassword": "Simpan kata sandi",
+    "wrongLogin": "Email atau kata sandi tidak tepat",
+    "weakPassword": "Gunakan minimal 8 karakter",
+    "purchases": "Pembelian saya",
+    "noPurchases": "Belum ada apa-apa. Pembelianmu akan muncul di sini",
+    "name": "Nama, opsional"
+  },
+  "cart": {
+    "title": "Keranjang",
+    "add": "Tambah ke keranjang",
+    "added": "Ditambahkan ke keranjang",
+    "go": "Ke keranjang",
+    "empty": "Keranjangmu kosong",
+    "remove": "Hapus",
+    "total": "Total",
+    "checkout": "Bayar semuanya, {price}",
+    "payNow": "Bayar sekarang",
+    "duplicate": "Ini sudah ada di keranjangmu",
+    "browse": "Lihat layanan",
+    "needEmail": "Konfirmasi emailmu dulu, lalu kamu bisa menambahkannya ke keranjang",
+    "note": "Semua isi keranjang dibayar dalam satu pembayaran. Kupon berlaku saat membayar satu item secara langsung"
   }
 }

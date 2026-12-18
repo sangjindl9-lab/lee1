@@ -1156,5 +1156,42 @@
     "sending": "Đang gửi",
     "sent": "Cảm ơn bạn. Chúng tôi đọc mọi lời nhắn",
     "error": "Hãy viết ít nhất vài chữ"
+  },
+  "member": {
+    "login": "Đăng nhập",
+    "signup": "Đăng ký",
+    "logout": "Đăng xuất",
+    "mypage": "Trang của tôi",
+    "password": "Mật khẩu",
+    "passwordHint": "Ít nhất 8 ký tự",
+    "loginTitle": "Đăng nhập KOREA DNA",
+    "signupTitle": "Tạo tài khoản",
+    "signupLead": "Đơn mua và kết quả được lưu trong tài khoản, và bạn không phải xác nhận email mỗi lần thanh toán",
+    "resetTitle": "Đặt mật khẩu mới",
+    "forgot": "Quên mật khẩu?",
+    "haveAccount": "Đã có tài khoản?",
+    "noAccount": "Lần đầu đến đây?",
+    "createAccount": "Tạo tài khoản",
+    "savePassword": "Lưu mật khẩu",
+    "wrongLogin": "Email hoặc mật khẩu không đúng",
+    "weakPassword": "Hãy dùng ít nhất 8 ký tự",
+    "purchases": "Đơn đã mua",
+    "noPurchases": "Chưa có gì. Đơn mua của bạn sẽ hiện ở đây",
+    "name": "Tên, không bắt buộc"
+  },
+  "cart": {
+    "title": "Giỏ hàng",
+    "add": "Thêm vào giỏ",
+    "added": "Đã thêm vào giỏ hàng",
+    "go": "Đến giỏ hàng",
+    "empty": "Giỏ hàng đang trống",
+    "remove": "Xóa",
+    "total": "Tổng cộng",
+    "checkout": "Thanh toán tất cả, {price}",
+    "payNow": "Thanh toán ngay",
+    "duplicate": "Mục này đã có trong giỏ hàng",
+    "browse": "Xem các dịch vụ",
+    "needEmail": "Hãy xác nhận email trước, sau đó bạn có thể thêm vào giỏ",
+    "note": "Mọi thứ trong giỏ được thanh toán một lần. Mã giảm giá dùng khi thanh toán trực tiếp một mục"
   }
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import { Check, Volume2 } from 'lucide-react';
+import { Check, ShoppingBag, Volume2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Link } from '@/i18n/navigation';
 import { loadDraft, saveDraft, type KNameDraft } from '@/lib/draft';
 import { Scroll, type ScrollName } from './scroll';
 
@@ -247,7 +248,7 @@ export function Checkout(p: CheckoutProps) {
     if (!res.ok) throw new Error(json.error ?? 'generic');
     return json;
   }
-  const errText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.generic'));
+  const errText = (code: string) => code === 'cart_duplicate' ? t('cart.duplicate') : (t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.generic'));
   async function run(fn: () => Promise<void>) {
     if (busy) return;
     setBusy(true); setError(null);
@@ -255,6 +256,11 @@ export function Checkout(p: CheckoutProps) {
   }
   const sendCode = () => run(async () => { await post('/api/auth/otp/request', { email, locale: p.locale }); setPhase('code'); });
   const verify = () => run(async () => { await post('/api/auth/otp/verify', { email, code, locale: p.locale }); setPhase('verified'); });
+  const [carted, setCarted] = useState(false);
+  const addToCart = () => run(async () => {
+    await post('/api/cart', { productId: p.productId, input: p.input ? { [p.serviceCode]: p.input } : {} });
+    setCarted(true);
+  });
   const pay = () => run(async () => {
     if (!terms || !privacy) throw new Error('consents');
     const { orderNo } = await post('/api/orders', { productId: p.productId, locale: p.locale, input: p.input ? { [p.serviceCode]: p.input } : {}, consents: { terms, privacy }, couponCode: coupon?.code });
@@ -326,8 +332,11 @@ export function Checkout(p: CheckoutProps) {
       {error && <p className="mt-6 text-[14px] leading-5 text-seal-deep" role="alert">{error}</p>}
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <button type="button" className="btn btn-primary" onClick={pay} disabled={busy || phase !== 'verified' || !provider}>{busy && phase === 'verified' ? t('checkout.paying') : t('checkout.pay', { price: total })}</button>
+        <button type="button" className="btn btn-quiet" onClick={addToCart} disabled={busy || phase !== 'verified' || carted}><ShoppingBag size={18} strokeWidth={1.5} aria-hidden="true" />{t('cart.add')}</button>
         {p.onBack && <button type="button" className="btn btn-quiet" onClick={p.onBack} disabled={busy}>{t('common.back')}</button>}
       </div>
+      {carted && <p className="mt-4 text-[15px] leading-6" role="status">{t('cart.added')}. <Link href="/cart" className="underline underline-offset-4">{t('cart.go')}</Link></p>}
+      {phase !== 'verified' && <p className="mt-4 text-[13px] leading-5 text-fg-3">{t('cart.needEmail')}</p>}
       <p className="mt-4 text-[13px] leading-5 text-fg-3">{!provider ? t('checkout.noProvider') : provider.isTest ? t('checkout.testProvider') : t('checkout.secureNote')}</p>
     </div>
   );

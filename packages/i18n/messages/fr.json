@@ -1156,5 +1156,42 @@
     "sending": "Envoi en cours",
     "sent": "Merci. Nous lisons chaque message",
     "error": "Écrivez au moins quelques mots"
+  },
+  "member": {
+    "login": "Se connecter",
+    "signup": "Créer un compte",
+    "logout": "Se déconnecter",
+    "mypage": "Mon espace",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères",
+    "loginTitle": "Connexion à KOREA DNA",
+    "signupTitle": "Créez votre compte",
+    "signupLead": "Vos achats et résultats restent dans votre compte, et vous payez sans confirmer votre e-mail à chaque fois",
+    "resetTitle": "Définir un nouveau mot de passe",
+    "forgot": "Mot de passe oublié ?",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "noAccount": "Première visite ?",
+    "createAccount": "Créer le compte",
+    "savePassword": "Enregistrer le mot de passe",
+    "wrongLogin": "L’e-mail ou le mot de passe est incorrect",
+    "weakPassword": "Utilisez au moins 8 caractères",
+    "purchases": "Mes achats",
+    "noPurchases": "Rien pour l’instant. Vos achats apparaîtront ici",
+    "name": "Nom, facultatif"
+  },
+  "cart": {
+    "title": "Panier",
+    "add": "Ajouter au panier",
+    "added": "Ajouté à votre panier",
+    "go": "Voir le panier",
+    "empty": "Votre panier est vide",
+    "remove": "Retirer",
+    "total": "Total",
+    "checkout": "Tout payer, {price}",
+    "payNow": "Payer maintenant",
+    "duplicate": "Cet article est déjà dans votre panier",
+    "browse": "Voir les services",
+    "needEmail": "Confirmez d’abord votre e-mail pour l’ajouter au panier",
+    "note": "Tout le panier est réglé en un seul paiement. Les coupons s’appliquent au paiement direct d’un seul article"
   }
 }

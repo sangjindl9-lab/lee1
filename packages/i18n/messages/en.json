@@ -1178,5 +1178,42 @@
     "sending": "Sending",
     "sent": "Thank you. We read every message",
     "error": "Write at least a few words"
+  },
+  "member": {
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
+    "mypage": "My page",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "loginTitle": "Log in to KOREA DNA",
+    "signupTitle": "Create your account",
+    "signupLead": "Your purchases and results stay in your account, and you can pay without confirming your email each time",
+    "resetTitle": "Set a new password",
+    "forgot": "Forgot your password?",
+    "haveAccount": "Already have an account?",
+    "noAccount": "New here?",
+    "createAccount": "Create account",
+    "savePassword": "Save password",
+    "wrongLogin": "The email or password is not right",
+    "weakPassword": "Use at least 8 characters",
+    "purchases": "My purchases",
+    "noPurchases": "Nothing here yet. Your purchases will appear here",
+    "name": "Name, optional"
+  },
+  "cart": {
+    "title": "Cart",
+    "add": "Add to cart",
+    "added": "Added to your cart",
+    "go": "Go to cart",
+    "empty": "Your cart is empty",
+    "remove": "Remove",
+    "total": "Total",
+    "checkout": "Pay for everything, {price}",
+    "payNow": "Pay now",
+    "duplicate": "This is already in your cart",
+    "browse": "See the services",
+    "needEmail": "Confirm your email first, then you can add this to your cart",
+    "note": "Everything in the cart is paid in one payment. Coupons work when you pay for one item directly"
   }
 }

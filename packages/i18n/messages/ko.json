@@ -1178,5 +1178,42 @@
     "sending": "보내는 중",
     "sent": "감사합니다. 보내 주신 의견은 모두 읽습니다",
     "error": "몇 글자 이상 적어 주세요"
+  },
+  "member": {
+    "login": "로그인",
+    "signup": "회원가입",
+    "logout": "로그아웃",
+    "mypage": "마이페이지",
+    "password": "비밀번호",
+    "passwordHint": "8자 이상",
+    "loginTitle": "KOREA DNA 로그인",
+    "signupTitle": "회원가입",
+    "signupLead": "구매한 내역과 결과가 계정에 남고, 결제할 때마다 이메일을 확인하지 않아도 됩니다",
+    "resetTitle": "새 비밀번호 설정",
+    "forgot": "비밀번호를 잊으셨나요?",
+    "haveAccount": "이미 계정이 있으신가요?",
+    "noAccount": "처음이신가요?",
+    "createAccount": "가입하기",
+    "savePassword": "비밀번호 저장",
+    "wrongLogin": "이메일 또는 비밀번호가 맞지 않습니다",
+    "weakPassword": "8자 이상으로 입력해 주세요",
+    "purchases": "구매 내역",
+    "noPurchases": "아직 구매한 내역이 없습니다. 구매하면 여기에 남습니다",
+    "name": "이름(선택)"
+  },
+  "cart": {
+    "title": "장바구니",
+    "add": "장바구니에 담기",
+    "added": "장바구니에 담았습니다",
+    "go": "장바구니로 가기",
+    "empty": "장바구니가 비어 있습니다",
+    "remove": "삭제",
+    "total": "합계",
+    "checkout": "전체 결제하기, {price}",
+    "payNow": "바로 결제",
+    "duplicate": "이미 장바구니에 담긴 상품입니다",
+    "browse": "서비스 보러 가기",
+    "needEmail": "이메일을 먼저 확인하면 장바구니에 담을 수 있습니다",
+    "note": "장바구니의 상품은 한 번에 결제됩니다. 쿠폰은 상품 하나를 바로 결제할 때 쓸 수 있습니다"
   }
 }

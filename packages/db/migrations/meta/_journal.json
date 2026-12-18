@@ -15,6 +15,13 @@
       "when": 1797506735154,
       "tag": "0001_abandoned_dark_phoenix",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797576948897,
+      "tag": "0002_tearful_the_watchers",
+      "breakpoints": true
     }
   ]
 }

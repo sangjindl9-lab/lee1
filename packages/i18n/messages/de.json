@@ -1156,5 +1156,42 @@
     "sending": "Wird gesendet",
     "sent": "Danke. Wir lesen jede Nachricht",
     "error": "Schreib mindestens ein paar Worte"
+  },
+  "member": {
+    "login": "Anmelden",
+    "signup": "Registrieren",
+    "logout": "Abmelden",
+    "mypage": "Mein Bereich",
+    "password": "Passwort",
+    "passwordHint": "Mindestens 8 Zeichen",
+    "loginTitle": "Bei KOREA DNA anmelden",
+    "signupTitle": "Konto erstellen",
+    "signupLead": "Deine Käufe und Ergebnisse bleiben in deinem Konto, und du bezahlst, ohne jedes Mal deine E-Mail zu bestätigen",
+    "resetTitle": "Neues Passwort festlegen",
+    "forgot": "Passwort vergessen?",
+    "haveAccount": "Schon ein Konto?",
+    "noAccount": "Neu hier?",
+    "createAccount": "Konto erstellen",
+    "savePassword": "Passwort speichern",
+    "wrongLogin": "E-Mail oder Passwort stimmt nicht",
+    "weakPassword": "Verwende mindestens 8 Zeichen",
+    "purchases": "Meine Käufe",
+    "noPurchases": "Noch nichts hier. Deine Käufe erscheinen an dieser Stelle",
+    "name": "Name, freiwillig"
+  },
+  "cart": {
+    "title": "Warenkorb",
+    "add": "In den Warenkorb",
+    "added": "Zum Warenkorb hinzugefügt",
+    "go": "Zum Warenkorb",
+    "empty": "Dein Warenkorb ist leer",
+    "remove": "Entfernen",
+    "total": "Summe",
+    "checkout": "Alles bezahlen, {price}",
+    "payNow": "Jetzt bezahlen",
+    "duplicate": "Das liegt schon in deinem Warenkorb",
+    "browse": "Angebote ansehen",
+    "needEmail": "Bestätige zuerst deine E-Mail, dann kannst du es in den Warenkorb legen",
+    "note": "Alles im Warenkorb wird mit einer Zahlung bezahlt. Gutscheine gelten, wenn du einen Artikel direkt bezahlst"
   }
 }

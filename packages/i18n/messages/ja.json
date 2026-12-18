@@ -1155,5 +1155,42 @@
     "sending": "送信中",
     "sent": "ありがとうございます。いただいたご意見はすべて読みます",
     "error": "もう少し詳しく書いてください"
+  },
+  "member": {
+    "login": "ログイン",
+    "signup": "会員登録",
+    "logout": "ログアウト",
+    "mypage": "マイページ",
+    "password": "パスワード",
+    "passwordHint": "8文字以上",
+    "loginTitle": "KOREA DNAにログイン",
+    "signupTitle": "アカウントを作成",
+    "signupLead": "購入履歴と結果がアカウントに残り、支払いのたびにメール確認をする必要がなくなります",
+    "resetTitle": "新しいパスワードを設定",
+    "forgot": "パスワードをお忘れですか？",
+    "haveAccount": "すでにアカウントをお持ちですか？",
+    "noAccount": "はじめての方",
+    "createAccount": "登録する",
+    "savePassword": "パスワードを保存",
+    "wrongLogin": "メールアドレスまたはパスワードが違います",
+    "weakPassword": "8文字以上で入力してください",
+    "purchases": "購入履歴",
+    "noPurchases": "まだ購入はありません。購入するとここに表示されます",
+    "name": "お名前（任意）"
+  },
+  "cart": {
+    "title": "カート",
+    "add": "カートに入れる",
+    "added": "カートに入れました",
+    "go": "カートを見る",
+    "empty": "カートは空です",
+    "remove": "削除",
+    "total": "合計",
+    "checkout": "まとめて支払う、{price}",
+    "payNow": "今すぐ支払う",
+    "duplicate": "すでにカートに入っています",
+    "browse": "サービスを見る",
+    "needEmail": "先にメールアドレスを確認すると、カートに入れられます",
+    "note": "カートの商品は一度の決済でまとめて支払います。クーポンは1点を直接支払うときに使えます"
   }
 }

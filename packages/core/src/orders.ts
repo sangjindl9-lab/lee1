@@ -82,40 +82,68 @@ function newPublicNo(): string {
 
 const ORDER_TTL_MIN = 60;
 
-export async function createOrder(args: {
-  session: SessionInfo; productId: string; locale: string; country?: string | null;
-  input: Record<string, unknown>; consents: { kind: string; version: string }[]; ip?: string | null; couponCode?: string | null;
-}): Promise<{ id: string; publicNo: string }> {
-  const product = await getProduct(args.productId);
+export type OrderLine = { productId: string; input: Record<string, unknown> };
+
+/** 한 상품의 주문 가능 여부와 입력을 서버에서 검증한다. 장바구니에 담을 때와 주문을 만들 때 같은 검사를 쓴다. */
+export async function validateLine(line: OrderLine): Promise<{ product: Sellable; input: Record<string, unknown>; services: string[]; testOrder: boolean }> {
+  const product = await getProduct(line.productId);
   if (!product) throw new OrderError('not_found');
   // 잠긴 상품은 운영에서 주문할 수 없다. 테스트 모드에서는 구현된 서비스에 한해 모의 결제로만 시험 주문을 받는다.
-  const testOrder = !!product.lockReason;
   if (product.lockReason && !canTestLocked(product, env().APP_MODE)) throw new OrderError('sales_locked', product.lockReason);
   // 서버에서 입력을 다시 검증한다(클라이언트가 보낸 가격·권한은 받지 않는다). 지원하지 않는 입력은 결제 전에 여기서 막힌다.
-  const services = product.kind === 'BUNDLE' ? product.components.map((c) => c.serviceCode!) : [product.serviceCode!];
+  const services = [...new Set(product.kind === 'BUNDLE' ? product.components.map((c) => c.serviceCode!) : [product.serviceCode!])];
   const input: Record<string, unknown> = {};
-  for (const svc of new Set(services)) {
-    const raw = args.input[svc];
+  for (const svc of services) {
+    const raw = line.input[svc];
     // 사진 서비스는 결제한 뒤에 사진을 올린다(입력 없이 주문하고, 이용권이 입력 대기로 생긴다).
     if (raw === undefined || raw === null) { if (product.kind !== 'BUNDLE' && !SPECS[svc as ServiceCode]?.photos) throw new OrderError('invalid_state', 'input required'); continue; }
     input[svc] = parseServiceInput(svc as ServiceCode, raw);
   }
+  return { product, input, services, testOrder: !!product.lockReason };
+}
 
-  const retainDays = Number(product.spec.retainDays ?? 365);
+export async function createOrder(args: {
+  session: SessionInfo; productId: string; locale: string; country?: string | null;
+  input: Record<string, unknown>; consents: { kind: string; version: string }[]; ip?: string | null; couponCode?: string | null;
+}): Promise<{ id: string; publicNo: string }> {
+  return createOrderLines({ ...args, lines: [{ productId: args.productId, input: args.input }] });
+}
+
+/** 여러 상품을 한 주문·한 번의 결제로 묶는다(장바구니). 같은 서비스가 두 상품에 겹치면 입력이 섞이므로 받지 않는다. 쿠폰은 한 상품 주문에만 쓴다. */
+export async function createOrderLines(args: {
+  session: SessionInfo; lines: OrderLine[]; locale: string; country?: string | null;
+  consents: { kind: string; version: string }[]; ip?: string | null; couponCode?: string | null;
+}): Promise<{ id: string; publicNo: string }> {
+  if (args.lines.length === 0 || args.lines.length > 12) throw new OrderError('invalid_state', 'lines');
+  const checked: Awaited<ReturnType<typeof validateLine>>[] = [];
+  const seen = new Set<string>();
+  const input: Record<string, unknown> = {};
+  for (const line of args.lines) {
+    const v = await validateLine(line);
+    for (const svc of v.services) { if (seen.has(svc)) throw new OrderError('invalid_state', 'duplicate service'); seen.add(svc); }
+    Object.assign(input, v.input);
+    checked.push(v);
+  }
+  const currency = checked[0]!.product.currency;
+  if (checked.some((c) => c.product.currency !== currency)) throw new OrderError('invalid_state', 'mixed currency');
+  const single = checked.length === 1 ? checked[0]!.product : null;
+  const subtotal = checked.reduce((n, c) => n + c.product.amountMinor, 0);
+  const retainDays = Math.max(...checked.map((c) => Number(c.product.spec.retainDays ?? 365)));
   // 쿠폰: 금액은 서버가 계산한다. 사용 횟수는 주문을 만들 때 잡아 두고, 결제 없이 만료되면 돌려준다.
-  const quote = args.couponCode ? await quoteCoupon(args.couponCode, product) : null;
+  if (args.couponCode && !single) throw new OrderError('invalid_coupon');
+  const quote = args.couponCode && single ? await quoteCoupon(args.couponCode, single) : null;
   if (args.couponCode && !quote) throw new OrderError('invalid_coupon');
-  const total = product.amountMinor - (quote?.discountMinor ?? 0);
+  const total = subtotal - (quote?.discountMinor ?? 0);
   const snapshot = {
     capturedAt: new Date().toISOString(),
-    items: [{ productId: product.productId, versionId: product.versionId, version: product.version, unitAmountMinor: product.amountMinor, spec: product.spec }],
-    displayCurrency: product.currency,
-    chargeCurrency: product.currency,
+    items: checked.map(({ product }) => ({ productId: product.productId, versionId: product.versionId, version: product.version, unitAmountMinor: product.amountMinor, spec: product.spec })),
+    displayCurrency: currency,
+    chargeCurrency: currency,
     fx: null, // 표시 통화와 청구 통화가 같다. 다른 통화 표시는 참고용이며 청구하지 않는다.
     tax: { amountMinor: 0, note: '세금 미징수(국가별 검토표 확정 전)' },
     discounts: quote ? [{ code: quote.code, amountMinor: quote.discountMinor }] : [],
     retainDays,
-    testOrder,
+    testOrder: checked.some((c) => c.testOrder),
   };
   return db().transaction(async (tx) => {
     if (quote) {
@@ -125,18 +153,20 @@ export async function createOrder(args: {
     }
     const [order] = await tx.insert(t.orders).values({
       publicNo: newPublicNo(), guestId: args.session.guestId, userId: args.session.userId, email: args.session.email,
-      locale: args.locale, country: args.country ?? null, currency: product.currency,
-      subtotalMinor: product.amountMinor, totalMinor: total, snapshot, input,
+      locale: args.locale, country: args.country ?? null, currency,
+      subtotalMinor: subtotal, discountMinor: quote?.discountMinor ?? 0, totalMinor: total, snapshot, input,
       expiresAt: new Date(Date.now() + ORDER_TTL_MIN * 60_000),
     }).returning({ id: t.orders.id, publicNo: t.orders.publicNo });
-    await tx.insert(t.orderItems).values({
-      orderId: order!.id, productId: product.productId, productVersionId: product.versionId,
-      unitAmountMinor: product.amountMinor, totalMinor: total,
-    });
+    for (const { product } of checked) {
+      await tx.insert(t.orderItems).values({
+        orderId: order!.id, productId: product.productId, productVersionId: product.versionId,
+        unitAmountMinor: product.amountMinor, totalMinor: single ? total : product.amountMinor,
+      });
+    }
     for (const c of args.consents) {
       await tx.insert(t.consents).values({ guestId: args.session.guestId, userId: args.session.userId, kind: c.kind, version: c.version, granted: true, locale: args.locale, ip: args.ip ?? null });
     }
-    await audit(actorOf(args.session), 'order.created', order!.id, { productId: product.productId, totalMinor: total, coupon: quote?.code ?? null }, tx);
+    await audit(actorOf(args.session), 'order.created', order!.id, { products: checked.map((c) => c.product.productId), totalMinor: total, coupon: quote?.code ?? null }, tx);
     return order!;
   });
 }
@@ -308,6 +338,11 @@ export async function settle(attemptId: string, pp: ProviderPayment): Promise<Se
           const [job] = await tx.insert(t.generationJobs).values({ entitlementId: ent!.id, serviceCode: e.serviceCode }).returning({ id: t.generationJobs.id });
           await tx.insert(t.outboxEvents).values({ topic: 'fulfill', dedupeKey: `fulfill:${job!.id}`, payload: { jobId: job!.id } });
         }
+      }
+      // 결제된 상품은 장바구니에서 뺀다(결제에 실패하면 장바구니는 그대로 남는다).
+      if (locked!.guestId) {
+        const bought = (await tx.select({ p: t.orderItems.productId }).from(t.orderItems).where(eq(t.orderItems.orderId, locked!.id))).map((x) => x.p);
+        if (bought.length) await tx.delete(t.cartItems).where(and(eq(t.cartItems.guestId, locked!.guestId), inArray(t.cartItems.productId, bought)));
       }
       await tx.insert(t.outboxEvents).values({ topic: 'email.order_paid', dedupeKey: `email.order_paid:${locked!.id}`, payload: { orderId: locked!.id } });
       await audit('system', 'payment.settled', locked!.id, { attemptId: a!.id, provider: a!.provider, txn: pp.providerTxnId }, tx);

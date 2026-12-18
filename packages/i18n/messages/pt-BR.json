@@ -1156,5 +1156,42 @@
     "sending": "Enviando",
     "sent": "Obrigado. Lemos todas as mensagens",
     "error": "Escreva pelo menos algumas palavras"
+  },
+  "member": {
+    "login": "Entrar",
+    "signup": "Cadastrar",
+    "logout": "Sair",
+    "mypage": "Minha página",
+    "password": "Senha",
+    "passwordHint": "Pelo menos 8 caracteres",
+    "loginTitle": "Entrar no KOREA DNA",
+    "signupTitle": "Crie sua conta",
+    "signupLead": "Suas compras e resultados ficam na sua conta, e você paga sem confirmar o e-mail toda vez",
+    "resetTitle": "Definir nova senha",
+    "forgot": "Esqueceu a senha?",
+    "haveAccount": "Já tem conta?",
+    "noAccount": "Primeira vez aqui?",
+    "createAccount": "Criar conta",
+    "savePassword": "Salvar senha",
+    "wrongLogin": "O e-mail ou a senha não estão corretos",
+    "weakPassword": "Use pelo menos 8 caracteres",
+    "purchases": "Minhas compras",
+    "noPurchases": "Nada aqui ainda. Suas compras aparecerão aqui",
+    "name": "Nome, opcional"
+  },
+  "cart": {
+    "title": "Carrinho",
+    "add": "Adicionar ao carrinho",
+    "added": "Adicionado ao carrinho",
+    "go": "Ir para o carrinho",
+    "empty": "Seu carrinho está vazio",
+    "remove": "Remover",
+    "total": "Total",
+    "checkout": "Pagar tudo, {price}",
+    "payNow": "Pagar agora",
+    "duplicate": "Isto já está no seu carrinho",
+    "browse": "Ver os serviços",
+    "needEmail": "Confirme seu e-mail primeiro para adicionar ao carrinho",
+    "note": "Tudo o que está no carrinho é pago de uma vez. Cupons valem ao pagar um item diretamente"
   }
 }
