@@ -1,5 +1,9 @@
 name: 이음뷰어 App Store 상태
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [eum-viewer]
+    paths: ['.github/workflows/eum-viewer-asc-status.yml', '.github/scripts/asc.py']
 jobs:
   status:
     runs-on: ubuntu-latest
