@@ -30,6 +30,7 @@ public class EumFilesPlugin extends Plugin {
 
     private static final int RW = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
     private Intent pendingLaunch;
+    private boolean launchTaken; // 화면(JS)이 시작 파일을 이미 받아 갔는가
 
     @Override
     public void load() {
@@ -38,6 +39,12 @@ public class EumFilesPlugin extends Plugin {
 
     @Override
     protected void handleOnNewIntent(Intent intent) {
+        getActivity().setIntent(intent);
+        synchronized (this) {
+            // 꺼져 있던 앱이 예전 파일 정보로 되살아난 직후에 새 파일이 오면, 화면이 아직 준비 전이라
+            // 알림을 놓친다 → 시작 파일을 새 파일로 바꿔 두면 화면이 준비됐을 때 이것을 연다.
+            if (!launchTaken) { pendingLaunch = intent; return; }
+        }
         JSObject file = fileFromIntent(intent);
         if (file != null) bridge.triggerWindowJSEvent("eumLaunch", file.toString());
     }
@@ -45,8 +52,13 @@ public class EumFilesPlugin extends Plugin {
     /** 다른 앱(파일 관리자·카카오톡 등)에서 "이음과 문서로 열기"로 넘어온 파일. 한 번만 돌려준다. */
     @PluginMethod
     public void getLaunch(PluginCall call) {
-        JSObject file = fileFromIntent(pendingLaunch);
-        pendingLaunch = null;
+        Intent launch;
+        synchronized (this) {
+            launch = pendingLaunch;
+            pendingLaunch = null;
+            launchTaken = true;
+        }
+        JSObject file = fileFromIntent(launch);
         call.resolve(file != null ? file : new JSObject());
     }
 
