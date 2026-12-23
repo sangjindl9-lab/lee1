@@ -1,0 +1,8 @@
+{
+  "name": "cable-report",
+  "version": "1.0.0",
+  "private": true,
+  "description": "광케이블 포설 수량 일일보고 (오전·오후)",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" }
+}

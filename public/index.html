@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광케이블 포설 수량 보고</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='7.25' fill='white' stroke='%23171717' stroke-width='1.5'/%3E%3Ccircle cx='9' cy='9' r='2.5' fill='%23c2410c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#fafafa; --card:#fff; --raised:#f4f4f5;
+  --line:rgba(23,23,23,.09); --line-strong:rgba(23,23,23,.16);
+  --text:#171717; --text2:#525252; --muted:#737373;
+  --accent:#c2410c; --neg:#dc2626;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:400 15px/22px var(--font);-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* 상단 */
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top-in{height:56px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;white-space:nowrap}
+.brand svg{flex:none}
+.proj{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+
+/* 버튼 */
+.btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
+.btn:hover{background:var(--raised)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+.btn.primary:hover{background:#333}
+.btn.icon{width:36px;padding:0}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.btn[disabled]{opacity:.5;cursor:default}
+
+main.wrap{padding-top:24px;padding-bottom:64px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;min-height:36px}
+h2{font-size:16px;line-height:24px;font-weight:600}
+.meta{font-size:13px;color:var(--muted)}
+.meta.err{color:var(--neg)}
+
+/* 진도 */
+.total{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
+.total .label{font-size:13px;color:var(--text2);margin-bottom:8px}
+.total .fig{font-size:32px;line-height:1;font-weight:500}
+.total .fig small{font-size:15px;color:var(--muted);font-weight:400;margin-left:8px}
+.total .pct{font-size:32px;line-height:1;font-weight:500;color:var(--accent)}
+.cable{position:relative;height:12px;border-radius:6px;background:var(--raised);overflow:hidden}
+.cable .fill{position:absolute;inset:0 auto 0 0;background:#404040;border-radius:6px;transition:width .4s var(--ease)}
+.cable.lead .fill{background:var(--accent)}
+.cable i{position:absolute;top:0;bottom:0;width:1px;background:rgba(23,23,23,.16)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--muted);margin-top:4px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.zone .zrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.zone .zname{font-weight:500}
+.zone .zfig{font-size:13px;color:var(--text2)}
+.zone .zfig b{font-weight:500;color:var(--text);font-size:15px}
+.zone .zrem{font-size:13px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between}
+.over{color:var(--neg)}
+
+.grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+
+/* 입력 */
+.datebar{display:flex;gap:8px;margin-bottom:20px}
+.datebar input{flex:1;min-width:0}
+input[type=date],input[type=text],input[type=number],textarea{height:44px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);padding:0 12px;width:100%;
+  transition:border-color .15s var(--ease)}
+input:hover,textarea:hover{border-color:rgba(23,23,23,.3)}
+textarea{height:96px;padding:12px;resize:vertical;line-height:22px;display:block}
+.qgrid{display:grid;grid-template-columns:56px 1fr 1fr 84px;gap:8px 8px;align-items:center}
+.qgrid .h{font-size:13px;color:var(--muted);text-align:right;padding-right:12px}
+.qgrid .h.l{text-align:left;padding:0}
+.qgrid .zn{font-weight:500}
+.qgrid input{text-align:right;font-variant-numeric:tabular-nums}
+.qgrid .day{text-align:right;font-variant-numeric:tabular-nums;color:var(--text2)}
+.qgrid .rule{grid-column:1/-1;height:1px;background:var(--line);margin-top:4px}
+.qgrid .sum{text-align:right;font-variant-numeric:tabular-nums;font-weight:500;padding-right:12px}
+.qgrid .sum.l{text-align:left;padding-right:0}
+.qgrid .sum.d{padding-right:0}
+.field{display:block;margin-top:20px}
+.field>span{display:block;font-size:13px;color:var(--text2);margin-bottom:8px}
+.warn{margin-top:12px;font-size:13px;color:var(--neg)}
+
+/* 보고서 */
+.seg{display:inline-flex;background:var(--raised);border-radius:8px;padding:2px;gap:2px}
+.seg button{height:32px;padding:0 16px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:var(--text2);
+  transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.paper{background:var(--raised);border-radius:8px;padding:16px;display:flex;justify-content:center}
+.paper canvas{width:100%;max-width:620px;height:auto;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06)}
+.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.actions .btn{height:44px}
+.actions .primary{flex:1;min-width:140px}
+
+/* 내역 */
+.tablewrap{overflow-x:auto;margin:0 -24px;padding:0 24px}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{padding:0 12px;height:40px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:400;color:var(--muted);height:36px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0;width:1%}
+tbody tr{cursor:pointer;transition:background-color .15s var(--ease)}
+tbody tr:hover{background:var(--bg)}
+tbody tr.cur td:first-child{font-weight:600}
+tbody tr.cur td:first-child::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:middle}
+td.cumc{font-weight:500}
+.del{height:28px;padding:0 8px;border-radius:6px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;
+  transition:background-color .15s var(--ease),color .15s var(--ease)}
+.del:hover{background:var(--raised);color:var(--text)}
+.del.sure{background:var(--neg);color:#fff}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+
+/* 설정 */
+dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(440px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.12)}
+dialog::backdrop{background:rgba(23,23,23,.4)}
+dialog h2{margin-bottom:4px}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--text);color:#fff;padding:12px 16px;border-radius:8px;font-size:14px;
+  opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);max-width:calc(100vw - 32px);z-index:10}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  .wrap{padding:0 16px}
+  main.wrap{padding-top:16px;padding-bottom:48px;gap:16px}
+  .card{padding:16px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .zones{grid-template-columns:1fr;gap:20px}
+  .total .fig,.total .pct{font-size:28px}
+  .tablewrap{margin:0 -16px;padding:0 16px}
+  .paper{padding:8px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="#171717" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="#c2410c"/></svg>
+      광케이블 포설 수량 보고
+    </div>
+    <div class="proj" id="projName"></div>
+    <button class="btn" id="btnSettings" type="button">설정</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-label="전체 진도">
+    <div class="total">
+      <div>
+        <div class="label">전체 포설 누계</div>
+        <div class="fig num"><span id="totCum">0</span><small>/ <span id="totAll">0</span> m</small></div>
+      </div>
+      <div class="pct num" id="totPct">0%</div>
+    </div>
+    <div class="cable lead"><div class="fill" id="totFill" style="width:0"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+    <div class="ticks num"><span>0</span><span id="totRemain"></span><span id="totEnd"></span></div>
+    <div class="zones" id="zones"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-head"><h2>수량 입력</h2><span class="meta" id="saveState"></span></div>
+      <div class="datebar">
+        <button class="btn icon" id="prevDay" type="button" aria-label="이전 날"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <input type="date" id="date" aria-label="일자">
+        <button class="btn icon" id="nextDay" type="button" aria-label="다음 날"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="btn" id="today" type="button">오늘</button>
+      </div>
+      <div class="qgrid" id="qgrid"></div>
+      <div class="warn" id="warn" hidden></div>
+      <label class="field"><span>특이사항</span><textarea id="note" maxlength="1000"></textarea></label>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>보고서</h2>
+        <div class="seg" role="group" aria-label="보고 구분">
+          <button type="button" data-kind="am">오전 보고</button>
+          <button type="button" data-kind="pm">오후 보고</button>
+        </div>
+      </div>
+      <div class="paper"><canvas id="cv" width="1240" height="1754"></canvas></div>
+      <div class="actions">
+        <button class="btn primary" id="share" type="button"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>보내기</button>
+        <button class="btn" id="pdf" type="button"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>PDF 저장</button>
+        <button class="btn" id="png" type="button">이미지 저장</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2>일자별 내역</h2><button class="btn" id="xlsx" type="button"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>엑셀 저장</button></div>
+    <div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="empty" id="empty" hidden>아직 입력한 수량이 없습니다</div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form id="setForm">
+    <h2>설정</h2>
+    <p class="meta">보고서 머리말과 공구별 설계수량</p>
+    <label class="field"><span>공사명</span><input type="text" id="sProject" maxlength="100"></label>
+    <div class="two">
+      <label class="field"><span>업체명</span><input type="text" id="sCompany" maxlength="60"></label>
+      <label class="field"><span>보고자</span><input type="text" id="sReporter" maxlength="40"></label>
+    </div>
+    <div class="two" id="sZones"></div>
+    <div class="foot"><button class="btn" type="button" id="setCancel">취소</button><button class="btn primary" type="submit">저장</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+var S = null;                 // { settings, entries }
+var curDate = ymd(new Date());
+var kind = new Date().getHours() < 13 ? 'am' : 'pm';
+var saveTimer = null;
+var $ = function (id) { return document.getElementById(id); };
+
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parseYmd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function fmt(n) { return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: 1 }); }
+function pctText(n) { return (Math.round(n * 10) / 10).toFixed(1) + '%'; }
+function dateLabel(s) { var d = parseYmd(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')'; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function zones() { return S.settings.zones; }
+
+function raw(date, zid, half) { var e = S.entries[date]; var v = e && e.values[zid]; return v ? v[half] : null; }
+function val(date, zid, half) { return raw(date, zid, half) || 0; }
+function cumBefore(zid, date) { var s = 0; for (var d in S.entries) if (d < date) s += val(d, zid, 'am') + val(d, zid, 'pm'); return s; }
+function cumAll(zid) { return cumBefore(zid, '9999-99-99'); }
+
+// 보고서 한 장에 들어가는 공구별 수치. 오전 보고는 그날 오후 수량을 넣지 않는다.
+function reportRows(date, k) {
+  var rows = zones().map(function (z) {
+    var prev = cumBefore(z.id, date), am = raw(date, z.id, 'am'), pm = k === 'pm' ? raw(date, z.id, 'pm') : null;
+    var day = (am || 0) + (pm || 0), cum = prev + day;
+    return { name: z.name, total: z.total, prev: prev, am: am, pm: pm, day: day, cum: cum, remain: z.total - cum, pct: cum / z.total * 100 };
+  });
+  var sum = { name: '합계', total: 0, prev: 0, am: null, pm: null, day: 0, cum: 0 };
+  rows.forEach(function (r) {
+    sum.total += r.total; sum.prev += r.prev; sum.day += r.day; sum.cum += r.cum;
+    if (r.am != null) sum.am = (sum.am || 0) + r.am;
+    if (r.pm != null) sum.pm = (sum.pm || 0) + r.pm;
+  });
+  sum.remain = sum.total - sum.cum; sum.pct = sum.cum / sum.total * 100;
+  return { rows: rows, sum: sum };
+}
+
+/* ---------- 서버 ---------- */
+function api(method, url, body) {
+  return fetch(url, { method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || '오류'); return j; }); });
+}
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 3200); }
+function setSaveState(msg, err) { var el = $('saveState'); el.textContent = msg; el.classList.toggle('err', !!err); }
+
+/* ---------- 입력 ---------- */
+function buildForm() {
+  var h = '<div class="h l"></div><div class="h">오전 (m)</div><div class="h">오후 (m)</div><div class="h" style="padding:0">일계</div>';
+  zones().forEach(function (z) {
+    h += '<div class="zn">' + esc(z.name) + '</div>' +
+      '<input type="number" inputmode="decimal" min="0" step="any" id="in_' + z.id + '_am" aria-label="' + esc(z.name) + ' 오전">' +
+      '<input type="number" inputmode="decimal" min="0" step="any" id="in_' + z.id + '_pm" aria-label="' + esc(z.name) + ' 오후">' +
+      '<div class="day" id="day_' + z.id + '"></div>';
+  });
+  h += '<div class="rule"></div><div class="sum l">합계</div><div class="sum" id="sumAm"></div><div class="sum" id="sumPm"></div><div class="sum d" id="sumDay"></div>';
+  $('qgrid').innerHTML = h;
+  $('qgrid').addEventListener('input', onInput);
+  $('note').addEventListener('input', onInput);
+}
+function fillForm() {
+  $('date').value = curDate;
+  zones().forEach(function (z) {
+    ['am', 'pm'].forEach(function (half) { var v = raw(curDate, z.id, half); $('in_' + z.id + '_' + half).value = v == null ? '' : v; });
+  });
+  $('note').value = (S.entries[curDate] && S.entries[curDate].note) || '';
+  setSaveState(S.entries[curDate] ? '저장됨' : '');
+}
+function readForm() {
+  var values = {}, any = false;
+  zones().forEach(function (z) {
+    values[z.id] = {};
+    ['am', 'pm'].forEach(function (half) {
+      var s = $('in_' + z.id + '_' + half).value.trim();
+      var n = s === '' ? null : Math.round(Math.max(0, Number(s)) * 10) / 10;
+      if (n != null && !isFinite(n)) n = null;
+      values[z.id][half] = n; if (n != null) any = true;
+    });
+  });
+  var note = $('note').value.trim();
+  return { values: values, note: note, empty: !any && !note };
+}
+function onInput() {
+  var f = readForm();
+  if (f.empty) delete S.entries[curDate]; else S.entries[curDate] = { values: f.values, note: f.note };
+  setSaveState('저장 중');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveEntry, 700);
+  render();
+}
+function saveEntry() {
+  clearTimeout(saveTimer); saveTimer = null;
+  var date = curDate, f = readForm();
+  var p = f.empty ? api('DELETE', '/api/entries/' + date) : api('PUT', '/api/entries/' + date, { values: f.values, note: f.note });
+  return p.then(function () { if (date === curDate) setSaveState(f.empty ? '' : '저장됨'); })
+    .catch(function (e) { setSaveState('저장 실패: ' + e.message, true); });
+}
+function setDate(d) {
+  if (!d) return;
+  var go = function () { curDate = d; fillForm(); render(); };
+  if (saveTimer) saveEntry().then(go); else go();
+}
+function shiftDay(n) { var d = parseYmd(curDate); d.setDate(d.getDate() + n); setDate(ymd(d)); }
+
+/* ---------- 화면 ---------- */
+function render() {
+  $('projName').textContent = S.settings.project;
+
+  // 전체 진도
+  var total = 0, cum = 0, zh = '';
+  zones().forEach(function (z) {
+    var c = cumAll(z.id), rem = z.total - c, p = c / z.total * 100;
+    total += z.total; cum += c;
+    zh += '<div class="zone"><div class="zrow"><span class="zname">' + esc(z.name) + '</span>' +
+      '<span class="zfig num"><b>' + fmt(c) + '</b> / ' + fmt(z.total) + ' m</span></div>' +
+      '<div class="cable"><div class="fill" style="width:' + Math.min(100, p) + '%"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>' +
+      '<div class="zrem num"><span class="' + (rem < 0 ? 'over' : '') + '">' + (rem < 0 ? '설계수량 초과 ' + fmt(-rem) : '잔량 ' + fmt(rem)) + ' m</span><span>' + pctText(p) + '</span></div></div>';
+  });
+  $('zones').innerHTML = zh;
+  $('totCum').textContent = fmt(cum); $('totAll').textContent = fmt(total);
+  $('totPct').textContent = pctText(cum / total * 100);
+  $('totFill').style.width = Math.min(100, cum / total * 100) + '%';
+  $('totRemain').textContent = '잔량 ' + fmt(total - cum) + ' m';
+  $('totEnd').textContent = fmt(total) + ' m';
+
+  // 입력 합계
+  var sAm = 0, sPm = 0, over = [];
+  zones().forEach(function (z) {
+    var a = val(curDate, z.id, 'am'), p = val(curDate, z.id, 'pm');
+    sAm += a; sPm += p;
+    $('day_' + z.id).textContent = fmt(a + p) + ' m';
+    if (cumAll(z.id) > z.total) over.push(z.name);
+  });
+  $('sumAm').textContent = fmt(sAm); $('sumPm').textContent = fmt(sPm); $('sumDay').textContent = fmt(sAm + sPm) + ' m';
+  $('warn').hidden = !over.length;
+  $('warn').textContent = over.length ? over.join(', ') + ' 누계가 설계수량을 넘었습니다. 입력한 수량을 확인하세요' : '';
+
+  // 보고 구분
+  document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === kind)); });
+  drawReport($('cv'), curDate, kind);
+  renderHistory();
+}
+
+function renderHistory() {
+  var zs = zones(), dates = Object.keys(S.entries).sort();
+  var th = '<tr><th>일자</th>';
+  zs.forEach(function (z) { th += '<th>' + esc(z.name) + ' 오전</th><th>' + esc(z.name) + ' 오후</th>'; });
+  $('thead').innerHTML = th + '<th>일계</th><th>누계</th><th></th></tr>';
+  var run = 0, rows = [];
+  dates.forEach(function (d) {
+    var day = 0, tds = '';
+    zs.forEach(function (z) {
+      ['am', 'pm'].forEach(function (half) { var v = raw(d, z.id, half); day += v || 0; tds += '<td>' + (v == null ? '-' : fmt(v)) + '</td>'; });
+    });
+    run += day;
+    rows.push('<tr data-date="' + d + '"' + (d === curDate ? ' class="cur"' : '') + '><td>' + d + ' (' + '일월화수목금토'[parseYmd(d).getDay()] + ')</td>' + tds +
+      '<td>' + fmt(day) + '</td><td class="cumc">' + fmt(run) + '</td><td><button class="del" type="button" data-del="' + d + '">삭제</button></td></tr>');
+  });
+  $('tbody').innerHTML = rows.reverse().join('');
+  $('empty').hidden = dates.length > 0;
+}
+
+/* ---------- 보고서 (A4, 1240 x 1754) ---------- */
+var FONT = '"Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+function drawReport(cv, date, k) {
+  var W = 1240, H = 1754, M = 80, CW = W - 2 * M, c = cv.getContext('2d');
+  var INK = '#111', SUB = '#555', HEAD = '#eeeeee';
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  c.textBaseline = 'middle'; c.lineWidth = 1.5; c.strokeStyle = '#222';
+
+  function font(size, weight) { c.font = (weight || 400) + ' ' + size + 'px ' + FONT; }
+  function text(str, x, y, size, weight, align, color, maxW) {
+    str = String(str); font(size, weight);
+    while (maxW && size > 12 && c.measureText(str).width > maxW) { size -= 1; font(size, weight); }
+    c.textAlign = align || 'left'; c.fillStyle = color || INK; c.fillText(str, x, y);
+  }
+  function cell(x, y, w, h, str, o) {
+    o = o || {};
+    if (o.fill) { c.fillStyle = o.fill; c.fillRect(x, y, w, h); }
+    c.strokeRect(x, y, w, h);
+    var al = o.align || 'center', tx = al === 'right' ? x + w - 16 : al === 'left' ? x + 16 : x + w / 2;
+    text(str, tx, y + h / 2 + 1, o.size || 22, o.weight || 400, al, o.color, w - 24);
+  }
+  function heading(str, y, right) {
+    text(str, M, y, 24, 600);
+    if (right) text(right, W - M, y, 20, 400, 'right', SUB);
+  }
+  function n(v) { return v == null ? '-' : fmt(v); }
+
+  var st = S.settings, R = reportRows(date, k), y;
+
+  // 제목
+  text('광케이블 포설 수량 보고', W / 2, 132, 46, 600, 'center');
+  text(k === 'am' ? '오전 보고' : '오후 보고', W / 2, 190, 26, 500, 'center', SUB);
+  c.fillStyle = INK; c.fillRect(M, 226, CW, 3);
+
+  // 머리말
+  y = 258;
+  var lw = 150, vw = CW / 2 - lw, rh = 54;
+  [['공사명', st.project, '보고일자', dateLabel(date)], ['업체명', st.company, '보고자', st.reporter]].forEach(function (r) {
+    cell(M, y, lw, rh, r[0], { fill: HEAD, weight: 500 });
+    cell(M + lw, y, vw, rh, r[1], { align: 'left' });
+    cell(M + lw + vw, y, lw, rh, r[2], { fill: HEAD, weight: 500 });
+    cell(M + 2 * lw + vw, y, vw, rh, r[3], { align: 'left' });
+    y += rh;
+  });
+
+  // 1. 금일 포설 현황
+  y += 52; heading('1. 금일 포설 현황', y, '단위: m'); y += 28;
+  var cols = [['공구', 130], ['설계수량', 130], ['전일 누계', 130], ['오전', 110], ['오후', 110], ['금일 계', 120], ['누계', 130], ['잔량', 120], ['진도율', 100]];
+  var x = M;
+  cols.forEach(function (col) { cell(x, y, col[1], 50, col[0], { fill: HEAD, weight: 500, size: 21 }); x += col[1]; });
+  y += 50;
+  R.rows.concat([R.sum]).forEach(function (r, i) {
+    var isSum = i === R.rows.length, o = { align: 'right', weight: isSum ? 600 : 400, fill: isSum ? '#f6f6f6' : null };
+    var vals = [fmt(r.total), fmt(r.prev), n(r.am), n(r.pm), fmt(r.day), fmt(r.cum), fmt(r.remain), pctText(r.pct)];
+    x = M;
+    cell(x, y, cols[0][1], 54, r.name, { weight: isSum ? 600 : 500, fill: o.fill }); x += cols[0][1];
+    vals.forEach(function (v, j) { cell(x, y, cols[j + 1][1], 54, v, o); x += cols[j + 1][1]; });
+    y += 54;
+  });
+
+  // 2. 공구별 진도
+  y += 52; heading('2. 공구별 진도', y); y += 20;
+  [R.sum].concat(R.rows).forEach(function (r, i) {
+    var name = i === 0 ? '전체' : r.name;
+    y += 28;
+    text(name, M, y, 22, 500);
+    text('누계 ' + fmt(r.cum) + ' m / 설계 ' + fmt(r.total) + ' m  ·  ' + pctText(r.pct), W - M, y, 21, 400, 'right', SUB);
+    y += 22;
+    c.fillStyle = '#f2f2f2'; c.fillRect(M, y, CW, 20);
+    c.fillStyle = i === 0 ? '#111' : '#555'; c.fillRect(M, y, CW * Math.max(0, Math.min(1, r.pct / 100)), 20);
+    c.strokeRect(M, y, CW, 20);
+    [0.25, 0.5, 0.75].forEach(function (q) { c.fillStyle = '#222'; c.fillRect(M + CW * q - 0.75, y + 20, 1.5, 7); });
+    y += 34;
+  });
+
+  // 3. 특이사항 (줄바꿈)
+  y += 44; heading('3. 특이사항', y); y += 28;
+  var note = (S.entries[date] && S.entries[date].note) || '', lines = [];
+  font(22, 400);
+  (note || '없음').split('\n').forEach(function (p) {
+    var line = '';
+    Array.from(p).forEach(function (ch) {
+      if (c.measureText(line + ch).width > CW - 40) { lines.push(line); line = ch; } else line += ch;
+    });
+    lines.push(line);
+  });
+  if (lines.length > 8) { lines = lines.slice(0, 8); lines[7] = lines[7].slice(0, -1) + '…'; }
+  var nh = Math.max(96, lines.length * 34 + 28);
+  c.strokeRect(M, y, CW, nh);
+  lines.forEach(function (l, i) { text(l, M + 20, y + 14 + 17 + i * 34, 22, 400, 'left'); });
+  y += nh;
+
+  // 4. 최근 포설 실적 — 남은 자리에 들어가는 만큼(최대 7일)
+  var zs = zones(), foot = H - 130, top4 = y + 52 + 28, hh = 42, rr = 44;
+  var fit = Math.min(7, Math.floor((foot - top4 - 2 * hh) / rr));
+  var dates = Object.keys(S.entries).filter(function (d) { return d <= date; }).sort();
+  if (fit >= 1 && dates.length) {
+    y += 52; heading('4. 최근 포설 실적', y, '단위: m'); y += 28;
+    var run = 0, all = dates.map(function (d) {
+      var day = 0, cells = [];
+      zs.forEach(function (z) {
+        var a = raw(d, z.id, 'am'), p = (d === date && k === 'am') ? null : raw(d, z.id, 'pm');
+        day += (a || 0) + (p || 0); cells.push(n(a), n(p));
+      });
+      run += day;
+      return [d.slice(5).replace('-', '/') + ' (' + '일월화수목금토'[parseYmd(d).getDay()] + ')'].concat(cells, [fmt(day), fmt(run)]);
+    }).slice(-fit);
+    var dw = 200, sw = 150, tw = 170, zw = (CW - dw - sw - tw) / (zs.length * 2);
+    cell(M, y, dw, hh * 2, '일자', { fill: HEAD, weight: 500, size: 21 });
+    x = M + dw;
+    zs.forEach(function (z) {
+      cell(x, y, zw * 2, hh, z.name, { fill: HEAD, weight: 500, size: 21 });
+      cell(x, y + hh, zw, hh, '오전', { fill: HEAD, size: 20 });
+      cell(x + zw, y + hh, zw, hh, '오후', { fill: HEAD, size: 20 });
+      x += zw * 2;
+    });
+    cell(x, y, sw, hh * 2, '일계', { fill: HEAD, weight: 500, size: 21 });
+    cell(x + sw, y, tw, hh * 2, '누계', { fill: HEAD, weight: 500, size: 21 });
+    y += hh * 2;
+    all.forEach(function (r) {
+      x = M;
+      cell(x, y, dw, rr, r[0], { size: 21 }); x += dw;
+      for (var j = 1; j <= zs.length * 2; j++) { cell(x, y, zw, rr, r[j], { align: 'right', size: 21 }); x += zw; }
+      cell(x, y, sw, rr, r[r.length - 2], { align: 'right', size: 21 });
+      cell(x + sw, y, tw, rr, r[r.length - 1], { align: 'right', size: 21, weight: 500 });
+      y += rr;
+    });
+  }
+
+  if (st.company) text(st.company, W / 2, H - 84, 28, 600, 'center');
+}
+
+/* ---------- 내보내기 ---------- */
+function loadScript(src) {
+  loadScript.p = loadScript.p || {};
+  if (!loadScript.p[src]) loadScript.p[src] = new Promise(function (ok, no) {
+    var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete loadScript.p[src]; no(new Error('파일을 만드는 도구를 불러오지 못했습니다')); };
+    document.head.appendChild(s);
+  });
+  return loadScript.p[src];
+}
+function fileBase() { return '광케이블포설보고_' + curDate + '_' + (kind === 'am' ? '오전' : '오후'); }
+function download(blob, name) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+}
+function pdfBlob() {
+  return loadScript('/vendor/jspdf.umd.min.js').then(function () {
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    doc.addImage($('cv').toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+    return doc.output('blob');
+  });
+}
+function flush() { return saveTimer ? saveEntry() : Promise.resolve(); }
+
+$('pdf').addEventListener('click', function () {
+  flush().then(pdfBlob).then(function (b) { download(b, fileBase() + '.pdf'); toast('PDF를 저장했습니다'); }).catch(function (e) { toast(e.message); });
+});
+$('png').addEventListener('click', function () {
+  flush().then(function () { $('cv').toBlob(function (b) { download(b, fileBase() + '.png'); toast('이미지를 저장했습니다'); }, 'image/png'); });
+});
+$('share').addEventListener('click', function () {
+  flush().then(pdfBlob).then(function (b) {
+    var file = new File([b], fileBase() + '.pdf', { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: '광케이블 포설 수량 보고 ' + curDate + ' ' + (kind === 'am' ? '오전' : '오후') });
+    }
+    download(b, file.name);
+    toast('이 기기는 바로 보내기가 안 되어 PDF로 저장했습니다. 저장된 파일을 첨부해 보내세요');
+  }).catch(function (e) { if (e.name !== 'AbortError') toast(e.message); });
+});
+$('xlsx').addEventListener('click', function () {
+  flush().then(function () { return loadScript('/vendor/xlsx.full.min.js'); }).then(function () {
+    var zs = zones(), head = ['일자'], cum = {}, run = 0;
+    zs.forEach(function (z) { head.push(z.name + ' 오전', z.name + ' 오후', z.name + ' 일계', z.name + ' 누계'); cum[z.id] = 0; });
+    head.push('전체 일계', '전체 누계', '특이사항');
+    var rows = [head];
+    Object.keys(S.entries).sort().forEach(function (d) {
+      var r = [d], day = 0;
+      zs.forEach(function (z) {
+        var a = raw(d, z.id, 'am'), p = raw(d, z.id, 'pm'), s = (a || 0) + (p || 0);
+        cum[z.id] += s; day += s; r.push(a, p, s, cum[z.id]);
+      });
+      run += day; r.push(day, run, S.entries[d].note || '');
+      rows.push(r);
+    });
+    var sum = [['공구', '설계수량(m)', '누계(m)', '잔량(m)', '진도율(%)']], T = 0, C = 0;
+    zs.forEach(function (z) { T += z.total; C += cum[z.id]; sum.push([z.name, z.total, cum[z.id], z.total - cum[z.id], Math.round(cum[z.id] / z.total * 1000) / 10]); });
+    sum.push(['합계', T, C, T - C, Math.round(C / T * 1000) / 10]);
+    var X = window.XLSX, wb = X.utils.book_new();
+    var ws1 = X.utils.aoa_to_sheet(rows); ws1['!cols'] = head.map(function (h, i) { return { wch: i === head.length - 1 ? 40 : 12 }; });
+    var ws2 = X.utils.aoa_to_sheet(sum); ws2['!cols'] = sum[0].map(function () { return { wch: 14 }; });
+    X.utils.book_append_sheet(wb, ws1, '일자별 실적');
+    X.utils.book_append_sheet(wb, ws2, '공구별 집계');
+    X.writeFile(wb, '광케이블포설_일자별내역_' + ymd(new Date()) + '.xlsx');
+    toast('엑셀 파일을 저장했습니다');
+  }).catch(function (e) { toast(e.message); });
+});
+
+/* ---------- 이벤트 ---------- */
+$('date').addEventListener('change', function () { setDate(this.value); });
+$('prevDay').addEventListener('click', function () { shiftDay(-1); });
+$('nextDay').addEventListener('click', function () { shiftDay(1); });
+$('today').addEventListener('click', function () { setDate(ymd(new Date())); });
+document.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { kind = b.dataset.kind; render(); } });
+$('tbody').addEventListener('click', function (e) {
+  var del = e.target.closest('[data-del]');
+  if (!del) { var tr = e.target.closest('tr'); if (tr) { setDate(tr.dataset.date); window.scrollTo({ top: 0, behavior: 'smooth' }); } return; }
+  if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '삭제 확인'; return; }  // 두 번 눌러야 삭제
+  var d = del.dataset.del;
+  api('DELETE', '/api/entries/' + d).then(function () { delete S.entries[d]; if (d === curDate) fillForm(); render(); toast(d + ' 내역을 삭제했습니다'); })
+    .catch(function (e2) { toast(e2.message); });
+});
+
+$('btnSettings').addEventListener('click', function () {
+  var st = S.settings;
+  $('sProject').value = st.project; $('sCompany').value = st.company; $('sReporter').value = st.reporter;
+  $('sZones').innerHTML = zones().map(function (z) {
+    return '<label class="field"><span>' + esc(z.name) + ' 설계수량 (m)</span><input type="number" inputmode="decimal" min="1" step="any" required id="sz_' + z.id + '" value="' + z.total + '"></label>';
+  }).join('');
+  $('dlg').showModal();
+});
+$('setCancel').addEventListener('click', function () { $('dlg').close(); });
+$('setForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var totals = {}; zones().forEach(function (z) { totals[z.id] = $('sz_' + z.id).value; });
+  api('PUT', '/api/settings', { project: $('sProject').value.trim(), company: $('sCompany').value.trim(), reporter: $('sReporter').value.trim(), totals: totals })
+    .then(function (st) { S.settings = st; $('dlg').close(); render(); toast('설정을 저장했습니다'); })
+    .catch(function (err) { toast(err.message); });
+});
+
+/* ---------- 시작 ---------- */
+api('GET', '/api/state').then(function (st) {
+  S = st; buildForm(); fillForm(); render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  loadScript('/vendor/jspdf.umd.min.js').catch(function () {});   // 보내기를 누르면 바로 열리도록 미리 받아 둠
+}).catch(function (e) { document.querySelector('main').innerHTML = '<div class="card">자료를 불러오지 못했습니다: ' + esc(e.message) + '</div>'; });
+</script>
+</body>
+</html>
