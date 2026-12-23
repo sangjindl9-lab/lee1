@@ -17,6 +17,8 @@ const DEFAULTS = {
       { id: 'z1', name: '1공구', total: 5960 },
       { id: 'z2', name: '2공구', total: 6269 },
     ],
+    // 접속 공정: 설계수량은 사용자가 설정에서 입력
+    splice: { unit: '개소', totals: { z1: 0, z2: 0 } },
   },
   entries: {},
 };
@@ -24,6 +26,7 @@ const DEFAULTS = {
 fs.mkdirSync(DATA_DIR, { recursive: true });
 let db = JSON.parse(JSON.stringify(DEFAULTS));
 if (fs.existsSync(DATA_FILE)) db = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+if (!db.settings.splice) db.settings.splice = JSON.parse(JSON.stringify(DEFAULTS.settings.splice));
 
 function save() {
   const tmp = DATA_FILE + '.tmp';
@@ -76,6 +79,11 @@ async function api(req, res, url) {
       if (t === null || t <= 0) throw new Error(z.name + ' 설계수량을 입력하세요');
       return t;
     });
+    if (b.spliceTotals) {   // 접속 설계수량은 비워 둘 수 있음(0)
+      const st = {};
+      for (const z of db.settings.zones) st[z.id] = qty(b.spliceTotals[z.id]) || 0;
+      db.settings.splice = { unit: text(b.spliceUnit, 10).trim() || '개소', totals: st };
+    }
     db.settings.zones.forEach((z, i) => { z.total = next[i]; });
     db.settings.project = text(b.project, 100);
     db.settings.company = text(b.company, 60);
@@ -87,12 +95,18 @@ async function api(req, res, url) {
   const m = url.match(/^\/api\/entries\/(\d{4}-\d{2}-\d{2})$/);
   if (m && req.method === 'PUT') {
     const b = await readBody(req);
-    const values = {};
-    for (const z of db.settings.zones) {
-      const v = (b.values || {})[z.id] || {};
-      values[z.id] = { am: qty(v.am), pm: qty(v.pm) };
-    }
-    db.entries[m[1]] = { values, note: text(b.note, 1000), updatedAt: new Date().toISOString() };
+    const half = (src) => {
+      const out = {};
+      for (const z of db.settings.zones) {
+        const v = (src || {})[z.id] || {};
+        out[z.id] = { am: qty(v.am), pm: qty(v.pm) };
+      }
+      return out;
+    };
+    const old = db.entries[m[1]] || {};
+    // 접속 칸이 없는 예전 화면에서 저장해도 이미 적어 둔 접속 수량은 지우지 않는다
+    const splice = b.splice ? half(b.splice) : (old.splice || half({}));
+    db.entries[m[1]] = { values: half(b.values), splice, note: text(b.note, 1000), updatedAt: new Date().toISOString() };
     save();
     return json(res, 200, db.entries[m[1]]);
   }

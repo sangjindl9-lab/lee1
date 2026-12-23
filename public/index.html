@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>광케이블 포설 수량 보고</title>
+<title>광케이블 포설·접속 보고</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='7.25' fill='white' stroke='%23171717' stroke-width='1.5'/%3E%3Ccircle cx='9' cy='9' r='2.5' fill='%23c2410c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -69,6 +69,7 @@ h2{font-size:16px;line-height:24px;font-weight:600}
 .zone .zrem{font-size:13px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between}
 .over{color:var(--neg)}
 
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
 
 /* 입력 */
@@ -80,7 +81,8 @@ input:hover,textarea:hover{border-color:rgba(23,23,23,.3)}
 textarea{height:96px;padding:12px;resize:vertical;line-height:22px;display:block}
 .qgrid{display:grid;grid-template-columns:56px 1fr 1fr 84px;gap:8px 8px;align-items:center}
 .qgrid .h{font-size:13px;color:var(--muted);text-align:right;padding-right:12px}
-.qgrid .h.l{text-align:left;padding:0}
+.qgrid .h.l{text-align:left;padding:0;font-size:15px;font-weight:600;color:var(--text)}
+.qgrid + .qgrid{margin-top:28px}
 .qgrid .zn{font-weight:500}
 .qgrid input{text-align:right;font-variant-numeric:tabular-nums}
 .qgrid .day{text-align:right;font-variant-numeric:tabular-nums;color:var(--text2)}
@@ -105,11 +107,13 @@ textarea{height:96px;padding:12px;resize:vertical;line-height:22px;display:block
 
 /* 내역 */
 .tablewrap{overflow-x:auto;margin:0 -24px;padding:0 24px}
-table{border-collapse:collapse;width:100%;min-width:680px}
+table{border-collapse:collapse;width:100%;min-width:1100px}
 th,td{padding:0 12px;height:40px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 th{font-size:13px;font-weight:400;color:var(--muted);height:36px}
-th:first-child,td:first-child{text-align:left;padding-left:0}
-td:last-child,th:last-child{padding-right:0;width:1%}
+thead tr:first-child th:first-child,tbody td:first-child{text-align:left;padding-left:0}
+thead tr:first-child th:last-child,tbody td:last-child{padding-right:0;width:1%}
+th.grp{text-align:center;color:var(--text2);font-weight:500}
+.gs{border-left:1px solid var(--line)}
 tbody tr{cursor:pointer;transition:background-color .15s var(--ease)}
 tbody tr:hover{background:var(--bg)}
 tbody tr.cur td:first-child{font-weight:600}
@@ -122,7 +126,7 @@ td.cumc{font-weight:500}
 .empty{color:var(--muted);padding:24px 0;text-align:center}
 
 /* 설정 */
-dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(440px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.12)}
+dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 dialog::backdrop{background:rgba(23,23,23,.4)}
 dialog h2{margin-bottom:4px}
 dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -136,7 +140,7 @@ dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
   .wrap{padding:0 16px}
   main.wrap{padding-top:16px;padding-bottom:48px;gap:16px}
   .card{padding:16px}
-  .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .grid,.pgrid{grid-template-columns:minmax(0,1fr);gap:16px}
   .zones{grid-template-columns:1fr;gap:20px}
   .total .fig,.total .pct{font-size:28px}
   .tablewrap{margin:0 -16px;padding:0 16px}
@@ -149,7 +153,7 @@ dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
   <div class="wrap top-in">
     <div class="brand">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="#171717" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="#c2410c"/></svg>
-      광케이블 포설 수량 보고
+      광케이블 포설·접속 보고
     </div>
     <div class="proj" id="projName"></div>
     <button class="btn" id="btnSettings" type="button">설정</button>
@@ -157,18 +161,7 @@ dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 </header>
 
 <main class="wrap">
-  <section class="card" aria-label="전체 진도">
-    <div class="total">
-      <div>
-        <div class="label">전체 포설 누계</div>
-        <div class="fig num"><span id="totCum">0</span><small>/ <span id="totAll">0</span> m</small></div>
-      </div>
-      <div class="pct num" id="totPct">0%</div>
-    </div>
-    <div class="cable lead"><div class="fill" id="totFill" style="width:0"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
-    <div class="ticks num"><span>0</span><span id="totRemain"></span><span id="totEnd"></span></div>
-    <div class="zones" id="zones"></div>
-  </section>
+  <div class="pgrid" id="pgrid"></div>
 
   <div class="grid">
     <section class="card">
@@ -179,7 +172,7 @@ dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
         <button class="btn icon" id="nextDay" type="button" aria-label="다음 날"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
         <button class="btn" id="today" type="button">오늘</button>
       </div>
-      <div class="qgrid" id="qgrid"></div>
+      <div id="forms"></div>
       <div class="warn" id="warn" hidden></div>
       <label class="field"><span>특이사항</span><textarea id="note" maxlength="1000"></textarea></label>
     </section>
@@ -211,13 +204,15 @@ dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 <dialog id="dlg">
   <form id="setForm">
     <h2>설정</h2>
-    <p class="meta">보고서 머리말과 공구별 설계수량</p>
+    <p class="meta">보고서 머리말과 공정별 설계수량</p>
     <label class="field"><span>공사명</span><input type="text" id="sProject" maxlength="100"></label>
     <div class="two">
       <label class="field"><span>업체명</span><input type="text" id="sCompany" maxlength="60"></label>
       <label class="field"><span>보고자</span><input type="text" id="sReporter" maxlength="40"></label>
     </div>
     <div class="two" id="sZones"></div>
+    <div class="two" id="sSplice"></div>
+    <label class="field"><span>접속 단위</span><input type="text" id="sUnit" maxlength="10" placeholder="개소"></label>
     <div class="foot"><button class="btn" type="button" id="setCancel">취소</button><button class="btn primary" type="submit">저장</button></div>
   </form>
 </dialog>
@@ -229,27 +224,37 @@ var S = null;                 // { settings, entries }
 var curDate = ymd(new Date());
 var kind = new Date().getHours() < 13 ? 'am' : 'pm';
 var saveTimer = null;
+var DOW = '일월화수목금토';
 var $ = function (id) { return document.getElementById(id); };
 
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function parseYmd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function fmt(n) { return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: 1 }); }
-function pctText(n) { return (Math.round(n * 10) / 10).toFixed(1) + '%'; }
-function dateLabel(s) { var d = parseYmd(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')'; }
+function pct(cum, total) { return total > 0 ? cum / total * 100 : null; }       // 설계수량이 없으면 진도율 없음
+function pctText(p) { return p == null ? '-' : (Math.round(p * 10) / 10).toFixed(1) + '%'; }
+function dateLabel(s) { var d = parseYmd(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')'; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function zones() { return S.settings.zones; }
 
-function raw(date, zid, half) { var e = S.entries[date]; var v = e && e.values[zid]; return v ? v[half] : null; }
-function val(date, zid, half) { return raw(date, zid, half) || 0; }
-function cumBefore(zid, date) { var s = 0; for (var d in S.entries) if (d < date) s += val(d, zid, 'am') + val(d, zid, 'pm'); return s; }
-function cumAll(zid) { return cumBefore(zid, '9999-99-99'); }
+// 공정 두 가지. key는 일자별 자료에서 그 공정 수량이 들어 있는 칸 이름
+function works() {
+  var sp = S.settings.splice;
+  return [
+    { id: 'lay', name: '포설', unit: 'm', key: 'values', total: function (z) { return z.total; } },
+    { id: 'spl', name: '접속', unit: sp.unit || '개소', key: 'splice', total: function (z) { return sp.totals[z.id] || 0; } }
+  ];
+}
+function raw(w, date, zid, half) { var e = S.entries[date]; var v = e && e[w.key] && e[w.key][zid]; return v ? v[half] : null; }
+function val(w, date, zid, half) { return raw(w, date, zid, half) || 0; }
+function cumBefore(w, zid, date) { var s = 0; for (var d in S.entries) if (d < date) s += val(w, d, zid, 'am') + val(w, d, zid, 'pm'); return s; }
+function cumAll(w, zid) { return cumBefore(w, zid, '9999-99-99'); }
 
-// 보고서 한 장에 들어가는 공구별 수치. 오전 보고는 그날 오후 수량을 넣지 않는다.
-function reportRows(date, k) {
+// 보고서 한 장에 들어가는 공정별·공구별 수치. 오전 보고는 그날 오후 수량을 넣지 않는다.
+function reportRows(w, date, k) {
   var rows = zones().map(function (z) {
-    var prev = cumBefore(z.id, date), am = raw(date, z.id, 'am'), pm = k === 'pm' ? raw(date, z.id, 'pm') : null;
+    var total = w.total(z), prev = cumBefore(w, z.id, date), am = raw(w, date, z.id, 'am'), pm = k === 'pm' ? raw(w, date, z.id, 'pm') : null;
     var day = (am || 0) + (pm || 0), cum = prev + day;
-    return { name: z.name, total: z.total, prev: prev, am: am, pm: pm, day: day, cum: cum, remain: z.total - cum, pct: cum / z.total * 100 };
+    return { name: z.name, total: total, prev: prev, am: am, pm: pm, day: day, cum: cum, remain: total > 0 ? total - cum : null, pct: pct(cum, total) };
   });
   var sum = { name: '합계', total: 0, prev: 0, am: null, pm: null, day: 0, cum: 0 };
   rows.forEach(function (r) {
@@ -257,7 +262,7 @@ function reportRows(date, k) {
     if (r.am != null) sum.am = (sum.am || 0) + r.am;
     if (r.pm != null) sum.pm = (sum.pm || 0) + r.pm;
   });
-  sum.remain = sum.total - sum.cum; sum.pct = sum.cum / sum.total * 100;
+  sum.remain = sum.total > 0 ? sum.total - sum.cum : null; sum.pct = pct(sum.cum, sum.total);
   return { rows: rows, sum: sum };
 }
 
@@ -271,43 +276,52 @@ function setSaveState(msg, err) { var el = $('saveState'); el.textContent = msg;
 
 /* ---------- 입력 ---------- */
 function buildForm() {
-  var h = '<div class="h l"></div><div class="h">오전 (m)</div><div class="h">오후 (m)</div><div class="h" style="padding:0">일계</div>';
-  zones().forEach(function (z) {
-    h += '<div class="zn">' + esc(z.name) + '</div>' +
-      '<input type="number" inputmode="decimal" min="0" step="any" id="in_' + z.id + '_am" aria-label="' + esc(z.name) + ' 오전">' +
-      '<input type="number" inputmode="decimal" min="0" step="any" id="in_' + z.id + '_pm" aria-label="' + esc(z.name) + ' 오후">' +
-      '<div class="day" id="day_' + z.id + '"></div>';
+  var h = '';
+  works().forEach(function (w) {
+    h += '<div class="qgrid"><div class="h l">' + w.name + '</div><div class="h">오전 (<span class="u_' + w.id + '"></span>)</div><div class="h">오후 (<span class="u_' + w.id + '"></span>)</div><div class="h" style="padding:0">일계</div>';
+    zones().forEach(function (z) {
+      var id = w.id + '_' + z.id;
+      h += '<div class="zn">' + esc(z.name) + '</div>' +
+        '<input type="number" inputmode="decimal" min="0" step="any" id="in_' + id + '_am" aria-label="' + w.name + ' ' + esc(z.name) + ' 오전">' +
+        '<input type="number" inputmode="decimal" min="0" step="any" id="in_' + id + '_pm" aria-label="' + w.name + ' ' + esc(z.name) + ' 오후">' +
+        '<div class="day" id="day_' + id + '"></div>';
+    });
+    h += '<div class="rule"></div><div class="sum l">합계</div><div class="sum" id="sumAm_' + w.id + '"></div><div class="sum" id="sumPm_' + w.id + '"></div><div class="sum d" id="sumDay_' + w.id + '"></div></div>';
   });
-  h += '<div class="rule"></div><div class="sum l">합계</div><div class="sum" id="sumAm"></div><div class="sum" id="sumPm"></div><div class="sum d" id="sumDay"></div>';
-  $('qgrid').innerHTML = h;
-  $('qgrid').addEventListener('input', onInput);
+  $('forms').innerHTML = h;
+  $('forms').addEventListener('input', onInput);
   $('note').addEventListener('input', onInput);
 }
 function fillForm() {
   $('date').value = curDate;
-  zones().forEach(function (z) {
-    ['am', 'pm'].forEach(function (half) { var v = raw(curDate, z.id, half); $('in_' + z.id + '_' + half).value = v == null ? '' : v; });
+  works().forEach(function (w) {
+    zones().forEach(function (z) {
+      ['am', 'pm'].forEach(function (half) { var v = raw(w, curDate, z.id, half); $('in_' + w.id + '_' + z.id + '_' + half).value = v == null ? '' : v; });
+    });
   });
   $('note').value = (S.entries[curDate] && S.entries[curDate].note) || '';
   setSaveState(S.entries[curDate] ? '저장됨' : '');
 }
 function readForm() {
-  var values = {}, any = false;
-  zones().forEach(function (z) {
-    values[z.id] = {};
-    ['am', 'pm'].forEach(function (half) {
-      var s = $('in_' + z.id + '_' + half).value.trim();
-      var n = s === '' ? null : Math.round(Math.max(0, Number(s)) * 10) / 10;
-      if (n != null && !isFinite(n)) n = null;
-      values[z.id][half] = n; if (n != null) any = true;
+  var out = { note: $('note').value.trim() }, any = false;
+  works().forEach(function (w) {
+    out[w.key] = {};
+    zones().forEach(function (z) {
+      out[w.key][z.id] = {};
+      ['am', 'pm'].forEach(function (half) {
+        var s = $('in_' + w.id + '_' + z.id + '_' + half).value.trim();
+        var n = s === '' ? null : Math.round(Math.max(0, Number(s)) * 10) / 10;
+        if (n != null && !isFinite(n)) n = null;
+        out[w.key][z.id][half] = n; if (n != null) any = true;
+      });
     });
   });
-  var note = $('note').value.trim();
-  return { values: values, note: note, empty: !any && !note };
+  out.empty = !any && !out.note;
+  return out;
 }
 function onInput() {
   var f = readForm();
-  if (f.empty) delete S.entries[curDate]; else S.entries[curDate] = { values: f.values, note: f.note };
+  if (f.empty) delete S.entries[curDate]; else S.entries[curDate] = f;
   setSaveState('저장 중');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveEntry, 700);
@@ -316,7 +330,7 @@ function onInput() {
 function saveEntry() {
   clearTimeout(saveTimer); saveTimer = null;
   var date = curDate, f = readForm();
-  var p = f.empty ? api('DELETE', '/api/entries/' + date) : api('PUT', '/api/entries/' + date, { values: f.values, note: f.note });
+  var p = f.empty ? api('DELETE', '/api/entries/' + date) : api('PUT', '/api/entries/' + date, { values: f.values, splice: f.splice, note: f.note });
   return p.then(function () { if (date === curDate) setSaveState(f.empty ? '' : '저장됨'); })
     .catch(function (e) { setSaveState('저장 실패: ' + e.message, true); });
 }
@@ -328,58 +342,73 @@ function setDate(d) {
 function shiftDay(n) { var d = parseYmd(curDate); d.setDate(d.getDate() + n); setDate(ymd(d)); }
 
 /* ---------- 화면 ---------- */
+var TICKS = '<i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>';
 function render() {
   $('projName').textContent = S.settings.project;
+  var over = [], ph = '';
 
-  // 전체 진도
-  var total = 0, cum = 0, zh = '';
-  zones().forEach(function (z) {
-    var c = cumAll(z.id), rem = z.total - c, p = c / z.total * 100;
-    total += z.total; cum += c;
-    zh += '<div class="zone"><div class="zrow"><span class="zname">' + esc(z.name) + '</span>' +
-      '<span class="zfig num"><b>' + fmt(c) + '</b> / ' + fmt(z.total) + ' m</span></div>' +
-      '<div class="cable"><div class="fill" style="width:' + Math.min(100, p) + '%"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>' +
-      '<div class="zrem num"><span class="' + (rem < 0 ? 'over' : '') + '">' + (rem < 0 ? '설계수량 초과 ' + fmt(-rem) : '잔량 ' + fmt(rem)) + ' m</span><span>' + pctText(p) + '</span></div></div>';
-  });
-  $('zones').innerHTML = zh;
-  $('totCum').textContent = fmt(cum); $('totAll').textContent = fmt(total);
-  $('totPct').textContent = pctText(cum / total * 100);
-  $('totFill').style.width = Math.min(100, cum / total * 100) + '%';
-  $('totRemain').textContent = '잔량 ' + fmt(total - cum) + ' m';
-  $('totEnd').textContent = fmt(total) + ' m';
+  works().forEach(function (w) {
+    // 공정별 진도 카드
+    var total = 0, cum = 0, zh = '';
+    zones().forEach(function (z) {
+      var t = w.total(z), c = cumAll(w, z.id), p = pct(c, t), rem = t - c;
+      total += t; cum += c;
+      if (t > 0 && c > t) over.push(w.name + ' ' + z.name);
+      zh += '<div class="zone"><div class="zrow"><span class="zname">' + esc(z.name) + '</span>' +
+        '<span class="zfig num"><b>' + fmt(c) + '</b> / ' + (t > 0 ? fmt(t) : '-') + ' ' + esc(w.unit) + '</span></div>' +
+        '<div class="cable"><div class="fill" style="width:' + Math.min(100, p || 0) + '%"></div>' + TICKS + '</div>' +
+        '<div class="zrem num"><span class="' + (t > 0 && rem < 0 ? 'over' : '') + '">' +
+        (t > 0 ? (rem < 0 ? '설계수량 초과 ' + fmt(-rem) : '잔량 ' + fmt(rem)) + ' ' + esc(w.unit) : '설계수량 미입력') + '</span><span>' + pctText(p) + '</span></div></div>';
+    });
+    var P = pct(cum, total);
+    ph += '<section class="card" aria-label="' + w.name + ' 진도"><div class="total"><div><div class="label">' + w.name + ' 누계</div>' +
+      '<div class="fig num">' + fmt(cum) + '<small>/ ' + (total > 0 ? fmt(total) : '-') + ' ' + esc(w.unit) + '</small></div></div>' +
+      '<div class="pct num">' + pctText(P) + '</div></div>' +
+      '<div class="cable lead"><div class="fill" style="width:' + Math.min(100, P || 0) + '%"></div>' + TICKS + '</div>' +
+      '<div class="ticks num"><span>0</span><span>' + (total > 0 ? '잔량 ' + fmt(total - cum) + ' ' + esc(w.unit) : '설정에서 설계수량을 입력하세요') + '</span><span>' + (total > 0 ? fmt(total) + ' ' + esc(w.unit) : '') + '</span></div>' +
+      '<div class="zones">' + zh + '</div></section>';
 
-  // 입력 합계
-  var sAm = 0, sPm = 0, over = [];
-  zones().forEach(function (z) {
-    var a = val(curDate, z.id, 'am'), p = val(curDate, z.id, 'pm');
-    sAm += a; sPm += p;
-    $('day_' + z.id).textContent = fmt(a + p) + ' m';
-    if (cumAll(z.id) > z.total) over.push(z.name);
+    // 입력 합계
+    var sAm = 0, sPm = 0;
+    zones().forEach(function (z) {
+      var a = val(w, curDate, z.id, 'am'), p = val(w, curDate, z.id, 'pm');
+      sAm += a; sPm += p;
+      $('day_' + w.id + '_' + z.id).textContent = fmt(a + p) + ' ' + w.unit;
+    });
+    $('sumAm_' + w.id).textContent = fmt(sAm); $('sumPm_' + w.id).textContent = fmt(sPm); $('sumDay_' + w.id).textContent = fmt(sAm + sPm) + ' ' + w.unit;
+    document.querySelectorAll('.u_' + w.id).forEach(function (el) { el.textContent = w.unit; });
   });
-  $('sumAm').textContent = fmt(sAm); $('sumPm').textContent = fmt(sPm); $('sumDay').textContent = fmt(sAm + sPm) + ' m';
+  $('pgrid').innerHTML = ph;
   $('warn').hidden = !over.length;
   $('warn').textContent = over.length ? over.join(', ') + ' 누계가 설계수량을 넘었습니다. 입력한 수량을 확인하세요' : '';
 
-  // 보고 구분
   document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === kind)); });
   drawReport($('cv'), curDate, kind);
   renderHistory();
 }
 
 function renderHistory() {
-  var zs = zones(), dates = Object.keys(S.entries).sort();
-  var th = '<tr><th>일자</th>';
-  zs.forEach(function (z) { th += '<th>' + esc(z.name) + ' 오전</th><th>' + esc(z.name) + ' 오후</th>'; });
-  $('thead').innerHTML = th + '<th>일계</th><th>누계</th><th></th></tr>';
-  var run = 0, rows = [];
+  var zs = zones(), ws = works(), dates = Object.keys(S.entries).sort();
+  var span = zs.length * 2 + 2, r1 = '<tr><th rowspan="2">일자</th>', r2 = '<tr>';
+  ws.forEach(function (w, wi) {
+    r1 += '<th class="grp' + (wi ? ' gs' : '') + '" colspan="' + span + '">' + w.name + ' (' + esc(w.unit) + ')</th>';
+    zs.forEach(function (z, zi) { r2 += '<th' + (wi && !zi ? ' class="gs"' : '') + '>' + esc(z.name) + ' 오전</th><th>' + esc(z.name) + ' 오후</th>'; });
+    r2 += '<th>일계</th><th>누계</th>';
+  });
+  $('thead').innerHTML = r1 + '<th rowspan="2"></th></tr>' + r2 + '</tr>';
+  var run = {}, rows = [];
   dates.forEach(function (d) {
-    var day = 0, tds = '';
-    zs.forEach(function (z) {
-      ['am', 'pm'].forEach(function (half) { var v = raw(d, z.id, half); day += v || 0; tds += '<td>' + (v == null ? '-' : fmt(v)) + '</td>'; });
+    var tds = '';
+    ws.forEach(function (w, wi) {
+      var day = 0;
+      zs.forEach(function (z, zi) {
+        ['am', 'pm'].forEach(function (half, hi) { var v = raw(w, d, z.id, half); day += v || 0; tds += '<td' + (wi && !zi && !hi ? ' class="gs"' : '') + '>' + (v == null ? '-' : fmt(v)) + '</td>'; });
+      });
+      run[w.id] = (run[w.id] || 0) + day;
+      tds += '<td>' + fmt(day) + '</td><td class="cumc">' + fmt(run[w.id]) + '</td>';
     });
-    run += day;
-    rows.push('<tr data-date="' + d + '"' + (d === curDate ? ' class="cur"' : '') + '><td>' + d + ' (' + '일월화수목금토'[parseYmd(d).getDay()] + ')</td>' + tds +
-      '<td>' + fmt(day) + '</td><td class="cumc">' + fmt(run) + '</td><td><button class="del" type="button" data-del="' + d + '">삭제</button></td></tr>');
+    rows.push('<tr data-date="' + d + '"' + (d === curDate ? ' class="cur"' : '') + '><td>' + d + ' (' + DOW[parseYmd(d).getDay()] + ')</td>' + tds +
+      '<td><button class="del" type="button" data-del="' + d + '">삭제</button></td></tr>');
   });
   $('tbody').innerHTML = rows.reverse().join('');
   $('empty').hidden = dates.length > 0;
@@ -404,7 +433,7 @@ function drawReport(cv, date, k) {
     if (o.fill) { c.fillStyle = o.fill; c.fillRect(x, y, w, h); }
     c.strokeRect(x, y, w, h);
     var al = o.align || 'center', tx = al === 'right' ? x + w - 16 : al === 'left' ? x + 16 : x + w / 2;
-    text(str, tx, y + h / 2 + 1, o.size || 22, o.weight || 400, al, o.color, w - 24);
+    text(str, tx, y + h / 2 + 1, o.size || 21, o.weight || 400, al, o.color, w - 24);
   }
   function heading(str, y, right) {
     text(str, M, y, 24, 600);
@@ -412,10 +441,11 @@ function drawReport(cv, date, k) {
   }
   function n(v) { return v == null ? '-' : fmt(v); }
 
-  var st = S.settings, R = reportRows(date, k), y;
+  var st = S.settings, ws = works(), zs = zones(), y, x, no = 0;
+  var R = ws.map(function (w) { return reportRows(w, date, k); });
 
   // 제목
-  text('광케이블 포설 수량 보고', W / 2, 132, 46, 600, 'center');
+  text('광케이블 포설·접속 수량 보고', W / 2, 132, 46, 600, 'center');
   text(k === 'am' ? '오전 보고' : '오후 보고', W / 2, 190, 26, 500, 'center', SUB);
   c.fillStyle = INK; c.fillRect(M, 226, CW, 3);
 
@@ -423,45 +453,50 @@ function drawReport(cv, date, k) {
   y = 258;
   var lw = 150, vw = CW / 2 - lw, rh = 54;
   [['공사명', st.project, '보고일자', dateLabel(date)], ['업체명', st.company, '보고자', st.reporter]].forEach(function (r) {
-    cell(M, y, lw, rh, r[0], { fill: HEAD, weight: 500 });
-    cell(M + lw, y, vw, rh, r[1], { align: 'left' });
-    cell(M + lw + vw, y, lw, rh, r[2], { fill: HEAD, weight: 500 });
-    cell(M + 2 * lw + vw, y, vw, rh, r[3], { align: 'left' });
+    cell(M, y, lw, rh, r[0], { fill: HEAD, weight: 500, size: 22 });
+    cell(M + lw, y, vw, rh, r[1], { align: 'left', size: 22 });
+    cell(M + lw + vw, y, lw, rh, r[2], { fill: HEAD, weight: 500, size: 22 });
+    cell(M + 2 * lw + vw, y, vw, rh, r[3], { align: 'left', size: 22 });
     y += rh;
   });
 
-  // 1. 금일 포설 현황
-  y += 52; heading('1. 금일 포설 현황', y, '단위: m'); y += 28;
+  // 공정별 금일 현황 표
   var cols = [['공구', 130], ['설계수량', 130], ['전일 누계', 130], ['오전', 110], ['오후', 110], ['금일 계', 120], ['누계', 130], ['잔량', 120], ['진도율', 100]];
-  var x = M;
-  cols.forEach(function (col) { cell(x, y, col[1], 50, col[0], { fill: HEAD, weight: 500, size: 21 }); x += col[1]; });
-  y += 50;
-  R.rows.concat([R.sum]).forEach(function (r, i) {
-    var isSum = i === R.rows.length, o = { align: 'right', weight: isSum ? 600 : 400, fill: isSum ? '#f6f6f6' : null };
-    var vals = [fmt(r.total), fmt(r.prev), n(r.am), n(r.pm), fmt(r.day), fmt(r.cum), fmt(r.remain), pctText(r.pct)];
+  ws.forEach(function (w, wi) {
+    y += 46; heading((++no) + '. ' + w.name + ' 현황', y, '단위: ' + w.unit); y += 26;
     x = M;
-    cell(x, y, cols[0][1], 54, r.name, { weight: isSum ? 600 : 500, fill: o.fill }); x += cols[0][1];
-    vals.forEach(function (v, j) { cell(x, y, cols[j + 1][1], 54, v, o); x += cols[j + 1][1]; });
-    y += 54;
+    cols.forEach(function (col) { cell(x, y, col[1], 44, col[0], { fill: HEAD, weight: 500 }); x += col[1]; });
+    y += 44;
+    R[wi].rows.concat([R[wi].sum]).forEach(function (r, i) {
+      var isSum = i === R[wi].rows.length, o = { align: 'right', weight: isSum ? 600 : 400, fill: isSum ? '#f6f6f6' : null };
+      var vals = [r.total > 0 ? fmt(r.total) : '-', fmt(r.prev), n(r.am), n(r.pm), fmt(r.day), fmt(r.cum), n(r.remain), pctText(r.pct)];
+      x = M;
+      cell(x, y, cols[0][1], 46, r.name, { weight: isSum ? 600 : 500, fill: o.fill }); x += cols[0][1];
+      vals.forEach(function (v, j) { cell(x, y, cols[j + 1][1], 46, v, o); x += cols[j + 1][1]; });
+      y += 46;
+    });
   });
 
-  // 2. 공구별 진도
-  y += 52; heading('2. 공구별 진도', y); y += 20;
-  [R.sum].concat(R.rows).forEach(function (r, i) {
-    var name = i === 0 ? '전체' : r.name;
-    y += 28;
-    text(name, M, y, 22, 500);
-    text('누계 ' + fmt(r.cum) + ' m / 설계 ' + fmt(r.total) + ' m  ·  ' + pctText(r.pct), W - M, y, 21, 400, 'right', SUB);
-    y += 22;
-    c.fillStyle = '#f2f2f2'; c.fillRect(M, y, CW, 20);
-    c.fillStyle = i === 0 ? '#111' : '#555'; c.fillRect(M, y, CW * Math.max(0, Math.min(1, r.pct / 100)), 20);
-    c.strokeRect(M, y, CW, 20);
-    [0.25, 0.5, 0.75].forEach(function (q) { c.fillStyle = '#222'; c.fillRect(M + CW * q - 0.75, y + 20, 1.5, 7); });
-    y += 34;
+  // 공정별 진도 — 왼쪽 포설, 오른쪽 접속
+  y += 46; heading((++no) + '. 공정별 진도', y); y += 14;
+  var bw = (CW - 40) / 2, by = y;
+  ws.forEach(function (w, wi) {
+    var x0 = M + wi * (bw + 40); y = by;
+    [R[wi].sum].concat(R[wi].rows).forEach(function (r, i) {
+      y += 26;
+      text(w.name + ' ' + (i === 0 ? '전체' : r.name), x0, y, 21, 500);
+      text(fmt(r.cum) + ' / ' + (r.total > 0 ? fmt(r.total) : '-') + ' ' + w.unit + '  ·  ' + pctText(r.pct), x0 + bw, y, 20, 400, 'right', SUB, bw - 150);
+      y += 18;
+      c.fillStyle = '#f2f2f2'; c.fillRect(x0, y, bw, 16);
+      c.fillStyle = i === 0 ? '#111' : '#555'; c.fillRect(x0, y, bw * Math.max(0, Math.min(1, (r.pct || 0) / 100)), 16);
+      c.strokeRect(x0, y, bw, 16);
+      [0.25, 0.5, 0.75].forEach(function (q) { c.fillStyle = '#222'; c.fillRect(x0 + bw * q - 0.75, y + 16, 1.5, 6); });
+      y += 26;
+    });
   });
 
-  // 3. 특이사항 (줄바꿈)
-  y += 44; heading('3. 특이사항', y); y += 28;
+  // 특이사항 (줄바꿈)
+  y += 42; heading((++no) + '. 특이사항', y); y += 26;
   var note = (S.entries[date] && S.entries[date].note) || '', lines = [];
   font(22, 400);
   (note || '없음').split('\n').forEach(function (p) {
@@ -472,44 +507,41 @@ function drawReport(cv, date, k) {
     lines.push(line);
   });
   if (lines.length > 8) { lines = lines.slice(0, 8); lines[7] = lines[7].slice(0, -1) + '…'; }
-  var nh = Math.max(96, lines.length * 34 + 28);
+  var nh = Math.max(80, lines.length * 34 + 24);
   c.strokeRect(M, y, CW, nh);
-  lines.forEach(function (l, i) { text(l, M + 20, y + 14 + 17 + i * 34, 22, 400, 'left'); });
+  lines.forEach(function (l, i) { text(l, M + 20, y + 12 + 17 + i * 34, 22, 400, 'left'); });
   y += nh;
 
-  // 4. 최근 포설 실적 — 남은 자리에 들어가는 만큼(최대 7일)
-  var zs = zones(), foot = H - 130, top4 = y + 52 + 28, hh = 42, rr = 44;
-  var fit = Math.min(7, Math.floor((foot - top4 - 2 * hh) / rr));
+  // 최근 실적 — 남은 자리에 들어가는 만큼(최대 5일), 공구별 하루 수량과 공정 누계
+  var foot = H - 130, hh = 38, rr = 40;
+  var fit = Math.min(5, Math.floor((foot - (y + 46 + 26) - 2 * hh) / rr));
   var dates = Object.keys(S.entries).filter(function (d) { return d <= date; }).sort();
   if (fit >= 1 && dates.length) {
-    y += 52; heading('4. 최근 포설 실적', y, '단위: m'); y += 28;
-    var run = 0, all = dates.map(function (d) {
-      var day = 0, cells = [];
-      zs.forEach(function (z) {
-        var a = raw(d, z.id, 'am'), p = (d === date && k === 'am') ? null : raw(d, z.id, 'pm');
-        day += (a || 0) + (p || 0); cells.push(n(a), n(p));
+    y += 46; heading((++no) + '. 최근 실적', y); y += 26;
+    var run = {}, all = dates.map(function (d) {
+      var r = [d.slice(5).replace('-', '/') + ' (' + DOW[parseYmd(d).getDay()] + ')'];
+      ws.forEach(function (w) {
+        zs.forEach(function (z) {
+          var a = raw(w, d, z.id, 'am'), p = (d === date && k === 'am') ? null : raw(w, d, z.id, 'pm');
+          run[w.id] = (run[w.id] || 0) + (a || 0) + (p || 0);
+          r.push(a == null && p == null ? '-' : fmt((a || 0) + (p || 0)));
+        });
+        r.push(fmt(run[w.id]));
       });
-      run += day;
-      return [d.slice(5).replace('-', '/') + ' (' + '일월화수목금토'[parseYmd(d).getDay()] + ')'].concat(cells, [fmt(day), fmt(run)]);
+      return r;
     }).slice(-fit);
-    var dw = 200, sw = 150, tw = 170, zw = (CW - dw - sw - tw) / (zs.length * 2);
-    cell(M, y, dw, hh * 2, '일자', { fill: HEAD, weight: 500, size: 21 });
-    x = M + dw;
-    zs.forEach(function (z) {
-      cell(x, y, zw * 2, hh, z.name, { fill: HEAD, weight: 500, size: 21 });
-      cell(x, y + hh, zw, hh, '오전', { fill: HEAD, size: 20 });
-      cell(x + zw, y + hh, zw, hh, '오후', { fill: HEAD, size: 20 });
-      x += zw * 2;
+    var dw = 180, gw = (CW - dw) / ws.length, cw = gw / (zs.length + 1);
+    cell(M, y, dw, hh * 2, '일자', { fill: HEAD, weight: 500 });
+    ws.forEach(function (w, wi) {
+      var gx = M + dw + wi * gw;
+      cell(gx, y, gw, hh, w.name + ' (' + w.unit + ')', { fill: HEAD, weight: 500 });
+      zs.forEach(function (z, zi) { cell(gx + zi * cw, y + hh, cw, hh, z.name, { fill: HEAD, size: 20 }); });
+      cell(gx + zs.length * cw, y + hh, cw, hh, '누계', { fill: HEAD, size: 20 });
     });
-    cell(x, y, sw, hh * 2, '일계', { fill: HEAD, weight: 500, size: 21 });
-    cell(x + sw, y, tw, hh * 2, '누계', { fill: HEAD, weight: 500, size: 21 });
     y += hh * 2;
     all.forEach(function (r) {
-      x = M;
-      cell(x, y, dw, rr, r[0], { size: 21 }); x += dw;
-      for (var j = 1; j <= zs.length * 2; j++) { cell(x, y, zw, rr, r[j], { align: 'right', size: 21 }); x += zw; }
-      cell(x, y, sw, rr, r[r.length - 2], { align: 'right', size: 21 });
-      cell(x + sw, y, tw, rr, r[r.length - 1], { align: 'right', size: 21, weight: 500 });
+      cell(M, y, dw, rr, r[0], {});
+      for (var j = 1; j < r.length; j++) cell(M + dw + (j - 1) * cw, y, cw, rr, r[j], { align: 'right', weight: j % (zs.length + 1) === 0 ? 500 : 400 });
       y += rr;
     });
   }
@@ -526,7 +558,7 @@ function loadScript(src) {
   });
   return loadScript.p[src];
 }
-function fileBase() { return '광케이블포설보고_' + curDate + '_' + (kind === 'am' ? '오전' : '오후'); }
+function fileBase() { return '광케이블보고_' + curDate + '_' + (kind === 'am' ? '오전' : '오후'); }
 function download(blob, name) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
@@ -550,7 +582,7 @@ $('share').addEventListener('click', function () {
   flush().then(pdfBlob).then(function (b) {
     var file = new File([b], fileBase() + '.pdf', { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      return navigator.share({ files: [file], title: '광케이블 포설 수량 보고 ' + curDate + ' ' + (kind === 'am' ? '오전' : '오후') });
+      return navigator.share({ files: [file], title: '광케이블 포설·접속 수량 보고 ' + curDate + ' ' + (kind === 'am' ? '오전' : '오후') });
     }
     download(b, file.name);
     toast('이 기기는 바로 보내기가 안 되어 PDF로 저장했습니다. 저장된 파일을 첨부해 보내세요');
@@ -558,28 +590,39 @@ $('share').addEventListener('click', function () {
 });
 $('xlsx').addEventListener('click', function () {
   flush().then(function () { return loadScript('/vendor/xlsx.full.min.js'); }).then(function () {
-    var zs = zones(), head = ['일자'], cum = {}, run = 0;
-    zs.forEach(function (z) { head.push(z.name + ' 오전', z.name + ' 오후', z.name + ' 일계', z.name + ' 누계'); cum[z.id] = 0; });
-    head.push('전체 일계', '전체 누계', '특이사항');
+    var zs = zones(), ws = works(), head = ['일자'], cum = {}, run = {};
+    ws.forEach(function (w) {
+      zs.forEach(function (z) { var n = w.name + ' ' + z.name; head.push(n + ' 오전', n + ' 오후', n + ' 일계', n + ' 누계'); cum[w.id + z.id] = 0; });
+      head.push(w.name + ' 전체 일계', w.name + ' 전체 누계'); run[w.id] = 0;
+    });
+    head.push('특이사항');
     var rows = [head];
     Object.keys(S.entries).sort().forEach(function (d) {
-      var r = [d], day = 0;
-      zs.forEach(function (z) {
-        var a = raw(d, z.id, 'am'), p = raw(d, z.id, 'pm'), s = (a || 0) + (p || 0);
-        cum[z.id] += s; day += s; r.push(a, p, s, cum[z.id]);
+      var r = [d];
+      ws.forEach(function (w) {
+        var day = 0;
+        zs.forEach(function (z) {
+          var a = raw(w, d, z.id, 'am'), p = raw(w, d, z.id, 'pm'), s = (a || 0) + (p || 0);
+          cum[w.id + z.id] += s; day += s; r.push(a, p, s, cum[w.id + z.id]);
+        });
+        run[w.id] += day; r.push(day, run[w.id]);
       });
-      run += day; r.push(day, run, S.entries[d].note || '');
+      r.push(S.entries[d].note || '');
       rows.push(r);
     });
-    var sum = [['공구', '설계수량(m)', '누계(m)', '잔량(m)', '진도율(%)']], T = 0, C = 0;
-    zs.forEach(function (z) { T += z.total; C += cum[z.id]; sum.push([z.name, z.total, cum[z.id], z.total - cum[z.id], Math.round(cum[z.id] / z.total * 1000) / 10]); });
-    sum.push(['합계', T, C, T - C, Math.round(C / T * 1000) / 10]);
+    var sum = [['공정', '공구', '단위', '설계수량', '누계', '잔량', '진도율(%)']];
+    var line = function (wn, zn, u, t, c) { sum.push([wn, zn, u, t > 0 ? t : null, c, t > 0 ? t - c : null, t > 0 ? Math.round(c / t * 1000) / 10 : null]); };
+    ws.forEach(function (w) {
+      var T = 0, C = 0;
+      zs.forEach(function (z) { var t = w.total(z), c = cum[w.id + z.id]; T += t; C += c; line(w.name, z.name, w.unit, t, c); });
+      line(w.name, '합계', w.unit, T, C);
+    });
     var X = window.XLSX, wb = X.utils.book_new();
-    var ws1 = X.utils.aoa_to_sheet(rows); ws1['!cols'] = head.map(function (h, i) { return { wch: i === head.length - 1 ? 40 : 12 }; });
-    var ws2 = X.utils.aoa_to_sheet(sum); ws2['!cols'] = sum[0].map(function () { return { wch: 14 }; });
+    var ws1 = X.utils.aoa_to_sheet(rows); ws1['!cols'] = head.map(function (h, i) { return { wch: i === head.length - 1 ? 40 : 14 }; });
+    var ws2 = X.utils.aoa_to_sheet(sum); ws2['!cols'] = sum[0].map(function () { return { wch: 12 }; });
     X.utils.book_append_sheet(wb, ws1, '일자별 실적');
-    X.utils.book_append_sheet(wb, ws2, '공구별 집계');
-    X.writeFile(wb, '광케이블포설_일자별내역_' + ymd(new Date()) + '.xlsx');
+    X.utils.book_append_sheet(wb, ws2, '공정별 집계');
+    X.writeFile(wb, '광케이블_일자별내역_' + ymd(new Date()) + '.xlsx');
     toast('엑셀 파일을 저장했습니다');
   }).catch(function (e) { toast(e.message); });
 });
@@ -601,17 +644,22 @@ $('tbody').addEventListener('click', function (e) {
 
 $('btnSettings').addEventListener('click', function () {
   var st = S.settings;
-  $('sProject').value = st.project; $('sCompany').value = st.company; $('sReporter').value = st.reporter;
+  $('sProject').value = st.project; $('sCompany').value = st.company; $('sReporter').value = st.reporter; $('sUnit').value = st.splice.unit;
   $('sZones').innerHTML = zones().map(function (z) {
-    return '<label class="field"><span>' + esc(z.name) + ' 설계수량 (m)</span><input type="number" inputmode="decimal" min="1" step="any" required id="sz_' + z.id + '" value="' + z.total + '"></label>';
+    return '<label class="field"><span>포설 ' + esc(z.name) + ' 설계수량 (m)</span><input type="number" inputmode="decimal" min="1" step="any" required id="sz_' + z.id + '" value="' + z.total + '"></label>';
+  }).join('');
+  $('sSplice').innerHTML = zones().map(function (z) {
+    return '<label class="field"><span>접속 ' + esc(z.name) + ' 설계수량</span><input type="number" inputmode="decimal" min="0" step="any" id="ss_' + z.id + '" value="' + (st.splice.totals[z.id] || '') + '"></label>';
   }).join('');
   $('dlg').showModal();
 });
 $('setCancel').addEventListener('click', function () { $('dlg').close(); });
 $('setForm').addEventListener('submit', function (e) {
   e.preventDefault();
-  var totals = {}; zones().forEach(function (z) { totals[z.id] = $('sz_' + z.id).value; });
-  api('PUT', '/api/settings', { project: $('sProject').value.trim(), company: $('sCompany').value.trim(), reporter: $('sReporter').value.trim(), totals: totals })
+  var totals = {}, sp = {};
+  zones().forEach(function (z) { totals[z.id] = $('sz_' + z.id).value; sp[z.id] = $('ss_' + z.id).value; });
+  api('PUT', '/api/settings', { project: $('sProject').value.trim(), company: $('sCompany').value.trim(), reporter: $('sReporter').value.trim(),
+    totals: totals, spliceTotals: sp, spliceUnit: $('sUnit').value.trim() })
     .then(function (st) { S.settings = st; $('dlg').close(); render(); toast('설정을 저장했습니다'); })
     .catch(function (err) { toast(err.message); });
 });
