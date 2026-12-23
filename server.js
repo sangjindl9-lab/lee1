@@ -15,7 +15,7 @@ const DEFAULTS = {
     reporter: '',
     zones: [
       { id: 'z1', name: '1공구', total: 5960 },
-      { id: 'z2', name: '2공구', total: 4900 },
+      { id: 'z2', name: '2공구', total: 6269 },
     ],
   },
   entries: {},
