@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITS 광케이블 계통도·선번장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#fafafa; --card:#fff; --raised:#f4f4f5; --text:#171717; --text2:#525252; --muted:#737373;
+  --line:rgba(23,23,23,.1); --line2:rgba(23,23,23,.2); --accent:#1d4ed8; --neg:#dc2626;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/20px var(--sans);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1520px;margin:0 auto;padding:0 24px}
+
+.top{display:flex;align-items:center;gap:16px;min-height:64px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 280px}
+.mark{display:grid;grid-template-columns:repeat(3,8px);gap:4px;flex:none}
+.mark i{width:8px;height:8px;border-radius:50%}
+.title{font-size:17px;line-height:24px;font-weight:600}
+.sub{font-size:13px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status{font-size:12px;color:var(--muted);margin-right:4px}
+.status.bad{color:var(--neg)}
+
+.btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-weight:500;white-space:nowrap;transition:background-color 140ms var(--ease),transform 140ms var(--ease)}
+.btn:hover{background:var(--raised)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+.btn.primary:hover{background:#2e2e2e}
+.btn.small{height:32px;padding:0 12px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--text2);padding:0 8px}
+.btn.ghost:hover{background:var(--raised)}
+.btn.danger{color:var(--neg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{height:40px;padding:0 16px;border:0;background:none;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap;transition:color 140ms var(--ease)}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);font-weight:500;border-bottom-color:var(--text)}
+
+main{display:grid;gap:24px}
+main.wrap{padding-top:24px;padding-bottom:64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:0}
+.card-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:20px 24px 16px;flex-wrap:wrap}
+.card-head h2{font-size:17px;line-height:24px;font-weight:600}
+.meta{font-size:13px;color:var(--text2)}
+.meta b{font-weight:500;color:var(--text)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pad{padding:0 24px 24px}
+.doc-title{display:none}
+
+/* 계통도 */
+.dia{display:block;font-family:var(--sans);max-width:100%;height:auto}
+.dia .zone{fill:var(--raised)}
+.dia .zl{font-size:13px;fill:var(--text2);font-weight:500}
+.dia .cable{stroke:var(--text);stroke-width:2}
+.dia .sp{font:12px var(--mono);fill:var(--text2);text-anchor:middle}
+.dia .sp2{font:12px var(--mono);fill:var(--muted);text-anchor:middle}
+.dia .nb{fill:#fff;stroke:var(--text);stroke-width:1}
+.dia .nb.center{stroke-width:2}
+.dia .nb.start,.dia .nb.end{stroke-dasharray:4 3}
+.dia .nn{font-size:14px;font-weight:500;fill:var(--text);text-anchor:middle}
+.dia .nk{font-size:12px;fill:var(--muted);text-anchor:middle}
+.dia .lead{stroke:var(--text);stroke-opacity:.22;stroke-width:1;stroke-dasharray:2 3}
+.dia .kl{font:12px var(--mono);fill:var(--text2)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;padding:12px 24px 20px;font-size:12px;color:var(--text2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.lg-dot{width:8px;height:8px;border-radius:50%;background:var(--text)}
+.lg-ring{width:8px;height:8px;border-radius:50%;border:2px solid var(--text)}
+.lg-line{width:20px;border-top:2px solid var(--text)}
+.lg-dash{width:20px;border-top:2px dashed var(--text)}
+
+.warn{border:1px solid rgba(220,38,38,.3);background:#fef2f2;border-radius:12px;padding:12px 16px;font-size:13px;color:#991b1b}
+.warn ul{margin:0;padding-left:16px}
+
+/* 표 */
+table{border-collapse:collapse;width:100%}
+th,td{padding:0 12px;height:36px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:500;color:var(--text2);background:var(--raised);border-top:0}
+td.num,th.num{text-align:right;font:13px var(--mono);font-variant-numeric:tabular-nums}
+td.c,th.c{text-align:center}
+.fd{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid var(--line2);margin-right:8px;vertical-align:-1px}
+.grp{font:11px var(--mono);color:var(--muted)}
+tr.spare td{color:var(--muted)}
+tr.eq td{background:#f7f9ff}
+tr.eq td.conn{font-weight:500;color:var(--text)}
+tr.bad td{background:#fef2f2}
+td.conn{color:var(--text2)}
+td.wraptxt{white-space:normal;min-width:160px}
+input.note{width:100%;min-width:140px;height:28px;border:1px solid transparent;border-radius:6px;background:transparent;padding:0 8px}
+input.note:hover{border-color:var(--line)}
+input.note:focus{border-color:var(--line2);background:#fff;outline:0}
+
+.chips{display:flex;gap:4px;overflow-x:auto;padding:0 24px 16px}
+.chip{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap;color:var(--text2);font-size:13px;transition:background-color 140ms var(--ease)}
+.chip:hover{background:var(--raised)}
+.chip.on{background:var(--text);border-color:var(--text);color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;padding:0 24px 16px}
+.fact .k{font-size:12px;color:var(--muted)}
+.fact .v{font-size:14px}
+.fact .v em{font-style:normal;font-family:var(--mono);font-size:13px;color:var(--text2)}
+
+/* 총괄표 */
+.mx th,.mx td{padding:0 8px;height:28px;text-align:center;font-size:12px}
+.mx th.nm{white-space:normal;line-height:14px;min-width:68px;height:44px;vertical-align:middle}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;background:#fff;text-align:right;font-family:var(--mono);z-index:1}
+.mx th:first-child{background:var(--raised)}
+.mx td.l{text-align:left}
+.mx .sym{font-size:13px;line-height:1}
+
+/* 설정 */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 24px;padding:0 24px 24px}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.in,select.in{width:100%;height:36px;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:0 12px}
+td .in{height:32px;min-width:88px}
+td .in.w{min-width:168px}
+td .in.s{min-width:72px;width:88px}
+.set td{height:44px}
+.rowbtns{display:flex;gap:2px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;padding:16px 24px 20px}
+details.dd summary{list-style:none;cursor:pointer;height:32px;line-height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:13px}
+details.dd summary::-webkit-details-marker{display:none}
+details.dd{padding:6px 0}
+details.dd .menu{display:grid;gap:4px;padding:8px 4px 0}
+details.dd label{display:flex;gap:8px;align-items:center;height:28px;font-size:13px;white-space:nowrap}
+
+#printAll,.print-only{display:none}
+
+@media (max-width:1100px){.dia{max-width:none}}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  main.wrap{padding-top:16px}
+  .card-head{padding:16px 16px 12px}
+  .pad{padding:0 16px 16px}
+  .chips,.facts,.form{padding-left:16px;padding-right:16px}
+  .legend,.foot{padding-left:16px;padding-right:16px}
+  .btn{padding:0 12px}
+}
+
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  body{background:#fff;font-size:10px;line-height:14px}
+  .top,.tabs,.chips,.foot,.no-print{display:none !important}
+  .wrap{max-width:none;padding:0}
+  main,main.wrap{padding:0;gap:0}
+  .card{border:0;border-radius:0;break-after:page}
+  .card:last-child{break-after:auto}
+  .card-head{padding:0 0 8px}
+  .pad,.facts,.legend{padding-left:0;padding-right:0}
+  .doc-title{display:block;font-size:11px;color:#000;margin-bottom:4px}
+  .screen-only{display:none !important}
+  .print-only{display:block}
+  .halves{display:flex;gap:6mm;align-items:flex-start}
+  .halves table{flex:1;width:auto}
+  .scroll{overflow:visible}
+  .dia{width:100%;max-width:100%;height:auto}
+  th,td{height:auto;padding:2px 6px;border:1px solid #999;font-size:9px;white-space:normal}
+  td.num,th.num{font-size:9px}
+  .mx th.nm{min-width:0;height:auto}
+  th{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.eq td{background:#eef2ff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fd{-webkit-print-color-adjust:exact;print-color-adjust:exact;width:8px;height:8px;margin-right:4px}
+  .dia *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  input.note{height:auto;min-width:0;padding:0;font-size:9px}
+  .mx td:first-child,.mx th:first-child{position:static}
+  .mx th,.mx td{height:auto;font-size:8px;line-height:10px;padding:0 3px}
+  .mx .fd{width:6px;height:6px}
+  .mx .sym{font-size:9px}
+  .halves th:last-child{min-width:24mm}
+  body.pa #view{display:none}
+  body.pa #printAll{display:block}
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><i style="background:#1f5fbf"></i><i style="background:#ee8a22"></i><i style="background:#2e9b4f"></i><i style="background:#8b5a2b"></i><i style="background:#8e9196"></i><i style="background:#d63a3a"></i></span>
+    <div style="min-width:0">
+      <div class="title" id="title">ITS 광케이블 계통도·선번장</div>
+      <div class="sub" id="sub"></div>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="status" id="status"></span>
+    <button class="btn" id="btnXlsx">엑셀 저장</button>
+    <button class="btn" id="btnPrint">이 화면 인쇄</button>
+    <button class="btn primary" id="btnPrintAll">전체 인쇄</button>
+  </div>
+</header>
+<div class="wrap no-print"><nav class="tabs" id="tabs">
+  <button class="tab" data-tab="diagram">계통도</button>
+  <button class="tab" data-tab="sheet">선번장</button>
+  <button class="tab" data-tab="matrix">코어 총괄</button>
+  <button class="tab" data-tab="settings">설정</button>
+</nav></div>
+<main class="wrap" id="view"></main>
+<div id="printAll"></div>
+
+<script src="/core.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => Number(n).toLocaleString('ko-KR');
+const KIND = { start: '시점', room: '전기실', center: '통합관리소', end: '종점' };
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+let db, rev, tab = 'diagram', cur = 1, saveTimer;
+
+const dot = (name) => '<i class="fd" style="background:' + (Core.HEX[name] || '#d4d4d4') + '"></i>';
+function lineColor(k) {
+  if (!k.cores.length) return '#737373';
+  const hex = Core.HEX[Core.fiber(db, k.cores[0]).color] || '#737373';
+  return hex === '#ffffff' ? '#a3a3a3' : hex;
+}
+const docTitle = (what) => '<div class="doc-title">' + esc(db.project.name || 'ITS 광케이블') + ' · ' + what +
+  (db.project.company ? ' · ' + esc(db.project.company) : '') + (db.project.author ? ' · 작성 ' + esc(db.project.author) : '') + '</div>';
+
+/* ───── 계통도 ───── */
+function wrapName(name, max) {
+  if (name.length <= max) return [name];
+  let cut = name.lastIndexOf(' ', max);
+  if (cut < 2) cut = max;
+  const a = name.slice(0, cut).trim(), b = name.slice(cut).trim();
+  return [a, b.length > max + 1 ? b.slice(0, max) + '…' : b];
+}
+function diagramSVG() {
+  const N = db.nodes, n = N.length, DX = 148, BW = 104, BH = 60, M = 28, top = 48;
+  const X = (i) => M + BW / 2 + i * DX, cy = top + BH / 2;
+  const ks = db.circuits.map((k) => ({ k, s: Core.span(db, k) })).filter((o) => o.s);
+  const laneY = (j) => top + BH + 44 + j * 24;
+  const W = M * 2 + BW + (n - 1) * DX, H = laneY(Math.max(ks.length, 1) - 1) + 24;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" class="dia" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="광케이블 계통도">';
+  for (let i = 0; i < n;) {
+    let j = i;
+    while (j + 1 < n && N[j + 1].zone === N[i].zone) j++;
+    if (N[i].zone) {
+      s += '<rect class="zone" x="' + (X(i) - BW / 2 - 12) + '" y="' + (top - 32) + '" width="' + (X(j) - X(i) + BW + 24) + '" height="' + (BH + 44) + '" rx="12"/>';
+      s += '<text class="zl" x="' + (X(i) - BW / 2) + '" y="' + (top - 12) + '">' + esc(N[i].zone) + '</text>';
+    }
+    i = j + 1;
+  }
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = X(i) + BW / 2, x2 = X(i + 1) - BW / 2, mx = (x1 + x2) / 2;
+    s += '<line class="cable" x1="' + x1 + '" y1="' + cy + '" x2="' + x2 + '" y2="' + cy + '"/>';
+    s += '<text class="sp" x="' + mx + '" y="' + (cy - 8) + '">' + db.project.cores + 'C</text>';
+    if (N[i].len) s += '<text class="sp2" x="' + mx + '" y="' + (cy + 16) + '">' + fmt(N[i].len) + 'm</text>';
+  }
+  N.forEach((nd, i) => {
+    s += '<rect class="nb ' + nd.kind + '" x="' + (X(i) - BW / 2) + '" y="' + top + '" width="' + BW + '" height="' + BH + '" rx="8"/>';
+    const lines = wrapName(nd.name, 7);
+    lines.forEach((t, li) => { s += '<text class="nn" x="' + X(i) + '" y="' + (top + (lines.length === 1 ? 27 : 19) + li * 16) + '">' + esc(t) + '</text>'; });
+    if (!nd.name.includes(KIND[nd.kind])) s += '<text class="nk" x="' + X(i) + '" y="' + (top + BH - 8) + '">' + KIND[nd.kind] + '</text>';
+  });
+  ks.forEach(({ k, s: sp }, j) => {
+    const y = laneY(j), col = lineColor(k), x1 = X(sp.lo), x2 = X(sp.hi);
+    const lead = (x) => '<line class="lead" x1="' + x + '" y1="' + (top + BH) + '" x2="' + x + '" y2="' + y + '"/>';
+    s += lead(x1) + lead(x2);
+    s += '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="' + col + '" stroke-width="2"' + (k.cores.length ? '' : ' stroke-dasharray="5 4"') + '/>';
+    s += '<circle cx="' + x1 + '" cy="' + y + '" r="4" fill="' + col + '"/><circle cx="' + x2 + '" cy="' + y + '" r="4" fill="' + col + '"/>';
+    (k.drops || []).forEach((id) => {
+      const di = N.findIndex((nd) => nd.id === id);
+      if (di > sp.lo && di < sp.hi) s += lead(X(di)) + '<circle cx="' + X(di) + '" cy="' + y + '" r="4" fill="#fff" stroke="' + col + '" stroke-width="2"/>';
+    });
+    const label = (k.name ? k.name + ' · ' : '') + (k.cores.length ? '코어 ' + k.cores.join(', ') : '코어 미지정');
+    s += '<text class="kl" x="' + (x1 + 10) + '" y="' + (y - 6) + '">' + esc(label) + '</text>';
+  });
+  return s + '</svg>';
+}
+function circuitTable() {
+  let h = '<div class="scroll"><table><thead><tr><th>회선</th><th>코어</th><th>구간</th><th class="num">연장</th></tr></thead><tbody>';
+  db.circuits.forEach((k) => {
+    const sp = Core.span(db, k);
+    let len = 0, known = !!sp;
+    if (sp) for (let i = sp.lo; i < sp.hi; i++) { if (db.nodes[i].len) len += Number(db.nodes[i].len); else known = false; }
+    const cores = k.cores.length ? k.cores.map((c) => { const f = Core.fiber(db, c); return dot(f.color) + c + ' <span class="grp">' + f.group + '</span>'; }).join(' &nbsp; ') : '<span style="color:var(--neg)">미지정</span>';
+    const route = sp ? esc(db.nodes[sp.lo].name) + ' → ' + (k.drops || []).map((id) => db.nodes.find((n) => n.id === id)).filter(Boolean).map((n) => esc(n.name) + ' → ').join('') + esc(db.nodes[sp.hi].name) : '—';
+    h += '<tr><td>' + esc(Core.circuitName(db, k)) + '</td><td>' + cores + '</td><td>' + route + '</td><td class="num">' + (known ? fmt(len) + 'm' : '—') + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function problemsBox() {
+  const p = Core.problems(db);
+  return p.length ? '<div class="warn no-print"><ul>' + p.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' : '';
+}
+function viewDiagram() {
+  const rooms = db.nodes.filter((n) => n.kind === 'room').length;
+  return problemsBox() +
+    '<section class="card">' + docTitle('광케이블 계통도') +
+    '<div class="card-head"><h2>광케이블 계통도</h2><p class="meta">' + esc(db.project.cable) + ' · 전기실 <b>' + rooms + '</b>곳 · IN 계열 1–' + db.project.inCount + ' / OUT 계열 ' + (db.project.inCount + 1) + '–' + db.project.cores + '</p></div>' +
+    '<div class="scroll pad">' + diagramSVG() + '</div>' +
+    '<div class="legend"><span><i class="lg-dot"></i>장비 접속</span><span><i class="lg-ring"></i>장비 경유(인아웃)</span><span><i class="lg-line"></i>통과</span><span><i class="lg-dash"></i>코어 미지정</span></div>' +
+    '<div class="card-head" style="padding-top:8px"><h2>회선별 코어 배정</h2></div><div class="pad">' + circuitTable() + '</div></section>';
+}
+
+/* ───── 선번장 ───── */
+function sheetCard(i, forPrint) {
+  const S = Core.sheet(db, i), N = db.nodes, nd = S.node, prev = N[i - 1], next = N[i + 1];
+  const used = S.rows.filter((r) => r.role !== 'spare' && r.role !== 'pass').length, pass = S.rows.filter((r) => r.role === 'pass').length;
+  const side = (o, len) => o ? esc(o.name) + (len ? ' <em>' + fmt(len) + 'm</em>' : '') : '없음';
+  let h = '<section class="card">' + docTitle('광케이블 선번장') +
+    '<div class="card-head"><h2>' + esc(nd.name) + ' 선번장</h2><p class="meta">' + (nd.zone ? esc(nd.zone) + ' · ' : '') + KIND[nd.kind] + ' · ' + esc(db.project.cable) + '</p></div>' +
+    '<div class="facts">' +
+    '<div class="fact"><div class="k">IN측 (들어오는 케이블)</div><div class="v">' + side(prev, prev && prev.len) + '</div></div>' +
+    '<div class="fact"><div class="k">OUT측 (나가는 케이블)</div><div class="v">' + side(next, nd.len) + '</div></div>' +
+    '<div class="fact"><div class="k">코어 사용</div><div class="v">장비 접속 ' + used + ' · 통과 ' + pass + ' · 예비 ' + (S.rows.length - used - pass) + '</div></div>' +
+    '<div class="fact"><div class="k">통과 코어 처리</div><div class="v">' + (S.patch ? 'FDF 성단 후 점퍼' : '직통 융착') + '</div></div></div>';
+  const head = '<thead><tr><th class="num">코어</th><th>계열</th><th>튜브</th><th>심선</th><th class="c">IN 포트</th><th>접속</th><th class="c">OUT 포트</th><th>회선</th><th>비고</th></tr></thead>';
+  const tr = (r, text) => {
+    const cls = r.conflict ? 'bad' : r.role === 'spare' ? 'spare' : r.role === 'pass' ? '' : 'eq';
+    return '<tr class="' + cls + '"><td class="num">' + r.core + '</td><td><span class="grp">' + r.group + '</span></td>' +
+      '<td>' + dot(r.tubeColor) + r.tube + ' ' + esc(r.tubeColor) + '</td><td>' + dot(r.color) + esc(r.color) + '</td>' +
+      '<td class="num c">' + (r.inPort || '—') + '</td><td class="conn">' + esc(r.conn) + '</td><td class="num c">' + (r.outPort || '—') + '</td>' +
+      '<td>' + esc(r.circuit) + '</td><td>' + (text ? esc(r.note) : '<input class="note" data-note="' + r.core + '" value="' + esc(r.note) + '" aria-label="코어 ' + r.core + ' 비고">') + '</td></tr>';
+  };
+  // 화면은 한 줄로, 인쇄는 A4 가로 한 장에 들어가도록 앞·뒤 절반을 나란히
+  if (!forPrint) h += '<div class="scroll pad screen-only"><table>' + head + '<tbody>' + S.rows.map((r) => tr(r, false)).join('') + '</tbody></table></div>';
+  const half = Math.ceil(S.rows.length / 2);
+  h += '<div class="pad print-only halves">' + [S.rows.slice(0, half), S.rows.slice(half)].map((part) => '<table>' + head + '<tbody>' + part.map((r) => tr(r, true)).join('') + '</tbody></table>').join('') + '</div>';
+  return h + '</section>';
+}
+function viewSheet() {
+  if (cur >= db.nodes.length) cur = db.nodes.length - 1;
+  const chips = '<div class="chips no-print" style="padding:0">' + db.nodes.map((n, i) => '<button class="chip' + (i === cur ? ' on' : '') + '" data-go="' + i + '">' + esc(n.name) + '</button>').join('') + '</div>';
+  return chips + sheetCard(cur, false);
+}
+
+/* ───── 코어 총괄 ───── */
+function viewMatrix() {
+  const sheets = db.nodes.map((_, i) => Core.sheet(db, i));
+  let h = '<section class="card">' + docTitle('코어 총괄표') +
+    '<div class="card-head"><h2>코어 총괄표</h2><p class="meta">● 장비 접속 &nbsp; ◎ 장비 경유 &nbsp; ─ 통과 &nbsp; 빈칸 예비</p></div><div class="scroll pad"><table class="mx"><thead><tr><th>코어</th><th>심선</th>' +
+    db.nodes.map((n) => '<th class="nm">' + esc(n.name) + '</th>').join('') + '<th style="text-align:left">회선</th></tr></thead><tbody>';
+  for (let c = 0; c < db.project.cores; c++) {
+    const f = Core.fiber(db, c + 1), names = [];
+    let cells = '';
+    sheets.forEach((S) => {
+      const r = S.rows[c], k = r.kOut || r.kIn;
+      const sym = r.role === 'spare' ? '' : r.role === 'pass' ? '─' : r.role === 'drop' ? '◎' : '●';
+      if (r.circuit) r.circuit.split(' / ').forEach((t) => { if (!names.includes(t)) names.push(t); });
+      cells += '<td class="sym"' + (k ? ' style="color:' + lineColor(k) + '"' : '') + '>' + sym + '</td>';
+    });
+    h += '<tr><td>' + (c + 1) + '</td><td class="l">' + dot(f.color) + esc(f.color) + '</td>' + cells + '<td class="l">' + esc(names.join(' / ')) + '</td></tr>';
+  }
+  return h + '</tbody></table></div></section>';
+}
+
+/* ───── 설정 ───── */
+function viewSettings() {
+  const p = db.project;
+  const field = (label, key, type, hint) => '<div class="field"><label>' + label + '</label><input class="in" data-p="' + key + '" type="' + (type || 'text') + '" value="' + esc(p[key]) + '">' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+  const nodeOpts = (sel) => db.nodes.map((n) => '<option value="' + n.id + '"' + (n.id === sel ? ' selected' : '') + '>' + esc(n.name) + '</option>').join('');
+  let h = problemsBox() +
+    '<section class="card"><div class="card-head"><h2>공사·케이블</h2></div><div class="form">' +
+    field('공사명', 'name') + field('시공사', 'company') + field('작성자', 'author') + field('케이블 규격', 'cable') +
+    field('코어 수', 'cores', 'number') + field('튜브당 코어 수', 'perTube', 'number', '케이블 사양서와 맞춰 주세요') +
+    field('IN 계열 코어 수', 'inCount', 'number', '1번부터 이 번호까지 IN, 나머지는 OUT') +
+    '<div class="field"><label>통과 코어 처리 (기본)</label><select class="in" data-p="passMode"><option value="patch"' + (p.passMode === 'patch' ? ' selected' : '') + '>FDF 성단 후 점퍼 (IN↔OUT)</option><option value="splice"' + (p.passMode === 'splice' ? ' selected' : '') + '>직통 융착</option></select></div>' +
+    '<div class="field" style="grid-column:1/-1"><label>색상 순서 (심선·튜브 공통, 쉼표로 구분)</label><input class="in" data-p="colors" value="' + esc(p.colors) + '"><div class="hint">' + Core.colorList(db).map((c) => dot(c) + esc(c)).join(' &nbsp; ') + '</div></div>' +
+    '</div></section>';
+
+  h += '<section class="card"><div class="card-head"><h2>경로 (들어오는 쪽부터 순서대로)</h2></div><div class="scroll pad"><table class="set"><thead><tr><th>순서</th><th>이름</th><th>공구</th><th>구분</th><th>다음 구간 거리 (m)</th><th>통과 코어</th><th></th></tr></thead><tbody>';
+  db.nodes.forEach((n, i) => {
+    h += '<tr><td><div class="rowbtns"><button class="btn small ghost" data-act="up" data-i="' + i + '" aria-label="위로">▲</button><button class="btn small ghost" data-act="down" data-i="' + i + '" aria-label="아래로">▼</button></div></td>' +
+      '<td><input class="in w" data-n="' + i + '" data-f="name" value="' + esc(n.name) + '"></td>' +
+      '<td><input class="in s" data-n="' + i + '" data-f="zone" value="' + esc(n.zone) + '"></td>' +
+      '<td><select class="in" data-n="' + i + '" data-f="kind">' + Object.keys(KIND).map((k) => '<option value="' + k + '"' + (k === n.kind ? ' selected' : '') + '>' + KIND[k] + '</option>').join('') + '</select></td>' +
+      '<td>' + (i < db.nodes.length - 1 ? '<input class="in s" type="number" min="0" data-n="' + i + '" data-f="len" value="' + (n.len == null ? '' : n.len) + '">' : '') + '</td>' +
+      '<td><select class="in" data-n="' + i + '" data-f="passMode"><option value="">기본</option><option value="patch"' + (n.passMode === 'patch' ? ' selected' : '') + '>점퍼</option><option value="splice"' + (n.passMode === 'splice' ? ' selected' : '') + '>직통 융착</option></select></td>' +
+      '<td><button class="btn small ghost danger" data-act="delNode" data-i="' + i + '">삭제</button></td></tr>';
+  });
+  h += '</tbody></table></div><div class="foot"><button class="btn small" data-act="addNode">전기실 추가</button></div></section>';
+
+  h += '<section class="card"><div class="card-head"><h2>회선 (코어 배정)</h2><p class="meta">코어는 1,25 또는 1-4 처럼 적습니다</p></div><div class="scroll pad"><table class="set"><thead><tr><th>회선명</th><th>코어</th><th>시작</th><th>끝</th><th>장비 경유 (인아웃)</th><th></th></tr></thead><tbody>';
+  db.circuits.forEach((k, i) => {
+    const sp = Core.span(db, k);
+    const mids = sp ? db.nodes.slice(sp.lo + 1, sp.hi) : [];
+    const dropN = (k.drops || []).filter((id) => mids.some((n) => n.id === id)).length;
+    h += '<tr><td><input class="in w" data-k="' + i + '" data-f="name" value="' + esc(k.name) + '" placeholder="' + esc(Core.circuitName(db, { from: k.from, to: k.to })) + '"></td>' +
+      '<td><input class="in" data-k="' + i + '" data-f="cores" value="' + k.cores.join(', ') + '" placeholder="미지정"></td>' +
+      '<td><select class="in" data-k="' + i + '" data-f="from">' + nodeOpts(k.from) + '</select></td>' +
+      '<td><select class="in" data-k="' + i + '" data-f="to">' + nodeOpts(k.to) + '</select></td>' +
+      '<td>' + (mids.length ? '<details class="dd"><summary>' + (dropN ? dropN + '곳' : '없음') + '</summary><div class="menu">' + mids.map((n) => '<label><input type="checkbox" data-k="' + i + '" data-drop="' + n.id + '"' + ((k.drops || []).includes(n.id) ? ' checked' : '') + '>' + esc(n.name) + '</label>').join('') + '</div></details>' : '—') + '</td>' +
+      '<td><button class="btn small ghost danger" data-act="delCircuit" data-i="' + i + '">삭제</button></td></tr>';
+  });
+  h += '</tbody></table></div><div class="foot"><button class="btn small" data-act="addCircuit">회선 추가</button>' +
+    '<button class="btn small" data-act="autoPair">전기실별 자동 배정: IN 1 + OUT 1</button><button class="btn small" data-act="autoSeq">전기실별 자동 배정: 연속 2코아</button></div></section>';
+  return h;
+}
+
+/* ───── 그리기·저장 ───── */
+function render() {
+  $('#title').textContent = db.project.name || 'ITS 광케이블 계통도·선번장';
+  const N = db.nodes;
+  $('#sub').textContent = (N.length ? N[0].name + ' → ' + N[N.length - 1].name + ' · ' : '') + db.project.cores + 'C';
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  const y = window.scrollY;
+  $('#view').innerHTML = { diagram: viewDiagram, sheet: viewSheet, matrix: viewMatrix, settings: viewSettings }[tab]();
+  window.scrollTo(0, y);
+}
+function status(text, bad) { const el = $('#status'); el.textContent = text; el.classList.toggle('bad', !!bad); }
+function changed(redraw) {
+  if (redraw) render();
+  status('저장 중');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 500);
+}
+async function save() {
+  try {
+    const r = await fetch('/api/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rev, data: db }) });
+    const j = await r.json();
+    if (r.status === 409) { db = j.data; rev = j.rev; render(); status('다른 기기에서 바뀐 내용을 불러왔습니다. 다시 입력해 주세요', true); return; }
+    if (!r.ok) throw new Error(j.error);
+    rev = j.rev;
+    status('저장됨');
+  } catch (e) { status('저장 실패: ' + (e.message || '연결 확인'), true); }
+}
+
+function autoAssign(mode) {
+  const center = db.nodes.find((n) => n.kind === 'center');
+  if (!center) { alert('구분이 통합관리소인 노드가 있어야 합니다'); return; }
+  const gen = db.nodes.filter((n) => n.kind === 'room').map((n, i) => ({
+    id: uid('c'), name: '', from: n.id, to: center.id, drops: [], auto: true,
+    cores: (mode === 'pair' ? [i + 1, db.project.inCount + i + 1] : [2 * i + 1, 2 * i + 2]).filter((c) => c <= db.project.cores),
+  }));
+  db.circuits = gen.concat(db.circuits.filter((k) => !k.auto));
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab],[data-go],[data-act]');
+  if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.go) { cur = Number(t.dataset.go); render(); return; }
+  const i = Number(t.dataset.i), act = t.dataset.act;
+  if (act === 'up' && i > 0) [db.nodes[i - 1], db.nodes[i]] = [db.nodes[i], db.nodes[i - 1]];
+  else if (act === 'down' && i < db.nodes.length - 1) [db.nodes[i + 1], db.nodes[i]] = [db.nodes[i], db.nodes[i + 1]];
+  else if (act === 'addNode') db.nodes.splice(Math.max(db.nodes.length - 1, 0), 0, { id: uid('n'), name: '새 전기실', zone: '', kind: 'room', len: null, passMode: '' });
+  else if (act === 'delNode') {
+    const n = db.nodes[i];
+    if (!confirm(n.name + ' 을(를) 지울까요? 이 노드에서 시작하거나 끝나는 회선도 함께 지워집니다.')) return;
+    db.nodes.splice(i, 1);
+    db.circuits = db.circuits.filter((k) => k.from !== n.id && k.to !== n.id);
+    db.circuits.forEach((k) => { k.drops = (k.drops || []).filter((id) => id !== n.id); });
+    delete db.notes[n.id];
+  } else if (act === 'addCircuit') db.circuits.push({ id: uid('c'), name: '', cores: [], from: db.nodes[0].id, to: db.nodes[db.nodes.length - 1].id, drops: [], auto: false });
+  else if (act === 'delCircuit') { if (!confirm('이 회선을 지울까요?')) return; db.circuits.splice(i, 1); }
+  else if (act === 'autoPair' || act === 'autoSeq') {
+    if (!confirm('전기실별 회선의 코어를 다시 배정합니다. 직접 고친 전기실 회선은 새로 만들어집니다.')) return;
+    autoAssign(act === 'autoPair' ? 'pair' : 'seq');
+  } else return;
+  changed(true);
+});
+
+document.addEventListener('change', (e) => {
+  const t = e.target, d = t.dataset;
+  if (d.note) {
+    const id = db.nodes[cur].id;
+    db.notes[id] = db.notes[id] || {};
+    if (t.value.trim()) db.notes[id][d.note] = t.value.trim().slice(0, 200); else delete db.notes[id][d.note];
+    changed(false);
+    return;
+  }
+  if (d.p) {
+    const p = db.project, v = t.value;
+    if (d.p === 'cores') p.cores = Math.min(Math.max(Math.round(Number(v)) || 48, 2), 288);
+    else if (d.p === 'perTube') p.perTube = Math.min(Math.max(Math.round(Number(v)) || 12, 1), 24);
+    else if (d.p === 'inCount') p.inCount = Math.max(Math.round(Number(v)) || 0, 0);
+    else if (d.p === 'colors') p.colors = Core.colorList({ project: { colors: v } }).join(',') || p.colors;
+    else p[d.p] = v.trim().slice(0, 100);
+    p.inCount = Math.min(p.inCount, p.cores);
+    db.circuits.forEach((k) => { k.cores = k.cores.filter((c) => c <= p.cores); });
+  } else if (d.n) {
+    const n = db.nodes[d.n];
+    if (d.f === 'len') n.len = t.value === '' || !(Number(t.value) > 0) ? null : Math.round(Number(t.value) * 10) / 10;
+    else if (d.f === 'name') n.name = t.value.trim().slice(0, 40) || n.name;
+    else n[d.f] = t.value.trim().slice(0, 20);
+  } else if (d.k && d.drop) {
+    const k = db.circuits[d.k];
+    k.drops = (k.drops || []).filter((id) => id !== d.drop);
+    if (t.checked) k.drops.push(d.drop);
+  } else if (d.k) {
+    const k = db.circuits[d.k];
+    if (d.f === 'cores') { k.cores = Core.parseCores(t.value, db.project.cores); k.auto = false; }
+    else if (d.f === 'name') k.name = t.value.trim().slice(0, 40);
+    else { k[d.f] = t.value; k.auto = false; }
+  } else return;
+  changed(true);
+});
+
+/* ───── 인쇄·엑셀 ───── */
+$('#btnPrint').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => { if (tab === 'sheet') render(); });   // 방금 적은 비고를 인쇄용 표에 반영
+$('#btnPrintAll').addEventListener('click', () => {
+  $('#printAll').innerHTML = '<main>' + viewDiagram() + viewMatrix() + db.nodes.map((_, i) => sheetCard(i, true)).join('') + '</main>';
+  document.body.classList.add('pa');
+  window.print();
+});
+window.addEventListener('afterprint', () => { document.body.classList.remove('pa'); $('#printAll').innerHTML = ''; });
+
+function loadXlsx() {
+  return new Promise((resolve, reject) => {
+    if (window.XLSX) return resolve();
+    const s = document.createElement('script');
+    s.src = '/vendor/xlsx.full.min.js'; s.onload = resolve; s.onerror = () => reject(new Error('엑셀 모듈을 불러오지 못했습니다'));
+    document.head.appendChild(s);
+  });
+}
+$('#btnXlsx').addEventListener('click', async () => {
+  try { await loadXlsx(); } catch (e) { status(e.message, true); return; }
+  const wb = XLSX.utils.book_new(), p = db.project, N = db.nodes;
+  const add = (name, rows, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map((w) => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  const a = [['광케이블 계통', p.name], ['케이블', p.cable, '시공사', p.company, '작성자', p.author], [], ['순번', '노드', '공구', '구분', '다음 구간 거리(m)']];
+  N.forEach((n, i) => a.push([i + 1, n.name, n.zone, KIND[n.kind], n.len == null ? '' : n.len]));
+  a.push([], ['회선', '코어', '시작', '끝', '장비 경유']);
+  db.circuits.forEach((k) => {
+    const nm = (id) => (N.find((n) => n.id === id) || {}).name || '';
+    a.push([Core.circuitName(db, k), k.cores.join(', '), nm(k.from), nm(k.to), (k.drops || []).map(nm).filter(Boolean).join(', ')]);
+  });
+  add('계통', a, [22, 22, 14, 14, 18, 14]);
+  const sheets = N.map((_, i) => Core.sheet(db, i));
+  const m = [['코어', '계열', '튜브', '심선'].concat(N.map((n) => n.name), ['회선'])];
+  for (let c = 0; c < p.cores; c++) {
+    const r0 = sheets[0].rows[c], names = [];
+    const cells = sheets.map((S) => {
+      const r = S.rows[c];
+      if (r.circuit) r.circuit.split(' / ').forEach((t) => { if (!names.includes(t)) names.push(t); });
+      return r.role === 'spare' ? '' : r.role === 'pass' ? '통과' : r.role === 'drop' ? '경유' : '접속';
+    });
+    m.push([c + 1, r0.group, r0.tube + ' ' + r0.tubeColor, r0.color].concat(cells, [names.join(' / ')]));
+  }
+  add('코어 총괄', m, [6, 6, 8, 8].concat(N.map(() => 14), [30]));
+  const usedNames = {};
+  sheets.forEach((S, i) => {
+    let nm = (String(i + 1).padStart(2, '0') + ' ' + S.node.name).replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31);
+    while (usedNames[nm]) nm = nm.slice(0, 29) + '_' + i;
+    usedNames[nm] = 1;
+    const prev = N[i - 1], next = N[i + 1];
+    const rows = [[S.node.name + ' 선번장', '', p.name], ['IN측', prev ? prev.name : '없음', 'OUT측', next ? next.name : '없음', '통과 코어', S.patch ? 'FDF 성단 후 점퍼' : '직통 융착'], [],
+      ['코어', '계열', '튜브', '심선', 'IN 포트', '접속', 'OUT 포트', '회선', '비고']];
+    S.rows.forEach((r) => rows.push([r.core, r.group, r.tube + ' ' + r.tubeColor, r.color, r.inPort || '', r.conn, r.outPort || '', r.circuit, r.note]));
+    add(nm, rows, [6, 12, 8, 8, 9, 26, 9, 30, 24]);
+  });
+  XLSX.writeFile(wb, (p.name || 'ITS 광케이블') + ' 선번장.xlsx');
+});
+
+fetch('/api/data').then((r) => r.json()).then((j) => { db = j.data; rev = j.rev; db.notes = db.notes || {}; render(); })
+  .catch(() => { $('#view').innerHTML = '<div class="warn">자료를 불러오지 못했습니다. 새로고침해 주세요</div>'; });
+</script>
+</body>
+</html>

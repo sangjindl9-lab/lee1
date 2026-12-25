@@ -1,0 +1,8 @@
+{
+  "name": "its-fiber",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ITS 터널 광케이블 계통도·선번장",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" }
+}
