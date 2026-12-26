@@ -1,0 +1,45 @@
+import { inkColor } from './three/sheet'
+import type { P2, SheetGeo } from './types'
+
+const css = (c: [number, number, number], a = 1) => `rgba(${c.map((v) => Math.round((v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055) * 255)).join(',')},${a})`
+export interface Mark { id: string; x: number; y: number; r: number; kind: 'dev' | 'hi' | 'sel' | 'dim' | 'warn' | 'add' | 'del' }
+export interface Over { marks: Mark[]; lines: { pts: P2[]; color: string; w: number; dash?: boolean }[]; dims: { a: P2; b: P2; text: string }[]; style?: number; box?: number[] }
+/** 2D 도면: 원본 선·글자를 그대로 그린다 */
+export class PlanView {
+  s = 0.05; ox = 0; oy = 0; paths: { p: Path2D; c: string; w: number }[] = []; fills: { p: Path2D; c: string }[] = []; raf = 0; over: Over = { marks: [], lines: [], dims: [] }; white = false; anim: any = null; onTap: ((x: number, y: number, r: number) => void) | null = null; fitted = false; ro?: ResizeObserver
+  constructor(public c: HTMLCanvasElement, public g: SheetGeo, public img: HTMLImageElement | null, white: boolean, live = true) { this.setWhite(white); if (live) { this.ro = new ResizeObserver(() => { this.size(); if (!this.fitted) this.fit(); this.draw() }); this.ro.observe(c.parentElement!); this.bind() } this.size() }
+  size() { const p = this.c.parentElement || this.c, d = Math.min(2, devicePixelRatio || 1), w = p.clientWidth || this.c.width, h = p.clientHeight || this.c.height; this.c.width = Math.round(w * d); this.c.height = Math.round(h * d); this.d = d }
+  d = 1
+  setWhite(w: boolean) {
+    this.white = w || !!this.img; this.paths = []; const g = this.g
+    for (const [sty, off, n] of g.chunks) { const p = new Path2D(), S = g.segs; let lx = NaN, ly = NaN; for (let i = off; i < off + n; i++) { const a = S[i * 4], b = S[i * 4 + 1], c = S[i * 4 + 2], d = S[i * 4 + 3]; if (a !== lx || b !== ly) p.moveTo(a, b); p.lineTo(c, d); lx = c; ly = d } const st = g.styles[sty]; this.paths.push({ p, c: css(inkColor(st?.[1] || '#fff', this.white)), w: Math.min(3, Math.max(1, (st?.[2] || 0) * 3)) }) ; (this.paths[this.paths.length - 1] as any).sty = sty }
+    this.fills = g.fills.map(([sty, q]) => { const p = new Path2D(); for (let i = 0; i < q.length; i += 2) i ? p.lineTo(q[i], q[i + 1]) : p.moveTo(q[i], q[i + 1]); p.closePath(); return { p, c: css(inkColor(g.styles[sty]?.[1] || '#fff', this.white), 0.75) } }); this.draw()
+  }
+  fit(b?: number[], pad = 0.94) { const [x0, y0, x1, y1] = b || [0, 0, this.g.w, this.g.h], w = this.c.width, h = this.c.height; this.s = Math.min(w / Math.max(1, x1 - x0), h / Math.max(1, y1 - y0)) * pad; this.ox = w / 2 - ((x0 + x1) / 2) * this.s; this.oy = h / 2 + ((y0 + y1) / 2) * this.s; this.fitted = w > 10; this.draw() }
+  focus(x: number, y: number, r = 2600) { const w = this.c.width, h = this.c.height, s1 = Math.min(w, h) / (r * 2), a = { s: this.s, x: (w / 2 - this.ox) / this.s, y: (this.oy - h / 2) / this.s }, t0 = performance.now(); cancelAnimationFrame(this.anim); const f = () => { const k = Math.min(1, (performance.now() - t0) / 420), e = k * k * (3 - 2 * k), s = a.s * Math.pow(s1 / a.s, e), X = a.x + (x - a.x) * e, Y = a.y + (y - a.y) * e; this.s = s; this.ox = w / 2 - X * s; this.oy = h / 2 + Y * s; this.now(); if (k < 1) this.anim = requestAnimationFrame(f) }; f() }
+  to(x: number, y: number): P2 { return [x * this.s + this.ox, this.oy - y * this.s] }
+  from(cx: number, cy: number): P2 { const r = this.c.getBoundingClientRect(); return [((cx - r.left) * this.d - this.ox) / this.s, (this.oy - (cy - r.top) * this.d) / this.s] }
+  draw() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.now() }) }
+  now() {
+    const x = this.c.getContext('2d')!, { s, ox, oy, d, g, over } = this; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = this.white ? '#fbfbf9' : '#1b1f24'; x.fillRect(0, 0, this.c.width, this.c.height)
+    if (this.img && g.image) { const a = this.to(g.image.x0, g.image.y1), b = this.to(g.image.x1, g.image.y0); x.drawImage(this.img, a[0], a[1], b[0] - a[0], b[1] - a[1]) }
+    x.setTransform(s, 0, 0, -s, ox, oy); x.lineCap = 'round'; for (const f of this.fills) { x.fillStyle = f.c; x.fill(f.p) }
+    const dimmed = over.style !== undefined; if (!(this.img && g.image) || dimmed) for (const p of this.paths) { const h = dimmed && (p as any).sty === over.style; x.globalAlpha = dimmed && !h ? 0.28 : 1; x.strokeStyle = h ? '#1f7bff' : p.c; x.lineWidth = ((h ? 3.4 : p.w) * d) / s; x.stroke(p.p) } x.globalAlpha = 1
+    x.setTransform(1, 0, 0, 1, 0, 0); x.textBaseline = 'alphabetic'; const W = this.c.width, H = this.c.height
+    if (!(this.img && g.image)) for (const [t, px, py, h, a, w, sty] of g.texts) { const f = h * s; if (f < 3.2 * d) continue; const q = this.to(px, py); if (q[0] < -W || q[0] > W * 1.2 || q[1] < -200 || q[1] > H + 200) continue; x.fillStyle = css(inkColor(g.styles[sty]?.[1] || '#fff', this.white), dimmed ? 0.4 : 1); x.save(); x.translate(q[0], q[1]); x.rotate(-a); x.font = `500 ${f * 1.28}px "Pretendard Variable",sans-serif`; const m = x.measureText(t).width; if (w > 0 && m > 0) x.scale(Math.max(0.55, Math.min(1.25, (w * s) / m)), 1); x.fillText(t, 0, 0); x.restore() }
+    for (const l of over.lines) { x.strokeStyle = l.color; x.lineWidth = l.w * d; x.setLineDash(l.dash ? [6 * d, 5 * d] : []); x.beginPath(); l.pts.forEach((p, i) => { const q = this.to(p[0], p[1]); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]) }); x.stroke() } x.setLineDash([])
+    const col: Record<string, string> = { dev: this.white ? 'rgba(11,122,75,.5)' : 'rgba(43,224,140,.5)', hi: '#ffb52e', sel: '#2be08c', dim: '#888', warn: '#ff6b4a', add: '#2f9bff', del: '#ff5a4a' }
+    for (const m of over.marks) { const q = this.to(m.x, m.y); if (q[0] < -50 || q[1] < -50 || q[0] > W + 50 || q[1] > H + 50) continue; const r = Math.max((m.kind === 'dev' ? 3 : 8) * d, m.r * s); x.strokeStyle = col[m.kind]; x.lineWidth = (m.kind === 'dev' ? 1 : m.kind === 'sel' ? 3 : 2.2) * d; if (m.kind === 'dev' && r < 6 * d) continue; x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.stroke(); if (m.kind === 'hi' || m.kind === 'sel') { x.fillStyle = m.kind === 'hi' ? 'rgba(255,181,46,.2)' : 'rgba(43,224,140,.2)'; x.fill() } }
+    x.font = `600 ${12.5 * d}px "Pretendard Variable",sans-serif`; for (const l of over.dims) { const a = this.to(...l.a), b = this.to(...l.b), L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 6) continue; x.strokeStyle = '#12a866'; x.lineWidth = 1.8 * d; const nx = (-(b[1] - a[1]) / L) * 5 * d, ny = ((b[0] - a[0]) / L) * 5 * d; x.beginPath(); x.moveTo(...a); x.lineTo(...b); for (const p of [a, b]) { x.moveTo(p[0] - nx, p[1] - ny); x.lineTo(p[0] + nx, p[1] + ny) } x.stroke(); const w = x.measureText(l.text).width; if (L < w * 0.6) continue; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; x.fillStyle = '#0b7a4b'; x.beginPath(); x.roundRect(mx - w / 2 - 6 * d, my - 10 * d, w + 12 * d, 20 * d, 5 * d); x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(l.text, mx - w / 2, my + 1); x.textBaseline = 'alphabetic' }
+    if (over.box) { const a = this.to(over.box[0], over.box[3]), b = this.to(over.box[2], over.box[1]); x.strokeStyle = '#1f7bff'; x.lineWidth = 3 * d; x.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]) }
+  }
+  zoom(k: number, cx?: number, cy?: number) { const r = this.c.getBoundingClientRect(), px = cx === undefined ? this.c.width / 2 : (cx - r.left) * this.d, py = cy === undefined ? this.c.height / 2 : (cy - r.top) * this.d, s = Math.max(0.0004, Math.min(8, this.s * k)), q = s / this.s; this.ox = px - (px - this.ox) * q; this.oy = py - (py - this.oy) * q; this.s = s; this.draw() }
+  bind() {
+    const c = this.c, P = new Map<number, P2>(); let mv = 0, pd = 0, t0 = 0; c.style.touchAction = 'none'
+    c.onwheel = (e) => { e.preventDefault(); this.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0014)), e.clientX, e.clientY) }
+    c.onpointerdown = (e) => { cancelAnimationFrame(this.anim); c.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { mv = 0; t0 = performance.now() } else { mv = 99; const [a, b] = [...P.values()]; pd = Math.hypot(a[0] - b[0], a[1] - b[1]) } }
+    c.onpointermove = (e) => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; mv += Math.hypot(dx, dy); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { if (mv > 5) { this.ox += dx * this.d; this.oy += dy * this.d; this.draw() } } else { this.ox += (dx / 2) * this.d; this.oy += (dy / 2) * this.d; const [a, b] = [...P.values()], n = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) this.zoom(n / pd, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pd = n } }
+    const up = (e: PointerEvent) => { if (!P.delete(e.pointerId)) return; if (P.size === 0 && mv < 7 && performance.now() - t0 < 600 && e.type === 'pointerup') { const [x, y] = this.from(e.clientX, e.clientY); this.onTap?.(x, y, ((e.pointerType === 'mouse' ? 14 : 28) * this.d) / this.s) } }; c.onpointerup = up; c.onpointercancel = up
+  }
+  dispose() { this.ro?.disconnect(); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.anim) }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+samples/out/
+.pytest_cache/
+*.key
+.env
+installer/build/
+installer/out/
