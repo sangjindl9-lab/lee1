@@ -58,6 +58,29 @@
     return { inK, outK };
   }
 
+  // 이 노드에서 회선 k에 물린 장비 포트 이름 ("L2 스위치 P3"). 물린 포트가 없으면 그냥 "장비"
+  function portLabel(node, k) {
+    const out = [];
+    (node.equip || []).forEach((e) => {
+      const ps = e.ports.filter((p) => p.circuit === k.id).map((p) => p.name);
+      if (ps.length) out.push(e.name + ' ' + ps.join('·'));
+    });
+    return out.join(', ') || '장비';
+  }
+
+  // lo~hi 구간에서 비어 있는 코어 중 IN 계열 1개 + OUT 계열 1개 (같은 순번끼리 우선)
+  function suggestCores(db, lo, hi) {
+    const used = new Set(), total = db.project.cores, inN = db.project.inCount;
+    db.circuits.forEach((k) => {
+      const s = span(db, k);
+      if (s && Math.max(s.lo, lo) < Math.min(s.hi, hi)) k.cores.forEach((c) => used.add(c));
+    });
+    for (let c = 1; c <= inN && inN + c <= total; c++) if (!used.has(c) && !used.has(inN + c)) return [c, inN + c];
+    const free = [];
+    for (let c = 1; c <= total && free.length < 2; c++) if (!used.has(c)) free.push(c);
+    return free;
+  }
+
   // 노드 한 곳의 선번장(코어별 한 줄)
   function sheet(db, i) {
     const node = db.nodes[i], total = db.project.cores;
@@ -79,10 +102,10 @@
       const outPort = termOut ? (patch ? core : ++outSeq) : null;
       let conn;
       if (role === 'pass') conn = patch ? '점퍼 IN ' + inPort + ' ↔ OUT ' + outPort : '직통 융착';
-      else if (role === 'drop') conn = 'IN ' + inPort + ' → 장비 → OUT ' + outPort;
-      else if (role === 'end') conn = 'IN ' + inPort + ' → 장비';
-      else if (role === 'start') conn = 'OUT ' + outPort + ' → 장비';
-      else if (role === 'both') conn = 'IN ' + inPort + ' → 장비 / OUT ' + outPort + ' → 장비';
+      else if (role === 'drop') conn = 'IN ' + inPort + ' → ' + portLabel(node, a) + ' → OUT ' + outPort;
+      else if (role === 'end') conn = 'IN ' + inPort + ' → ' + portLabel(node, a);
+      else if (role === 'start') conn = 'OUT ' + outPort + ' → ' + portLabel(node, b);
+      else if (role === 'both') conn = 'IN ' + inPort + ' → ' + portLabel(node, a) + ' / OUT ' + outPort + ' → ' + portLabel(node, b);
       else conn = !patch && hasIn && hasOut ? '직통 융착 (예비)' : '예비';
       const names = [];
       [a, b].forEach((k) => { if (k && !names.includes(circuitName(db, k))) names.push(circuitName(db, k)); });
@@ -112,7 +135,7 @@
     return list;
   }
 
-  const api = { HEX, colorList, fiber, parseCores, span, circuitName, sideCircuits, sheet, problems };
+  const api = { HEX, colorList, fiber, parseCores, span, circuitName, sideCircuits, portLabel, suggestCores, sheet, problems };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Core = api;
 })(this);

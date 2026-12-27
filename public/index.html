@@ -65,7 +65,8 @@ main.wrap{padding-top:24px;padding-bottom:64px}
 .dia .sp{font:12px var(--mono);fill:var(--text2);text-anchor:middle}
 .dia .sp2{font:12px var(--mono);fill:var(--muted);text-anchor:middle}
 .dia .nb{fill:#fff;stroke:var(--text);stroke-width:1}
-.dia .nb.center{stroke-width:2}
+.dia .nb.center,.dia .nb.upper{stroke-width:2}
+.dia .eqt{font-size:11px;fill:var(--text2);text-anchor:middle;paint-order:stroke;stroke:var(--raised);stroke-width:4px}
 .dia .nb.start,.dia .nb.end{stroke-dasharray:4 3}
 .dia .nn{font-size:14px;font-weight:500;fill:var(--text);text-anchor:middle}
 .dia .nk{font-size:12px;fill:var(--muted);text-anchor:middle}
@@ -133,7 +134,16 @@ details.dd{padding:6px 0}
 details.dd .menu{display:grid;gap:4px;padding:8px 4px 0}
 details.dd label{display:flex;gap:8px;align-items:center;height:28px;font-size:13px;white-space:nowrap}
 
-#printAll,.print-only{display:none}
+#printAll,.print-only,.print-only-card{display:none}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:0 24px 20px;font-size:13px;color:var(--muted)}
+.eq-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 24px 12px}
+.eq-head .in{flex:0 1 240px}
+dialog{border:1px solid var(--line2);border-radius:12px;padding:0;width:min(420px,calc(100vw - 32px));color:var(--text);background:var(--card);box-shadow:0 16px 48px rgba(0,0,0,.12)}
+dialog::backdrop{background:rgba(23,23,23,.4)}
+.dlg-head{padding:20px 24px 0;font-size:17px;line-height:24px;font-weight:600}
+.dlg-body{display:grid;gap:16px;padding:16px 24px}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:8px 24px 20px}
 
 @media (max-width:1100px){.dia{max-width:none}}
 @media (max-width:640px){
@@ -158,11 +168,14 @@ details.dd label{display:flex;gap:8px;align-items:center;height:28px;font-size:1
   .pad,.facts,.legend{padding-left:0;padding-right:0}
   .doc-title{display:block;font-size:11px;color:#000;margin-bottom:4px}
   .screen-only{display:none !important}
+  .print-only-card{display:block}
+  .set td{height:auto}
+  .eq-head{padding:0 0 4px}
   .print-only{display:block}
   .halves{display:flex;gap:6mm;align-items:flex-start}
   .halves table{flex:1;width:auto}
   .scroll{overflow:visible}
-  .dia{width:100%;max-width:100%;height:auto}
+  .dia{width:100%;max-width:100%;min-width:0 !important;height:auto}
   th,td{height:auto;padding:2px 6px;border:1px solid #999;font-size:9px;line-height:11px;white-space:normal}
   td.num,th.num{font-size:9px}
   .mx th.nm{min-width:0;height:auto}
@@ -206,13 +219,18 @@ details.dd label{display:flex;gap:8px;align-items:center;height:28px;font-size:1
 </nav></div>
 <main class="wrap" id="view"></main>
 <div id="printAll"></div>
+<dialog id="dlg"><form id="dlgForm">
+  <div class="dlg-head" id="dlgTitle"></div>
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-foot"><button type="button" class="btn" data-act="dlgClose">취소</button><button class="btn primary">추가</button></div>
+</form></dialog>
 
 <script src="/core.js"></script>
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => Number(n).toLocaleString('ko-KR');
-const KIND = { start: '시점', room: '전기실', center: '통합관리소', end: '종점' };
+const KIND = { start: '시점', room: '전기실', upper: '상위국', center: '통합관리소', end: '종점' };
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 let db, rev, tab = 'diagram', cur = 1, saveTimer;
@@ -238,14 +256,14 @@ function diagramSVG() {
   const N = db.nodes, n = N.length, DX = 148, BW = 104, BH = 60, M = 28, top = 48;
   const X = (i) => M + BW / 2 + i * DX, cy = top + BH / 2;
   const ks = db.circuits.map((k) => ({ k, s: Core.span(db, k) })).filter((o) => o.s);
-  const laneY = (j) => top + BH + 44 + j * 24;
+  const laneY = (j) => top + BH + 52 + j * 24;
   const W = M * 2 + BW + (n - 1) * DX, H = laneY(Math.max(ks.length, 1) - 1) + 24;
-  let s = '<svg xmlns="http://www.w3.org/2000/svg" class="dia" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="광케이블 계통도">';
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" class="dia" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="min-width:' + Math.round(W * 0.75) + 'px" role="img" aria-label="광케이블 계통도">';
   for (let i = 0; i < n;) {
     let j = i;
     while (j + 1 < n && N[j + 1].zone === N[i].zone) j++;
     if (N[i].zone) {
-      s += '<rect class="zone" x="' + (X(i) - BW / 2 - 12) + '" y="' + (top - 32) + '" width="' + (X(j) - X(i) + BW + 24) + '" height="' + (BH + 44) + '" rx="12"/>';
+      s += '<rect class="zone" x="' + (X(i) - BW / 2 - 12) + '" y="' + (top - 32) + '" width="' + (X(j) - X(i) + BW + 24) + '" height="' + (BH + 52) + '" rx="12"/>';
       s += '<text class="zl" x="' + (X(i) - BW / 2) + '" y="' + (top - 12) + '">' + esc(N[i].zone) + '</text>';
     }
     i = j + 1;
@@ -258,13 +276,15 @@ function diagramSVG() {
   }
   N.forEach((nd, i) => {
     s += '<rect class="nb ' + nd.kind + '" x="' + (X(i) - BW / 2) + '" y="' + top + '" width="' + BW + '" height="' + BH + '" rx="8"/>';
+    const eq = (nd.equip || []).map((e) => e.name);
+    if (eq.length) s += '<text class="eqt" x="' + X(i) + '" y="' + (top + BH + 14) + '">' + esc(eq[0].slice(0, 10) + (eq.length > 1 ? ' 외 ' + (eq.length - 1) : '')) + '</text>';
     const lines = wrapName(nd.name, 7);
     lines.forEach((t, li) => { s += '<text class="nn" x="' + X(i) + '" y="' + (top + (lines.length === 1 ? 27 : 19) + li * 16) + '">' + esc(t) + '</text>'; });
     if (!nd.name.includes(KIND[nd.kind])) s += '<text class="nk" x="' + X(i) + '" y="' + (top + BH - 8) + '">' + KIND[nd.kind] + '</text>';
   });
   ks.forEach(({ k, s: sp }, j) => {
     const y = laneY(j), col = lineColor(k), x1 = X(sp.lo), x2 = X(sp.hi);
-    const lead = (x) => '<line class="lead" x1="' + x + '" y1="' + (top + BH) + '" x2="' + x + '" y2="' + y + '"/>';
+    const lead = (x) => '<line class="lead" x1="' + x + '" y1="' + (top + BH + 20) + '" x2="' + x + '" y2="' + y + '"/>';
     s += lead(x1) + lead(x2);
     s += '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="' + col + '" stroke-width="2"' + (k.cores.length ? '' : ' stroke-dasharray="5 4"') + '/>';
     s += '<circle cx="' + x1 + '" cy="' + y + '" r="4" fill="' + col + '"/><circle cx="' + x2 + '" cy="' + y + '" r="4" fill="' + col + '"/>';
@@ -297,7 +317,8 @@ function viewDiagram() {
   const rooms = db.nodes.filter((n) => n.kind === 'room').length;
   return problemsBox() +
     '<section class="card">' + docTitle('광케이블 계통도') +
-    '<div class="card-head"><h2>광케이블 계통도</h2><p class="meta">' + esc(db.project.cable) + ' · 전기실 <b>' + rooms + '</b>곳 · IN 계열 1–' + db.project.inCount + ' / OUT 계열 ' + (db.project.inCount + 1) + '–' + db.project.cores + '</p></div>' +
+    '<div class="card-head"><div><h2>광케이블 계통도</h2><p class="meta">' + esc(db.project.cable) + ' · 전기실 <b>' + rooms + '</b>곳 · IN 계열 1–' + db.project.inCount + ' / OUT 계열 ' + (db.project.inCount + 1) + '–' + db.project.cores + '</p></div>' +
+    '<div class="head-actions no-print"><button class="btn small" data-act="dlgTunnel">터널 추가</button><button class="btn small" data-act="dlgUpper">상위국 추가</button><button class="btn small" data-act="dlgEquip">장비 추가</button></div></div>' +
     '<div class="scroll pad">' + diagramSVG() + '</div>' +
     '<div class="legend"><span><i class="lg-dot"></i>장비 접속</span><span><i class="lg-ring"></i>장비 경유(인아웃)</span><span><i class="lg-line"></i>통과</span><span><i class="lg-dash"></i>코어 미지정</span></div>' +
     '<div class="card-head" style="padding-top:8px"><h2>회선별 코어 배정</h2></div><div class="pad">' + circuitTable() + '</div></section>';
@@ -329,10 +350,99 @@ function sheetCard(i, forPrint) {
   h += '<div class="pad print-only halves">' + [S.rows.slice(0, half), S.rows.slice(half)].map((part) => '<table>' + head + '<tbody>' + part.map((r) => tr(r, true)).join('') + '</tbody></table>').join('') + '</div>';
   return h + '</section>';
 }
+/* ───── 장비·포트 ───── */
+// 이 노드에서 장비에 물리는 회선(여기서 시작·도착하거나 장비를 경유하는 것)
+function circuitsHere(i) {
+  const id = db.nodes[i].id;
+  return db.circuits.filter((k) => {
+    const s = Core.span(db, k);
+    return s && (s.lo === i || s.hi === i || ((k.drops || []).includes(id) && s.lo < i && i < s.hi));
+  });
+}
+function equipCard(i, forPrint) {
+  const nd = db.nodes[i], ks = circuitsHere(i), list = nd.equip || [];
+  if (forPrint && !list.length) return '';
+  let h = '<section class="card ' + (forPrint ? 'print-only-card' : 'no-print') + '">' + (forPrint ? docTitle('장비·포트') : '') +
+    '<div class="card-head"><h2>' + esc(nd.name) + ' 장비</h2>' + (forPrint ? '' : '<button class="btn small" data-act="dlgEquip" data-i="' + i + '">장비 추가</button>') + '</div>';
+  if (!list.length) return h + '<p class="empty">등록된 장비가 없습니다. 스위치 같은 장비를 넣으면 포트마다 회선을 연결할 수 있고, 선번장 접속 칸에 포트 이름이 표시됩니다</p></section>';
+  list.forEach((e, ei) => {
+    const at = ' data-en="' + i + '" data-ei="' + ei + '"', btn = ' data-n="' + i + '" data-e="' + ei + '"';
+    h += '<div class="eq-head">' + (forPrint ? '<b>' + esc(e.name) + '</b>' : '<input class="in"' + at + ' data-f="ename" value="' + esc(e.name) + '" aria-label="장비 이름">') +
+      '<span class="meta">포트 ' + e.ports.length + '개</span>' +
+      (forPrint ? '' : '<button class="btn small" data-act="addPort"' + btn + '>포트 추가</button><button class="btn small ghost danger" data-act="delEquip"' + btn + '>장비 삭제</button>') + '</div>' +
+      '<div class="scroll pad"><table class="set"><thead><tr><th>포트</th><th>연결 회선</th><th>코어</th><th>용도·비고</th>' + (forPrint ? '' : '<th></th>') + '</tr></thead><tbody>';
+    e.ports.forEach((p, pi) => {
+      const k = db.circuits.find((c) => c.id === p.circuit);
+      const cores = k && k.cores.length ? k.cores.map((c) => dot(Core.fiber(db, c).color) + c).join(' &nbsp; ') : '—';
+      if (forPrint) { h += '<tr><td>' + esc(p.name) + '</td><td>' + (k ? esc(Core.circuitName(db, k)) : '—') + '</td><td>' + cores + '</td><td>' + esc(p.memo) + '</td></tr>'; return; }
+      const a2 = at + ' data-pi="' + pi + '"';
+      h += '<tr><td><input class="in s"' + a2 + ' data-f="pname" value="' + esc(p.name) + '" aria-label="포트 이름"></td>' +
+        '<td><select class="in"' + a2 + ' data-f="circuit"><option value="">연결 없음</option>' + ks.map((c) => '<option value="' + c.id + '"' + (c.id === p.circuit ? ' selected' : '') + '>' + esc(Core.circuitName(db, c)) + '</option>').join('') + '</select></td>' +
+        '<td>' + cores + '</td><td><input class="in w"' + a2 + ' data-f="memo" value="' + esc(p.memo) + '" placeholder="예: 좌측 옥외 CCTV"></td>' +
+        '<td><button class="btn small ghost danger" data-act="delPort"' + btn + ' data-p="' + pi + '">삭제</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  });
+  return h + '</section>';
+}
+
+/* ───── 추가 대화상자 (터널·상위국·장비) ───── */
+const dlg = $('#dlg');
+let dlgType;
+function openDialog(type, at) {
+  dlgType = type;
+  const N = db.nodes, f = (label, input, hint) => '<div class="field"><label>' + label + '</label>' + input + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+  const pos = (sel) => '<select class="in" name="after">' + N.map((n, x) => '<option value="' + x + '"' + (x === sel ? ' selected' : '') + '>' + esc(n.name) + ' 다음</option>').join('') + '</select>';
+  const lastRoom = N.map((n) => n.kind).lastIndexOf('room'), beforeEnd = Math.max(N.length - (N.length && N[N.length - 1].kind === 'end' ? 2 : 1), 0);
+  let body;
+  if (type === 'tunnel') {
+    const after = lastRoom >= 0 ? lastRoom : beforeEnd, up = N.find((n) => n.kind === 'center' || n.kind === 'upper');
+    body = f('터널 이름', '<input class="in" name="name" required maxlength="40" placeholder="예: 말고개터널">') +
+      f('공구', '<input class="in" name="zone" maxlength="20" value="' + esc(N[after] ? N[after].zone : '') + '">') +
+      f('위치', pos(after)) +
+      f('상위국 (회선이 도착하는 곳)', '<select class="in" name="up"><option value="">회선 만들지 않음</option>' + N.map((n) => '<option value="' + n.id + '"' + (n === up ? ' selected' : '') + '>' + esc(n.name) + '</option>').join('') + '</select>') +
+      f('코어', '<input class="in" name="cores" placeholder="예: 9, 33">', '비워 두면 그 구간에서 비어 있는 코어로 자동 배정합니다');
+  } else if (type === 'upper') {
+    body = f('상위국 이름', '<input class="in" name="name" required maxlength="40" placeholder="예: ○○ 관리소">') +
+      f('공구', '<input class="in" name="zone" maxlength="20">') + f('위치', pos(beforeEnd)) +
+      '<p class="meta">추가한 뒤 설정의 회선 표에서 터널별 도착 상위국을 바꿀 수 있습니다</p>';
+  } else {
+    const sel = at == null ? Math.min(cur, N.length - 1) : at;
+    body = f('설치 위치', '<select class="in" name="node">' + N.map((n, x) => '<option value="' + x + '"' + (x === sel ? ' selected' : '') + '>' + esc(n.name) + '</option>').join('') + '</select>') +
+      f('장비 이름', '<input class="in" name="name" required maxlength="30" value="L2 스위치">') +
+      f('포트 수', '<input class="in" name="ports" type="number" min="1" max="48" value="4">');
+  }
+  $('#dlgTitle').textContent = { tunnel: '터널 추가', upper: '상위국 추가', equip: '장비 추가' }[type];
+  $('#dlgBody').innerHTML = body;
+  dlg.showModal();
+}
+$('#dlgForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(e.target)), name = v.name.trim();
+  if (!name) return;
+  if (dlgType === 'equip') {
+    const nd = db.nodes[v.node], count = Math.min(Math.max(Math.round(Number(v.ports)) || 4, 1), 48);
+    nd.equip = nd.equip || [];
+    nd.equip.push({ id: uid('e'), name: name.slice(0, 30), ports: Array.from({ length: count }, (_, x) => ({ name: 'P' + (x + 1), circuit: '', memo: '' })) });
+    tab = 'sheet'; cur = Number(v.node);   // 포트를 바로 연결할 수 있게 그 노드의 선번장으로
+  } else {
+    const node = { id: uid('n'), name: name.slice(0, 40), zone: v.zone.trim().slice(0, 20), kind: dlgType === 'tunnel' ? 'room' : 'upper', len: null, passMode: '', equip: [] };
+    db.nodes.splice(Number(v.after) + 1, 0, node);
+    if (dlgType === 'tunnel' && v.up) {
+      const k = { id: uid('c'), name: '', cores: [], from: node.id, to: v.up, drops: [], auto: false };
+      const s = Core.span(db, k);
+      k.cores = v.cores.trim() ? Core.parseCores(v.cores, db.project.cores) : Core.suggestCores(db, s.lo, s.hi);
+      db.circuits.push(k);
+    }
+  }
+  dlg.close();
+  changed(true);
+});
+
 function viewSheet() {
   if (cur >= db.nodes.length) cur = db.nodes.length - 1;
   const chips = '<div class="chips no-print" style="padding:0">' + db.nodes.map((n, i) => '<button class="chip' + (i === cur ? ' on' : '') + '" data-go="' + i + '">' + esc(n.name) + '</button>').join('') + '</div>';
-  return chips + sheetCard(cur, false);
+  return chips + equipCard(cur, false) + sheetCard(cur, false) + equipCard(cur, true);
 }
 
 /* ───── 코어 총괄 ───── */
@@ -379,9 +489,9 @@ function viewSettings() {
       '<td><select class="in" data-n="' + i + '" data-f="passMode"><option value="">기본</option><option value="patch"' + (n.passMode === 'patch' ? ' selected' : '') + '>점퍼</option><option value="splice"' + (n.passMode === 'splice' ? ' selected' : '') + '>직통 융착</option></select></td>' +
       '<td><button class="btn small ghost danger" data-act="delNode" data-i="' + i + '">삭제</button></td></tr>';
   });
-  h += '</tbody></table></div><div class="foot"><button class="btn small" data-act="addNode">전기실 추가</button></div></section>';
+  h += '</tbody></table></div><div class="foot"><button class="btn small" data-act="dlgTunnel">터널 추가</button><button class="btn small" data-act="dlgUpper">상위국 추가</button><button class="btn small" data-act="dlgEquip">장비 추가</button></div></section>';
 
-  h += '<section class="card"><div class="card-head"><h2>회선 (코어 배정)</h2><p class="meta">코어는 1,25 또는 1-4 처럼 적습니다</p></div><div class="scroll pad"><table class="set"><thead><tr><th>회선명</th><th>코어</th><th>시작</th><th>끝</th><th>장비 경유 (인아웃)</th><th></th></tr></thead><tbody>';
+  h += '<section class="card"><div class="card-head"><h2>회선 (코어 배정)</h2><p class="meta">코어는 1,25 또는 1-4 처럼 적습니다</p></div><div class="scroll pad"><table class="set"><thead><tr><th>회선명</th><th>코어</th><th>시작</th><th>상위국 (도착)</th><th>장비 경유 (인아웃)</th><th></th></tr></thead><tbody>';
   db.circuits.forEach((k, i) => {
     const sp = Core.span(db, k);
     const mids = sp ? db.nodes.slice(sp.lo + 1, sp.hi) : [];
@@ -427,13 +537,15 @@ async function save() {
 }
 
 function autoAssign(mode) {
-  const center = db.nodes.find((n) => n.kind === 'center');
-  if (!center) { alert('구분이 통합관리소인 노드가 있어야 합니다'); return; }
-  const gen = db.nodes.filter((n) => n.kind === 'room').map((n, i) => ({
+  const center = db.nodes.find((n) => n.kind === 'center') || db.nodes.find((n) => n.kind === 'upper');
+  if (!center) { alert('구분이 통합관리소나 상위국인 노드가 있어야 합니다'); return; }
+  const keep = db.circuits.filter((k) => !k.auto);
+  // 직접 만든 회선이 이미 있는 터널은 건너뛴다
+  const gen = db.nodes.filter((n) => n.kind === 'room' && !keep.some((k) => k.from === n.id)).map((n, i) => ({
     id: uid('c'), name: '', from: n.id, to: center.id, drops: [], auto: true,
     cores: (mode === 'pair' ? [i + 1, db.project.inCount + i + 1] : [2 * i + 1, 2 * i + 2]).filter((c) => c <= db.project.cores),
   }));
-  db.circuits = gen.concat(db.circuits.filter((k) => !k.auto));
+  db.circuits = gen.concat(keep);
 }
 
 document.addEventListener('click', (e) => {
@@ -442,9 +554,14 @@ document.addEventListener('click', (e) => {
   if (t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.go) { cur = Number(t.dataset.go); render(); return; }
   const i = Number(t.dataset.i), act = t.dataset.act;
-  if (act === 'up' && i > 0) [db.nodes[i - 1], db.nodes[i]] = [db.nodes[i], db.nodes[i - 1]];
+  if (act === 'dlgClose') { dlg.close(); return; }
+  if (act === 'dlgTunnel' || act === 'dlgUpper' || act === 'dlgEquip') { openDialog(act.slice(3).toLowerCase(), t.dataset.i === undefined ? null : i); return; }
+  const eqp = t.dataset.e === undefined ? null : db.nodes[t.dataset.n].equip[t.dataset.e];
+  if (act === 'addPort') eqp.ports.push({ name: 'P' + (eqp.ports.length + 1), circuit: '', memo: '' });
+  else if (act === 'delPort') eqp.ports.splice(Number(t.dataset.p), 1);
+  else if (act === 'delEquip') { if (!confirm(eqp.name + ' 을(를) 지울까요?')) return; db.nodes[t.dataset.n].equip.splice(Number(t.dataset.e), 1); }
+  else if (act === 'up' && i > 0) [db.nodes[i - 1], db.nodes[i]] = [db.nodes[i], db.nodes[i - 1]];
   else if (act === 'down' && i < db.nodes.length - 1) [db.nodes[i + 1], db.nodes[i]] = [db.nodes[i], db.nodes[i + 1]];
-  else if (act === 'addNode') db.nodes.splice(Math.max(db.nodes.length - 1, 0), 0, { id: uid('n'), name: '새 전기실', zone: '', kind: 'room', len: null, passMode: '' });
   else if (act === 'delNode') {
     const n = db.nodes[i];
     if (!confirm(n.name + ' 을(를) 지울까요? 이 노드에서 시작하거나 끝나는 회선도 함께 지워집니다.')) return;
@@ -468,6 +585,15 @@ document.addEventListener('change', (e) => {
     db.notes[id] = db.notes[id] || {};
     if (t.value.trim()) db.notes[id][d.note] = t.value.trim().slice(0, 200); else delete db.notes[id][d.note];
     changed(false);
+    return;
+  }
+  if (d.en) {
+    const eq = db.nodes[d.en].equip[d.ei], v = t.value.trim();
+    if (d.f === 'ename') eq.name = v.slice(0, 30) || eq.name;
+    else if (d.f === 'pname') eq.ports[d.pi].name = v.slice(0, 12) || eq.ports[d.pi].name;
+    else if (d.f === 'circuit') eq.ports[d.pi].circuit = v;
+    else eq.ports[d.pi].memo = v.slice(0, 100);
+    changed(true);
     return;
   }
   if (d.p) {
@@ -501,7 +627,7 @@ document.addEventListener('change', (e) => {
 $('#btnPrint').addEventListener('click', () => window.print());
 window.addEventListener('beforeprint', () => { if (tab === 'sheet') render(); });   // 방금 적은 비고를 인쇄용 표에 반영
 $('#btnPrintAll').addEventListener('click', () => {
-  $('#printAll').innerHTML = '<main>' + viewDiagram() + viewMatrix() + db.nodes.map((_, i) => sheetCard(i, true)).join('') + '</main>';
+  $('#printAll').innerHTML = '<main>' + viewDiagram() + viewMatrix() + db.nodes.map((_, i) => sheetCard(i, true) + equipCard(i, true)).join('') + '</main>';
   document.body.classList.add('pa');
   window.print();
 });
@@ -539,6 +665,12 @@ $('#btnXlsx').addEventListener('click', async () => {
     m.push([c + 1, r0.group, r0.tube + ' ' + r0.tubeColor, r0.color].concat(cells, [names.join(' / ')]));
   }
   add('코어 총괄', m, [6, 6, 8, 8].concat(N.map(() => 14), [30]));
+  const q = [['노드', '장비', '포트', '연결 회선', '코어', '용도·비고']];
+  N.forEach((n) => (n.equip || []).forEach((e) => e.ports.forEach((pt) => {
+    const k = db.circuits.find((c) => c.id === pt.circuit);
+    q.push([n.name, e.name, pt.name, k ? Core.circuitName(db, k) : '', k ? k.cores.join(', ') : '', pt.memo]);
+  })));
+  if (q.length > 1) add('장비·포트', q, [18, 18, 8, 30, 10, 30]);
   const usedNames = {};
   sheets.forEach((S, i) => {
     let nm = (String(i + 1).padStart(2, '0') + ' ' + S.node.name).replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31);

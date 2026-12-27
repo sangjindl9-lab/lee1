@@ -11,10 +11,10 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 // 처음 열었을 때의 기본 구성: 춘천댐 삼거리 → 전기실 8곳(1공구 4·2공구 1·3공구 3) → 통합관리소 → 화천 기존터널
 function defaults() {
   const nodes = [{ id: 'n0', name: '춘천댐 삼거리', zone: '', kind: 'start', len: null, passMode: '' }];
-  [['1공구', 4], ['2공구', 1], ['3공구', 3]].forEach(([zone, count]) => {
-    for (let i = 1; i <= count; i++) {
-      nodes.push({ id: 'n' + nodes.length, name: zone + ' ' + i + '터널', zone, kind: 'room', len: null, passMode: '' });
-    }
+  [['1공구', ['갈월터널', '오월터널', '원평1터널', '원평3터널']], ['2공구', ['말고개터널']], ['3공구', ['현지터널', '3공구 2터널', '3공구 3터널']]].forEach(([zone, names]) => {
+    names.forEach((name) => {
+      nodes.push({ id: 'n' + nodes.length, name, zone, kind: 'room', len: null, passMode: '', equip: [] });
+    });
   });
   nodes.push({ id: 'n9', name: '통합관리소', zone: '3공구', kind: 'center', len: null, passMode: '' });
   nodes.push({ id: 'n10', name: '화천 기존터널', zone: '', kind: 'end', len: null, passMode: '' });
