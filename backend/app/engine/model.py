@@ -19,8 +19,8 @@ from shapely.prepared import prep
 from . import kb
 from .arch import Arch, straight_only
 from .cad import Text
-from .sheets import LEGEND_TYPES, PLAN_TYPES, TYPES, classify, estimate_scale, floor_name, paper_sheets, split_sheets
-from .symbols import Finder, extract_legend
+from .sheets import LEGEND_TYPES, OUT, PLAN_TYPES, TYPES, classify, estimate_scale, floor_name, paper_sheets, split_sheets
+from .symbols import Finder, extract_legend, teach
 from .wiring import Wiring, panel_schedule
 
 R1 = lambda v: round(float(v), 1)  # noqa: E731
@@ -448,6 +448,9 @@ def analyze(raws, answers=None, log=lambda *a: None):
     for s in sheets:
         if s.id in A("floors"):
             v = A("floors")[s.id]
+            if v == "x":                                          # 사용자가 뺀 도면
+                s.type, s.floors, s.floor, s.off = "제외", [], None, True
+                continue
             s.floors = v if isinstance(v, list) else [v]
             s.floor = s.floors[0]
             s.floor_user = True
@@ -497,6 +500,11 @@ def analyze(raws, answers=None, log=lambda *a: None):
     nH, nW = note_rules([s for s in sheets if s.type in LEGEND_TYPES or s.type in ("일반사항", "기타") or s.type in PLAN_TYPES])
     lv, lvsrc, ch, chsrc = levels(sheets)
 
+    for k, v in A("taught").items():                              # 사용자가 도면에서 눌러 가르친 기호 → 범례와 똑같이 쓴다
+        sh = next((s for s in sheets if s.id == v.get("sheet")), None)
+        e = sh and teach(sh, float(v["x"]), float(v["y"]))
+        if e:
+            legend.append({"kind": "device", "name": f"사용자가 알려 준 기호 ({kb.disp(v['type'], v.get('params') or {})})", "spec": "", "note": "", "type": v["type"], "params": v.get("params") or {}, "height": None, "wiring": None, "user": True, "sheet": sh.id, "sheet_raw": sh.raw, "key": "taught:" + k, **e})
     plans = [s for s in sheets if s.type in PLAN_TYPES or s.type == "전기설비평면도"]
     if not plans:                                             # 평면도라고 확신할 만한 제목이 없을 때: 벽이 잡히는 도면을 평면으로 본다
         for s in sheets:
@@ -508,7 +516,8 @@ def analyze(raws, answers=None, log=lambda *a: None):
     n = max(1, len(plans))
     for i, s in enumerate(plans):
         log(f"벽·문·기구 찾기 ({s.title or s.file})", 28 + int(40 * i / n))
-        s.arch = getattr(s, "arch", None) or Arch(s, A("walls")).run()
+        out = s.floor == OUT
+        s.arch = Arch(s) if out else getattr(s, "arch", None) or Arch(s, A("walls")).run()      # 옥외 도면의 건물 윤곽은 벽으로 세우지 않는다
         dev = [e for e in legend if not e.get("ignore")]
         F = Finder(s, s.arch, dev)
         if s.type in ("구조평면도",):
@@ -527,8 +536,18 @@ def analyze(raws, answers=None, log=lambda *a: None):
         for h in s.hits:
             u = A("symbols").get(h["entry"].get("key") or "")
             if u and u.get("type"):
-                h["entry"].update(type=u["type"], params=u.get("params") or {}, user=True)
+                pr = u.get("params") or (h["entry"]["params"] if h["entry"]["type"] == u["type"] else {})      # 같은 종류로 확인만 했으면 옆 글자로 읽은 구수·방수는 그대로 둔다
+                h["entry"] = {**h["entry"], "type": u["type"], "params": pr, "user": True}
                 h["sure"] = True
+    for k, v in A("taught").items():
+        s = next((s for s in plans if s.id == v.get("sheet")), None)
+        if s is None:
+            continue
+        x, y, den = float(v["x"]), float(v["y"]), min(max(s.scale_den or 100, 20), 1200)
+        if not any(math.dist((h["x"], h["y"]), (x, y)) < max(3 * den, 0.7 * h["size"]) and h["entry"]["type"] == v["type"] for h in s.hits):
+            s.hits = [h for h in s.hits if math.dist((h["x"], h["y"]), (x, y)) > 0.6 * h["size"]]
+            e = {"name": "사용자가 알려 준 위치", "spec": "", "type": v["type"], "params": v.get("params") or {}, "height": None, "key": "taught:" + k, "block": None, "user": True}
+            s.hits.append({"entry": e, "x": x, "y": y, "rot": 0.0, "size": 3.0 * den, "score": 1.0, "basis": "사용자가 알려 준 위치", "handle": None, "bb": None, "inst": -1, "mirror": False, "sure": True, "name": None})
     log("층별로 도면 겹치기", 72)
     if plans and all(s.floor is None for s in plans):
         for s in plans:
@@ -540,7 +559,8 @@ def analyze(raws, answers=None, log=lambda *a: None):
         for f in s.floors:
             floors[f].append(s)
     M = {"floors": [], "devices": [], "routes": [], "circuits": [], "groups": [], "panels": sched, "assume": [], "questions": []}
-    keys = sorted(floors, key=lambda f: f)
+    allk = sorted(floors, key=lambda f: f)
+    keys = [f for f in allk if f != OUT]
     base1 = None
     z = 0.0
     zmap, hmap = {}, {}
@@ -554,12 +574,16 @@ def analyze(raws, answers=None, log=lambda *a: None):
             zmap[f] = z
         hh = (lv.get(nx, None) - lv[f]) if f in lv and nx in lv else None
         ceil = A("ceilings").get(str(f)) or ch
-        if hh and hh > 1800:
+        if A("storeys").get(str(f)):
+            hmap[f] = (float(A("storeys")[str(f)]), "사용자 입력", True)
+        elif hh and hh > 1800:
             hmap[f] = (hh, lvsrc, True)
         else:
             hmap[f] = ((ceil or 2700) + 900, "단면도에서 층 높이를 찾지 못해 천장고 + 900mm 로 가정", False)
         z = zmap[f] + hmap[f][0]
-    for f in keys:
+    if OUT in floors:
+        zmap[OUT], hmap[OUT] = zmap.get(1, 0.0), (4000.0, "옥외", True)
+    for f in allk:
         S = floors[f]
         def rank(s):
             a = s.arch
@@ -572,6 +596,8 @@ def analyze(raws, answers=None, log=lambda *a: None):
         fl["ceil"] = float(ceil or min(2700, fl["h"] - 500))
         fl["ceilBasis"] = "사용자 입력" if A("ceilings").get(str(f)) else chsrc if ch else "천장고 표기가 없어 2,700mm 로 가정"
         fl["ceilSure"] = bool(ceil)
+        if f == OUT:
+            fl.update(out=True, ceil=3500.0, ceilBasis="옥외", ceilSure=True)
         if not fl["hSure"]:
             M["assume"].append({"floor": f, "what": "층 높이", "value": fl["h"], "why": fl["hBasis"]})
         if not fl["ceilSure"]:
@@ -582,6 +608,10 @@ def analyze(raws, answers=None, log=lambda *a: None):
             base1 = a0
             ref1 = (base.id, 0.0, 0.0)
             fl["align"] = {"basis": "기준 층", "score": 1.0}
+        elif f == OUT:                                             # 층과 겹치지 않고 따로 보여 준다. 가운데만 건물에 맞춘다
+            b, c = base1.walls.bounds if not base1.walls.is_empty else None, _extent(base)
+            off = ((b[0] + b[2] - c[0] - c[2]) / 2, (b[1] + b[3] - c[1] - c[3]) / 2) if b else (0.0, 0.0)
+            fl["align"] = {"basis": "옥외 도면은 건물과 따로 표시", "score": 1.0}
         elif isinstance(al.get(base.id), list):
             off = tuple(float(v) for v in al[base.id][:2])
             fl["align"] = {"basis": "사용자가 같은 모서리를 지정", "score": 1.0}
@@ -600,16 +630,23 @@ def analyze(raws, answers=None, log=lambda *a: None):
         for s in S:
             if s is base:
                 d, info = (0.0, 0.0), {"basis": "기준 도면", "score": 1.0}
+            elif f == OUT and not isinstance(al.get(s.id), list):   # 같은 틀에 그린 옥외 도면끼리는 도면 가운데를 맞춘다
+                a, b = _extent(base), _extent(s)
+                same = abs((a[2] - a[0]) - (b[2] - b[0])) < 0.02 * (a[2] - a[0]) and abs((a[3] - a[1]) - (b[3] - b[1])) < 0.02 * max(1, a[3] - a[1])
+                d, info = ((a[0] - b[0], a[1] - b[1]) if same else (0.0, 0.0)), {"basis": "옥외 도면끼리 같은 위치로 둠", "score": 0.6}
             elif isinstance(al.get(s.id), list):
                 d, info = (float(al[s.id][0]) - off[0], float(al[s.id][1]) - off[1]), {"basis": "사용자가 같은 모서리를 지정", "score": 1.0}
             else:
                 r = register(a0, s.arch)
                 d, info = ((r[0], r[1]), {"basis": r[2], "score": r[3]}) if r else ((0.0, 0.0), {"basis": "맞춤 실패", "score": 0.0})
                 if not r and s.id not in al:
-                    M["questions"].append({"id": f"align:{s.id}", "ref": [base.id, R1(off[0]), R1(off[1])], "kind": "align", "floor": f, "text": f"'{s.title or s.file}'을(를) 평면도와 겹치지 못했습니다. 같은 층이 맞습니까?", "sheet": s.id})
+                    M["questions"].append({"id": f"align:{s.id}", "ref": [base.id, R1(off[0]), R1(off[1])], "kind": "align", "floor": f, "text": f"{kb.jo(chr(39) + (s.title or s.file) + chr(39), '을', '를')} 평면도와 겹치지 못했습니다. 같은 층이 맞습니까?", "sheet": s.id})
             T[s.id] = (d[0] + off[0], d[1] + off[1])
             fl["sheets"].append({"id": s.id, "dx": R1(T[s.id][0]), "dy": R1(T[s.id][1]), **info})
         _arch_out(fl, a0, off)
+        if f == OUT:
+            x0, y0, x1, y1 = _extent(base)
+            fl["outline"] = [_tr([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], off)]
         pl = Placer(a0)
         fl["_pl"], fl["_off"] = pl, off
         _devices(M, fl, S, T, pl, off, nH, ans, legend)
@@ -625,6 +662,18 @@ def analyze(raws, answers=None, log=lambda *a: None):
     for fl in M["floors"]:
         fl.pop("_pl"), fl.pop("_off")
     return M, sheets
+
+
+def _extent(s):
+    """표제란·도곽을 뺀 그림의 범위"""
+    tb = s.title_box if s.framed else None
+    x1 = s.w * (0.86 if s.framed else 1.01)                       # 표제란은 대개 오른쪽 끝 세로 칸이거나 아래쪽 가로 칸
+    L = [p for p in s.prims if p.size < 0.85 * max(s.w, s.h) and p.bb[2] <= x1 and p.bb[3] - p.bb[1] < 0.93 * s.h and not (tb and tb[0] <= p.center[0] <= tb[2] and tb[1] <= p.center[1] <= tb[3])]
+    B = np.array([p.bb for p in L] or [(0, 0, s.w, s.h)])
+    q = 0.4 if len(B) > 300 else 0
+    a, b = np.percentile(B[:, :2], q, axis=0), np.percentile(B[:, 2:], 100 - q, axis=0)
+    m = 0.02 * float((b - a).max())
+    return float(a[0] - m), float(a[1] - m), float(b[0] + m), float(b[1] + m)
 
 
 def _tr(P, off):
@@ -715,7 +764,7 @@ def _devices(M, fl, S, T, pl, off, nH, ans, legend=()):
             dv = {"type": ty, "p": pr, "name": kb.disp(ty, pr), "legend": e["name"], "spec": e.get("spec") or "", "key": e.get("key"), "floor": fl["id"], "sx": R1(X), "sy": R1(Y), "size": R1(h["size"]), "rot": round(h["rot"], 4),
                   "mount": mount, "zref": ref, "zBasis": zb, "zSure": zs, "score": h["score"], "basis": h["basis"], "sure": bool(h["sure"] and e["type"]), "sheets": [{"id": s.id, "x": R1(h["x"]), "y": R1(h["y"]), "h": h["handle"]}],
                   "disc": kb.CATALOG.get(ty, kb.CATALOG["unknown"])[1] if ty != "unknown" else s.disc, "group": kb.CATALOG.get(ty, kb.CATALOG["unknown"])[2], "unit": kb.CATALOG.get(ty, kb.CATALOG["unknown"])[5],
-                  "status": status_of(s, s.insts[h["inst"]].sty if h["inst"] in s.insts else None, e["name"]), "tag": tag[1] if tag and tag[0] < 1400 + h["size"] else None}
+                  **({"alt": e["alt"]} if e.get("alt") else {}), "status": status_of(s, s.insts[h["inst"]].sty if h["inst"] in s.insts else None, e["name"]), "tag": tag[1] if tag and tag[0] < 1400 + h["size"] else None}
             if z is not None:
                 dv["z"] = z
             # 같은 기구가 여러 도면에 나오면(분전반 등) 하나로 합친다
@@ -733,7 +782,7 @@ def _devices(M, fl, S, T, pl, off, nH, ans, legend=()):
                     dv["dims"] = pl.dims_wall(P, nrm)
                     rp = (P[0] + nrm[0] * 60, P[1] + nrm[1] * 60)
                 else:
-                    dv.update(x=R1(X), y=R1(Y), n=None, posBasis="가까운 벽을 찾지 못해 기호 중심 사용", posSure=False)
+                    dv.update(x=R1(X), y=R1(Y), n=None, posBasis="가까운 벽을 찾지 못해 기호 중심 사용" if fl["id"] != OUT else "옥외 도면의 기호 중심", posSure=fl["id"] == OUT)
                     dv["dims"] = pl.dims_free((lx, ly))
                     rp = (lx, ly)
             else:
@@ -796,7 +845,7 @@ def _routes(M, fl, S, T, legend, nW, sched):
         s.wiring = w
         d = T[s.id]
         grp = w.groups()
-        lvl_floor = s.type == "전열평면도"
+        lvl_floor = s.type == "전열평면도" or fl["id"] == OUT
         for c in w.comps:
             devs = [s.dev_of_hit[i] for i in c["dev"]]
             types = [x["type"] for x in devs]
@@ -804,7 +853,7 @@ def _routes(M, fl, S, T, legend, nW, sched):
             legline = next((e for e in lines if e.get("sty") is not None and e["sheet_raw"] is s.raw and e["sty"] == w.wires[c["wires"][0]]["sty"]), None)
             rk = legline.get("route") if legline else None
             level = "floor" if rk == "floor" else "ceiling" if rk in ("ceiling", "exposed") else "floor" if lvl_floor else "ceiling"
-            lb = f"범례 '{legline['name']}'" if rk else ("전열 배관은 바닥 매입으로 가정" if lvl_floor else "천장 배관으로 가정")
+            lb = f"범례 '{legline['name']}'" if rk else ("옥외 배관은 땅속으로 가정" if fl["id"] == OUT else "전열 배관은 바닥 매입으로 가정" if lvl_floor else "천장 배관으로 가정")
             pn = c["panel"]
             if pn is None and "panel_dev" in c:
                 pd = s.dev_of_hit[c["panel_dev"]]
@@ -921,20 +970,20 @@ def _questions(M, sheets, legend, ans):
     cnt = Counter(d["key"] for d in M["devices"])
     done = ans.get("symbols") or {}
     for e in legend:
-        if e["kind"] != "device" or e.get("ignore") or e["key"] in done or "name:" + e["name"] in done:
+        if e["kind"] != "device" or e.get("ignore") or e["key"].startswith("taught:") or e["key"] in done or "name:" + e["name"] in done:
             continue
         L = [d for d in M["devices"] if d["key"] == e["key"]]
         if e["type"] is None and (L or True):
-            Q.append({"id": "sym:" + e["key"], "kind": "symbol", "key": e["key"], "sheet": e["sheet"], "cell": [R1(v) for v in e["cell"]], "text": f"'{e['name']}' 은(는) 어떤 기구입니까?", "count": len(L), "suggest": []})
+            Q.append({"id": "sym:" + e["key"], "kind": "symbol", "key": e["key"], "sheet": e["sheet"], "cell": [R1(v) for v in e["cell"]], "text": kb.jo(chr(39) + e['name'] + chr(39), '은', '는') + " 어떤 기구입니까?", "count": len(L), "suggest": []})
         elif L and sum(1 for d in L if not d["sure"]) > 0.4 * len(L):
-            Q.append({"id": "sym:" + e["key"], "kind": "symbol", "key": e["key"], "sheet": e["sheet"], "cell": [R1(v) for v in e["cell"]], "text": f"이 기호는 {kb.disp(e['type'], e['params'])}이(가) 맞습니까?", "count": len(L), "suggest": [{"type": e["type"], "params": e["params"], "name": kb.disp(e["type"], e["params"])}]})
+            Q.append({"id": "sym:" + e["key"], "kind": "symbol", "key": e["key"], "sheet": e["sheet"], "cell": [R1(v) for v in e["cell"]], "text": f"이 기호는 {kb.jo(kb.disp(e['type'], e['params']), '이', '가')} 맞습니까?", "count": len(L), "suggest": [{"type": e["type"], "params": e["params"], "name": kb.disp(e["type"], e["params"])}]})
     seen = set()
     for d in M["devices"]:
         k = d["key"] or ""
-        if k.startswith("blk:") and k not in seen and k not in done:
+        if k.startswith(("blk:", "std:")) and k not in seen and k not in done and not (k.startswith("std:") and d["sure"]):
             seen.add(k)
             sh = d["sheets"][0]
-            Q.append({"id": "sym:" + k, "kind": "symbol", "key": k, "sheet": sh["id"], "cell": [sh["x"] - d["size"], sh["y"] - d["size"], sh["x"] + d["size"], sh["y"] + d["size"]], "text": f"이 기호는 {d['name']}이(가) 맞습니까?", "count": cnt[k], "suggest": [{"type": d["type"], "params": d["p"], "name": d["name"]}]})
+            Q.append({"id": "sym:" + k, "kind": "symbol", "key": k, "sheet": sh["id"], "cell": [sh["x"] - d["size"], sh["y"] - d["size"], sh["x"] + d["size"], sh["y"] + d["size"]], "text": f"이 기호는 {kb.jo(d['name'], '이', '가')} 맞습니까?", "count": cnt[k], "suggest": [{"type": d["type"], "params": d["p"], "name": d["name"]}] + [{k2: a[k2] for k2 in ("type", "params", "name")} for a in d.get("alt") or [] if a["type"] != d["type"]]})
     U = {}
     for s in sheets:
         for u in getattr(s, "unknown", []):
@@ -957,10 +1006,17 @@ def _questions(M, sheets, legend, ans):
         if s.type == "기타" and s.id not in (ans.get("types") or {}) and len(s.prims) > 150 and (s.raw.kind == "image" or not s.title):
             Q.append({"id": "type:" + s.id, "kind": "type", "sheet": s.id, "text": "이 도면은 무엇입니까? 도면 이름을 읽지 못했습니다"})
         if s.type in PLAN_TYPES and s.floor is None:
-            Q.append({"id": "floor:" + s.id, "kind": "floor", "sheet": s.id, "text": f"'{s.title or s.file}'은(는) 몇 층 도면입니까?"})
+            Q.append({"id": "floor:" + s.id, "kind": "floor", "sheet": s.id, "text": f"{kb.jo(chr(39) + (s.title or s.file) + chr(39), '은', '는')} 몇 층 도면입니까?"})
         elif getattr(s, "floor_guess", False) and sum(1 for q in sheets if getattr(q, "floor_guess", False)) > 1:
-            Q.append({"id": "floor:" + s.id, "kind": "floor", "sheet": s.id, "text": f"'{s.title or s.file}'은(는) 몇 층 도면입니까? (층 표시를 찾지 못해 1층으로 두었습니다)"})
+            Q.append({"id": "floor:" + s.id, "kind": "floor", "sheet": s.id, "text": f"{kb.jo(chr(39) + (s.title or s.file) + chr(39), '은', '는')} 몇 층 도면입니까? (층 표시를 찾지 못해 1층으로 두었습니다)"})
         if s.type in PLAN_TYPES and s.scale_conf < 0.5 and s.id not in (ans.get("scales") or {}):
             Q.append({"id": "scale:" + s.id, "kind": "scale", "sheet": s.id, "text": f"'{s.title or s.file}'의 축척을 확인하지 못했습니다. 길이를 아는 두 점을 찍어 주세요."})
     order = {"type": -1, "scale": 0, "floor": 1, "wall": 2, "symbol": 3, "align": 4}
     Q.sort(key=lambda q: (order[q["kind"]], -q.get("count", 0)))
+    # 한 번에 묻는 것은 결과를 크게 바꾸는 것부터 몇 개만. 나머지는 '더 확인하기'로 남긴다
+    n = 0
+    for q in Q:
+        big = q["kind"] in ("scale", "floor", "type") or q["kind"] == "wall" or q["kind"] == "align" or q.get("count", 0) >= 3
+        n += 1
+        if n > 8 or (not big and n > 5):
+            q["more"] = True

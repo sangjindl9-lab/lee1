@@ -11,6 +11,17 @@ from __future__ import annotations
 import re
 
 # type: (표시명, 공종, 물량구분, 설치방식, 통상높이mm, 단위)
+def jo(w, a, b):
+    """받침에 맞는 조사 붙이기: jo('콘센트','을','를') → 콘센트를"""
+    c = re.sub(r"[^0-9A-Za-z가-힣]", "", w)[-1:] or "가"
+    if "가" <= c <= "힣":
+        k = (ord(c) - 0xAC00) % 28
+        f = k != 0 and not (a == "으로" and k == 8)
+    else:
+        f = c in "013678LMNRlmnr" and not (a == "으로" and c in "178LRlr")
+    return w + (a if f else b)
+
+
 CATALOG = {
     "switch": ("스위치", "전기", "스위치", "wall", 1200, "개"),
     "outlet": ("콘센트", "전기", "콘센트", "wall", 300, "개"),

@@ -506,6 +506,50 @@ def library():
     return out
 
 
+def teach(s, x, y):
+    """사용자가 누른 자리의 기호를 떼어 견본으로 만든다 → {tmpl, block, cell, prims} 또는 None"""
+    den = (s.mm / (25.4 / 72) if s.raw.kind == "pdf" else None) or s.scale_den or 100
+    den = min(max(den, 20), 1200)
+    big = 13 * den
+    near = [i for i, q in s.insts.items() if q.bb and q.bb[0] - den <= x <= q.bb[2] + den and q.bb[1] - den <= y <= q.bb[3] + den and max(q.bb[2] - q.bb[0], q.bb[3] - q.bb[1]) <= big]
+    block = None
+    if near:
+        i = max(near, key=lambda i: (s.insts[i].bb[2] - s.insts[i].bb[0]) * (s.insts[i].bb[3] - s.insts[i].bb[1]))
+        L = [p for p in s.prims if p.k not in ("x", "d", "h") and p.inst in near]
+        block = s.insts[i].name if not s.insts[i].name.startswith("*") else None
+    else:
+        C = [p for p in s.prims if p.k not in ("x", "d", "h") and 0 < p.size <= big and p.bb[0] - 9 * den <= x <= p.bb[2] + 9 * den and p.bb[1] - 9 * den <= y <= p.bb[3] + 9 * den]
+        closed = [p for p in C if p.k in ("c", "p", "f")]
+        hold = [p for p in closed if p.bb[0] <= x <= p.bb[2] and p.bb[1] <= y <= p.bb[3]]
+        if hold:
+            a = max(hold, key=lambda p: p.size)
+        else:
+            d = lambda p: max(p.bb[0] - x, x - p.bb[2], p.bb[1] - y, y - p.bb[3], 0.0)  # noqa: E731
+            a = min(closed or C, key=d, default=None)
+            if a is None or d(a) > 3.5 * den:
+                return None
+        b = list(a.bb)
+        L = [a]
+        for _ in range(3):                                        # 맞닿은 작은 도형까지 한 기호로
+            m = 0.12 * max(b[2] - b[0], b[3] - b[1])
+            for p in C:
+                if p not in L and p.bb[0] >= b[0] - m - 0.6 * (b[2] - b[0]) and p.bb[2] <= b[2] + m + 0.6 * (b[2] - b[0]) and p.bb[1] >= b[1] - m - 0.6 * (b[3] - b[1]) and p.bb[3] <= b[3] + m + 0.6 * (b[3] - b[1]) \
+                        and p.bb[0] <= b[2] + 0.2 * m and p.bb[2] >= b[0] - 0.2 * m and p.bb[1] <= b[3] + 0.2 * m and p.bb[3] >= b[1] - 0.2 * m and (p.k in ("c", "p", "f", "a") or b[0] - m <= p.bb[0] and p.bb[2] <= b[2] + m and b[1] - m <= p.bb[1] and p.bb[3] <= b[3] + m):
+                    L.append(p)
+            q = bbox(L)
+            if q == tuple(b):
+                break
+            b = list(q)
+    if not L:
+        return None
+    b = bbox(L)
+    T = {re.sub(r"\s", "", t.s).upper() for t in s.texts if b[0] <= t.x <= b[2] and b[1] <= t.y <= b[3] and t.h < b[3] - b[1]}
+    t = Template(L, T)
+    if t.size < 0.6 * den or not t.anchors and not block:
+        return None
+    return {"tmpl": t, "block": block, "cell": tuple(b), "prims": L}
+
+
 class Finder:
     """평면도 한 장에서 기구 기호 찾기"""
 
@@ -561,8 +605,10 @@ class Finder:
         # ---- 2) 모양 비교
         wall = self.a.wall_styles if self.a else set()
         gridc = [(g["x"], g["y"], g["r"]) for g in (self.a.grids if self.a else [])]
-        P = [p for p in s.prims if p.k not in ("x", "d", "h") and p.size <= smax and p.inst not in used_inst and not (p.sty in wall and p.k == "l")]
-        P = [p for p in P if not any(math.dist(p.center, g[:2]) < 30 and abs(p.size - 2 * g[2]) < 20 for g in gridc)]
+        Z = max(smax, 14 * min(s.scale_den or 100, 1200))          # 1/450 같은 도면은 기호도 그만큼 크다
+        P0 = [p for p in s.prims if p.k not in ("x", "d", "h") and p.size <= Z and p.inst not in used_inst and not (p.sty in wall and p.k == "l")]
+        P0 = [p for p in P0 if not any(math.dist(p.center, g[:2]) < 30 and abs(p.size - 2 * g[2]) < 20 for g in gridc)]
+        P = [p for p in P0 if p.size <= smax]
         T = [e for e in self.legend if e["tmpl"] and e["tmpl"].anchors]
         if T and P and s.raw.kind != "image":
             self._shape_search(T, P)
@@ -572,8 +618,64 @@ class Finder:
             self._drop_false_walls()
         # ---- 3) 이름으로 알 수 있는 블록 / 표준 기호
         self._fallback(used_inst, smax)
+        # ---- 4) 범례에 없는 국내 표준 기호(KS C 0301 등)
+        if s.raw.kind != "image":
+            self._standard(P0)
         self._nms()
         return self.hits
+
+    def _standard(self, P):
+        from .stdsym import Std
+        n = sum(1 for h in self.hits if not h["entry"].get("nolegend") and not str(h["entry"].get("key")).startswith("taught:"))
+        H, U = Std(self.s, self.a, self.hits, P, self._skip_region, n >= 3).run()
+        if n < 3:
+            H, U = self._by_library(H, U)
+        self.hits += H
+        keep = []
+        for u in self.unknown:                               # 이름 모를 블록이 표준 기호 모양이면 묻지 않는다
+            ok = sum(1 for x, y, z in u["at"] if any(math.dist((x, y), (h["x"], h["y"])) < 0.5 * max(z, h["size"]) for h in H))
+            if ok < 0.6 * len(u["at"]):
+                keep.append(u)
+        self.unknown = keep + U
+
+    def _by_library(self, H, U):
+        """뜻이 갈리는 기호는 갖고 있는 전기·통신 기호 사전(국내 설계도서 심벌 334종)과 모양을 견준다"""
+        s = self.s
+        G = defaultdict(list)
+        for h in H:
+            if not h["sure"]:
+                G[h["entry"]["key"], round(h["size"] / (0.4 * (s.scale_den or 100)))].append(h)
+        fit = lambda t: s.disc not in ("전기", "통신", "소방") or kb.CATALOG.get(t or "unknown", kb.CATALOG["unknown"])[1] in (s.disc, "공통", "소방")  # noqa: E731
+
+        def look(x, y):
+            t = teach(s, x, y)
+            return [q for q in self._suggest(t["prims"], 12) if q["type"] and fit(q["type"])] if t else []
+
+        def best(P):
+            """같은 기호 두 곳을 떼어 보아 뜻이 같을 때만 믿는다(배선이 붙은 자리는 모양이 달라진다)"""
+            R = [r for r in (look(x, y) for x, y in P[:4]) if r]
+            R.sort(key=lambda r: -r[0]["score"])
+            return R[0] if R else []
+        for (k, _), L in G.items():
+            e0 = L[0]["entry"]
+            if k[4:] not in ("pendant", "light", "swbd", "terminal", "half-box", "tel", "pb", "bracket", "ctrl") or len(L) < 3:
+                continue                                          # 규격 기호로 볼 근거가 충분한 것은 그대로 둔다
+            r = best([(h["x"], h["y"]) for h in L])
+            if r and r[0]["score"] >= 0.88:
+                if r[0]["type"] != e0["type"]:
+                    for h in L:
+                        h["entry"] = {**h["entry"], "type": r[0]["type"], "params": dict(r[0]["params"]), "key": f"{k}~{r[0]['type']}{r[0]['params'].get('gang', '')}", "name": "기호 사전 " + r[0]["name"], "alt": [{"type": e0["type"], "params": e0["params"], "name": kb.disp(e0["type"], e0["params"])}]}
+                        h["basis"] = "기호 사전과 모양이 비슷함 (확인 필요)"
+        V = []
+        for u in U:
+            r = best([(x, y) for x, y, _ in u["at"]])
+            if r and r[0]["score"] >= 0.86 and u["n"] >= 2:
+                for x, y, z in u["at"]:
+                    e = {"name": "기호 사전 " + r[0]["name"], "spec": "", "type": r[0]["type"], "params": dict(r[0]["params"]), "height": None, "key": "std:" + u["block"], "block": None, "nolegend": True, "alt": r[1:3]}
+                    H.append({"entry": e, "x": x, "y": y, "rot": 0.0, "size": z, "score": 0.6, "basis": "기호 사전과 모양이 비슷함 (확인 필요)", "handle": None, "bb": None, "inst": -1, "mirror": False, "sure": False, "name": None, "std": True, "col": None})
+            else:
+                V.append({**u, "suggest": (u["suggest"] or []) + [q for q in r if q["type"] not in [w["type"] for w in u["suggest"] or []]][:3]})
+        return H, V
 
     def _hit(self, e, c, rot, size, score, basis, handle=None, bb=None, inst=-1, mirror=False, sure=True, name=None):
         self.hits.append({"entry": e, "x": c[0], "y": c[1], "rot": rot, "size": size, "score": score, "basis": basis, "handle": handle, "bb": bb, "inst": inst, "mirror": mirror, "sure": sure, "name": name})
@@ -655,7 +757,7 @@ class Finder:
             if solid is not None and kb.CATALOG.get(e["type"] or "unknown", kb.CATALOG["unknown"])[3] == "ceiling" and solid.contains(Point(o)):
                 continue                                          # 벽·창 속에 천장 기구가 있을 수 없다
             if sc >= 0.76:
-                self._hit(e, o, rot, size, round(sc, 3), "범례 모양 일치", s.raw.tops[p.top][0] if p.top >= 0 and p.top < len(s.raw.tops) else None, None, mirror=mir, sure=sc >= 0.86)
+                self._hit(e, o, rot, size, round(sc, 3), "범례 모양 일치", s.raw.tops[p.top][0] if p.top >= 0 and p.top < len(s.raw.tops) else None, None, mirror=mir, sure=sc >= 0.86 or str(e.get("key")).startswith("taught:"))
 
     def _drop_false_walls(self):
         from shapely.geometry import MultiPolygon, Point
@@ -751,7 +853,7 @@ class Finder:
                 inw = solid is not None and solid.contains(pt)
                 if inw and not (mt[0] >= 0.985 and mt[1] >= 0.86 and mt[2] >= 0.72):
                     continue
-                self._hit(e, (X, Y), rot, max(t0.shape) * k, round(sc, 3), "스캔 이미지 기호 대조", None, None, mirror=mir, sure=sc >= 0.86)
+                self._hit(e, (X, Y), rot, max(t0.shape) * k, round(sc, 3), "스캔 이미지 기호 대조", None, None, mirror=mir, sure=sc >= 0.86 or str(e.get("key")).startswith("taught:"))
                 self.hits[-1]["m"] = (*mt, int(t0.sum()))
                 if inw:                                               # 조명 테두리를 벽으로 잘못 읽은 자리
                     w2, h2 = (t0.shape[1], t0.shape[0]) if abs(math.sin(rot)) < 0.5 else (t0.shape[0], t0.shape[1])
@@ -787,7 +889,7 @@ class Finder:
                 # 표준 기호 사전과 모양 비교 → 후보만 제시
                 self.unknown.append({"block": name, "n": len(L), "at": [(round(c[0]), round(c[1]), round(z)) for _, _, c, z in L[:200]], "suggest": self._suggest([p for p in s.prims if p.inst == L[0][0] and p.k != "x"])})
 
-    def _suggest(self, prims):
+    def _suggest(self, prims, top=3):
         if not prims:
             return []
         t = Template(prims)
@@ -813,7 +915,7 @@ class Finder:
             if k not in seen:
                 seen.add(k)
                 res.append({"type": ty, "params": p, "name": kb.disp(ty, p), "score": round(sc, 2)})
-        return res[:3]
+        return res[:top]
 
     def _nms(self):
         """같은 자리에 겹친 후보 중 가장 잘 맞는 것 하나만"""

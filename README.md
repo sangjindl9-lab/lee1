@@ -37,7 +37,8 @@ cd backend && DWG2DXF=/opt/libredwg/bin/dwg2dxf uvicorn app.main:app --port 8000
 
 ```bash
 python samples/make_samples.py                   # samples/out 에 시험 도면 생성
-cd backend && python -m pytest -q tests && python -m tests.evaluate A B C D
+KOR_TTF=나눔고딕.ttf python samples/make_ks.py      # 범례 없는 KS 기호 도면, 옥외 도면
+cd backend && python -m pytest -q tests && python -m tests.evaluate A B C D E
 ```
 
 사용한 외부 구성요소와 라이선스는 `LICENSES/README.md`에 있습니다.

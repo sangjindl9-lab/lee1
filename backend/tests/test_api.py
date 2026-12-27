@@ -64,3 +64,22 @@ def test_flow():
         n = c.post("/api/restore", files={"file": ("b.e3d", bk)}, headers=H).json(); r = wait(c, n["id"]); assert r["status"] == "done"
         assert c.post("/api/admin/login", json={"id": "admin", "pw": "x"}).status_code == 401
         assert c.delete(f"/api/projects/{pid}", headers=H).json()["ok"]
+def test_command():
+    with TestClient(app) as c:
+        pid = c.post("/api/projects", json={"name": "말로 고치기"}, headers=H).json()["id"]
+        f = ROOT / "samples/out/E_관리동_범례없음_글자깨짐.pdf"
+        c.post(f"/api/projects/{pid}/files", files=[("files", ("전기.pdf", f.read_bytes()))], headers=H)
+        c.post(f"/api/projects/{pid}/analyze", headers=H); assert wait(c, pid)["status"] == "done"
+        say = lambda q, **k: c.post(f"/api/projects/{pid}/command", json={"q": q, **k}, headers=H).json()
+        r = say("1층 콘센트 높이 45cm로"); assert r["changed"] and len(r["devices"]) == 31
+        assert {d["z"] for d in r["model"]["devices"] if d["type"] == "outlet" and d["floor"] == 1} == {450.0}
+        r = say("되돌려줘"); assert {d["z"] for d in r["model"]["devices"] if d["type"] == "outlet"} == {300.0}
+        r = say("1층 천장고 3m로"); assert r["reanalyze"]; wait(c, pid)
+        assert c.get(f"/api/projects/{pid}/model", headers=H).json()["floors"][0]["ceil"] == 3000
+        r = say("되돌려줘"); assert r["reanalyze"]; wait(c, pid)
+        assert c.get(f"/api/projects/{pid}/model", headers=H).json()["floors"][0]["ceil"] == 2700
+        assert "31개" in say("1층 콘센트 몇 개야?")["text"]
+        assert "이렇게 적어 보세요" in say("오늘 날씨 좋다")["text"]
+        t = c.post(f"/api/projects/{pid}/share", json={"role": "view", "download": False}, headers=H).json()["token"]
+        c.post("/api/join", json={"token": t}, headers=H2)
+        r = c.post(f"/api/projects/{pid}/command", json={"q": "콘센트 다 지워"}, headers=H2).json(); assert not r["changed"] and "보기 전용" in r["text"]

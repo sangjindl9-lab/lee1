@@ -124,6 +124,15 @@ def sig(d):
 def apply_edits(M, edits):
     """사용자가 고친 기구·회로를 분석 결과 위에 얹는다"""
     from .engine import kb
+    from .engine.place import FloorGeo
+    geo = {}
+
+    def G(f):
+        if f not in geo:
+            geo[f] = FloorGeo(next(q for q in M["floors"] if q["id"] == f))
+        return geo[f]
+
+    edits = [q for e in edits for q in (e["edits"] if e["op"] == "batch" else [e]) if e["op"] != "answers"]
     D = {sig(d): d for d in M["devices"]}
     for d in M["devices"]:
         d["sig"] = sig(d)
@@ -135,9 +144,17 @@ def apply_edits(M, edits):
             fl = next((f for f in M["floors"] if f["id"] == e["floor"]), None)
             if not fl:
                 continue
-            d = {"id": e["id"], "type": t, "p": e.get("p") or {}, "name": kb.disp(t, e.get("p")), "legend": "사용자 추가", "spec": "", "key": None, "floor": e["floor"], "sx": e["x"], "sy": e["y"], "size": 300, "rot": 0, "mount": c[3], "zref": "중심", "zBasis": "사용자 입력" if e.get("z") else "통상값 가정",
-                 "zSure": bool(e.get("z")), "z": e.get("z") or c[4] or fl["ceil"], "score": 1, "basis": "사용자 추가", "sure": True, "sheets": [{"id": fl["base"], "x": e["x"], "y": e["y"], "h": None}], "disc": c[1], "group": c[2], "unit": c[5], "status": "신설", "tag": None, "x": e["x"], "y": e["y"], "n": e.get("n"),
+            b0 = next((q for q in fl["sheets"] if q["id"] == fl["base"]), {"dx": 0, "dy": 0})
+            z0 = e["z"] if e.get("z") is not None else c[4] if c[4] is not None else fl["ceil"]
+            d = {"id": e["id"], "type": t, "p": e.get("p") or {}, "name": kb.disp(t, e.get("p")), "legend": "사용자 추가", "spec": "", "key": None, "floor": e["floor"], "sx": e["x"], "sy": e["y"], "size": 300, "rot": 0, "mount": c[3], "zref": "중심", "zBasis": "사용자 입력" if e.get("z") is not None else "천장 기구" if c[3] == "ceiling" else "도면에 높이 표기가 없어 통상값으로 가정",
+                 "zSure": e.get("z") is not None or c[3] == "ceiling", "z": float(z0), "score": 1, "basis": "사용자 추가", "sure": True, "sheets": [{"id": fl["base"], "x": e["x"] - b0["dx"], "y": e["y"] - b0["dy"], "h": None}], "disc": c[1], "group": c[2], "unit": c[5], "status": "신설", "tag": None, "x": e["x"], "y": e["y"], "n": e.get("n"),
                  "posBasis": "사용자 지정", "posSure": True, "dims": e.get("dims") or {}, "room": e.get("room"), "roomName": e.get("roomName"), "axis": {}, "no": e.get("no") or "추가", "noAuto": True, "sig": e["id"], "user": True}
+            if "dims" not in e:                                   # 말로 추가한 기구: 벽·실에 맞춰 놓는다
+                d["mount"] = d["p"].get("mount") or d["mount"]
+                d.update(G(e["floor"]).place(e["x"], e["y"], d["mount"]))
+                d["axis"] = d["axis"] or {}
+            if e.get("temp"):
+                d.update(posBasis="실 안에 고르게 나눠 놓은 임시 위치", posSure=False)
             M["devices"].append(d)
             D[e["id"]] = d
             continue
@@ -167,8 +184,24 @@ def apply_edits(M, edits):
             d["z"], d["zSure"], d["zBasis"], d["zref"] = float(e["z"]), True, "사용자 입력", "중심"
         elif op == "type":
             c = kb.CATALOG.get(e["type"], kb.CATALOG["unknown"])
+            pm = (e.get("p") or {}).get("mount") or c[3]
+            if pm != d["mount"]:                                  # 천장 기구 ↔ 벽 기구처럼 설치면이 달라지면 자리와 높이도 다시 잡는다
+                f = next(q for q in M["floors"] if q["id"] == d["floor"])
+                d["mount"] = pm
+                d.update(G(d["floor"]).place(d["x"], d["y"], pm, 1500))
+                d["axis"] = d["axis"] or {}
+                if d["zBasis"] != "사용자 입력":
+                    d["z"], d["zref"] = (f["ceil"], "천장면") if pm == "ceiling" else (float(c[4] or 0), "중심")
+                    d["zBasis"], d["zSure"] = ("천장 기구", True) if pm == "ceiling" else ("도면에 높이 표기가 없어 통상값으로 가정", False)
+            elif c[4] is not None and d["type"] != e["type"] and "통상값" in d["zBasis"]:
+                d["z"] = float(c[4])
             d.update(type=e["type"], p=e.get("p") or {}, name=kb.disp(e["type"], e.get("p")), disc=c[1], group=c[2], unit=c[5], sure=True, basis="사용자 확인")
         elif op == "move":
+            if e.get("snap"):
+                d.update(G(d["floor"]).place(e["x"], e["y"], d["mount"], e.get("lim", 1500)))
+                d["axis"] = d["axis"] or {}
+                d.update(posBasis="사용자가 옮김", posSure=True)
+                continue
             d.update(x=e["x"], y=e["y"], posBasis="사용자가 옮김", posSure=True)
             if "n" in e:
                 d["n"] = e["n"]
@@ -178,6 +211,9 @@ def apply_edits(M, edits):
             d["no"], d["noAuto"] = str(e["no"])[:20], False
         elif op == "status":
             d["status"] = e["status"]
+        elif op == "param":
+            d["p"] = {**d["p"], **e["p"]}
+            d["name"] = kb.disp(d["type"], d["p"])
         elif op == "cam":
             d["cam"] = {**(d.get("cam") or {}), **e["cam"]}
     ortho = {c["id"] for c in M["circuits"] if c.get("mode") == "ortho"}

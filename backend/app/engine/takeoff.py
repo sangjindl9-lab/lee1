@@ -108,10 +108,10 @@ def checks(M):
             f = (s["floors"] or [None])[0]
             add("확인 필요", "범례에 없는 기호", f"'{s['title']}'에 범례에 없는 기호 {u['n']}개 (블록 {u['block']})", f, why="기호 확인 메뉴에서 어떤 기구인지 알려 주면 전체에 적용됩니다")
         if s.get("kind") == "image" and s["hits"] and s["type"].endswith("평면도"):
-            add("확인 필요", "스캔 도면", f"'{s['title']}' 은(는) 스캔이나 사진이라 기구 위치까지만 읽었습니다. 배관·배선 연결선은 읽지 않아 회로와 전선 물량이 빠져 있습니다", (s["floors"] or [None])[0], why="CAD 파일(DWG, DXF)이나 CAD에서 바로 만든 PDF를 올리면 회로까지 읽습니다")
+            add("확인 필요", "스캔 도면", f"{kb.jo(chr(39) + s['title'] + chr(39), '은', '는')} 스캔이나 사진이라 기구 위치까지만 읽었습니다. 배관·배선 연결선은 읽지 않아 회로와 전선 물량이 빠져 있습니다", (s["floors"] or [None])[0], why="CAD 파일(DWG, DXF)이나 CAD에서 바로 만든 PDF를 올리면 회로까지 읽습니다")
     for d in dev:
         if d.get("win") and 800 < d["z"] < 2200:
-            add("확인 필요", "창문과 겹치는 기구", f"{d['no']} {d['name']} 이(가) 창문 자리에 {d['z'] / 10:g}cm 높이로 표기되어 있습니다", d["floor"], [d["id"]], [d["x"], d["y"]], why="창 크기와 창대 높이는 건축 입면도에서 확인하세요")
+            add("확인 필요", "창문과 겹치는 기구", f"{d['no']} {kb.jo(d['name'], '이', '가')} 창문 자리에 {d['z'] / 10:g}cm 높이로 표기되어 있습니다", d["floor"], [d["id"]], [d["x"], d["y"]], why="창 크기와 창대 높이는 건축 입면도에서 확인하세요")
     for c in M["circuits"]:
         if c.get("also"):
             add("확인 필요", "회로 이름이 둘 이상", f"이어진 배선 하나에 '{c['label']}' 와(과) '{', '.join(c['also'][:3])}' 표기가 함께 있습니다. 도면에서 배선이 닿거나 겹쳐 하나로 읽혔을 수 있습니다", c["floor"], c["devices"], why="회로 추적 화면에서 분전반과 회로 번호를 고칠 수 있습니다")
@@ -194,7 +194,7 @@ def checks(M):
             if a["floor"] == b["floor"] and a["type"] != b["type"]:
                 q = math.dist((a["x"], a["y"]), (b["x"], b["y"]))
                 if q < half(a) + half(b):
-                    add("오류" if q < 0.6 * (half(a) + half(b)) else "확인 필요", "천장 기구 간섭", f"{a['no']} {a['name']} 와(과) {b['no']} {b['name']} 이(가) 천장에서 겹칩니다 (중심 간 {q / 10:.0f}cm)", a["floor"], (a["id"], b["id"]), [a["x"], a["y"]])
+                    add("오류" if q < 0.6 * (half(a) + half(b)) else "확인 필요", "천장 기구 간섭", f"{a['no']} {kb.jo(a['name'], '과', '와')} {b['no']} {kb.jo(b['name'], '이', '가')} 천장에서 겹칩니다 (중심 간 {q / 10:.0f}cm)", a["floor"], (a["id"], b["id"]), [a["x"], a["y"]])
     # 기둥 ↔ 기구
     from shapely.geometry import LineString, Point, Polygon
     for f in M["floors"]:
@@ -449,6 +449,8 @@ def ask(M, q, sel=None, diff=None):
         who = label if len(L) > 1 else f"{L[0]['no']} {L[0]['name']}"
         noc = [c for c in C if not c["panel"]]
         return res(f"{JO(who, '은', '는')} {t} 회로에서 공급됩니다." + (" 회로번호 표기가 없는 배선이 있어 확인이 필요합니다." if noc else ""), L, [c["id"] for c in C], floor=L[0]["floor"], action={"isolate": [c["id"] for c in C]})
+    if re.search(r"뭐|무엇|무슨|정체", s) and cur and not kind:
+        return res(where(cur, FN) + ("" if cur["sure"] else ". 모양만으로는 확실하지 않은 인식 결과입니다"), [cur], floor=cur["floor"], action={"focus": cur["id"]})
     if re.search(r"문(에서|틀|과)|벽에서|떨어|몇\s*(cm|센치|센티|미리|mm)|거리", s) and not re.search(r"높이", s):
         if not tgt:
             return res("거리를 알고 싶은 기구를 먼저 눌러 선택해 주세요.")

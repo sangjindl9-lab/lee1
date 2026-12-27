@@ -18,7 +18,7 @@ from app.engine.model import analyze  # noqa: E402
 from app.engine.pdf import read_pdf  # noqa: E402
 
 O = ROOT / "samples" / "out"
-SETS = {"A": ("블록으로 그린 DXF 1개", ["A_관리동_전체도면.dxf"], "A"), "B": ("블록을 모두 풀고 다른 기호를 쓴 DXF 12개", "B/*.dxf", "B"), "C": ("벡터 PDF", ["C_관리동_벡터.pdf"], "A"), "D": ("기울고 잡음 있는 스캔 PDF", ["D_관리동_스캔.pdf"], "A")}
+SETS = {"A": ("블록으로 그린 DXF 1개", ["A_관리동_전체도면.dxf"], "A"), "B": ("블록을 모두 풀고 다른 기호를 쓴 DXF 12개", "B/*.dxf", "B"), "C": ("벡터 PDF", ["C_관리동_벡터.pdf"], "A"), "D": ("기울고 잡음 있는 스캔 PDF", ["D_관리동_스캔.pdf"], "A"), "E": ("범례가 없고 글자 코드가 깨진 PDF (KS 기호)", ["E_관리동_범례없음_글자깨짐.pdf"], "E")}
 
 
 HGT = {"switch": 1200, "outlet": 300, "panel": 1800, "data_outlet": 300, "tel_outlet": 300, "terminal": 1500, "cctv_bullet": 3000, "card_reader": 1200, "em_bell": 1200, "led_panel": 2700, "led_bar": 2700, "downlight": 2700, "sensor_light": 2700, "ap": 2700, "speaker_ceiling": 2700, "cctv_dome": 2700}   # 시험 도면 범례·일반사항에 적힌 높이

@@ -300,28 +300,65 @@ def image(sid: str, m=Depends(need("view"))):
     return Response(store.get(p), media_type="image/webp")
 
 
-ANSWER = {"walls", "floors", "types", "scales", "symbols", "heights", "levels", "ceilings", "aligns"}
+ANSWER = {"walls", "floors", "types", "scales", "symbols", "heights", "levels", "ceilings", "aligns", "taught", "storeys"}
 
 
 @app.post("/api/projects/{pid}/answers")
 async def answers(body: dict = Body(...), m=Depends(need("edit"))):
     """확인 질문에 대한 답 → 이 현장에만 저장하고 다시 분석"""
-    p = store.pdir(m["id"]) / "answers.bin"
+    if save_answers(m["id"], body, m["who"]):
+        enqueue(m["id"])
+    return {"ok": True}
+
+
+ANAME = {"walls": "벽 확인", "floors": "층 지정", "symbols": "기호 확인", "scales": "축척 확인", "heights": "높이 입력", "types": "도면 종류", "levels": "층 높이", "ceilings": "천장고", "aligns": "도면 겹치기", "taught": "기호 배우기", "storeys": "층고"}
+
+
+def save_answers(pid, body, who, text=None):
+    """답을 저장하고, 되돌릴 수 있게 이전 값을 수정 목록에 남긴다 → 바뀐 개수"""
+    p = store.pdir(pid) / "answers.bin"
     a = store.get_json(p, {})
-    n = 0
+    prev, n = {}, 0
     for g, kv in body.items():
         if g in ANSWER and isinstance(kv, dict):
             for k, v in list(kv.items())[:300]:
+                k = str(k)[:300]
+                prev.setdefault(g, {})[k] = a.get(g, {}).get(k)
                 if v is None:
-                    a.setdefault(g, {}).pop(str(k), None)
+                    a.setdefault(g, {}).pop(k, None)
                 else:
-                    a.setdefault(g, {})[str(k)[:300]] = v
+                    a.setdefault(g, {})[k] = v
                 n += 1
-                store.log(m["id"], {"walls": "벽 확인", "floors": "층 지정", "symbols": "기호 확인", "scales": "축척 확인", "heights": "높이 입력", "types": "도면 종류", "levels": "층 높이", "ceilings": "천장고", "aligns": "도면 겹치기"}[g], f"{k} → {json.dumps(v, ensure_ascii=False)}", m["who"])
+                store.log(pid, ANAME[g], f"{k} → {json.dumps(v, ensure_ascii=False)}", who)
     store.put_json(p, a)
     if n:
-        enqueue(m["id"])
-    return {"ok": True}
+        q = store.pdir(pid) / "edits.bin"
+        store.put_json(q, (store.get_json(q, []) + [{"op": "answers", "prev": prev, "text": text}])[-3000:])
+    return n
+
+
+def undo_last(pid, who):
+    """마지막 수정 하나를 되돌린다 → (되돌린 것, 다시 분석해야 하는지)"""
+    p = store.pdir(pid) / "edits.bin"
+    L = store.get_json(p, [])
+    if not L:
+        return None, False
+    e = L.pop()
+    store.put_json(p, L)
+    store.log(pid, "되돌리기", e.get("text") or e.get("op"), who)
+    if e["op"] != "answers":
+        return e, False
+    q = store.pdir(pid) / "answers.bin"
+    a = store.get_json(q, {})
+    for g, kv in e["prev"].items():
+        for k, v in kv.items():
+            if v is None:
+                a.setdefault(g, {}).pop(k, None)
+            else:
+                a.setdefault(g, {})[k] = v
+    store.put_json(q, a)
+    enqueue(pid)
+    return e, True
 
 
 @app.get("/api/projects/{pid}/answers")
@@ -329,28 +366,72 @@ def get_answers(m=Depends(need("view"))):
     return store.get_json(store.pdir(m["id"]) / "answers.bin", {})
 
 
-OPS = {"delete", "restore", "height", "type", "move", "no", "status", "add", "circuit", "cam"}
+OPS = {"delete", "restore", "height", "type", "move", "no", "status", "add", "circuit", "cam", "param"}
 
 
 @app.post("/api/projects/{pid}/edits")
-def edits(body: dict = Body(...), m=Depends(need("edit"))):
-    p = store.pdir(m["id"]) / "edits.bin"
-    L = store.get_json(p, [])
+async def edits(body: dict = Body(...), m=Depends(need("edit"))):
     if body.get("undo"):
-        if L:
-            e = L.pop()
-            store.log(m["id"], "되돌리기", e.get("op"), m["who"])
+        _, again = undo_last(m["id"], m["who"])
+        if again:
+            return {"reanalyze": True}
     else:
         e = body.get("edit") or {}
         if e.get("op") not in OPS:
             raise HTTPException(400, "알 수 없는 수정입니다")
-        if e["op"] == "add":
-            e["id"] = "u" + secrets.token_hex(4)
-        L.append(e)
-        store.log(m["id"], "기구 수정" if e["op"] != "circuit" else "회로 수정", json.dumps(e, ensure_ascii=False), m["who"])
-    store.put_json(p, L[-3000:])
-    store.update(m["id"], updated=time.time())
+        push_edit(m["id"], e, m["who"])
     return JSONResponse(model_of(m["id"]))
+
+
+def push_edit(pid, e, who, text=None):
+    for q in e.get("edits") or [e]:
+        if q["op"] == "add":
+            q["id"] = "u" + secrets.token_hex(4)
+    p = store.pdir(pid) / "edits.bin"
+    store.put_json(p, (store.get_json(p, []) + [e])[-3000:])
+    store.log(pid, "말로 고치기" if text else "회로 수정" if e["op"] == "circuit" else "기구 수정", text or json.dumps(e, ensure_ascii=False)[:600], who)
+    store.update(pid, updated=time.time())
+
+
+HELP = "무엇을 바꿀지 알아듣지 못했습니다. 이렇게 적어 보세요.\n· 1층 콘센트 높이 300으로\n· (기호를 누르고) 이건 콘센트야\n· 사무실에 스위치 2개 추가\n· 이거 오른쪽으로 50cm 옮겨\n· 이 도면은 옥외 배치도야"
+
+
+@app.post("/api/projects/{pid}/command")
+async def command(body: dict = Body(...), m=Depends(need("view"))):
+    """말로 고치기. 문장은 이 서버 안에서만 해석하고 밖으로 보내지 않는다"""
+    from .engine import command as cmd
+    q = str(body.get("q", ""))[:500].strip()
+    if not q:
+        raise HTTPException(400, "고칠 내용을 적어 주세요")
+    pid, view = m["id"], m["role"] == "view"
+    M = model_of(pid)
+    ctx = {k: body.get(k) for k in ("sel", "tap", "floor", "sheet", "last", "circ")}
+    r = cmd.run(M, q, ctx)
+    base = {"devices": [], "circuits": [], "evidence": [], "floor": None, "action": None, "suggest": [], "changed": False}
+    if r is None:
+        a = takeoff.ask(M, q, body.get("sel"), store.get_json(store.pdir(pid) / "diff.bin"))
+        if a["text"].startswith("도면에서 답을 찾을 수 있는 질문으로"):
+            a["text"], a["evidence"] = HELP, []
+        return {**base, **a}
+    if view and (r.get("undo") or r["edits"] or r["answers"]):
+        return {**base, "text": "보기 전용으로 공유받은 현장이라 고칠 수 없습니다. 편집할 수 있는 주소를 받아 주세요."}
+    if r.get("undo"):
+        e, again = undo_last(pid, m["who"])
+        if e is None:
+            return {**base, "text": "되돌릴 수정이 없습니다."}
+        return {**base, "text": f"되돌렸습니다{': ' + e['text'] if e.get('text') else ''}.", "changed": True, "reanalyze": again, **({} if again else {"model": model_of(pid)})}
+    out = {**base, **{k: r[k] for k in ("text", "devices", "action", "suggest", "floor", "changed")}}
+    if r["edits"]:
+        push_edit(pid, {"op": "batch", "edits": r["edits"], "text": q}, m["who"], q)
+        ids = [e["id"] for e in r["edits"] if e["op"] == "add"]
+        out["devices"] = (out["devices"] + ids)[:600]
+    if r["answers"]:
+        save_answers(pid, r["answers"], m["who"], q)
+        enqueue(pid)
+        out["reanalyze"] = True
+    elif r["edits"]:
+        out["model"] = model_of(pid)
+    return out
 
 
 def _opt(req: Request):

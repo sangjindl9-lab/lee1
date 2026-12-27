@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { api, ls, type Info, type Opt } from './api'
+import { api, ls, type Info, type Opt, type Said } from './api'
 import { DEF, type Viewer, type ViewOpts } from './three/Viewer'
 import { DIM0, dimsOf, floorOf, type DimSet } from './dims'
 import type { Circuit, Device, Model, Project, SheetGeo } from './types'
@@ -8,13 +8,16 @@ export type Panel = '' | 'device' | 'qty' | 'check' | 'circuit' | 'cctv' | 'ligh
 export type Mode = '3d' | '2d' | 'split'
 interface S {
   route: string; info: Info | null; toast: { t: string; bad?: boolean; n: number } | null
-  pid: string | null; P: Project | null; M: Model | null; stage: 'load' | 'files' | 'run' | 'work' | 'fail'; upl: number | null; quest: boolean
+  pid: string | null; P: Project | null; M: Model | null; stage: 'load' | 'files' | 'run' | 'work' | 'fail'; upl: number | null; quest: boolean | 'more'
   sel: string | null; mode: Mode; panel: Panel; left: boolean; walk: boolean; sheet: string | null; view: ViewOpts; dim: DimSet; hiD: string[]; hiC: string[]; hiName: string; focus2: { sheet: string; x: number; y: number; n: number } | null
   gOn: Record<string, boolean>; rock: Record<string, boolean>; brk: Record<string, boolean>; tl: { t: number; total: number; stage: number; play: boolean } | null; meas: any; opt: Opt; saved: number; thumb: number
+  tap: Tap | null; chat: { q: string; a: Said | null }[]; busy: boolean; pop: boolean; last: string[]
 }
+/** 기구가 없는 자리를 눌렀을 때 그 자리 */
+export interface Tap { floor: number | null; x: number; y: number; sheet: string | null }
 export const useS = create<S>(() => ({
   route: location.hash, info: null, toast: null, pid: null, P: null, M: null, stage: 'load', upl: null, quest: false, sel: null, mode: '3d', panel: '', left: true, walk: false, sheet: null, view: { ...DEF }, dim: { ...DIM0, ...JSON.parse(ls.get('e3d-dim') || '{}') }, hiD: [], hiC: [], hiName: '', focus2: null, gOn: {}, rock: {}, brk: {}, tl: null, meas: null,
-  opt: { scConduit: 10, scWire: 10, scCable: 5, scComm: 5, slackDevice: 0, slackPanel: 0, ...JSON.parse(ls.get('e3d-opt') || '{}') }, saved: 0, thumb: 0,
+  opt: { scConduit: 10, scWire: 10, scCable: 5, scComm: 5, slackDevice: 0, slackPanel: 0, ...JSON.parse(ls.get('e3d-opt') || '{}') }, saved: 0, thumb: 0, tap: null, chat: [], busy: false, pop: false, last: [],
 }))
 export const set = useS.setState, get = useS.getState
 let tn = 0
@@ -34,7 +37,7 @@ export function apply(o: Partial<ViewOpts>) { set({ view: { ...get().view, ...o 
 export async function layer(fid: number, id: string) { const v = R.v; if (!v) return; const g = await guard(geoOf(id)); if (g && R.v === v) v.setSheet(fid, id, g, imgOf(id)) }
 export function setFloor(f: number) { const s = get(); if (s.walk) { if (!f) return; set({ view: { ...s.view, floor: f } }); R.v?.walkFloor(f) } else { apply({ floor: f }); R.v?.home() } const cur = s.M?.sheets.find((q) => q.id === s.sheet), L = f ? sheetsOf(f) : []; if (L.length && !L.some((q) => q.id === s.sheet)) set({ sheet: (L.find((q) => q.type === cur?.type) || L[0]).id }) }
 export function pick(id: string | null, o: { fly?: boolean; panel?: boolean } = {}) {
-  const s = get(), d = dev(id); if (!d) { set({ sel: null, ...(s.panel === 'device' ? { panel: '' as Panel } : {}) }); R.v?.select(null); return }
+  const s = get(), d = dev(id); if (d && s.tap) spot(null); if (!d) { set({ sel: null, ...(s.panel === 'device' ? { panel: '' as Panel } : {}) }); R.v?.select(null); return }
   if (s.view.floor && s.view.floor !== d.floor) apply({ floor: d.floor })
   const on = d.sheets.map((q) => q.id); set({ sel: id, ...(o.panel === false ? {} : { panel: 'device' as Panel }), ...(on.length && !on.includes(s.sheet || '') ? { sheet: on[0] } : {}) }); drawSel(); if (o.fly) { if (!s.view.floor) apply({ floor: d.floor }); R.v?.focus(d.id) }
 }
@@ -64,7 +67,7 @@ export function allLights(on: boolean) { const o: Record<string, boolean> = { x:
 // ---------------------------------------------------------------- 불러오기·수정
 let poll = 0
 export async function open(id: string) {
-  clearInterval(poll); set({ pid: id, P: null, M: null, stage: 'load', sel: null, panel: '', hiD: [], hiC: [], tl: null, walk: false, view: { ...DEF }, gOn: {}, rock: {}, brk: {}, quest: false, mode: '3d', sheet: null, meas: null, focus2: null }); R.geo.clear(); R.img.clear()
+  clearInterval(poll); set({ pid: id, P: null, M: null, stage: 'load', sel: null, panel: '', hiD: [], hiC: [], tl: null, walk: false, view: { ...DEF }, gOn: {}, rock: {}, brk: {}, quest: false, mode: '3d', sheet: null, meas: null, focus2: null, tap: null, chat: [], pop: false, busy: false, last: [] }); keep = null; R.geo.clear(); R.img.clear()
   await refresh(true)
 }
 export async function refresh(first = false) {
@@ -73,9 +76,26 @@ export async function refresh(first = false) {
 }
 let intro = false
 export const takeIntro = () => { const i = intro; intro = false; return i }
-async function enter(id: string, quick: boolean) { const M = await guard(api.model(id)); if (!M || get().pid !== id) { if (!M) set({ stage: 'fail' }); return } intro = !quick; ls.set('e3d-seen-' + id, '1'); const f = M.floors[0]; set({ M, stage: 'work', sheet: f?.base || M.sheets[0]?.id || null, panel: '', left: !mobile(), view: { ...DEF } }) }
+let keep: { sheet: string | null; mode: Mode; floor: number } | null = null
+async function enter(id: string, quick: boolean) { const M = await guard(api.model(id)); if (!M || get().pid !== id) { if (!M) set({ stage: 'fail' }); return } const k = keep; keep = null; intro = !quick && !k; ls.set('e3d-seen-' + id, '1'); const f = M.floors[0]; set({ M, stage: 'work', sheet: f?.base || M.sheets[0]?.id || null, panel: '', left: !mobile(), view: { ...DEF, floor: k && M.floors.some((q) => q.id === k.floor) ? k.floor : 0 }, ...(k ? { mode: k.mode, ...(M.sheets.some((q) => q.id === k.sheet) ? { sheet: k.sheet } : {}) } : {}) }) }
 export async function edit(e: any, msg = '저장했습니다') { const id = get().pid!; if (get().P?.role === 'view') { toast('보기 전용으로 공유받은 현장입니다', true); return } const M = await guard(api.edit(id, e)); if (M) reload(M, msg) }
-export async function undo() { const M = await guard(api.undo(get().pid!)); if (M) reload(M, '마지막 수정을 되돌렸습니다') }
+export async function undo() { const M: any = await guard(api.undo(get().pid!)); if (M?.reanalyze) again(); else if (M) reload(M, '마지막 수정을 되돌렸습니다') }
+/** 도면 해석이 달라지는 수정: 다시 분석하고 보던 자리로 돌아온다 */
+async function again() { const s = get(); keep = { sheet: s.sheet, mode: s.mode, floor: s.view.floor }; set({ stage: 'run', M: null, sel: null, tap: null, panel: '', hiD: [], hiC: [], hiName: '' }); R.geo.clear(); R.img.clear(); await refresh() }
+/** 기구가 아닌 자리를 눌러 둔다 → '여기에 추가', '이 동그라미는 콘센트야' 의 대상 */
+export function spot(t: Tap | null) { set({ tap: t }); const f = t && t.floor !== null ? t : null; R.v?.setSpot(f ? f.floor! : null, f?.x || 0, f?.y || 0) }
+/** 말로 고치기 */
+export async function say(q: string) {
+  q = q.trim(); const s = get(); if (!q || s.busy || !s.M) return; const e = { q, a: null as Said | null }; set({ chat: [...s.chat, e], busy: true, pop: true, ...(mobile() && s.panel && s.panel !== 'ask' ? { panel: '' as Panel } : {}) })
+  const fl = s.view.floor || (s.M.floors.length === 1 ? s.M.floors[0].id : s.M.floors.find((f) => f.sheets.some((x) => x.id === s.sheet))?.id || null)
+  const a = await guard(api.command(s.pid!, { q, sel: s.sel, tap: s.tap ? { ...s.tap, sheet: s.tap.sheet || s.sheet } : null, floor: fl, sheet: s.sheet, last: s.last, circ: s.hiC }))
+  if (get().pid !== s.pid) return; e.a = a || ({ text: '서버와 연결하지 못했습니다. 잠시 뒤 다시 보내 주세요.', devices: [], circuits: [], evidence: [], floor: null, action: null, changed: false, suggest: [] } as Said); set({ chat: [...get().chat], busy: false }); if (!a) return
+  if (a.changed) set({ last: a.devices })
+  if (a.reanalyze) { again(); return }
+  if (a.model) { reload(a.model); if (a.changed) spot(null) }
+  const x = a.action || {}; if (x.apply) { if (x.apply.floor !== undefined && Object.keys(x.apply).length === 1) setFloor(x.apply.floor); else apply(x.apply) } if (x.lights !== undefined) allLights(x.lights)
+  if (x.focus) pick(x.focus, { fly: true, panel: false }); else if (a.devices.length || a.circuits.length) { if (a.floor && get().view.floor !== a.floor) apply({ floor: a.floor }); const nm = a.changed ? '방금 고친 것' : '찾은 것'; hi(a.devices.filter((d) => !dev(d)?.deleted), a.circuits, nm); if (a.changed) setTimeout(() => { if (get().hiName === nm) clearHi() }, 6000) }
+}
 /** 건물은 그대로 두고 기구·배관만 다시 그린다 */
 export function reload(M: Model, msg = '') { set({ M, saved: Date.now() }); const v = R.v; if (v) { v.M = M; v.insts.clear(); v.fl.forEach((f, i) => { v.devices(f, i); v.pipes(f, i) }); syncLights(); v.vis(); if (dev(get().sel)?.deleted) pick(null); else drawSel(); v.inv(4) } if (msg) toast(msg) }
 export async function answer(a: any) { const id = get().pid!; if (await guard(api.answers(id, a))) { set({ quest: false, stage: 'run', M: null, sel: null, panel: '' }); R.geo.clear(); R.img.clear(); await refresh() } }

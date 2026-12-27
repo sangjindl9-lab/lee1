@@ -13,7 +13,7 @@ T8 = np.linspace(0, 1, 9)[1:]
 
 class Page:
     def __init__(self, doc, i):
-        self.p = doc[i]
+        self.i, self.p = i, doc[i]
         self.w, self.h = self.p.get_size()
         self.rot = (self.p.get_rotation() // 90) % 4
         self.l, self.b, r, t = self.p.get_cropbox()
@@ -104,16 +104,20 @@ class Page:
         return out, img
 
     def texts(self):
-        """글자를 줄 단위로 묶는다 → [(문자열, 중심x, 중심y, 높이, 각도, 폭)]"""
+        """글자를 줄 단위로 묶는다 → [(문자열, 중심x, 중심y, 높이, 각도, 폭, 글꼴들)]. 글꼴들 = 공백을 뺀 글자마다 글꼴 번호"""
         tp = self.p.get_textpage()
         n = R.FPDFText_CountChars(tp.raw)
         x, y, m = C.c_double(), C.c_double(), R.FS_MATRIX()
         bl, br, bb, bt = (C.c_double() for _ in range(4))
+        buf, fl = C.create_string_buffer(256), C.c_int()
+        self.fonts = {}
         L, cur = [], None
         d90 = -math.pi / 2 * self.rot
         for i in range(n):
-            ch = chr(R.FPDFText_GetUnicode(tp.raw, i))
-            if ch in "\r\n\x00\ufffe":
+            u = R.FPDFText_GetUnicode(tp.raw, i)
+            made = R.FPDFText_IsGenerated(tp.raw, i) == 1
+            ch = chr(u) if u else "\ufffd"
+            if (made and ch in "\r\n\ufffd") or ch == "\ufffe":
                 cur = None
                 continue
             if not R.FPDFText_GetCharOrigin(tp.raw, i, x, y):
@@ -124,7 +128,7 @@ class Page:
             R.FPDFText_GetCharBox(tp.raw, i, bl, br, bb, bt)
             p = self.at(x.value, y.value)
             e = [self.at(u, v) for u in (bl.value, br.value) for v in (bb.value, bt.value)]
-            gen = ch.isspace()
+            gen = made or ch in " \u00a0\u3000" or (sz > 0.1 and min(abs(br.value - bl.value), abs(bt.value - bb.value)) < 0.006 * sz)      # 잉크가 없는 글자 = 빈칸
             if gen and (sz < 0.1 or cur is None):
                 if cur:
                     cur["s"] += " "
@@ -138,25 +142,44 @@ class Page:
             if cur is None:
                 if gen:
                     continue
-                cur = {"s": "", "o": p, "u": (ux, uy), "a": ang, "z": sz, "b": None, "e": 0.0}
+                cur = {"s": "", "o": p, "u": (ux, uy), "a": ang, "z": sz, "b": None, "e": 0.0, "f": []}
                 L.append(cur)
-            cur["s"] += ch
+            cur["s"] += " " if gen else ch
             if not gen:
+                R.FPDFText_GetFontInfo(tp.raw, i, buf, 256, fl)
+                cur["f"].append(self.fonts.setdefault(buf.value, len(self.fonts)))
                 t = [(q[0] - cur["o"][0]) * cur["u"][0] + (q[1] - cur["o"][1]) * cur["u"][1] for q in e]
                 cur["b"] = min(t) if cur["b"] is None else min(cur["b"], min(t))
                 cur["e"] = max(cur["e"], max(t))
         out = []
         for q in L:
-            s = q["s"].strip()
+            s = q["s"].strip(" ")
             if not s or q["b"] is None:
                 continue
             w = q["e"] - q["b"]
             c = (q["b"] + q["e"]) / 2
             v = 0.36 * q["z"]
             a = math.atan2(math.sin(q["a"]), math.cos(q["a"]))
-            out.append((s, q["o"][0] + q["u"][0] * c - q["u"][1] * v, q["o"][1] + q["u"][1] * c + q["u"][0] * v, q["z"] * 0.8, a, w))
+            out.append((s, q["o"][0] + q["u"][0] * c - q["u"][1] * v, q["o"][1] + q["u"][1] * c + q["u"][0] * v, q["z"] * 0.8, a, w, q["f"]))
         tp.close()
         return out
+
+    def ink(self):
+        """글자만 남긴 같은 쪽 (선에 겹친 글자를 또렷하게 읽기 위해)"""
+        q = Page.__new__(Page)
+        q.__dict__.update(self.__dict__)
+        q.p = self.p.pdf[self.i]
+        P = q.p.raw
+        for j in range(R.FPDFPage_CountObjects(P) - 1, -1, -1):
+            o = R.FPDFPage_GetObject(P, j)
+            if o and R.FPDFPageObj_GetType(o) in (R.FPDF_PAGEOBJ_PATH, R.FPDF_PAGEOBJ_IMAGE, R.FPDF_PAGEOBJ_SHADING) and R.FPDFPage_RemoveObject(P, o):
+                R.FPDFPageObj_Destroy(o)
+        return q
+
+    def crop(self, x0, y0, x1, y1, scale):
+        """보이는 방향 좌표(pt)의 사각형만 그린다"""
+        a = self.p.render(scale=scale, grayscale=True, crop=(max(0, x0), max(0, y0), max(0, self.w - x1), max(0, self.h - y1))).to_numpy()
+        return (a[:, :, 0] if a.ndim == 3 else a).copy()
 
 
 def open_pdf(path):

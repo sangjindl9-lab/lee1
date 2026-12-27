@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import glyphs
 from .arch import fit_circle
 from .cad import Prim, Raw, Text
 from .pdfium import Page, open_pdf
@@ -29,16 +30,16 @@ def _hex(c):
 
 def read_pdf(path: Path, work: Path, progress=None) -> list[Raw]:
     doc = open_pdf(path)
-    out = []
+    out, cache = [], {}
     for i in range(len(doc)):
         if progress:
             progress(i, len(doc))
-        out.append(_page(Page(doc, i), i, path, work))
+        out.append(_page(Page(doc, i), i, path, work, cache))
     doc.close()
     return out
 
 
-def _page(pg, i, path, work):
+def _page(pg, i, path, work, cache):
     raw = Raw("pdf")
     raw.page, raw.name = i, f"{i + 1}쪽"
     raw.unit_mm, raw.unit_basis = PT, "PDF 용지"
@@ -56,11 +57,16 @@ def _page(pg, i, path, work):
         sty = raw.style(f"선 {lw:g} {_hex(stroke or fill)}", _hex(stroke or fill), lw * PT, "DASHED" if d["dash"] else "")
         raw.tops.append((f"p{i}-{top}", "PATH"))
         for P, closed in d["sub"]:
-            _emit(raw, np.array(P, float), sty, top, closed, only_fill or (fill is not None and max(fill) < 0.6))
+            Q = np.array(P, float)
+            small = float(np.ptp(Q, axis=0).max()) < 24                      # 작은 기호는 옅은 색으로 칠해도 '칠한 것'
+            _emit(raw, Q, sty, top, closed, only_fill or (fill is not None and (max(fill) < 0.6 or small and min(fill) < 0.9)))
         top += 1
     tsty = raw.style("글자", "#000000")
-    for t in pg.texts():
+    T, nb, lost = glyphs.repair(pg, pg.texts(), cache)
+    for t in T:
         raw.texts.append(Text(t[0], t[1], t[2], t[3], t[4], t[5], tsty))
+    if nb:
+        raw.warnings.append("글꼴 코드표가 깨진 PDF 라서 글자를 그림으로 읽어 되살렸습니다. 도면 이름과 실명이 맞는지 확인해 주세요." if not lost else "글꼴 코드표가 깨진 PDF 에서 글자 일부를 읽지 못했습니다. 도면 이름과 실명을 확인해 주세요.")
     raw.image = {"x0": 0, "y0": 0, "x1": pg.w, "y1": pg.h, "path": None}
     if not raw.texts and n > 60:                       # 글자가 도형으로 바뀐 PDF
         g = pg.gray(300)

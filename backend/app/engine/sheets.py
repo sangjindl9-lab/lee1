@@ -37,6 +37,7 @@ TYPES = [
     ("통신평면도", "통신", r"(통신|전화|LAN|데이터|구내통신|통합배선|TV|AV)\s*(설비)?\s*.{0,8}(평면|배치|배관)|(COMM|TELE|DATA|LAN).{0,14}PLAN", 9),
     ("계통도", "공통", r"계통도|RISER|SYSTEM\s*DIAGRAM|구성도", 9),
     ("옥외배관평면도", "전기", r"옥외.{0,14}(배관|평면|배치)|외부\s*간선|SITE.{0,8}(ELEC|PLAN)", 8),
+    ("옥외배관평면도", "공통", r"^\s*((건물|단지|시설물?|전체|대지)\s*)?배\s*치\s*도\s*(\(.*\))?\s*$|단지\s*(계획|배치)\s*도|PLOT\s*PLAN", 8),
     ("천장평면도", "건축", r"천[장정]\s*(평면|배치)도?|REFLECTED\s*CEILING|\bRCP\b", 10),
     ("구조평면도", "구조", r"구조\s*평면|(기둥|보)\s*배치|FRAMING\s*PLAN|STRUCT.{0,10}PLAN", 10),
     ("단면도", "건축", r"단면도|\bSECTION\b", 8),
@@ -314,6 +315,7 @@ FLOOR_PAT = [
     (re.compile(r"LEVEL\s*GROUND|GROUND\s*FL|\bGF\b", re.I), lambda m: 1),
     (re.compile(r"옥탑|PENT\s*HOUSE|\bPH\b", re.I), lambda m: 91),
     (re.compile(r"옥상|지붕|ROOF", re.I), lambda m: 90),
+    (re.compile(r"옥외", re.I), lambda m: OUT),
     (re.compile(r"기준층|TYPICAL", re.I), lambda m: 2),
 ]
 DNO = re.compile(r"^[A-Z]{1,3}\s*[-_.]?\s*[A-Z]{0,2}\s*[-_.]?\s*\d{1,4}(?:\s*[-_.]\s*\d{1,4})?[A-Z]?$")
@@ -340,9 +342,21 @@ def floors_of(s: str) -> list[int]:
     return [f] if f is not None else []
 
 
+OUT = 99                                                  # 옥외(대지) 도면: 층이 없다
+OUT_RX = re.compile(r"옥외|외부\s*(통신|전기|전력|배관|간선|조명)|(?:^|\s|건물|단지|시설물?|전체|대지)배치도|단지\s*(계획|평면|배치)|부지\s*(계획|평면)|지중\s*(관로|배관|전선)|가로등|보안등|외등|인입\s*(관로|배관|평면)|조경|SITE\s*(PLAN|LAYOUT)|PLOT\s*PLAN", re.I)
+OUT_NOT = re.compile(r"(장비|기기|랙|기구|천[장정]|좌석|가구)\s*배치|상세|계통|결선|범례|단면|입면|일람|목록", re.I)
+
+
+def is_outdoor(title):
+    t = re.sub(r"(?<=[가-힣]) (?=[가-힣])", "", title or "")
+    return bool(OUT_RX.search(t)) and not OUT_NOT.search(t)
+
+
 def floor_name(f) -> str:
     if f is None:
         return "층 미확인"
+    if f == OUT:
+        return "옥외"
     if f == 90:
         return "옥상"
     if f == 91:
@@ -427,6 +441,10 @@ def classify(s: Sheet, filename: str = ""):
                 break
     if not fl:
         fl = floors_of(fn)
+    if is_outdoor(s.title) and not floors_of(s.title or ""):
+        fl = [OUT]
+        if s.type in ("기타", "평면도"):
+            s.type, s.disc = "옥외배관평면도", s.disc if s.disc in ("전기", "통신") else "공통"
     s.floors = fl
     s.floor = fl[0] if fl else None
     if s.raw.kind == "image" and (best is None or s.type == "기타") and s.floors and any(re.search(r"C\s?C\s?T\s?V|ccrv|[Cc]{2}[Tt7]V", t.s) for t in texts):   # 스캔에서 'CCTV'만 읽힌 표제
@@ -452,8 +470,9 @@ def classify(s: Sheet, filename: str = ""):
     for st, rx, ry in alltx:
         for m in SCALE.finditer(st):
             d = int(m[1])
-            if d in (10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 100, 120, 125, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000):
-                pm = re.search(r"A([0-4])\s*[:=]?\s*$", st[:m.start()].strip().upper())
+            pm = re.search(r"A([0-4])\s*[:=]?\s*$", st[:m.start()].strip().upper())
+            near = pm or rx > 0.6 and ry < 0.45 or ry < 0.12 or re.search(r"축\s*척|SCALE", st, re.I)
+            if d in (10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 100, 120, 125, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000) or near and d % 5 == 0 and 10 <= d <= 6000:      # A3 로 줄여 뽑은 1/225, 1/450 등
                 dens.append((d, f"A{pm[1]}" if pm else None, rx > 0.6 and ry < 0.45 or ry < 0.12))
     s.scale_texts = dens
     # 공종 보정: 평면도인데 문자로 공종을 알 수 있을 때

@@ -16,6 +16,7 @@ export interface TypeInfo { name: string; disc: string; group: string; mount: st
 export interface Info { dwg: boolean; ocr: boolean; desktop: boolean; maxMB: number; types: Record<string, TypeInfo> }
 export interface Opt { scConduit: number; scWire: number; scCable: number; scComm: number; slackDevice: number; slackPanel: number }
 const qs = (o?: Partial<Opt>) => (o ? '?' + new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString() : '')
+export interface Said extends Ans { changed: boolean; suggest: string[]; reanalyze?: boolean; model?: Model }
 export interface Ans { text: string; devices: string[]; circuits: string[]; floor: number | null; evidence: { sheet: string; label: string; x?: number; y?: number }[]; action: any }
 export interface Diff { changes: any[]; quantity: { disc: string; cat: string; name: string; spec: string; unit: string; before: number; after: number; delta: number }[] }
 export const api = {
@@ -26,7 +27,7 @@ export const api = {
   sheet: async (id: string, s: string): Promise<SheetGeo> => parseSheet(await (await req(`/projects/${id}/sheets/${s}.bin`)).arrayBuffer()),
   image: async (id: string, s: string) => { const b = await (await req(`/projects/${id}/sheets/${s}/image`)).blob(), i = new Image(); i.src = URL.createObjectURL(b); await i.decode(); return i },
   answers: (id: string, a: any) => J(`/projects/${id}/answers`, P(a)), edit: (id: string, e: any) => J<Model>(`/projects/${id}/edits`, P({ edit: e })), undo: (id: string) => J<Model>(`/projects/${id}/edits`, P({ undo: true })),
-  qty: (id: string, o?: Partial<Opt>) => J<Qty[]>(`/projects/${id}/quantities` + qs(o)), checks: (id: string) => J<Check[]>(`/projects/${id}/checks`), ask: (id: string, q: string, sel: string | null) => J<Ans>(`/projects/${id}/ask`, P({ q, sel })),
+  qty: (id: string, o?: Partial<Opt>) => J<Qty[]>(`/projects/${id}/quantities` + qs(o)), checks: (id: string) => J<Check[]>(`/projects/${id}/checks`), command: (id: string, b: any) => J<Said>(`/projects/${id}/command`, P(b)), ask: (id: string, q: string, sel: string | null) => J<Ans>(`/projects/${id}/ask`, P({ q, sel })),
   diff: (id: string) => J<Diff>(`/projects/${id}/diff`), share: (id: string, role: string, download: boolean) => J<{ token: string }>(`/projects/${id}/share`, P({ role, download })), unshare: (id: string) => J(`/projects/${id}/share`, { method: 'DELETE' }), join: (token: string) => J<{ id: string }>('/join', P({ token })),
   history: (id: string) => J<any[]>(`/projects/${id}/history`), restore: (f: File) => { const d = new FormData(); d.append('file', f, f.name); return J<Project>('/restore', { method: 'POST', body: d }) },
   xlsx: (id: string, o?: Partial<Opt>) => down(`/projects/${id}/export.xlsx` + qs(o)), diffXlsx: (id: string) => down(`/projects/${id}/diff.xlsx`), backup: (id: string) => down(`/projects/${id}/backup`), file: (id: string, f: string) => down(`/projects/${id}/files/${f}`), pdf: (id: string, shots: string[], o?: Partial<Opt>) => down(`/projects/${id}/export.pdf` + qs(o), P({ shots })),

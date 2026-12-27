@@ -25,7 +25,7 @@ type Cat = 0 | 1 | 2
 interface Inst { dev: Device; fi: number; meshes: T.InstancedMesh[]; idx: number; fx: T.InstancedBufferAttribute; pos: T.Vector3; nrm: T.Vector3; quat: T.Quaternion; model: DevModel; cat: Cat }
 interface FV extends FloorView { lm: LightMap; pops: { value: number }[]; circ: Map<string, { mesh: T.Mesh; c: Circuit; wire?: T.Group; home?: T.Mesh }>; rock?: T.InstancedMesh; rockIdx: Map<string, number>; rockM: T.Matrix4[]; lamps: Lamp[]; base: number; sheets: Map<string, SheetMesh>; roomLbl: Lbl[] }
 interface Lbl { el: HTMLElement; p: T.Vector3; f: number; show: boolean; kind: string }
-export interface Cb { pick(id: string | null, ev: { x: number; y: number }): void; circuit(id: string): void; rocker(dev: string, gang: number): void; room(id: string | null): void; measure(r: Measure | null, n: number): void; time(t: number, stage: number, playing: boolean): void; walk(on: boolean): void; hover(id: string | null, x: number, y: number): void; floor(id: number): void; ready(): void; cam(id: string): void }
+export interface Cb { spot(floor: number, x: number, y: number): void; pick(id: string | null, ev: { x: number; y: number }): void; circuit(id: string): void; rocker(dev: string, gang: number): void; room(id: string | null): void; measure(r: Measure | null, n: number): void; time(t: number, stage: number, playing: boolean): void; walk(on: boolean): void; hover(id: string | null, x: number, y: number): void; floor(id: number): void; ready(): void; cam(id: string): void }
 export interface Measure { a: T.Vector3; b: T.Vector3; d: number; h: number; v: number; snap: [string, string] }
 const CAT: Record<string, Cat> = {}; for (const t of 'panel switchboard mcc breaker meter fdf mdf idf terminal bc_terminal tv_box rack access_ctrl nvr amp poe_switch net_switch media_conv fire_panel cctv_box'.split(' ')) CAT[t] = 0
 for (const t of 'led_panel led_bar downlight surface_light sensor_light pendant wall_light emergency_light exit_sign floodlight pole_light cctv_dome cctv_bullet cctv_ptz cctv_pole ap speaker_ceiling speaker_wall speaker_column smoke heat siren fan'.split(' ')) CAT[t] = 2
@@ -44,7 +44,7 @@ export class Viewer {
   walk = false; yaw = 0; pitch = 0; keys = new Set<string>(); joy = { x: 0, y: 0 }; wf = 0
   fly: null | { p0: T.Vector3; p1: T.Vector3; t0: T.Vector3; t1: T.Vector3; t: number; d: number; y0?: number; y1?: number } = null
   play = false; time = -1; total = 0; camUser = false; seg: { t0: number; d: number; stage: number; f: number }[] = []
-  tool: '' | 'measure' = ''; mpts: { p: T.Vector3; s: string }[] = []; mGrp = new T.Group(); mLbl: Lbl[] = []; fovG = new T.Group(); ctr = new T.Vector3(); rad = 10; inside = 0; clips: T.Plane[] = []; geo = new Map<string, SheetGeo>(); curSheet = new Map<number, string>(); mobile: boolean; pt: any = null; slow = 0
+  tool: '' | 'measure' = ''; mpts: { p: T.Vector3; s: string }[] = []; mGrp = new T.Group(); mLbl: Lbl[] = []; fovG = new T.Group(); ctr = new T.Vector3(); inside = 0; clips: T.Plane[] = []; geo = new Map<string, SheetGeo>(); curSheet = new Map<number, string>(); mobile: boolean; pt: any = null; slow = 0
   constructor(public canvas: HTMLCanvasElement, public ovl: HTMLElement, public cb: Cb) {
     this.mobile = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 560
     const q = new URLSearchParams(location.search).get('q'); this.tier = q ? +q : this.mobile ? 1 : 2
@@ -100,7 +100,7 @@ export class Viewer {
   }
   c0: P2 = [0, 0]
   light() {
-    const n = this.opt.night, ins = this.inside, s = this.scene, bg = (c: number) => { s.background = new T.Color(c); s.fog = new T.Fog(c, 90, 420) }
+    const n = this.opt.night, ins = this.inside, s = this.scene, bg = (c: number) => { s.background = new T.Color(c); s.fog = new T.Fog(c, Math.max(90, this.rad * 4), Math.max(420, this.rad * 12)) }
     s.environment = n && this.env.night ? this.env.night : this.env.day || null; s.environmentIntensity = n ? (ins ? 0.05 : 0.2) : ins ? 0.4 : 0.62
     this.sun.intensity = n ? 0.22 : ins ? 2.6 : 1.9; this.sun.color.set(n ? 0x9db8e0 : 0xfff6ea); this.hemi.intensity = n ? (ins ? 0.05 : 0.3) : ins ? 0.1 : 0.34; this.hemi.color.set(n ? 0x8fa6c8 : 0xe8eef2); this.hemi.groundColor.set(n ? 0x20242c : 0x4a4a48)
     ;(this.ground.material as T.MeshStandardMaterial).color.set(ins && !n ? 0x59635a : n ? 0x2a3038 : 0x30363c)
@@ -112,8 +112,8 @@ export class Viewer {
   // ---------------------------------------------------------------- 모델 올리기
   load(M: Model) {
     this.clear(); this.M = M
-    let a = 1e12, b = 1e12, c = -1e12, d = -1e12; for (const f of M.floors) for (const o of f.outline.length ? f.outline : f.walls.map((w) => w[0])) for (const p of o) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]) }
-    if (a > c) { a = b = 0; c = d = 10000 } this.c0 = [(a + c) / 2, (b + d) / 2]; this.rad = Math.hypot(c - a, d - b) / 2000
+    let a = 1e12, b = 1e12, c = -1e12, d = -1e12; for (const f of M.floors) if (!f.out || M.floors.length === 1) for (const o of f.outline.length ? f.outline : f.walls.map((w) => w[0])) for (const p of o) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]) }
+    if (a > c) { a = b = 0; c = d = 10000 } this.c0 = [(a + c) / 2, (b + d) / 2]; this.radB = Math.hypot(c - a, d - b) / 2000; this.spotM = null
     M.floors.forEach((f, i) => {
       const v = buildFloor(f, this.c0) as FV; v.pops = [{ value: 1 }, { value: 1 }, { value: 1 }]; v.circ = new Map(); v.rockIdx = new Map(); v.rockM = []; v.sheets = new Map(); v.lm = new LightMap(v); v.lamps = []; v.base = f.z / 1000; v.roomLbl = []
       for (const m of Object.values(v.mats)) m.envMapIntensity = 1
@@ -210,11 +210,17 @@ export class Viewer {
     const prev = this.opt; this.opt = { ...prev, ...o }; if (prev.paper !== this.opt.paper) for (const f of this.fl) for (const s of f.sheets.values()) s.setPaper(this.opt.paper === 'white')
     if (this.time < 0 || this.time >= this.total) this.vis(); this.lights(); this.light(); this.inv(4)
   }
+  radB = 10
+  /** 보는 대상의 크기. 옥외 도면을 따로 볼 때는 대지 크기 */
+  get rad() { const f = this.opt.floor ? this.fl.find((v) => v.floor.id === this.opt.floor && v.floor.out) : null, o = f?.floor.outline[0]; return o ? Math.max(this.radB, Math.hypot(o[2][0] - o[0][0], o[2][1] - o[0][1]) / 2000) : this.radB }
+  /** 옥외는 층과 겹쳐 쌓지 않고 '옥외'를 골랐을 때만 보인다 */
+  shown(v: FV) { return this.opt.floor ? this.opt.floor === v.floor.id : !v.floor.out || this.fl.length === 1 }
   floorY(i: number, ex = this.opt.explode) { return this.fl[i].base + (this.opt.floor ? 0 : i * ex * 7) }
   vis() {
     const o = this.opt, trace = this.hiC.size > 0; G.uBig.value = o.big ? (this.mobile ? 15 : 13) : 0
+    const out = this.fl.some((v) => v.floor.out && this.shown(v)), near = out && !this.walk ? 1 : 0.05; this.sun.castShadow = !out; this.ground.position.y = (this.fl[0]?.base || 0) - SLAB - (out ? 0.7 : 0.012); if (this.cam.near !== near) { this.cam.near = near; this.cam.updateProjectionMatrix() }
     this.fl.forEach((v, i) => {
-      v.group.visible = !o.floor || o.floor === v.floor.id; v.group.position.set(0, this.floorY(i), 0); v.u.uFY.value = v.group.position.y; v.u.uRise.value = 1; v.pops.forEach((p) => (p.value = 1))
+      v.group.visible = this.shown(v); v.group.position.set(0, this.floorY(i), 0); v.u.uFY.value = v.group.position.y; v.u.uRise.value = 1; v.pops.forEach((p) => (p.value = 1))
       const devOnly = o.only !== '', wa = Math.min(o.wall, trace ? 0.16 : 1, o.only === 'conduit' || o.only === 'wire' ? 0.1 : 1)
       this.wallAlpha(v, wa); v.walls.visible = v.columns.visible = o.walls && wa > 0.02 && o.only !== 'device'; v.openings.visible = o.openings && o.walls && wa > 0.3 && o.only !== 'device'; v.stairs.visible = !devOnly; v.ceiling.visible = o.ceiling && !devOnly && !trace; v.slab.visible = true
       v.openings.scale.y = 1; v.slab.position.y = 0
@@ -375,8 +381,13 @@ export class Viewer {
     this.ray.setFromCamera(n, this.cam); for (const v of this.fl) if (v.group.visible && v.rock && v.devices.visible) { let b: [number, number] | null = null; v.rockM.forEach((m, i) => { const c = new T.Vector3().setFromMatrixPosition(m).add(v.group.position), d = c.distanceTo(this.cam.position); if (d > 4.5) return; const q = c.project(this.cam), r = this.canvas.getBoundingClientRect(), px = Math.hypot(((q.x - n.x) / 2) * r.width, ((q.y - n.y) / 2) * r.height), s = v.rock!.userData.sc[i], R = (Math.max(s.x, s.y) / (G.uPix.value * d)) * 0.62; if (q.z < 1 && px < Math.max(R, touch ? 13 : 7) && (!b || px < b[1])) b = [i, px] }); if (b) { const k = [...v.rockIdx].find((q) => q[1] === b![0])![0], j = k.lastIndexOf(':'); if (this.sel === k.slice(0, j) || this.walk) { this.cb.rocker(k.slice(0, j), +k.slice(j + 1)); return } } }
     const I = this.pickDev(x, y, touch); if (I) { this.cb.pick(I.dev.id, { x, y }); return }
     const con = this.fl.filter((v) => v.group.visible && v.conduits.visible).flatMap((v) => [...v.conduits.children, ...v.wires.children].filter((q) => q.visible)); if (con.length) { this.ray.setFromCamera(n, this.cam); let best: T.Intersection | null = null; for (const [a, b] of touch ? [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]] : [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) { this.ray.setFromCamera(this.ndc(x + a, y + b), this.cam); const h = this.ray.intersectObjects(con, true)[0]; if (h && (!best || h.distance < best.distance)) best = h } if (best) { this.cb.circuit(best.object.userData.circ); return } }
-    if (!this.opt.floor && this.fl.length > 1 && !this.walk) { this.ray.setFromCamera(n, this.cam); const h = this.cut(this.ray.intersectObjects(this.solids(true), true)); void h }
-    this.cb.pick(null, { x, y })
+    this.cb.pick(null, { x, y }); this.ray.setFromCamera(n, this.cam); const h = this.cut(this.ray.intersectObjects(this.solids(true).filter((o) => o.visible), true)); if (h) { let f: FV | null = null; for (const v of this.fl) if (v.group.visible && h.point.y > v.group.position.y - 0.3 && (!f || v.group.position.y > f.group.position.y)) f = v; if (f) this.cb.spot(f.floor.id, h.point.x * 1000 + this.c0[0], -h.point.z * 1000 + this.c0[1]) }
+  }
+  /** 누른 자리 표시 */
+  spotM: T.Mesh | null = null
+  setSpot(floor: number | null, x: number, y: number) {
+    if (this.spotM) { this.spotM.removeFromParent(); this.spotM.geometry.dispose(); (this.spotM.material as T.Material).dispose(); this.spotM = null } const v = floor === null ? null : this.fl.find((f) => f.floor.id === floor)
+    if (v) { const w = v.w(x, y), D = this.cam.position.distanceTo(new T.Vector3(w[0], v.group.position.y, w[1])), r = clamp(D * 0.016, 0.07, 3), g = new T.RingGeometry(r * 0.62, r, 40).rotateX(-HP), m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0x12a566, transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide })); m.position.set(w[0], 0.03, w[1]); m.renderOrder = 20; v.group.add(m); this.spotM = m } this.inv(3)
   }
   // ---------------------------------------------------------------- 거리 측정
   mpoint(x: number, y: number, touch: boolean): { p: T.Vector3; s: string } | null {
@@ -427,9 +438,10 @@ export class Viewer {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d')!, im = x.createImageData(w, h), H = T.DataUtils.fromHalfFloat; for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const s = ((h - 1 - y) * w + i) * 4, d = (y * w + i) * 4; for (let k = 0; k < 3; k++) { let q = H(buf[s + k]) * 1.05; q = q < 0.7 ? q : 0.7 + (1 - Math.exp(-(q - 0.7) / 0.3)) * 0.3; im.data[d + k] = 255 * (q <= 0.0031308 ? q * 12.92 : 1.055 * Math.pow(q, 1 / 2.4) - 0.055) } im.data[d + 3] = 255 } x.putImageData(im, 0, 0); return cv
   }
   // ---------------------------------------------------------------- 생성 애니메이션
+  nb() { return Math.max(1, this.fl.filter((v) => !v.floor.out).length) }
   timeline() {
     this.seg = []; let t = 0; const add = (stage: number, f: number, d: number) => { this.seg.push({ t0: t, d, stage, f }); t += d }
-    DUR.forEach((d, i) => add(i, 0, d)); const n = this.fl.length, k = n > 1 ? Math.min(1, 14 / ((n - 1) * 6)) : 1; for (let i = 1; i < n; i++) { add(10, i, 2 * k); add(11, i, 4.4 * k) } add(12, n - 1, 2.4); this.total = t
+    DUR.forEach((d, i) => add(i, 0, d)); const n = this.nb(), k = n > 1 ? Math.min(1, 14 / ((n - 1) * 6)) : 1; for (let i = 1; i < n; i++) { add(10, i, 2 * k); add(11, i, 4.4 * k) } add(12, n - 1, 2.4); this.total = t
   }
   start() { this.camUser = false; this.sel = null; this.select(null); this.hi.clear(); this.hiC.clear(); this.time = 0; this.play = true; this.clock.getDelta(); this.seek(0); this.inv() }
   setPlay(p: boolean) { if (p && (this.time < 0 || this.time >= this.total)) return this.start(); this.play = p; this.clock.getDelta(); this.cb.time(this.time, this.stageAt(this.time), p); this.inv() }
@@ -440,10 +452,10 @@ export class Viewer {
   seek(t: number) {
     t = clamp(t, 0, this.total); this.time = t; const P = (stage: number, f: number) => { const q = this.seg.find((s) => s.stage === stage && s.f === f); return q ? clamp((t - q.t0) / q.d, 0, 1) : 0 }, o = this.opt; G.uBig.value = 13
     if (t >= this.total) { this.vis(); this.cb.time(t, 12, this.play); this.inv(3); return }
-    const fin = ease(P(12, this.fl.length - 1))
+    const fin = ease(P(12, this.nb() - 1))
     this.fl.forEach((v, i) => {
       let w, op, ce, pa, co, wi, sw, la; if (!i) { w = P(2, 0); op = P(3, 0); ce = P(4, 0); pa = P(5, 0); co = P(6, 0); wi = P(7, 0); sw = P(8, 0); la = P(9, 0) } else { const g = P(11, i), s = (a: number, b: number) => clamp((g - a) / (b - a), 0, 1); w = s(0, 0.45); op = s(0.35, 0.55); ce = s(0.5, 0.65); pa = s(0.55, 0.7); co = s(0.6, 0.82); wi = 0; sw = s(0.7, 0.9); la = s(0.8, 1) }
-      const mv = i ? ease(P(10, i)) : 1, y = this.floorY(i, o.explode); v.group.visible = i === 0 || mv > 0; v.group.position.set((1 - mv) * this.rad * 1.7, i ? (this.fl[0].base + 0.02) * (1 - mv) + y * mv + Math.sin(mv * Math.PI) * 2.5 : y, 0); v.u.uFY.value = v.group.position.y
+      const mv = i ? ease(P(10, i)) : 1, y = this.floorY(i, o.explode); v.group.visible = (i === 0 || mv > 0) && (!v.floor.out || !i); v.group.position.set((1 - mv) * this.rad * 1.7, i ? (this.fl[0].base + 0.02) * (1 - mv) + y * mv + Math.sin(mv * Math.PI) * 2.5 : y, 0); v.u.uFY.value = v.group.position.y
       v.u.uRise.value = w; v.u.uCut.value = 99; this.wallAlpha(v, 1); v.walls.visible = v.columns.visible = w > 0; v.slab.visible = w > 0; v.openings.visible = op > 0; v.openings.scale.y = Math.max(0.001, ease(op)); v.stairs.visible = w > 0.6
       const cv = ce > 0 && ce < 1 ? Math.sin(ce * Math.PI) : 0; v.ceiling.visible = true; v.cover.visible = cv > 0.02; this.coverMesh(v, cv)
       v.pops[0].value = pa; v.pops[1].value = sw; v.pops[2].value = la; v.devices.visible = pa > 0
