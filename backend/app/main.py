@@ -142,7 +142,11 @@ async def example(sp: str = Depends(space)):
 
 
 @app.get("/api/projects/{pid}")
-def project(m=Depends(need("view"))):
+async def project(m=Depends(need("view"))):
+    from .worker import ENGINE
+    if m["status"] == "done" and m.get("engine", 1) < ENGINE and m["role"] != "view" and m["files"] and not m.get("rev") and not m.get("hidden"):
+        enqueue(m["id"])                                       # 예전 방식으로 읽은 현장: 답과 수정은 그대로 두고 새로 읽는다
+        m = {**store.meta(m["id"]), "role": m["role"], "who": m["who"]}
     p = store.pdir(m["id"]) / "progress.json"
     pr = json.loads(p.read_text("utf-8")) if p.exists() else None
     r = pub(m)

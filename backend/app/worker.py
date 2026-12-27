@@ -240,6 +240,9 @@ def apply_edits(M, edits):
     return M
 
 
+ENGINE = 2                                                     # 도면 해석 규칙이 크게 바뀌면 올린다 → 예전 현장은 열 때 다시 분석
+
+
 def run(pid):
     from .engine.model import analyze
     t0 = time.time()
@@ -267,8 +270,8 @@ def run(pid):
     M["fileErrors"] = errors
     M["seconds"] = round(time.time() - t0, 1)
     store.put_json(d / "model.bin", M)
-    n = {"floors": len(M["floors"]), "devices": len(M["devices"]), "sheets": len(M["sheets"]), "questions": len(M["questions"])}
-    store.update(pid, status="done", updated=time.time(), summary=n, fileErrors=errors, rev_ready=False, analyzed=time.time())
+    n = {"floors": len(M["floors"]), "devices": len(M["devices"]), "sheets": len(M["sheets"]), "questions": sum(1 for q in M["questions"] if not q.get("more"))}
+    store.update(pid, status="done", updated=time.time(), summary=n, fileErrors=errors, rev_ready=False, analyzed=time.time(), engine=ENGINE)
     store.log(pid, "자동 분석", f"도면 {n['sheets']}장 · 기구 {n['devices']}개 · {M['seconds']}초")
     progress(pid, "완료", 100)
 

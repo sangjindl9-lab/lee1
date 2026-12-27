@@ -80,6 +80,10 @@ def test_command():
         assert c.get(f"/api/projects/{pid}/model", headers=H).json()["floors"][0]["ceil"] == 2700
         assert "31개" in say("1층 콘센트 몇 개야?")["text"]
         assert "이렇게 적어 보세요" in say("오늘 날씨 좋다")["text"]
+        from app import store                                       # 예전 엔진으로 읽은 현장은 열 때 다시 읽는다
+        store.update(pid, engine=1)
+        assert c.get(f"/api/projects/{pid}", headers=H).json()["status"] == "queued"; assert wait(c, pid)["status"] == "done"
+        assert c.get(f"/api/projects/{pid}", headers=H).json()["status"] == "done"
         t = c.post(f"/api/projects/{pid}/share", json={"role": "view", "download": False}, headers=H).json()["token"]
         c.post("/api/join", json={"token": t}, headers=H2)
         r = c.post(f"/api/projects/{pid}/command", json={"q": "콘센트 다 지워"}, headers=H2).json(); assert not r["changed"] and "보기 전용" in r["text"]
