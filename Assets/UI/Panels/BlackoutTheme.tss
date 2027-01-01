@@ -2,3 +2,43 @@
 .unity-panel-container {
     color: #EDF4FA;
 }
+
+/* 버튼: 누르면 살짝 줄어든다 */
+.bo-btn {
+    transition-property: scale, opacity;
+    transition-duration: 0.07s;
+    scale: 1 1;
+}
+
+.bo-btn:active {
+    scale: 0.94 0.94;
+}
+
+.bo-btn:disabled {
+    opacity: 0.45;
+}
+
+.unity-scroll-view__content-container {
+    flex-direction: column;
+}
+
+.unity-scroller--vertical {
+    width: 10px;
+}
+
+.unity-scroller--horizontal {
+    display: none;
+}
+
+.unity-base-slider__tracker {
+    background-color: rgba(36, 56, 75, 0.6);
+}
+
+.unity-base-slider__dragger {
+    background-color: #28D7FF;
+    width: 10px;
+}
+
+.unity-repeat-button {
+    display: none;
+}

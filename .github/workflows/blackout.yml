@@ -10,6 +10,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  domain-tests:
+    name: 핵심 로직·데이터 테스트 (Unity 불필요)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: 테스트 실행
+        run: |
+          set -o pipefail
+          dotnet run --project DomainTests -c Release | tee domain-test-log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: domain-test-log
+          retention-days: 3
+          path: domain-test-log.txt
+
   license:
     name: Unity 라이선스 확인
     runs-on: ubuntu-latest

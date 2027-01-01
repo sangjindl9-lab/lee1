@@ -56,6 +56,7 @@ class Part:
         self.name = name
         self.pivot = pivot
         self.pos, self.nrm, self.col, self.uv0, self.uv1, self.uv2 = [], [], [], [], [], []
+        self.aop = []     # AO 를 잴 위치(면 안쪽으로 조금 들여서 모서리 그늘이 면 전체로 번지지 않게 한다)
         self.tris = []
         self.rng = random.Random(zlib.crc32(name.encode()))
         self._xf = []     # 변환 스택: (회전(도), 이동)
@@ -86,7 +87,12 @@ class Part:
             normals = [self._apply(n, True) for n in normals]
         lin = srgb_to_linear(tint)
         base = len(self.pos)
+        cx = sum(q[0] for q in pts) / len(pts); cy = sum(q[1] for q in pts) / len(pts); cz = sum(q[2] for q in pts) / len(pts)
         for i, p in enumerate(pts):
+            dx, dy, dz = cx - p[0], cy - p[1], cz - p[2]
+            dl = math.sqrt(dx * dx + dy * dy + dz * dz)
+            k = min(0.3, 0.6 / dl) if dl > 1e-6 else 0.0           # 최대 0.6m 까지만 들인다
+            self.aop.append((p[0] + dx * k, p[1] + dy * k, p[2] + dz * k))
             self.pos.append(p)
             self.nrm.append(normals[i])
             self.col.append((lin[0], lin[1], lin[2], 1.0))
@@ -159,6 +165,15 @@ class Part:
             us.update((u_a, u_b))
             zs.update((z_a, z_b))
         us, zs = sorted(us), sorted(zs)
+
+        if lod >= 1:
+            # 멀리서 볼 모델: 벽을 자르지 않고 통으로 깔고, 창과 문은 벽 앞에 얇게 덧붙인다(면 수 절약).
+            zcuts = sorted(z for z in zs if abs((z - z0) % band_h) < 1e-4 or abs((z - z0) % band_h - band_h) < 1e-4 or z in (z0, z1))
+            for j in range(len(zcuts) - 1):
+                self.quad(P(0.0, zcuts[j]), P(length, zcuts[j]), P(length, zcuts[j + 1]), P(0.0, zcuts[j + 1]), band, tint, uorg, 0.0)
+            for (u_a, u_b, z_a, z_b, kind) in ops:
+                self._opening(lambda u, z, inset=0.0: P(u, z, inset - 0.06), u_a, u_b, z_a, z_b, kind, lod, tint, frame, glass, depth, sill)
+            return
 
         def covered(uc, zc):
             for (u_a, u_b, z_a, z_b, _k) in ops:
@@ -361,6 +376,8 @@ class Model:
         self.lods.append({p.name: p for p in parts})
 
     def anchor(self, name, pos):
+        if any(a["name"] == name for a in self.anchors):                        # LOD 마다 다시 불려도 한 번만 남긴다
+            return
         self.anchors.append({"name": name, "pos": [pos[0], pos[2], pos[1]]})   # Unity 좌표로 저장
 
 
@@ -379,6 +396,7 @@ def _hemisphere(n, count, rnd):
 
 def bake_ao(parts, ground=True, rays=20, reach=3.0, strength=0.85):
     """정점마다 반구 방향으로 광선을 쏘아 가려진 비율을 정점 색 알파에 적는다. 바닥 면도 가리는 물체로 넣는다."""
+    import bpy  # noqa: F401  (mathutils 는 bpy 를 먼저 불러야 쓸 수 있다)
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     verts, polys = [], []
@@ -396,7 +414,7 @@ def bake_ao(parts, ground=True, rays=20, reach=3.0, strength=0.85):
     rnd = random.Random(7)
     cache = {}
     for p in parts:
-        for i, pos in enumerate(p.pos):
+        for i, pos in enumerate(p.aop):
             n = p.nrm[i]
             key = (round(pos[0], 3), round(pos[1], 3), round(pos[2], 3), round(n[0], 2), round(n[1], 2), round(n[2], 2))
             ao = cache.get(key)

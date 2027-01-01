@@ -4,7 +4,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace Blackout.City
 {
-    /// <summary>카메라·주광·후처리를 한곳에서 만든다. 시간대와 정전 상태에 따라 분위기를 바꾸는 창구다.</summary>
+    /// <summary>카메라·주광·후처리를 한곳에서 만든다. 시간대(낮~밤)에 따라 분위기를 바꾸는 창구다.</summary>
     public sealed class RenderRig : MonoBehaviour
     {
         public Camera Cam { get; private set; }
@@ -12,7 +12,7 @@ namespace Blackout.City
         public Bloom Bloom { get; private set; }
         public ColorAdjustments Grade { get; private set; }
         public Vignette Vignette { get; private set; }
-        public DepthOfField Dof { get; private set; }
+        public float Night { get; private set; }
 
         public static RenderRig Create()
         {
@@ -29,10 +29,7 @@ namespace Blackout.City
             camGo.transform.SetParent(transform, false);
             Cam = camGo.AddComponent<Camera>();
             Cam.clearFlags = CameraClearFlags.SolidColor;
-            Cam.backgroundColor = new Color(0.031f, 0.078f, 0.129f);
             Cam.fieldOfView = 24f;
-            Cam.nearClipPlane = 1f;
-            Cam.farClipPlane = 900f;
             Cam.allowHDR = true;
             camGo.AddComponent<AudioListener>();
             UniversalAdditionalCameraData data = Cam.GetUniversalAdditionalCameraData();
@@ -42,23 +39,14 @@ namespace Blackout.City
 
             var sunGo = new GameObject("Sun");
             sunGo.transform.SetParent(transform, false);
-            sunGo.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
             Sun = sunGo.AddComponent<Light>();
             Sun.type = LightType.Directional;
             Sun.shadows = LightShadows.Soft;
-            Sun.shadowStrength = 0.85f;
-            Sun.color = new Color(0.62f, 0.72f, 1f);
-            Sun.intensity = 0.55f;
+            Sun.shadowStrength = 0.8f;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.10f, 0.14f, 0.22f);
-            RenderSettings.ambientEquatorColor = new Color(0.07f, 0.09f, 0.14f);
-            RenderSettings.ambientGroundColor = new Color(0.03f, 0.04f, 0.06f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = Cam.backgroundColor;
-            RenderSettings.fogStartDistance = 160f;
-            RenderSettings.fogEndDistance = 520f;
 
             var volGo = new GameObject("PostFx");
             volGo.transform.SetParent(transform, false);
@@ -68,24 +56,61 @@ namespace Blackout.City
             volume.profile = profile;
 
             Bloom = profile.Add<Bloom>(true);
-            Bloom.threshold.Override(0.95f);
-            Bloom.intensity.Override(1.1f);
-            Bloom.scatter.Override(0.72f);
+            Bloom.threshold.Override(1.0f);
+            Bloom.intensity.Override(0.9f);
+            Bloom.scatter.Override(0.68f);
 
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.ACES);
 
             Grade = profile.Add<ColorAdjustments>(true);
-            Grade.postExposure.Override(0.15f);
-            Grade.contrast.Override(12f);
-            Grade.saturation.Override(6f);
+            Grade.contrast.Override(10f);
+            Grade.saturation.Override(8f);
 
             Vignette = profile.Add<Vignette>(true);
-            Vignette.intensity.Override(0.28f);
-            Vignette.smoothness.Override(0.45f);
+            Vignette.intensity.Override(0.26f);
+            Vignette.smoothness.Override(0.5f);
+            SetTime(1f);
+        }
 
-            Dof = profile.Add<DepthOfField>(true);
-            Dof.mode.Override(DepthOfFieldMode.Off);
+        /// <summary>night 0 = 한낮, 1 = 밤. 해의 방향·색, 하늘빛, 안개, 노출을 함께 바꾼다.</summary>
+        public void SetTime(float night)
+        {
+            Night = Mathf.Clamp01(night);
+            float n = Night;
+            Sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(52f, 38f, n), Mathf.Lerp(-40f, 145f, n), 0f);
+            Sun.color = Color.Lerp(new Color(1f, 0.95f, 0.86f), new Color(0.52f, 0.66f, 1f), n);
+            Sun.intensity = Mathf.Lerp(1.35f, 0.55f, n);
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.62f, 0.72f, 0.86f), new Color(0.12f, 0.17f, 0.28f), n);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.48f, 0.50f, 0.52f), new Color(0.08f, 0.11f, 0.18f), n);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.30f, 0.29f, 0.27f), new Color(0.035f, 0.045f, 0.07f), n);
+            Color sky = Color.Lerp(new Color(0.56f, 0.72f, 0.90f), new Color(0.022f, 0.045f, 0.085f), n);
+            Cam.backgroundColor = sky;
+            RenderSettings.fogColor = sky;
+            RenderSettings.fogStartDistance = Mathf.Lerp(500f, 380f, n);
+            RenderSettings.fogEndDistance = Mathf.Lerp(2400f, 1500f, n);
+            Grade.postExposure.Override(Mathf.Lerp(0f, 0.55f, n));
+            Shader.SetGlobalFloat("_BO_Night", Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, n)));
+        }
+
+        /// <summary>그래픽 품질. auto 는 기기 성능을 보고 고른다.</summary>
+        public void SetQuality(string level)
+        {
+            if (level == "auto")
+            {
+                int mem = SystemInfo.systemMemorySize, cores = SystemInfo.processorCount;
+                level = mem < 3500 || cores < 6 ? "low" : mem < 6500 ? "medium" : "high";
+                if (!Application.isMobilePlatform) level = "high";
+            }
+            UniversalRenderPipelineAsset urp = UniversalRenderPipeline.asset;
+            if (urp == null) return;
+            switch (level)
+            {
+                case "low": urp.renderScale = 0.7f; urp.shadowDistance = 0f; urp.msaaSampleCount = 1; Bloom.highQualityFiltering.Override(false); QualitySettings.lodBias = 0.7f; break;
+                case "medium": urp.renderScale = 0.85f; urp.shadowDistance = 260f; urp.msaaSampleCount = 1; Bloom.highQualityFiltering.Override(false); QualitySettings.lodBias = 1f; break;
+                case "ultra": urp.renderScale = 1f; urp.shadowDistance = 900f; urp.msaaSampleCount = 4; Bloom.highQualityFiltering.Override(true); QualitySettings.lodBias = 2.2f; break;
+                default: urp.renderScale = 1f; urp.shadowDistance = 520f; urp.msaaSampleCount = 2; Bloom.highQualityFiltering.Override(true); QualitySettings.lodBias = 1.5f; break;
+            }
         }
     }
 }

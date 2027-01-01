@@ -19,7 +19,6 @@ def ac_unit(p, x, y, z, rot=0.0, lod=0):
     p.push((x, y, z), rot)
     p.box(-0.42, -0.16, 0.06, 0.42, 0.16, 0.66, WHITE, lod=lod)
     if lod == 0:
-        p.cyl(-0.1, -0.165, 0.36, 0.361, 0.0, DARK, seg=8)                      # 자리표시(아래 팬 그릴이 덮는다)
         for i in range(8):                                                       # 팬 그릴
             a = 2 * math.pi * i / 8
             p.flat([(-0.1 + math.cos(a) * 0.05, -0.17, 0.36 + math.sin(a) * 0.05), (-0.1 + math.cos(a + 0.5) * 0.24, -0.17, 0.36 + math.sin(a + 0.5) * 0.24),

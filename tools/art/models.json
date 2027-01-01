@@ -1,0 +1,1868 @@
+{
+ "apartment": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -18.0,
+     3.2,
+     -5.0
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     -9,
+     0,
+     -7
+    ]
+   }
+  ],
+  "bytes": 1868255,
+  "category": "Buildings",
+  "meta": {
+   "demand": 160,
+   "height": 39.0,
+   "label": "bld.apartment",
+   "lot": [
+    46,
+    24
+   ]
+  },
+  "tris": [
+   12432,
+   2368,
+   1180
+  ]
+ },
+ "apartment_b": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -18.0,
+     3.2,
+     -5.0
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     -9,
+     0,
+     -7
+    ]
+   }
+  ],
+  "bytes": 1569210,
+  "category": "Buildings",
+  "meta": {
+   "demand": 130,
+   "height": 30.75,
+   "label": "bld.apartment",
+   "lot": [
+    46,
+    24
+   ]
+  },
+  "tris": [
+   10142,
+   2222,
+   1038
+  ]
+ },
+ "apartment_tall": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -10.0,
+     3.4,
+     -9.5
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -12
+    ]
+   }
+  ],
+  "bytes": 2528371,
+  "category": "Buildings",
+  "meta": {
+   "demand": 320,
+   "height": 67.6,
+   "label": "bld.highrise",
+   "lot": [
+    34,
+    34
+   ]
+  },
+  "tris": [
+   17916,
+   2380,
+   1328
+  ]
+ },
+ "bucket_truck": {
+  "anchors": [
+   {
+    "name": "bucket",
+    "pos": [
+     0,
+     9.6,
+     -3.2
+    ]
+   }
+  ],
+  "bytes": 88246,
+  "category": "Vehicles",
+  "meta": {
+   "height": 10.5,
+   "label": "eq.bucket"
+  },
+  "tris": [
+   316,
+   316,
+   130
+  ]
+ },
+ "bus": {
+  "anchors": [],
+  "bytes": 35203,
+  "category": "Vehicles",
+  "meta": {
+   "height": 2.7,
+   "label": "env.bus",
+   "length": 11.0
+  },
+  "tris": [
+   132,
+   132,
+   36
+  ]
+ },
+ "bus_stop": {
+  "anchors": [],
+  "bytes": 25919,
+  "category": "Environment",
+  "meta": {
+   "height": 2.7,
+   "label": "env.busstop"
+  },
+  "tris": [
+   90,
+   90,
+   40
+  ]
+ },
+ "car_black": {
+  "anchors": [
+   {
+    "name": "lightF",
+    "pos": [
+     0,
+     0.6,
+     -2.6
+    ]
+   }
+  ],
+  "bytes": 29129,
+  "category": "Vehicles",
+  "meta": {
+   "height": 1.6,
+   "label": "env.car",
+   "length": 4.6
+  },
+  "tris": [
+   126,
+   94,
+   38
+  ]
+ },
+ "car_blue": {
+  "anchors": [
+   {
+    "name": "lightF",
+    "pos": [
+     0,
+     0.6,
+     -2.6
+    ]
+   }
+  ],
+  "bytes": 29128,
+  "category": "Vehicles",
+  "meta": {
+   "height": 1.6,
+   "label": "env.car",
+   "length": 4.6
+  },
+  "tris": [
+   126,
+   94,
+   38
+  ]
+ },
+ "car_gray": {
+  "anchors": [
+   {
+    "name": "lightF",
+    "pos": [
+     0,
+     0.6,
+     -2.6
+    ]
+   }
+  ],
+  "bytes": 29128,
+  "category": "Vehicles",
+  "meta": {
+   "height": 1.6,
+   "label": "env.car",
+   "length": 4.6
+  },
+  "tris": [
+   126,
+   94,
+   38
+  ]
+ },
+ "car_red": {
+  "anchors": [
+   {
+    "name": "lightF",
+    "pos": [
+     0,
+     0.6,
+     -2.6
+    ]
+   }
+  ],
+  "bytes": 29127,
+  "category": "Vehicles",
+  "meta": {
+   "height": 1.6,
+   "label": "env.car",
+   "length": 4.6
+  },
+  "tris": [
+   126,
+   94,
+   38
+  ]
+ },
+ "car_white": {
+  "anchors": [
+   {
+    "name": "lightF",
+    "pos": [
+     0,
+     0.6,
+     -2.6
+    ]
+   }
+  ],
+  "bytes": 29129,
+  "category": "Vehicles",
+  "meta": {
+   "height": 1.6,
+   "label": "env.car",
+   "length": 4.6
+  },
+  "tris": [
+   126,
+   94,
+   38
+  ]
+ },
+ "convenience": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -5.0,
+     3.4,
+     4.1
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     1.3,
+     0,
+     -4
+    ]
+   }
+  ],
+  "bytes": 115251,
+  "category": "Buildings",
+  "meta": {
+   "demand": 12,
+   "height": 4.6,
+   "label": "bld.cvs",
+   "lot": [
+    14,
+    12
+   ]
+  },
+  "tris": [
+   666,
+   224,
+   100
+  ]
+ },
+ "country_house": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     4.0,
+     2.8,
+     -1.7
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     -0.8,
+     0,
+     -6.5
+    ]
+   }
+  ],
+  "bytes": 251023,
+  "category": "Buildings",
+  "meta": {
+   "demand": 7,
+   "height": 6.1,
+   "label": "bld.country",
+   "lot": [
+    18,
+    16
+   ]
+  },
+  "tris": [
+   1301,
+   591,
+   241
+  ]
+ },
+ "ess": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     6.1,
+     2.2,
+     0
+    ]
+   },
+   {
+    "name": "lv0",
+    "pos": [
+     6.1,
+     2.2,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     3.0,
+     0
+    ]
+   }
+  ],
+  "bytes": 36550,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 3.6,
+   "label": "eq.ess"
+  },
+  "tris": [
+   184,
+   88,
+   28
+  ]
+ },
+ "factory": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     25.0,
+     6.0,
+     5.0
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     -3,
+     0,
+     -22
+    ]
+   }
+  ],
+  "bytes": 743514,
+  "category": "Buildings",
+  "meta": {
+   "demand": 420,
+   "height": 26,
+   "label": "bld.factory",
+   "level": "mv",
+   "lot": [
+    60,
+    46
+   ]
+  },
+  "tris": [
+   4776,
+   1058,
+   640
+  ]
+ },
+ "fire_station": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -11.0,
+     7.6,
+     7.4
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     5.0,
+     0,
+     -5
+    ]
+   }
+  ],
+  "bytes": 322792,
+  "category": "Buildings",
+  "meta": {
+   "demand": 35,
+   "height": 15,
+   "label": "bld.fire",
+   "lot": [
+    30,
+    24
+   ],
+   "priority": 3
+  },
+  "tris": [
+   1974,
+   520,
+   302
+  ]
+ },
+ "generator": {
+  "anchors": [
+   {
+    "name": "lv0",
+    "pos": [
+     2.1,
+     1.6,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     2.4,
+     0
+    ]
+   },
+   {
+    "name": "smoke",
+    "pos": [
+     1.5,
+     3.45,
+     0.4
+    ]
+   }
+  ],
+  "bytes": 37831,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 3.4,
+   "label": "eq.generator"
+  },
+  "tris": [
+   156,
+   156,
+   24
+  ]
+ },
+ "hospital": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -20.0,
+     5.0,
+     11.0
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -14
+    ]
+   },
+   {
+    "name": "generator",
+    "pos": [
+     -22.3,
+     0,
+     5.5
+    ]
+   }
+  ],
+  "bytes": 1699675,
+  "category": "Buildings",
+  "meta": {
+   "demand": 260,
+   "height": 34.0,
+   "label": "bld.hospital",
+   "lot": [
+    50,
+    40
+   ],
+   "priority": 3
+  },
+  "tris": [
+   11076,
+   2318,
+   1212
+  ]
+ },
+ "hotel": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     8.5,
+     4.0,
+     5.9
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -10
+    ]
+   }
+  ],
+  "bytes": 1436755,
+  "category": "Buildings",
+  "meta": {
+   "demand": 120,
+   "height": 40.4,
+   "label": "bld.hotel",
+   "lot": [
+    26,
+    24
+   ]
+  },
+  "tris": [
+   10360,
+   1120,
+   852
+  ]
+ },
+ "house_a": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     4.5,
+     2.6999999999999997,
+     -2.2
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -4.0
+    ]
+   }
+  ],
+  "bytes": 159554,
+  "category": "Buildings",
+  "meta": {
+   "demand": 5,
+   "height": 5.0,
+   "label": "bld.house",
+   "lot": [
+    14,
+    13
+   ]
+  },
+  "tris": [
+   867,
+   347,
+   91
+  ]
+ },
+ "house_b": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -5.0,
+     5.6000000000000005,
+     -2.6
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     -3.5,
+     0,
+     -4.4
+    ]
+   }
+  ],
+  "bytes": 209981,
+  "category": "Buildings",
+  "meta": {
+   "demand": 6,
+   "height": 7.6000000000000005,
+   "label": "bld.house",
+   "lot": [
+    14,
+    13
+   ]
+  },
+  "tris": [
+   1227,
+   383,
+   143
+  ]
+ },
+ "mart": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     22.0,
+     5.0,
+     18.0
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -9
+    ]
+   }
+  ],
+  "bytes": 821631,
+  "category": "Buildings",
+  "meta": {
+   "demand": 220,
+   "height": 11.0,
+   "label": "bld.mart",
+   "lot": [
+    56,
+    44
+   ]
+  },
+  "tris": [
+   3772,
+   2238,
+   926
+  ]
+ },
+ "office": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     11.0,
+     4.2,
+     7.4
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -10.5
+    ]
+   }
+  ],
+  "bytes": 1169870,
+  "category": "Buildings",
+  "meta": {
+   "demand": 140,
+   "height": 33.8,
+   "label": "bld.office",
+   "lot": [
+    30,
+    26
+   ]
+  },
+  "tris": [
+   8234,
+   986,
+   744
+  ]
+ },
+ "pad_tx": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     0,
+     1.0,
+     0
+    ]
+   },
+   {
+    "name": "lv0",
+    "pos": [
+     0,
+     1.0,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     1.63,
+     0
+    ]
+   }
+  ],
+  "bytes": 17669,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 1.7,
+   "label": "eq.padtx"
+  },
+  "tris": [
+   60,
+   44,
+   44
+  ]
+ },
+ "person_a": {
+  "anchors": [],
+  "bytes": 48424,
+  "category": "Characters",
+  "meta": {
+   "ground": false,
+   "height": 1.75,
+   "label": "env.person"
+  },
+  "tris": [
+   175,
+   157,
+   59
+  ]
+ },
+ "person_b": {
+  "anchors": [],
+  "bytes": 48424,
+  "category": "Characters",
+  "meta": {
+   "ground": false,
+   "height": 1.75,
+   "label": "env.person"
+  },
+  "tris": [
+   175,
+   157,
+   59
+  ]
+ },
+ "person_c": {
+  "anchors": [],
+  "bytes": 48424,
+  "category": "Characters",
+  "meta": {
+   "ground": false,
+   "height": 1.75,
+   "label": "env.person"
+  },
+  "tris": [
+   175,
+   157,
+   59
+  ]
+ },
+ "pole": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     -0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv1",
+    "pos": [
+     0.0,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv2",
+    "pos": [
+     0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "lv0",
+    "pos": [
+     0.27,
+     8.9,
+     0
+    ]
+   },
+   {
+    "name": "lv1",
+    "pos": [
+     0.27,
+     8.68,
+     0
+    ]
+   },
+   {
+    "name": "lv2",
+    "pos": [
+     0.27,
+     8.46,
+     0
+    ]
+   },
+   {
+    "name": "lv3",
+    "pos": [
+     0.27,
+     8.24,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     12.0,
+     0
+    ]
+   }
+  ],
+  "bytes": 65708,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 12.0,
+   "label": "eq.pole"
+  },
+  "tris": [
+   512,
+   67,
+   28
+  ]
+ },
+ "pole_tx100": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     -0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv1",
+    "pos": [
+     0.0,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv2",
+    "pos": [
+     0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "lv0",
+    "pos": [
+     0.27,
+     8.9,
+     0
+    ]
+   },
+   {
+    "name": "lv1",
+    "pos": [
+     0.27,
+     8.68,
+     0
+    ]
+   },
+   {
+    "name": "lv2",
+    "pos": [
+     0.27,
+     8.46,
+     0
+    ]
+   },
+   {
+    "name": "lv3",
+    "pos": [
+     0.27,
+     8.24,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     12.0,
+     0
+    ]
+   },
+   {
+    "name": "tx",
+    "pos": [
+     0,
+     8.0,
+     -0.5
+    ]
+   }
+  ],
+  "bytes": 129009,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 12.0,
+   "label": "eq.tx100"
+  },
+  "tris": [
+   952,
+   159,
+   78
+  ]
+ },
+ "pole_tx300": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     -0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv1",
+    "pos": [
+     0.0,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv2",
+    "pos": [
+     0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "lv0",
+    "pos": [
+     0.27,
+     8.9,
+     0
+    ]
+   },
+   {
+    "name": "lv1",
+    "pos": [
+     0.27,
+     8.68,
+     0
+    ]
+   },
+   {
+    "name": "lv2",
+    "pos": [
+     0.27,
+     8.46,
+     0
+    ]
+   },
+   {
+    "name": "lv3",
+    "pos": [
+     0.27,
+     8.24,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     12.0,
+     0
+    ]
+   },
+   {
+    "name": "tx",
+    "pos": [
+     0,
+     8.0,
+     -0.5
+    ]
+   }
+  ],
+  "bytes": 213746,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 12.0,
+   "label": "eq.tx300"
+  },
+  "tris": [
+   1604,
+   235,
+   154
+  ]
+ },
+ "pole_tx50": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     -0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv1",
+    "pos": [
+     0.0,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "mv2",
+    "pos": [
+     0.95,
+     11.959999999999999,
+     0
+    ]
+   },
+   {
+    "name": "lv0",
+    "pos": [
+     0.27,
+     8.9,
+     0
+    ]
+   },
+   {
+    "name": "lv1",
+    "pos": [
+     0.27,
+     8.68,
+     0
+    ]
+   },
+   {
+    "name": "lv2",
+    "pos": [
+     0.27,
+     8.46,
+     0
+    ]
+   },
+   {
+    "name": "lv3",
+    "pos": [
+     0.27,
+     8.24,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     12.0,
+     0
+    ]
+   },
+   {
+    "name": "tx",
+    "pos": [
+     0,
+     8.0,
+     -0.5
+    ]
+   }
+  ],
+  "bytes": 129007,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 12.0,
+   "label": "eq.tx50"
+  },
+  "tris": [
+   952,
+   159,
+   78
+  ]
+ },
+ "police": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     8.0,
+     6.4,
+     5.5
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -5
+    ]
+   }
+  ],
+  "bytes": 416266,
+  "category": "Buildings",
+  "meta": {
+   "demand": 25,
+   "height": 10.2,
+   "label": "bld.police",
+   "lot": [
+    24,
+    20
+   ],
+   "priority": 3
+  },
+  "tris": [
+   2582,
+   658,
+   300
+  ]
+ },
+ "school": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     24.0,
+     10.500000000000002,
+     18.2
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     6
+    ]
+   }
+  ],
+  "bytes": 1083933,
+  "category": "Buildings",
+  "meta": {
+   "demand": 90,
+   "height": 15.100000000000001,
+   "label": "bld.school",
+   "lot": [
+    64,
+    50
+   ],
+   "priority": 2
+  },
+  "tris": [
+   6868,
+   1416,
+   790
+  ]
+ },
+ "shop_row": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     10.0,
+     10.2,
+     4.5
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -5.5
+    ]
+   }
+  ],
+  "bytes": 459953,
+  "category": "Buildings",
+  "meta": {
+   "demand": 45,
+   "height": 13.5,
+   "label": "bld.shops",
+   "lot": [
+    24,
+    14
+   ]
+  },
+  "tris": [
+   2887,
+   723,
+   343
+  ]
+ },
+ "slot": {
+  "anchors": [
+   {
+    "name": "top",
+    "pos": [
+     0,
+     0.2,
+     0
+    ]
+   }
+  ],
+  "bytes": 32677,
+  "category": "PowerSystems",
+  "meta": {
+   "ground": false,
+   "label": "eq.slot"
+  },
+  "tris": [
+   160,
+   72,
+   72
+  ]
+ },
+ "solar": {
+  "anchors": [
+   {
+    "name": "lv0",
+    "pos": [
+     9.3,
+     1.5,
+     -5.9
+    ]
+   },
+   {
+    "name": "mv0",
+    "pos": [
+     9.3,
+     1.5,
+     -5.9
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     2.2,
+     0
+    ]
+   }
+  ],
+  "bytes": 89620,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 2.4,
+   "label": "eq.solar",
+   "lot": [
+    20,
+    14
+   ]
+  },
+  "tris": [
+   384,
+   336,
+   48
+  ]
+ },
+ "station": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -22.0,
+     7.0,
+     7.0
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -12
+    ]
+   }
+  ],
+  "bytes": 562657,
+  "category": "Buildings",
+  "meta": {
+   "demand": 110,
+   "height": 17,
+   "label": "bld.station",
+   "lot": [
+    70,
+    40
+   ],
+   "priority": 2
+  },
+  "tris": [
+   2738,
+   1478,
+   594
+  ]
+ },
+ "street_lamp": {
+  "anchors": [
+   {
+    "name": "glow",
+    "pos": [
+     0,
+     0,
+     -1.25
+    ]
+   }
+  ],
+  "bytes": 18138,
+  "category": "Environment",
+  "meta": {
+   "height": 6.2,
+   "label": "env.lamp"
+  },
+  "tris": [
+   56,
+   56,
+   46
+  ]
+ },
+ "substation": {
+  "anchors": [
+   {
+    "name": "in0_0",
+    "pos": [
+     -14.0,
+     9.0,
+     -5.0
+    ]
+   },
+   {
+    "name": "in0_1",
+    "pos": [
+     -14.0,
+     9.0,
+     0.0
+    ]
+   },
+   {
+    "name": "in0_2",
+    "pos": [
+     -14.0,
+     9.0,
+     5.0
+    ]
+   },
+   {
+    "name": "in1_0",
+    "pos": [
+     0.0,
+     9.0,
+     -5.0
+    ]
+   },
+   {
+    "name": "in1_1",
+    "pos": [
+     0.0,
+     9.0,
+     0.0
+    ]
+   },
+   {
+    "name": "in1_2",
+    "pos": [
+     0.0,
+     9.0,
+     5.0
+    ]
+   },
+   {
+    "name": "feeder0",
+    "pos": [
+     18.0,
+     11.9,
+     -12.0
+    ]
+   },
+   {
+    "name": "feeder1",
+    "pos": [
+     18.0,
+     11.9,
+     0.0
+    ]
+   },
+   {
+    "name": "feeder2",
+    "pos": [
+     18.0,
+     11.9,
+     12.0
+    ]
+   }
+  ],
+  "bytes": 1221179,
+  "category": "PowerSystems",
+  "meta": {
+   "aoReach": 4.0,
+   "height": 14,
+   "label": "eq.substation",
+   "lot": [
+    44,
+    34
+   ]
+  },
+  "tris": [
+   7166,
+   3097,
+   764
+  ]
+ },
+ "switchgear": {
+  "anchors": [
+   {
+    "name": "top",
+    "pos": [
+     0,
+     2.0,
+     0
+    ]
+   }
+  ],
+  "bytes": 20385,
+  "category": "PowerSystems",
+  "meta": {
+   "height": 2.0,
+   "label": "eq.switch"
+  },
+  "tris": [
+   60,
+   60,
+   52
+  ]
+ },
+ "taxi": {
+  "anchors": [
+   {
+    "name": "lightF",
+    "pos": [
+     0,
+     0.6,
+     -2.6
+    ]
+   }
+  ],
+  "bytes": 33996,
+  "category": "Vehicles",
+  "meta": {
+   "height": 1.6,
+   "label": "env.car",
+   "length": 4.6
+  },
+  "tris": [
+   140,
+   108,
+   52
+  ]
+ },
+ "tower": {
+  "anchors": [
+   {
+    "name": "hv0",
+    "pos": [
+     -6.5,
+     20.64,
+     0
+    ]
+   },
+   {
+    "name": "hv1",
+    "pos": [
+     6.5,
+     20.64,
+     0
+    ]
+   },
+   {
+    "name": "hv2",
+    "pos": [
+     -5.6,
+     24.72,
+     0
+    ]
+   },
+   {
+    "name": "hv3",
+    "pos": [
+     5.6,
+     24.72,
+     0
+    ]
+   },
+   {
+    "name": "hv4",
+    "pos": [
+     -4.7,
+     28.8,
+     0
+    ]
+   },
+   {
+    "name": "hv5",
+    "pos": [
+     4.7,
+     28.8,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     34.0,
+     0
+    ]
+   }
+  ],
+  "bytes": 329056,
+  "category": "PowerSystems",
+  "meta": {
+   "aoReach": 2.0,
+   "height": 34.0,
+   "label": "eq.tower"
+  },
+  "tris": [
+   1484,
+   1180,
+   276
+  ]
+ },
+ "traffic_light": {
+  "anchors": [],
+  "bytes": 30851,
+  "category": "Environment",
+  "meta": {
+   "height": 5.8,
+   "label": "env.signal"
+  },
+  "tris": [
+   116,
+   84,
+   84
+  ]
+ },
+ "train_car": {
+  "anchors": [],
+  "bytes": 26395,
+  "category": "Vehicles",
+  "meta": {
+   "height": 3.6,
+   "label": "env.train",
+   "length": 20.0
+  },
+  "tris": [
+   92,
+   92,
+   40
+  ]
+ },
+ "train_loco": {
+  "anchors": [],
+  "bytes": 31269,
+  "category": "Vehicles",
+  "meta": {
+   "height": 3.6,
+   "label": "env.train",
+   "length": 20.0
+  },
+  "tris": [
+   106,
+   106,
+   54
+  ]
+ },
+ "tree_a": {
+  "anchors": [],
+  "bytes": 34025,
+  "category": "Environment",
+  "meta": {
+   "height": 5.0,
+   "label": "env.tree"
+  },
+  "tris": [
+   177,
+   49,
+   33
+  ]
+ },
+ "tree_ginkgo": {
+  "anchors": [],
+  "bytes": 34030,
+  "category": "Environment",
+  "meta": {
+   "height": 5.0,
+   "label": "env.tree"
+  },
+  "tris": [
+   177,
+   49,
+   33
+  ]
+ },
+ "tree_pine": {
+  "anchors": [],
+  "bytes": 16730,
+  "category": "Environment",
+  "meta": {
+   "height": 5.0,
+   "label": "env.tree"
+  },
+  "tris": [
+   70,
+   52,
+   26
+  ]
+ },
+ "van_white": {
+  "anchors": [
+   {
+    "name": "lightF",
+    "pos": [
+     0,
+     0.6,
+     -2.6
+    ]
+   }
+  ],
+  "bytes": 34698,
+  "category": "Vehicles",
+  "meta": {
+   "height": 1.6,
+   "label": "env.car",
+   "length": 4.6
+  },
+  "tris": [
+   142,
+   110,
+   54
+  ]
+ },
+ "villa": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -6.5,
+     10.799999999999999,
+     -4.6
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -6.5
+    ]
+   }
+  ],
+  "bytes": 392900,
+  "category": "Buildings",
+  "meta": {
+   "demand": 24,
+   "height": 14.2,
+   "label": "bld.villa",
+   "lot": [
+    18,
+    16
+   ]
+  },
+  "tris": [
+   2381,
+   665,
+   293
+  ]
+ },
+ "villa_b": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     -6.5,
+     10.799999999999999,
+     -4.6
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -6.5
+    ]
+   }
+  ],
+  "bytes": 392902,
+  "category": "Buildings",
+  "meta": {
+   "demand": 22,
+   "height": 14.2,
+   "label": "bld.villa",
+   "lot": [
+    18,
+    16
+   ]
+  },
+  "tris": [
+   2381,
+   665,
+   293
+  ]
+ },
+ "warehouse": {
+  "anchors": [
+   {
+    "name": "service",
+    "pos": [
+     24.0,
+     7.0,
+     16.0
+    ]
+   },
+   {
+    "name": "door",
+    "pos": [
+     0,
+     0,
+     -19
+    ]
+   }
+  ],
+  "bytes": 472311,
+  "category": "Buildings",
+  "meta": {
+   "demand": 150,
+   "height": 13.0,
+   "label": "bld.logistics",
+   "level": "mv",
+   "lot": [
+    56,
+    40
+   ]
+  },
+  "tris": [
+   2236,
+   1294,
+   606
+  ]
+ },
+ "wind": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     0,
+     2.0,
+     0
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     42.0,
+     0
+    ]
+   }
+  ],
+  "bytes": 47320,
+  "category": "PowerSystems",
+  "meta": {
+   "aoReach": 2.0,
+   "height": 62,
+   "label": "eq.wind"
+  },
+  "tris": [
+   188,
+   122,
+   106
+  ]
+ },
+ "worker": {
+  "anchors": [],
+  "bytes": 48422,
+  "category": "Characters",
+  "meta": {
+   "ground": false,
+   "height": 1.75,
+   "label": "env.person"
+  },
+  "tris": [
+   175,
+   157,
+   59
+  ]
+ }
+}

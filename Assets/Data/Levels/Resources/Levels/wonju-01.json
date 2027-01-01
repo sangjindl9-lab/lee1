@@ -1,0 +1,118 @@
+{
+ "id": "wonju-01",
+ "city": "wonju",
+ "index": 1,
+ "district": "d01",
+ "budget": 1200,
+ "timeLimit": 0,
+ "reward": {
+  "money": 600,
+  "xp": 40,
+  "incomePerHour": 60
+ },
+ "nodes": [
+  {
+   "id": "src",
+   "kind": "source",
+   "x": -214,
+   "z": 9,
+   "cap": 300,
+   "level": "mv"
+  },
+  {
+   "id": "tx",
+   "kind": "transformer",
+   "x": -214,
+   "z": -10,
+   "equip": "tx50",
+   "cap": 50
+  },
+  {
+   "id": "h1",
+   "kind": "load",
+   "x": -235.5,
+   "z": -24.2,
+   "demand": 5,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "h1"
+  },
+  {
+   "id": "h2",
+   "kind": "load",
+   "x": -227.0,
+   "z": -24.6,
+   "demand": 6,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "h2"
+  },
+  {
+   "id": "h3",
+   "kind": "load",
+   "x": -199.5,
+   "z": -24.2,
+   "demand": 5,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "h3"
+  }
+ ],
+ "lines": [
+  {
+   "id": "f1",
+   "a": "src",
+   "b": "tx",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  }
+ ],
+ "wires": [
+  "lv"
+ ],
+ "equips": [],
+ "stock": {},
+ "blocked": [],
+ "hints": [
+  "hint.drag",
+  "hint.test"
+ ],
+ "solutions": [
+  [
+   {
+    "op": "line",
+    "a": "tx",
+    "b": "h1",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "tx",
+    "b": "h2",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "tx",
+    "b": "h3",
+    "wire": "lv"
+   }
+  ]
+ ],
+ "stars": {
+  "saving": {
+   "type": "budget",
+   "max": 829
+  },
+  "bonus": [
+   {
+    "type": "maxUtil",
+    "max": 0.5
+   }
+  ]
+ }
+}

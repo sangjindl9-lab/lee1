@@ -1,114 +1,293 @@
 using System;
+using System.Collections;
+using Blackout.CameraControl;
 using Blackout.City;
+using Blackout.Economy;
+using Blackout.Missions;
+using Blackout.PowerGrid;
+using Blackout.SaveSystem;
 using Blackout.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 namespace Blackout
 {
-    /// <summary>게임 전체를 조립하고 화면 전환을 맡는 최상위 객체.</summary>
+    /// <summary>게임 전체를 조립하고 화면 흐름(로고 → 타이틀 → 도시 → 퍼즐 → 결과)을 맡는 최상위 객체.</summary>
     public sealed class GameApp : MonoBehaviour
     {
+        public GameData Data { get; private set; }
         public RenderRig Rig { get; private set; }
-        public UiRoot Ui { get; private set; }
+        public CityView City { get; private set; }
+        public CameraRig Cam { get; private set; }
+        public GameUi Ui { get; private set; }
+        public PuzzleController Puzzle { get; private set; }
+        UiRoot uiRoot;
+        int hintIndex;
+        bool titleOrbit;
+        float timeGoal = 1f;
+        bool scripted;
 
         void Awake()
         {
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
+            Data = new GameData();
+            Data.LoadStatic();
+            Data.LoadOrCreate();
+
+            ModelLibrary.Init();
             Rig = RenderRig.Create();
-            Ui = UiRoot.Create();
-            BuildSmokeScene();
-            BuildSmokeUi();
-            Debug.Log("[bo] 시작. 입력 장치: 마우스=" + (Mouse.current != null) + ", 터치=" + (Touchscreen.current != null)
-                + ", 그래픽=" + SystemInfo.graphicsDeviceType + ", 파이프라인=" + (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null));
+            City = CityView.Create(Data.City);
+            Cam = gameObject.AddComponent<CameraRig>();
+            Cam.Cam = Rig.Cam;
+            Cam.OverUi = OverUi;
+            OverviewSnap();
+            foreach (LevelDef level in Data.Levels)
+                if (Data.State.Progress.Cleared(level.Id)) City.Power.Set(level.District, 1f);
+
+            Sfx.Create(transform);
+            uiRoot = UiRoot.Create();
+            Blackout.UI.Ui.ClickSound = () => Sfx.Play("click");
+            Ui = new GameUi(this, uiRoot.Root);
+            ApplySettings();
+            Debug.Log("[bo] 시작. 마우스=" + (Mouse.current != null) + ", 그래픽=" + SystemInfo.graphicsDeviceType + ", 저장=" + Data.LoadedFrom
+                + ", 언어=" + Data.Loc.Code + ", 건물=" + City.Buildings.Count);
 
             string shots = Arg("-boshots");
-            if (shots != null) gameObject.AddComponent<ShotDirector>().Begin(this, shots);
+            if (shots != null) { scripted = true; gameObject.AddComponent<ShotDirector>().Begin(this, shots); }
+            else StartCoroutine(Intro());
         }
 
-        // 환경 검증용 임시 장면: URP 조명·그림자·발광·블룸이 실제로 동작하는지 본다.
-        void BuildSmokeScene()
+        IEnumerator Intro()
         {
-            var lit = Resources.Load<Material>("Materials/BO_Lit");
-            var emissive = Resources.Load<Material>("Materials/BO_Emissive");
-            if (lit == null || emissive == null) Debug.LogError("[bo] 재질을 찾지 못했습니다.");
+            Ui.ShowLogo();
+            yield return new WaitForSeconds(1.5f);
+            if (!Data.State.LanguageChosen) Ui.ShowLanguageSelect(true);
+            else ShowTitle();
+        }
 
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ground.transform.localScale = new Vector3(120f, 1f, 120f);
-            ground.transform.position = new Vector3(0f, -0.5f, 0f);
-            Paint(ground, lit, new Color(0.10f, 0.12f, 0.15f), Color.black);
+        public void AfterLanguageChosen() { ShowTitle(); }
 
-            var rng = new System.Random(7);
-            for (int x = -3; x <= 3; x++)
-                for (int z = -3; z <= 3; z++)
+        public void ShowTitle()
+        {
+            titleOrbit = true;
+            Cam.InputEnabled = false;
+            Ui.ShowTitle();
+        }
+
+        // ── 게임 시작 ───────────────────────────────────────────────────────────
+        public void NewGame()
+        {
+            Data.DeleteSave();
+            Data.NewGame(true);
+            foreach (LevelDef level in Data.Levels) City.Power.Set(level.District, 0f);
+            Data.Save();
+            EnterCity(false);
+        }
+
+        public void ContinueGame() { EnterCity(true); }
+
+        void EnterCity(bool resumed)
+        {
+            titleOrbit = false;
+            Cam.InputEnabled = true;
+            BackToCity();
+            if (resumed)
+            {
+                // 자리를 비운 동안 쌓인 전력 판매 수익
+                double hours;
+                long income = OfflineIncome.Compute(Data.State.Progress.IncomePerHour(Data.Levels), Data.State.LastSeen, GameData.Now, out hours);
+                if (income > 0)
                 {
-                    float h = 4f + (float)rng.NextDouble() * 18f;
-                    GameObject b = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    b.transform.localScale = new Vector3(7f, h, 7f);
-                    b.transform.position = new Vector3(x * 12f, h * 0.5f, z * 12f);
-                    Paint(b, lit, new Color(0.20f, 0.23f, 0.28f), Color.black);
-
-                    GameObject band = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    band.transform.localScale = new Vector3(7.1f, 0.5f, 7.1f);
-                    band.transform.position = new Vector3(x * 12f, h * 0.7f, z * 12f);
-                    bool on = (x + z) % 2 == 0;
-                    Paint(band, emissive, new Color(0.05f, 0.06f, 0.08f), on ? new Color(1f, 0.71f, 0.18f) * 4f : Color.black);
+                    Data.State.Company.Earn(income, "ledger.offline", GameData.Now);
+                    Ui.ShowNotice(Data.Loc.T("offline.title"), "+" + Data.Loc.Number(income), "coin", Blackout.UI.Ui.Amber);
+                    Ui.RefreshMoney();
                 }
-
-            Rig.Cam.transform.position = new Vector3(95f, 110f, -95f);
-            Rig.Cam.transform.LookAt(new Vector3(0f, 4f, 0f));
+                else if (Data.LoadedFrom == LoadSource.Backup)
+                    Ui.ShowNotice(Data.Loc.T("settings.save"), Data.Loc.T("save.recovered"), "save", Blackout.UI.Ui.Amber);
+            }
+            Data.Save();
         }
 
-        static void Paint(GameObject go, Material material, Color baseColor, Color emission)
+        public void BackToCity()
         {
-            var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = material;
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", baseColor);
-            block.SetColor("_EmissionColor", emission);
-            r.SetPropertyBlock(block);
-        }
-
-        void BuildSmokeUi()
-        {
-            var column = new VisualElement();
-            column.style.position = Position.Absolute;
-            column.style.left = 40; column.style.right = 40; column.style.top = 60;
-            column.pickingMode = PickingMode.Ignore;
-            Ui.Root.Add(column);
-
-            var title = new Label(BuildInfo.Title.ToUpperInvariant());
-            title.style.unityFontDefinition = new StyleFontDefinition(FontLibrary.Display);
-            title.style.fontSize = 84;
-            title.style.color = new Color(0.157f, 0.843f, 1f);
-            column.Add(title);
-
-            string[] samples =
+            if (Puzzle != null) { ResetDistrict(Puzzle.Level); Puzzle.End(); Puzzle = null; }
+            Ui.UpdateLabels(null, Rig.Cam);
+            Ui.ShowCityHud();
+            LevelDef next = Data.NextLevel();
+            if (next != null && City.Power.HasDistrict(next.District))
             {
-                "한국어  블랙아웃 : 전력 제국 — 정전 복구 100%",
-                "English  Restore power to 3 houses",
-                "日本語  停電した街に電力を復旧する",
-                "简体中文  为城市恢复供电",
-                "繁體中文  為城市恢復供電",
-                "العربية  أعد الكهرباء إلى المدينة 100%",
-                "हिन्दी  शहर की बिजली बहाल करें",
-                "ไทย  กู้คืนไฟฟ้าให้เมืองที่ไฟดับทั้งเมือง",
-                "Русский  Восстановите электроснабжение",
-                "Tiếng Việt  Khôi phục điện cho thành phố",
-                "Türkçe  Şehrin elektriğini geri getirin",
-                "Polski  Przywróć zasilanie w mieście",
+                Rect r = City.Power.DistrictRect(next.District);
+                Cam.Focus(new Vector3(r.center.x, 0f, r.center.y), 330f, 38f, 40f, scripted ? 0.05f : 1.2f);
+            }
+            else OverviewCamera();
+        }
+
+        void ResetDistrict(LevelDef level)
+        {
+            City.Power.Set(level.District, Data.State.Progress.Cleared(level.Id) ? 1f : 0f);
+        }
+
+        void OverviewSnap() { Cam.Snap(new Vector3(10f, 0f, -10f), 640f, 38f, 42f); }
+        public void OverviewCamera() { Cam.Focus(new Vector3(10f, 0f, -10f), 640f, 38f, 42f, scripted ? 0.05f : 1.2f); }
+
+        public void CycleTime()
+        {
+            timeGoal = timeGoal > 0.75f ? 0.5f : timeGoal > 0.25f ? 0f : 1f;
+            if (scripted || Data.State.Settings.ReduceMotion) Rig.SetTime(timeGoal);
+        }
+
+        public void PhotoMode() { Ui.SetHidden(true); }
+
+        // ── 스테이지 ────────────────────────────────────────────────────────────
+        public void StartStage(LevelDef level)
+        {
+            if (Puzzle != null) { ResetDistrict(Puzzle.Level); Puzzle.End(); }
+            City.Power.Set(level.District, 0f);
+            Puzzle = PuzzleController.Begin(this, level);
+            hintIndex = 0;
+            PuzzleController pc = Puzzle;
+            pc.Changed += () => Ui.ShowPuzzleHud(pc, CurrentHint());
+            pc.Rejected += error =>
+            {
+                string key = "err." + error;
+                Ui.Toast(Data.Loc.Has(key) ? Data.Loc.T(key) : Data.Loc.T("err.Other"), Blackout.UI.Ui.Red);
             };
-            foreach (string s in samples)
+            pc.SlotTapped += slot => Ui.ShowSlotMenu(pc, slot);
+            pc.LineTapped += line => Ui.ShowLineMenu(pc, line);
+            pc.Completed += outcome => FinishStage(pc, outcome);
+            pc.TimedOut += () => FinishStage(pc, new StageOutcome { Success = false, TimedOut = true, Spent = pc.Session.Spent, Seconds = pc.Seconds });
+            Rect r = City.Power.DistrictRect(level.District);
+            float size = Mathf.Max(r.width, r.height);
+            Cam.Focus(new Vector3(r.center.x, 0f, r.center.y), Mathf.Clamp(size * 2.3f, 150f, 420f), 38f, 46f, scripted ? 0.05f : 1.0f);
+            Ui.ShowPuzzleHud(pc, CurrentHint());
+        }
+
+        string CurrentHint()
+        {
+            if (Puzzle == null || Puzzle.Level.Hints.Count == 0) return null;
+            return Puzzle.Level.Hints[hintIndex % Puzzle.Level.Hints.Count];
+        }
+
+        public void NextHint()
+        {
+            if (Puzzle == null) return;
+            hintIndex++;
+            if (Puzzle.View.Report != null) Puzzle.View.SetReport(null);
+            Ui.ShowPuzzleHud(Puzzle, CurrentHint());
+        }
+
+        public void RestoreStage(bool skip)
+        {
+            if (Puzzle == null) return;
+            PuzzleController pc = Puzzle;
+            Ui.UpdateLabels(null, Rig.Cam);
+            Ui.ShowSkip(() => pc.SkipRequested = true);
+            pc.Restore(skip);
+        }
+
+        void FinishStage(PuzzleController pc, StageOutcome outcome)
+        {
+            StageReward reward = Data.State.Progress.Complete(pc.Level, outcome, Data.State.Company, GameData.Now);
+            Data.Save();
+            LevelDef next = null;
+            foreach (LevelDef l in Data.Levels) if (l.Index == pc.Level.Index + 1) next = l;
+            Ui.UpdateLabels(null, Rig.Cam);
+            Ui.ShowResult(pc, outcome, reward, next != null);
+            Debug.Log("[bo] 스테이지 " + pc.Level.Id + " 결과: 성공=" + outcome.Success + ", 별=" + outcome.Stars + ", 지출=" + outcome.Spent + ", 보상=" + reward.Money);
+        }
+
+        public void ExitStage() { BackToCity(); }
+
+        public void RetryStage()
+        {
+            if (Puzzle == null) return;
+            StartStage(Puzzle.Level);
+        }
+
+        public void NextStage()
+        {
+            if (Puzzle == null) { BackToCity(); return; }
+            LevelDef next = null;
+            foreach (LevelDef l in Data.Levels) if (l.Index == Puzzle.Level.Index + 1) next = l;
+            if (next == null) { BackToCity(); return; }
+            Puzzle.End(); Puzzle = null;
+            StartStage(next);
+        }
+
+        public void ClaimDaily()
+        {
+            long money = Data.State.Progress.ClaimDaily(GameData.Today, Data.State.Company, GameData.Now);
+            if (money > 0)
             {
-                var label = new Label(s);
-                label.style.fontSize = 40;
-                label.style.marginTop = 10;
-                label.style.whiteSpace = WhiteSpace.Normal;
-                column.Add(label);
+                Sfx.Play("coin");
+                Data.Save();
+                Ui.ShowCityHud();
+                Ui.Toast("+" + Data.Loc.Number(money), Blackout.UI.Ui.Amber);
             }
         }
+
+        public void DeleteSaveAndRestart()
+        {
+            if (Puzzle != null) { Puzzle.End(); Puzzle = null; }
+            Data.DeleteSave();
+            Data.NewGame(true);
+            foreach (LevelDef level in Data.Levels) City.Power.Set(level.District, 0f);
+            Ui.CloseSheet();
+            Ui.UpdateLabels(null, Rig.Cam);
+            OverviewCamera();
+            ShowTitle();
+        }
+
+        public void ApplySettings()
+        {
+            Settings s = Data.State.Settings;
+            if (Sfx.I != null) { Sfx.I.Volume = (float)s.Sfx; Sfx.I.AmbientVolume = (float)s.Ambient; Sfx.I.Haptics = s.Haptics; }
+            Cam.Rotate90 = s.Rotate90;
+            Rig.SetQuality(s.Graphics);
+            if (Data.State.Progress.Stages.Count > 0 || Data.State.LanguageChosen) Data.Save();
+        }
+
+        // ── 입력 보조 ───────────────────────────────────────────────────────────
+        /// <summary>화면 좌표가 UI 요소 위인가(월드 조작을 막기 위해).</summary>
+        public bool OverUi(Vector2 screen)
+        {
+            if (uiRoot == null || uiRoot.Root.panel == null) return false;
+            Vector2 p = RuntimePanelUtils.ScreenToPanel(uiRoot.Root.panel, new Vector2(screen.x, Screen.height - screen.y));
+            return uiRoot.Root.panel.Pick(p) != null;
+        }
+
+        public bool WorldInput { get { return !Ui.SheetOpen && !Cam.Focusing && !Ui.Hidden; } }
+
+        void Update()
+        {
+            if (titleOrbit && !Cam.Focusing) Cam.Snap(Cam.Target, Cam.Distance, Cam.Yaw + Time.deltaTime * 2.2f, Cam.Pitch);
+            if (Mathf.Abs(Rig.Night - timeGoal) > 0.002f) Rig.SetTime(Mathf.MoveTowards(Rig.Night, timeGoal, Time.deltaTime * 0.45f));
+            Cam.InputEnabled = !titleOrbit && !Ui.SheetOpen && (Puzzle == null || !Puzzle.Restoring);
+            if (Ui.Hidden)
+            {
+                bool tap = (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || (Touch.activeTouches.Count > 0 && Touch.activeTouches[0].phase == UnityEngine.InputSystem.TouchPhase.Ended && !Cam.Dragged);
+                if (tap) Ui.SetHidden(false);
+            }
+            // 화면 비율에 따라 UI 배율 기준을 바꾼다(세로 폰은 폭, 태블릿·가로는 높이)
+            float aspect = Screen.width / (float)Mathf.Max(1, Screen.height);
+            if (uiRoot.Panel != null) uiRoot.Panel.match = aspect > 0.7f ? 1f : 0f;
+        }
+
+        void LateUpdate()
+        {
+            Ui.Tick();
+            if (Puzzle != null && !Puzzle.Restoring && !Puzzle.Finished)
+            {
+                Ui.UpdatePuzzle(Puzzle);
+                Ui.UpdateLabels(Puzzle.View.Labels, Rig.Cam);
+            }
+        }
+
+        void OnApplicationPause(bool paused) { if (paused && Data != null && Data.State != null && Data.State.LanguageChosen) Data.Save(); }
+        void OnApplicationQuit() { if (Data != null && Data.State != null && Data.State.LanguageChosen) Data.Save(); }
 
         public static string Arg(string name)
         {

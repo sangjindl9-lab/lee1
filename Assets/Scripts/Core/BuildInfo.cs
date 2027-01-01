@@ -5,5 +5,6 @@ namespace Blackout
     {
         public const string Version = "0.1.0";
         public const string Title = "BLACKOUT : Power Empire";
+        public const string SupportEmail = "pm999@naver.com";
     }
 }

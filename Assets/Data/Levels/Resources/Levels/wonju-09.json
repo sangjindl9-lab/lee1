@@ -1,0 +1,249 @@
+{
+ "id": "wonju-09",
+ "city": "wonju",
+ "index": 9,
+ "district": "d09",
+ "budget": 4711,
+ "timeLimit": 180,
+ "reward": {
+  "money": 3600,
+  "xp": 120,
+  "incomePerHour": 400
+ },
+ "nodes": [
+  {
+   "id": "src",
+   "kind": "source",
+   "x": -30,
+   "z": 60,
+   "cap": 300,
+   "level": "mv"
+  },
+  {
+   "id": "j1",
+   "kind": "pole",
+   "x": -16,
+   "z": 60
+  },
+  {
+   "id": "j2",
+   "kind": "pole",
+   "x": -16,
+   "z": 84
+  },
+  {
+   "id": "jt",
+   "kind": "transformer",
+   "x": 8,
+   "z": 84,
+   "equip": "tx100",
+   "cap": 100
+  },
+  {
+   "id": "g1",
+   "kind": "slot",
+   "x": 50,
+   "z": 86
+  },
+  {
+   "id": "g2",
+   "kind": "slot",
+   "x": 24,
+   "z": 88
+  },
+  {
+   "id": "hos",
+   "kind": "load",
+   "x": 10.0,
+   "z": 43.0,
+   "demand": 260,
+   "required": true,
+   "priority": 3,
+   "level": "mv",
+   "building": "hos"
+  },
+  {
+   "id": "k1",
+   "kind": "load",
+   "x": -10.0,
+   "z": 93.5,
+   "demand": 45,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "k1"
+  },
+  {
+   "id": "k2",
+   "kind": "load",
+   "x": 40.5,
+   "z": 102.6,
+   "demand": 24,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "k2"
+  },
+  {
+   "id": "k3",
+   "kind": "load",
+   "x": 67.0,
+   "z": 95.9,
+   "demand": 12,
+   "required": false,
+   "priority": 0,
+   "level": "lv",
+   "building": "k3"
+  }
+ ],
+ "lines": [
+  {
+   "id": "f1",
+   "a": "src",
+   "b": "j1",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "f2",
+   "a": "j1",
+   "b": "j2",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "f3",
+   "a": "j2",
+   "b": "jt",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  }
+ ],
+ "wires": [
+  "lv",
+  "lvh",
+  "mv"
+ ],
+ "equips": [
+  "gen100",
+  "pole"
+ ],
+ "stock": {},
+ "blocked": [],
+ "hints": [
+  "hint.shortage",
+  "hint.generator",
+  "hint.time"
+ ],
+ "solutions": [
+  [
+   {
+    "op": "line",
+    "a": "j1",
+    "b": "hos",
+    "wire": "mv"
+   },
+   {
+    "op": "equip",
+    "slot": "g2",
+    "equip": "gen100"
+   },
+   {
+    "op": "equip",
+    "slot": "g1",
+    "equip": "pole"
+   },
+   {
+    "op": "line",
+    "a": "g2",
+    "b": "k1",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "g2",
+    "b": "k2",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "g2",
+    "b": "g1",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "g1",
+    "b": "k3",
+    "wire": "lv"
+   }
+  ],
+  [
+   {
+    "op": "line",
+    "a": "j1",
+    "b": "hos",
+    "wire": "mv"
+   },
+   {
+    "op": "equip",
+    "slot": "g1",
+    "equip": "gen100"
+   },
+   {
+    "op": "equip",
+    "slot": "g2",
+    "equip": "pole"
+   },
+   {
+    "op": "line",
+    "a": "g1",
+    "b": "g2",
+    "wire": "lvh"
+   },
+   {
+    "op": "line",
+    "a": "g2",
+    "b": "jt",
+    "wire": "lvh"
+   },
+   {
+    "op": "line",
+    "a": "jt",
+    "b": "k1",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "g1",
+    "b": "k2",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "g1",
+    "b": "k3",
+    "wire": "lv"
+   }
+  ]
+ ],
+ "stars": {
+  "saving": {
+   "type": "budget",
+   "max": 3961
+  },
+  "bonus": [
+   {
+    "type": "optional",
+    "max": 0
+   },
+   {
+    "type": "time",
+    "max": 120
+   }
+  ]
+ }
+}
