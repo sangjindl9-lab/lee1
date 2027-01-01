@@ -4,6 +4,9 @@ using System.IO;
 using Blackout.Localization;
 using Blackout.PowerGrid;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
 
 namespace Blackout
 {
@@ -49,6 +52,59 @@ namespace Blackout
 
         IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
 
+        // ── 입력 자체 점검: 진짜 마우스 이벤트를 흘려 넣어 버튼·끌기가 실제 입력 경로로 반응하는지 본다 ──
+        IEnumerator Mouse(Vector2 screen, bool pressed)
+        {
+            var state = new MouseState { position = screen };
+            if (pressed) state = state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, true);
+            InputSystem.QueueStateEvent(UnityEngine.InputSystem.Mouse.current, state);
+            yield return null;
+        }
+
+        IEnumerator Click(Vector2 screen)
+        {
+            yield return Mouse(screen, false);
+            yield return Mouse(screen, true);
+            yield return null;
+            yield return Mouse(screen, false);
+            yield return null;
+            yield return null;
+        }
+
+        IEnumerator Drag(Vector2 from, Vector2 to)
+        {
+            yield return Mouse(from, false);
+            yield return Mouse(from, true);
+            for (int i = 1; i <= 10; i++) yield return Mouse(Vector2.Lerp(from, to, i / 10f), true);
+            yield return null;
+            yield return Mouse(to, false);
+            yield return null;
+            yield return null;
+        }
+
+        /// <summary>글자가 text 인 버튼의 화면 좌표(왼쪽 아래 원점). 없으면 null.</summary>
+        Vector2? ButtonCenter(string text)
+        {
+            VisualElement root = app.UiRootElement;
+            foreach (Button b in root.Query<Button>().ToList())
+            {
+                bool match = false;
+                foreach (Label l in b.Query<Label>().ToList()) if (l.text == text) match = true;
+                if (!match) continue;
+                Rect r = b.worldBound;
+                float sx = Screen.width / root.worldBound.width, sy = Screen.height / root.worldBound.height;
+                return new Vector2(r.center.x * sx, Screen.height - r.center.y * sy);
+            }
+            return null;
+        }
+
+        Vector2 NodeScreen(string id)
+        {
+            Vector3 top = app.Puzzle.View.NodeTop(id);
+            Vector3 sp = app.Cam.Cam.WorldToScreenPoint(new Vector3(top.x, Mathf.Min(top.y, 3f), top.z));
+            return new Vector2(sp.x, sp.y);
+        }
+
         void Solve(LevelDef level, int solution)
         {
             foreach (Dictionary<string, object> op in level.Solutions[solution])
@@ -73,8 +129,15 @@ namespace Blackout
             yield return Frames(6);
             yield return Shot("title");
 
-            // 정전된 도시
-            app.NewGame();
+            // 정전된 도시. '새 게임' 버튼을 마우스 이벤트로 눌러 본다
+            if (UnityEngine.InputSystem.Mouse.current != null)
+            {
+                Vector2? pos = ButtonCenter(app.Data.Loc.T("title.new"));
+                if (pos.HasValue) yield return Click(pos.Value);
+                yield return Frames(4);
+                Debug.Log("[input] 타이틀 '새 게임' 버튼 클릭(" + pos + ") → " + (app.OnTitle ? "반응 없음" : "반응함"));
+            }
+            if (app.OnTitle) app.NewGame();
             yield return Frames(8);
             yield return Shot("city_blackout");
             app.OverviewCamera();
@@ -89,8 +152,22 @@ namespace Blackout
             app.StartStage(first);
             yield return Frames(10);
             yield return Shot("stage1_start");
-            app.Puzzle.Connect("tx", "h1");
-            app.Puzzle.Test();
+            // 변압기에서 집까지 마우스로 끌어 전선을 이어 본다
+            int linesBefore = app.Puzzle.Session.Lines.Count;
+            if (UnityEngine.InputSystem.Mouse.current != null) yield return Drag(NodeScreen("tx"), NodeScreen("h1"));
+            bool dragged = app.Puzzle.Session.Lines.Count > linesBefore;
+            Debug.Log("[input] 전선 끌기(변압기→집) → " + (dragged ? "연결됨" : "연결 안 됨"));
+            if (!dragged) app.Puzzle.Connect("tx", "h1");
+            // '공급 테스트' 버튼도 마우스로 누른다
+            Vector2? testPos = ButtonCenter(app.Data.Loc.T("puzzle.test"));
+            bool tested = false;
+            if (testPos.HasValue && UnityEngine.InputSystem.Mouse.current != null)
+            {
+                yield return Click(testPos.Value);
+                tested = app.Puzzle.LastOutcome != null;
+            }
+            Debug.Log("[input] '공급 테스트' 버튼 클릭(" + testPos + ") → " + (tested ? "반응함" : "반응 없음"));
+            if (!tested) app.Puzzle.Test();
             yield return Frames(4);
             yield return Shot("stage1_test_fail");
             app.Puzzle.Connect("tx", "h2");
@@ -139,7 +216,7 @@ namespace Blackout
             app.Cam.Snap(new Vector3(-205f, 0f, -62f), 210f, 24f, 36f);
             yield return Frames(4);
             yield return Shot("city_night_village");
-            app.Cam.Snap(new Vector3(326f, 0f, 30f), 330f, -32f, 36f);
+            app.Cam.Snap(new Vector3(338f, 0f, 70f), 300f, 38f, 38f);
             yield return Frames(4);
             yield return Shot("city_substation");
             app.CycleTime(); app.CycleTime();
@@ -210,6 +287,16 @@ namespace Blackout
             panel.style.left = 0; panel.style.right = 0; panel.style.top = 0; panel.style.bottom = 0;
             panel.style.backgroundColor = new Color(0.03f, 0.08f, 0.13f, 1f);
             panel.style.paddingLeft = 40; panel.style.paddingRight = 40; panel.style.paddingTop = 40;
+            var state = new UnityEngine.UIElements.Label("advanced text = " + Blackout.UI.UiRoot.AdvancedText);
+            state.style.fontSize = 34; state.style.color = new Color(0.16f, 0.84f, 1f); state.style.marginBottom = 10;
+            panel.Add(state);
+            foreach (string extra in new[] { "\u0939\u093f\u0928\u094d\u0926\u0940: \u092c\u093f\u091c\u0932\u0940 \u092c\u0939\u093e\u0932 \u0915\u0930\u0947\u0902 \u00b7 \u091f\u094d\u0930\u093e\u0902\u0938\u092b\u093c\u0949\u0930\u094d\u092e\u0930",
+                                             "\u0e44\u0e17\u0e22: \u0e01\u0e39\u0e49\u0e44\u0e1f\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08 \u00b7 \u0e2b\u0e21\u0e49\u0e2d\u0e41\u0e1b\u0e25\u0e07 \u00b7 \u0e17\u0e35\u0e48\u0e19\u0e35\u0e48" })
+            {
+                var line = new UnityEngine.UIElements.Label(extra);
+                line.style.fontSize = 44; line.style.color = Color.white; line.style.marginBottom = 6;
+                panel.Add(line);
+            }
             string[] samples =
             {
                 "6. \u0645\u062c\u0645\u0639 \u0633\u0643\u0646\u064a \u062c\u062f\u064a\u062f",

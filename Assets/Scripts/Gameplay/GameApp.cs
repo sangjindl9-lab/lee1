@@ -26,6 +26,7 @@ namespace Blackout
         public PuzzleController Puzzle { get; private set; }
         UiRoot uiRoot;
         public UnityEngine.UIElements.VisualElement UiRootElement { get { return uiRoot.Root; } }
+        public bool OnTitle { get { return titleOrbit; } }
         int hintIndex;
         bool titleOrbit;
         float timeGoal = 1f;

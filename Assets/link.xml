@@ -1,0 +1,7 @@
+<linker>
+  <!-- UiRoot 가 고급 텍스트 엔진 스위치를 확인할 때 이름으로 찾는 내부 형식. 코드 제거(스트리핑)에서 빼 둔다. -->
+  <assembly fullname="UnityEngine.UIElementsModule">
+    <type fullname="UnityEngine.UIElements.TextUtilities" preserve="all" />
+    <type fullname="UnityEngine.UIElements.PanelSettings" preserve="fields" />
+  </assembly>
+</linker>

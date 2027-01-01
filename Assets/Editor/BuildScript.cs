@@ -135,8 +135,47 @@ namespace Blackout.EditorTools
         }
 
         // ── UI Toolkit 패널 설정 ─────────────────────────────────────────────────
+        /// <summary>
+        /// Project Settings > UI Toolkit > "Enable Advanced Text Generator" 를 켠다.
+        /// 이 설정이 꺼져 있으면 아랍어 글자 이음·오른쪽→왼쪽 배치, 힌디어 결합 문자, 태국어 성조 부호가 제대로 나오지 않는다.
+        /// 공개 API 가 없어 에디터 내부 설정 클래스를 이름으로 찾아 쓴다.
+        /// </summary>
+        static void EnableAdvancedText()
+        {
+            Type settings = null;
+            foreach (System.Reflection.Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                settings = a.GetType("UnityEditor.UIElements.UIToolkitProjectSettings");
+                if (settings != null) break;
+            }
+            if (settings == null) throw new Exception("UIToolkitProjectSettings 를 찾지 못했습니다. 유니티 버전이 바뀌었는지 확인하세요.");
+            var prop = settings.GetProperty("enableAdvancedText", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            if (prop == null) throw new Exception("enableAdvancedText 설정을 찾지 못했습니다.");
+            prop.SetValue(null, true);
+            Debug.Log("[bootstrap] 고급 텍스트 엔진 설정: " + prop.GetValue(null));
+        }
+
+        /// <summary>패널 설정에 ICU 데이터(양방향·줄바꿈 규칙)를 붙인다. 빌드에 이 데이터가 들어가야 실행 중에 고급 텍스트 엔진이 돈다.</summary>
+        static void AssignIcu(PanelSettings panel)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var assign = typeof(PanelSettings).GetMethod("AssignICUData", flags);
+            if (assign != null) assign.Invoke(panel, null);
+            var field = typeof(PanelSettings).GetField("m_ICUDataAsset", flags);
+            if (field == null) throw new Exception("PanelSettings.m_ICUDataAsset 를 찾지 못했습니다.");
+            var icu = field.GetValue(panel) as TextAsset;
+            if (icu == null)
+            {
+                icu = AssetDatabase.GetBuiltinExtraResource<TextAsset>("icudt73l.bytes");
+                field.SetValue(panel, icu);
+            }
+            if (icu == null) throw new Exception("ICU 데이터(icudt73l)를 찾지 못했습니다.");
+            Debug.Log("[bootstrap] ICU 데이터 연결: " + icu.name + " " + icu.bytes.Length + "바이트");
+        }
+
         static void SetupUi()
         {
+            EnableAdvancedText();
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
             if (panel == null)
             {
@@ -151,7 +190,9 @@ namespace Blackout.EditorTools
             panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             panel.match = 0f;
             panel.sortingOrder = 10;
+            AssignIcu(panel);
             EditorUtility.SetDirty(panel);
+            AssetDatabase.SaveAssets();
         }
 
         static void SetupScene()

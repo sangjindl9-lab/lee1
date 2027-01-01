@@ -45,9 +45,8 @@ namespace Blackout.UI
         void OnLanguage()
         {
             Ui.Rtl = L.Rtl;
-            // languageDirection 을 RTL 로 두면 숫자·영문까지 뒤집혀 보였다(6000.3.26f1 실측). 방향 판단은 고급 텍스트 엔진의 양방향 처리에 맡기고
-            // 줄 정렬과 배치 순서만 직접 뒤집는다.
-            root.languageDirection = LanguageDirection.LTR;
+// 고급 텍스트 엔진이 꺼진 상태에서 RTL 을 주면 글자열을 통째로 뒤집어 숫자까지 거꾸로 나온다(실측). 엔진이 켜져 있을 때만 준다.
+            root.languageDirection = L.Rtl && UiRoot.AdvancedText ? LanguageDirection.RTL : LanguageDirection.LTR;
             root.style.unityFontDefinition = new StyleFontDefinition(FontLibrary.Body(L.Code));
             if (rebuild != null) rebuild();
         }
