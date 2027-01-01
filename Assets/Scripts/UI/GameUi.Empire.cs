@@ -73,9 +73,9 @@ namespace Blackout.UI
                 for (int i = 0; i < tabs.Length; i++)
                 {
                     int index = i;
-                    Button b = Ui.Btn(tabs[i], null, () => onTab(index), i == active ? Ui.Cyan : Ui.Dim, 84, i == active, 180);
-                    b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.minWidth = 150; b.style.marginRight = 8; b.style.marginBottom = 8;
-                    b.style.paddingLeft = 10; b.style.paddingRight = 10;
+                    Button b = Ui.Btn(tabs[i], null, () => onTab(index), i == active ? Ui.Cyan : Ui.Dim, 84, i == active);
+                    b.style.flexGrow = 1; b.style.minWidth = 150; b.style.marginRight = 8; b.style.marginBottom = 8;
+                    b.style.paddingLeft = 18; b.style.paddingRight = 18;
                     strip.Add(b);
                 }
                 scroll.parent.Insert(scroll.parent.IndexOf(scroll), strip);
@@ -126,12 +126,12 @@ namespace Blackout.UI
         }
 
         // ── 메인 화면 보강: 수익 받기, 재난 알림, 아래 메뉴 ─────────────────────
-        void CityExtras(VisualElement safe, float top)
+        void CityExtras(VisualElement column)
         {
             liveHud.Clear();
             // 쌓인 수익
             VisualElement income = Ui.Row();
-            income.style.position = Position.Absolute; income.style.left = 0; income.style.top = top; income.style.width = 520;
+            income.style.marginTop = 12;
             income.style.paddingLeft = 16; income.style.paddingRight = 10; income.style.height = 96;
             Ui.Plate(income, Ui.Alpha(Ui.Navy, 0.9f), Ui.Amber, 12f, 2f);
             income.Add(Ui.Icon("coin", 44, Ui.Amber)); income.Add(Ui.Gap(10));
@@ -148,13 +148,13 @@ namespace Blackout.UI
             Button collect = Ui.Btn(T("income.collect"), null, () => app.CollectIncome(false), Ui.Amber, 72, true, 170);
             collect.name = "collect";
             income.Add(collect);
-            safe.Add(income);
+            column.Add(income);
 
             // 재난
             if (Emp.Disaster != null)
             {
                 VisualElement alert = Ui.Row();
-                alert.style.position = Position.Absolute; alert.style.left = 0; alert.style.top = top + 108; alert.style.width = 520;
+                alert.style.marginTop = 12;
                 alert.style.paddingLeft = 16; alert.style.paddingRight = 10; alert.style.minHeight = 96;
                 Ui.Plate(alert, Ui.Alpha(Ui.Navy, 0.92f), Ui.Red, 12f, 2.5f);
                 alert.Add(Ui.Icon("warning", 46, Ui.Red)); alert.Add(Ui.Gap(10));
@@ -164,7 +164,7 @@ namespace Blackout.UI
                 Button go = Ui.Btn(T("disaster.open"), null, ShowDisaster, Ui.Red, 72, true, 200);
                 go.name = "disaster-open";
                 alert.Add(go);
-                safe.Add(alert);
+                column.Add(alert);
             }
         }
 
@@ -490,7 +490,9 @@ namespace Blackout.UI
                 owner != null ? owner.Index + ". " + T("stage." + owner.Id + ".title") : "", null, powered ? Ui.Green : Ui.Red));
             if (load != null)
             {
-                list.Add(MoneyLine(T("hud.demand") + " (kW)", (long)load.Demand));
+                Label demand = Ui.Text(T("hud.demand") + "  " + Ui.Ltr(L.Number((long)load.Demand) + " kW"), 32, Ui.White);
+                demand.style.marginTop = 6; demand.style.marginBottom = 6;
+                list.Add(demand);
                 list.Add(Ui.Text(T(load.Required ? "building.required" : "building.optional"), 28, Ui.Dim));
             }
             if (owner != null && !cleared)
@@ -785,7 +787,7 @@ namespace Blackout.UI
         {
             HideCoach();
             coach = Ui.Row();
-            coach.style.position = Position.Absolute; coach.style.left = 30; coach.style.right = 30; coach.style.top = Length.Percent(27);
+            coach.style.position = Position.Absolute; coach.style.left = 30; coach.style.right = 30; coach.style.top = Length.Percent(33);
             coach.style.paddingLeft = 22; coach.style.paddingRight = 22; coach.style.paddingTop = 18; coach.style.paddingBottom = 18;
             coach.pickingMode = PickingMode.Ignore;
             Ui.Plate(coach, Ui.Alpha(Ui.Navy, 0.96f), Ui.Amber, 16f, 3f, Ui.Amber);

@@ -46,8 +46,20 @@ python3 tools/content/plot_city.py →  Docs/generated/city_map.png (평면도)
 
 ## 새 도시
 
-`wonju.py` 를 복사해 도로·구역·건물 배치를 바꾸고 `GameData` 의 도시 목록에 id 를 추가한다. 지금 게임은 도시 하나만 불러온다(세계 지도 화면 없음).
+두 번째 도시 한성이 이 방법으로 만들어졌다. `tools/content/hanseong.py` 가 본보기다.
+
+1. `tools/content/hanseong.py` 를 복사한다. 이 파일은 `wonju.py` 의 도구(배치, 스테이지 정의, 빈 땅 채우기, 바닥 메시)를 가져다 쓰고 도시마다 다른 것만 정한다.
+   - `W.CITY`(도시 id), `W.ROADS`(도로망. 큰길 이름은 `avenue`), `W.RIVER_X`(강), `W.HILLS`(배경 산)
+   - `build_city()`: 건물 배치, 발전소 부지(`W.PLANT_SITES`, 종류 `field` 또는 `river`), 구역(`W.DISTRICTS`)
+   - `build_stages()`: 스테이지와 기준 해답. 경간·비용은 만들 때 검사된다
+   - `main()`: 빈 땅 채우기 구역(`W.ZONES`), 바닥 메시 이름, 도시 JSON(간선 경로 `feeder` 포함)
+2. `python3 tools/content/<도시>.py` 를 실행한다. `Cities/<도시>.json`, `Levels/<도시>-NN.json`, `<도시>_ground.bomesh` 가 생긴다.
+3. `Assets/Data/Balance/Resources/Balance/empire.json` 의 `cities` 에 개방 조건(앞 도시, 별, 자금, 회사 단계)을 추가한다. 게임은 이 목록의 도시를 모두 불러오고 세계지도에 보여 준다.
+4. 문구를 추가한다: `city.<도시>`, `stage.<도시>-NN.title`, `stage.<도시>-NN.brief` (20개 언어, `tools/i18n/strings_v2.py` 방식).
+5. `dotnet run --project DomainTests -c Release` 로 해답 재현과 문구 누락을 확인한다.
+
+한계: 지금 도구는 남북·동서로 곧은 도로망, 남북으로 흐르는 강 하나, 동서 철도 하나만 그린다. 해안·언덕 도시처럼 모양이 다른 도시는 바닥 메시 코드를 더 만들어야 한다.
 
 ## 새 언어·문구
 
-`tools/i18n/build_langs.py` 의 표에 키와 문장을 넣고 실행한다. 테스트가 누락·변수(`{0}`) 불일치·복수형·길이를 검사해 `Docs/generated/localization-audit.md` 에 적는다.
+`tools/i18n/build_langs.py`(0.1.0 문구) 또는 `tools/i18n/strings_v2.py`(0.2.0 문구)의 표에 키와 문장을 넣고 `python3 tools/i18n/build_langs.py` 를 실행한다. 같은 문장을 쓰는 키는 `strings_v2.py` 의 `ALIAS` 에 적으면 번역을 한 번만 쓴다. 테스트가 누락·변수(`{0}`) 불일치·복수형·길이를 검사해 `Docs/generated/localization-audit.md` 에 적는다.

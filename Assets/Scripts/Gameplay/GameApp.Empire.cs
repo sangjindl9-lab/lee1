@@ -83,6 +83,7 @@ namespace Blackout
         /// <summary>도시를 바꾼다. 3D 도시를 새로 조립한다.</summary>
         public void SwitchCity(string cityId)
         {
+            Ui.CloseSheet();
             if (!Data.Cities.ContainsKey(cityId) || !Emp.Cities.Contains(cityId) || cityId == Data.CurrentCity) return;
             if (Puzzle != null) { Puzzle.End(); Puzzle = null; }
             Data.State.CurrentCity = cityId;

@@ -442,6 +442,19 @@ HILLS = ((470, 210, 150, 95, 70), (520, 40, 170, 120, 80), (440, -150, 130, 70, 
          (-120, 390, 180, 90, 70), (-330, 300, 150, 70, 50), (-400, 60, 150, 85, 60), (-390, -170, 140, 60, 40), (-150, -330, 170, 70, 60), (140, -340, 170, 65, 60), (600, 300, 200, 150, 60))
 
 
+def clear_hills():
+    """배경 산이 건물·전력 설비·발전소 부지·도로 시설을 덮지 않게 한다. 가장자리가 18%까지 들쭉날쭉하므로 그만큼 여유를 둔다."""
+    pts = [(i["x"], i["z"]) for i in INST] + [(s["x"], s["z"]) for s in PLANT_SITES]
+    out = []
+    for (cx, cy, r, h, trees) in HILLS:
+        nearest = min(math.hypot(x - cx, y - cy) for (x, y) in pts)
+        rr = min(r, (nearest - 26) / 1.18)
+        if rr < 55:
+            continue
+        out.append((cx, cy, rr, h * rr / r, int(trees * rr / r)))
+    return out
+
+
 def build_ground(name="wonju_ground"):
     p = Part("ground")
     av = avenue_y()
@@ -468,8 +481,8 @@ def build_ground(name="wonju_ground"):
         water.poly([(RIVER_X[0], y, zw + 0.5), (RIVER_X[1], y, zw + 0.5), (RIVER_X[1], yy, zw + 0.5), (RIVER_X[0], yy, zw + 0.5)], [(0.1, 0.165), (0.5, 0.165), (0.5, 0.17), (0.1, 0.17)], WATER)
         y = yy
     # 도로
-    for (name, a, b, w) in ROADS:
-        if name == "avenue":
+    for (road_name, a, b, w) in ROADS:
+        if road_name == "avenue":
             road(p, a, (RIVER_X[0] - 8, av), w)
             road(p, (RIVER_X[1] + 8, av), b, w)
         else:
@@ -496,7 +509,7 @@ def build_ground(name="wonju_ground"):
     p.box(RIVER_X[0] - 8, ry0, -0.9, RIVER_X[1] + 8, ry1, 0.24, rgb("#7F868C"), "metal", faces="nsb", lod=2)       # 철교
     # 배경 산(치악산 쪽)과 언덕
     hills = Part("hills")
-    for (cx, cy, r, h, trees) in HILLS:
+    for (cx, cy, r, h, trees) in clear_hills():
         hill(hills, cx, cy, r, h, rgb("#5E7A52"), trees)
     tiled(hills, x0 - 500, y0 - 500, x1 + 500, y0, -0.45, "grass", rgb("#6F8C58"), 250.0)
     tiled(hills, x0 - 500, y1, x1 + 500, y1 + 500, -0.45, "grass", rgb("#6F8C58"), 250.0)

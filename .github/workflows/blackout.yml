@@ -193,6 +193,7 @@ jobs:
         with:
           targetPlatform: Android
           buildMethod: Blackout.EditorTools.BuildScript.BuildAndroidAab
+          androidExportType: androidAppBundle
           buildName: Blackout
           versioning: None
           allowDirtyBuild: true
@@ -203,12 +204,12 @@ jobs:
           androidKeyaliasName: ${{ secrets.BLACKOUT_KEYALIAS_NAME }}
           androidKeyaliasPass: ${{ secrets.BLACKOUT_KEYALIAS_PASS }}
       - name: 결과 확인
-        run: ls -la build/AndroidAab && unzip -l build/AndroidAab/*.aab | tail -3
+        run: ls -la build/Android && unzip -l build/Android/*.aab | grep -E "base/manifest|BundleConfig|files$" | head -5
       - uses: actions/upload-artifact@v4
         with:
           name: Blackout-AAB
           retention-days: 7
-          path: build/AndroidAab
+          path: build/Android/*.aab
 
   build-ios:
     name: Unity 빌드 (iOS Xcode 프로젝트)

@@ -246,7 +246,7 @@ namespace Blackout.UI
                 row.style.position = Position.Absolute; row.style.left = 0; row.style.top = 102;
                 PowerFlow flow = app.Data.Flow();
                 double gen = flow.Generation, use = flow.Demand;
-                row.Add(Ui.Chip("bolt", T("hud.generation") + " " + Ui.Ltr(L.Number((long)gen) + " kW"), Ui.Cyan, 28)); row.Add(Ui.Gap(10));
+                row.Add(Ui.Chip("bolt", T("power.own") + " " + Ui.Ltr(L.Number((long)gen) + " kW"), Ui.Cyan, 28)); row.Add(Ui.Gap(10));
                 row.Add(Ui.Chip("home", T("hud.demand") + " " + Ui.Ltr(L.Number((long)use) + " kW"), Ui.Green, 28));
                 safe.Add(row);
             }
@@ -265,8 +265,10 @@ namespace Blackout.UI
             LevelDef next = app.Data.NextLevel();
 
             // 왼쪽: 현재 임무와 복구 진행률
+            VisualElement leftColumn = Ui.Col();
+            leftColumn.style.position = Position.Absolute; leftColumn.style.left = 0; leftColumn.style.top = 190; leftColumn.style.width = 520;
+            leftColumn.style.alignItems = Align.Stretch;
             VisualElement card = Ui.Panel(Ui.Amber, 22);
-            card.style.position = Position.Absolute; card.style.left = 0; card.style.top = 190; card.style.width = 520;
             card.Add(Ui.Text(T("mission.title"), 28, Ui.Amber));
             Label title = Ui.Text(next != null ? next.Index + ". " + T("stage." + next.Id + ".title") : T("mission.all_done"), 38, Ui.White);
             title.style.marginTop = 6;
@@ -281,7 +283,9 @@ namespace Blackout.UI
             var fill = new VisualElement();
             fill.style.height = 10; fill.style.width = Length.Percent(app.Data.Levels.Count > 0 ? 100f * cleared / app.Data.Levels.Count : 0f); fill.style.backgroundColor = Ui.Cyan;
             track.Add(fill); card.Add(track);
-            safe.Add(card);
+            leftColumn.Add(card);
+            safe.Add(leftColumn);
+            CityExtras(leftColumn);
 
             // 오른쪽: 카메라·시간·사진
             VisualElement tools = Ui.Col();
@@ -291,7 +295,6 @@ namespace Blackout.UI
             tools.Add(Ui.Btn("", "camera", app.PhotoMode, Ui.Dim, 92)); tools.Add(Ui.Gap(14));
             if (progress.CanClaimDaily(GameData.Today)) tools.Add(Ui.Btn("", "gift", ShowDaily, Ui.Amber, 92));
             safe.Add(tools);
-            CityExtras(safe, 384);
 
             // 아래: 복구 출동 + 메뉴 한 줄(경영·전력·임무·상점·세계지도)
             VisualElement bottom = Ui.Col();

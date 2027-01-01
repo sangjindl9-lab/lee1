@@ -266,6 +266,8 @@ namespace Blackout.EditorTools
         {
             Prepare();
             string path = Arg("-customBuildPath") ?? defaultPath;
+            // 자동 빌드 도구가 .apk 이름을 넘겨도 AAB 를 만들 때는 확장자를 맞춘다
+            if (target == BuildTarget.Android && EditorUserBuildSettings.buildAppBundle) path = Path.ChangeExtension(path, ".aab");
             string dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 

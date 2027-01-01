@@ -89,7 +89,8 @@ namespace Blackout
             yield return Shot("hud_income");
             long pending = app.Data.PendingIncome(), before = co.Money;
             yield return ClickNamed("collect");
-            Check("수익 받기 버튼(마우스)", co.Money == before + pending && pending > 0, "+" + pending);
+            // 누르기까지 몇 초 사이에도 수익이 쌓이므로 그만큼의 차이는 허용한다
+            Check("수익 받기 버튼(마우스)", pending > 0 && co.Money - before >= pending && co.Money - before <= pending + 20, "받은 금액 " + (co.Money - before) + ", 누르기 전 표시 " + pending);
             if (ads != null)
             {
                 emp.LastCollectAt = GameData.Now - 3600;
@@ -100,10 +101,11 @@ namespace Blackout
                 Check("광고 실패 시 보상 없음", co.Money == before && ads.Failed == 1, "실패 " + ads.Failed + "회");
                 yield return Shot("ad_failed_toast");
                 app.CollectIncome(true);
-                yield return Frames(6);
+                yield return null;
                 yield return Shot("test_ad");
-                yield return Until(() => co.Money != before, 6f);
-                Check("광고를 끝까지 보면 수익 두 배", co.Money == before + pending * 2, "+" + (co.Money - before) + " / 기본 " + pending);
+                yield return Until(() => co.Money != before, 8f);
+                // 광고를 보는 몇 초 동안 쌓인 수익도 두 배로 들어오므로 그만큼의 차이는 허용한다
+                Check("광고를 끝까지 보면 수익 두 배", co.Money - before >= pending * 2 && co.Money - before <= pending * 2 + 40, "받은 금액 " + (co.Money - before) + ", 광고 전 표시 " + pending);
             }
 
             // ── 경영: 직원·장비·연구·입찰 ──

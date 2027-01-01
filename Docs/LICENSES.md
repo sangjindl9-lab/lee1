@@ -29,7 +29,9 @@
 
 ## 소리
 
-효과음은 실행 중에 코드가 합성한다(`Assets/Scripts/Gameplay/Sfx.cs`). 녹음 파일·음원 없음. 배경음악 없음.
+효과음은 실행 중에 코드가 합성한다(`Assets/Scripts/Gameplay/Sfx.cs`).
+
+배경음악 2곡(`bgm_city`, `bgm_puzzle`)과 환경음 2종(`amb_city`, `amb_rain`)은 `tools/audio/make_audio.py` 가 사인파·잡음으로 합성해 만든 자작 음원이다. 외부 음원·샘플·녹음 파일을 쓰지 않았다. OGG 변환에는 ffmpeg(libvorbis)를 도구로만 썼다.
 
 ## 소프트웨어
 
