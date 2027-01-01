@@ -9,6 +9,9 @@ review 값: author = 작성 언어(한국어), machine = 기계번역 초안(원
 """
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "Assets", "Localization", "Languages", "Resources", "Languages")
@@ -2981,12 +2984,27 @@ Hatiin ang malalaking gusali sa dalawang feeder
 """)
 
 
+def merge_v2():
+    """0.2.0 에서 늘어난 문구(strings_v2.py)를 각 언어팩에 붙인다."""
+    import strings_v2 as v2
+    for code, pack in LANGS.items():
+        lines = v2.V2[code].strip("\n").split("\n")
+        assert len(lines) == len(v2.KEYS2), "%s: 추가 문구 %d줄 (기대 %d)" % (code, len(lines), len(v2.KEYS2))
+        for key, line in zip(v2.KEYS2, lines):
+            assert key not in pack["strings"], key
+            pack["strings"][key] = line
+        for key, source in v2.ALIAS.items():
+            pack["strings"][key] = pack["strings"][source]
+    return len(v2.KEYS2) + len(v2.ALIAS)
+
+
 def main():
+    extra = merge_v2()
     os.makedirs(OUT, exist_ok=True)
     for code, pack in LANGS.items():
         with open(os.path.join(OUT, code + ".json"), "w", encoding="utf-8") as f:
             json.dump(pack, f, ensure_ascii=False, indent=1)
-    print("languages:", len(LANGS), "keys:", len(KEYS) + 1)
+    print("languages:", len(LANGS), "keys:", len(KEYS) + 1 + extra)
 
 
 if __name__ == "__main__":

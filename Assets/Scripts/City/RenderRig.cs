@@ -13,6 +13,8 @@ namespace Blackout.City
         public ColorAdjustments Grade { get; private set; }
         public Vignette Vignette { get; private set; }
         public float Night { get; private set; }
+        /// <summary>궂은 날씨 정도(0 맑음 ~ 1 폭풍). 해가 약해지고 안개가 가까워진다.</summary>
+        public float Storm;
 
         public static RenderRig Create()
         {
@@ -80,15 +82,16 @@ namespace Blackout.City
             float n = Night;
             Sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(52f, 38f, n), Mathf.Lerp(-40f, 145f, n), 0f);
             Sun.color = Color.Lerp(new Color(1f, 0.95f, 0.86f), new Color(0.52f, 0.66f, 1f), n);
-            Sun.intensity = Mathf.Lerp(1.35f, 1.05f, n);
+            Sun.intensity = Mathf.Lerp(1.35f, 1.05f, n) * Mathf.Lerp(1f, 0.55f, Storm);
             RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.62f, 0.72f, 0.86f), new Color(0.22f, 0.30f, 0.48f), n);
             RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.48f, 0.50f, 0.52f), new Color(0.15f, 0.20f, 0.32f), n);
             RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.30f, 0.29f, 0.27f), new Color(0.07f, 0.09f, 0.14f), n);
             Color sky = Color.Lerp(new Color(0.56f, 0.72f, 0.90f), new Color(0.03f, 0.06f, 0.11f), n);
+            sky = Color.Lerp(sky, Color.Lerp(new Color(0.46f, 0.50f, 0.55f), new Color(0.05f, 0.07f, 0.10f), n), Storm);
             Cam.backgroundColor = sky;
             RenderSettings.fogColor = sky;
-            RenderSettings.fogStartDistance = Mathf.Lerp(500f, 380f, n);
-            RenderSettings.fogEndDistance = Mathf.Lerp(2400f, 1500f, n);
+            RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(500f, 380f, n), 140f, Storm);
+            RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(2400f, 1500f, n), 820f, Storm);
             Grade.postExposure.Override(Mathf.Lerp(0f, 0.75f, n));
             Shader.SetGlobalFloat("_BO_Night", Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, n)));
         }

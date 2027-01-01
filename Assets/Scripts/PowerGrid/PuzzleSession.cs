@@ -337,10 +337,13 @@ namespace Blackout.PowerGrid
         }
 
         /// <summary>별 1개: 필수 목표 달성. 별 2개: 절감 목표. 별 3개: 추가 목표 전부.</summary>
-        public StageOutcome Evaluate(GridReport report, double seconds)
+        public StageOutcome Evaluate(GridReport report, double seconds) { return Evaluate(report, seconds, Level.TimeLimit); }
+
+        /// <summary>timeLimit: 장비 효과로 늘어난 제한 시간(초). 0 이면 제한 없음.</summary>
+        public StageOutcome Evaluate(GridReport report, double seconds, double timeLimit)
         {
             var outcome = new StageOutcome { Spent = Spent, WireUsed = WireUsed(), Seconds = seconds };
-            outcome.TimedOut = Level.TimeLimit > 0 && seconds > Level.TimeLimit;
+            outcome.TimedOut = timeLimit > 0 && seconds > timeLimit;
             outcome.Success = report.AllRequiredPowered && !outcome.TimedOut;
             outcome.SavingMet = Met(Level.Saving, report, seconds);
             bool allBonus = true;

@@ -7,9 +7,13 @@ namespace Blackout
     public sealed class Sfx : MonoBehaviour
     {
         public static Sfx I { get; private set; }
-        public float Volume = 0.9f, AmbientVolume = 0.6f;
+        public float Volume = 0.9f, AmbientVolume = 0.6f, MusicVolume = 0.7f;
         public bool Haptics = true;
-        AudioSource source, hum;
+        AudioSource source, hum, musicA, musicB, ambient, rain;
+        string track = "";
+        float musicMix = 1f;        // 0 = musicA 가 들림, 1 = musicB 가 들림
+        bool onB;
+        float rainGoal;
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         const int Rate = 44100;
 
@@ -22,6 +26,10 @@ namespace Blackout
             I.source.playOnAwake = false;
             I.hum = go.AddComponent<AudioSource>();
             I.hum.loop = true; I.hum.playOnAwake = false; I.hum.volume = 0f;
+            I.musicA = I.Loop(go); I.musicB = I.Loop(go); I.ambient = I.Loop(go); I.rain = I.Loop(go);
+            I.ambient.clip = Resources.Load<AudioClip>("Audio/amb_city");
+            I.rain.clip = Resources.Load<AudioClip>("Audio/amb_rain");
+            if (I.ambient.clip != null) I.ambient.Play();
             I.Build();
             return I;
         }
@@ -62,6 +70,43 @@ namespace Blackout
             });
             Make("fail", 0.8f, (t, k) => (Sin(220f - 90f * k, t) + 0.4f * Sin(110f, t)) * (1f - k) * 0.3f);
             hum.clip = Make("hum", 2f, (t, k) => (Sin(60f, t) * 0.5f + Sin(120f, t) * 0.3f + Sin(180f, t) * 0.12f) * 0.25f);
+        }
+
+        AudioSource Loop(GameObject go)
+        {
+            var a = go.AddComponent<AudioSource>();
+            a.loop = true; a.playOnAwake = false; a.volume = 0f; a.spatialBlend = 0f;
+            return a;
+        }
+
+        /// <summary>배경음악을 바꾼다("city", "puzzle", 빈 문자열 = 끔). 두 곡은 서서히 섞이며 바뀐다.</summary>
+        public static void Music(string name)
+        {
+            if (I == null || I.track == name) return;
+            I.track = name ?? "";
+            AudioSource next = I.onB ? I.musicA : I.musicB;
+            AudioClip clip = I.track.Length > 0 ? Resources.Load<AudioClip>("Audio/bgm_" + I.track) : null;
+            next.clip = clip;
+            if (clip != null) next.Play(); else next.Stop();
+            I.onB = !I.onB;
+        }
+
+        /// <summary>비 소리를 켜고 끈다.</summary>
+        public static void Rain(bool on) { if (I != null) I.rainGoal = on ? 1f : 0f; }
+
+        void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            musicMix = Mathf.MoveTowards(musicMix, onB ? 1f : 0f, dt / 1.5f);
+            float volume = MusicVolume * 0.55f;
+            musicA.volume = (1f - musicMix) * volume;
+            musicB.volume = musicMix * volume;
+            if (musicA.volume <= 0.0005f && musicA.isPlaying && onB) musicA.Stop();
+            if (musicB.volume <= 0.0005f && musicB.isPlaying && !onB) musicB.Stop();
+            ambient.volume = AmbientVolume * 0.35f * (1f - rain.volume);
+            rain.volume = Mathf.MoveTowards(rain.volume, rainGoal * AmbientVolume * 0.6f, dt * 0.5f);
+            if (rain.clip != null && rain.volume > 0.001f && !rain.isPlaying) rain.Play();
+            if (rain.volume <= 0.001f && rain.isPlaying && rainGoal <= 0f) rain.Stop();
         }
 
         public static void Play(string name, float gain = 1f)

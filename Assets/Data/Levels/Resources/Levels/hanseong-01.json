@@ -1,0 +1,226 @@
+{
+ "id": "hanseong-01",
+ "city": "hanseong",
+ "index": 1,
+ "district": "hd01",
+ "budget": 9757,
+ "timeLimit": 0,
+ "reward": {
+  "money": 4000,
+  "xp": 40,
+  "incomePerHour": 500
+ },
+ "nodes": [
+  {
+   "id": "src",
+   "kind": "source",
+   "x": -93.5,
+   "z": -55,
+   "cap": 400,
+   "level": "mv"
+  },
+  {
+   "id": "q1",
+   "kind": "slot",
+   "x": -70,
+   "z": -55
+  },
+  {
+   "id": "q2",
+   "kind": "slot",
+   "x": -44,
+   "z": -55
+  },
+  {
+   "id": "q3",
+   "kind": "slot",
+   "x": -20,
+   "z": -55
+  },
+  {
+   "id": "a1",
+   "kind": "load",
+   "x": -68.0,
+   "z": -19.5,
+   "demand": 45,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "a1"
+  },
+  {
+   "id": "a2",
+   "kind": "load",
+   "x": -40.0,
+   "z": -19.5,
+   "demand": 45,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "a2"
+  },
+  {
+   "id": "a3",
+   "kind": "load",
+   "x": -12.0,
+   "z": -19.5,
+   "demand": 45,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "a3"
+  },
+  {
+   "id": "a4",
+   "kind": "load",
+   "x": -88.0,
+   "z": -88.5,
+   "demand": 45,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "a4"
+  },
+  {
+   "id": "a5",
+   "kind": "load",
+   "x": -49.0,
+   "z": -88.1,
+   "demand": 12,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "a5"
+  },
+  {
+   "id": "a6",
+   "kind": "load",
+   "x": -25.5,
+   "z": -79.4,
+   "demand": 24,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "a6"
+  },
+  {
+   "id": "a7",
+   "kind": "load",
+   "x": -9.0,
+   "z": -88.1,
+   "demand": 12,
+   "required": true,
+   "priority": 0,
+   "level": "lv",
+   "building": "a7"
+  }
+ ],
+ "lines": [],
+ "wires": [
+  "lv",
+  "lvh",
+  "mv"
+ ],
+ "equips": [
+  "pole",
+  "tx100",
+  "tx300"
+ ],
+ "stock": {},
+ "blocked": [],
+ "hints": [
+  "hint.transformer",
+  "hint.capacity"
+ ],
+ "solutions": [
+  [
+   {
+    "op": "equip",
+    "slot": "q2",
+    "equip": "tx300"
+   },
+   {
+    "op": "equip",
+    "slot": "q1",
+    "equip": "pole"
+   },
+   {
+    "op": "equip",
+    "slot": "q3",
+    "equip": "pole"
+   },
+   {
+    "op": "line",
+    "a": "src",
+    "b": "q2",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "q2",
+    "b": "q1",
+    "wire": "lvh"
+   },
+   {
+    "op": "line",
+    "a": "q2",
+    "b": "q3",
+    "wire": "lvh"
+   },
+   {
+    "op": "line",
+    "a": "q1",
+    "b": "a1",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "q1",
+    "b": "a4",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "q2",
+    "b": "a2",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "q2",
+    "b": "a5",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "q3",
+    "b": "a3",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "q3",
+    "b": "a6",
+    "wire": "lv"
+   },
+   {
+    "op": "line",
+    "a": "q3",
+    "b": "a7",
+    "wire": "lv"
+   }
+  ]
+ ],
+ "stars": {
+  "saving": {
+   "type": "budget",
+   "max": 8407
+  },
+  "bonus": [
+   {
+    "type": "maxUtil",
+    "max": 0.9
+   }
+  ]
+ }
+}

@@ -79,6 +79,20 @@ namespace Blackout.Tests
             foreach (UpgradeDef u in cat.Upgrades) for (int i = 0; i < u.Max; i++) heavy.Upgrade(u, c2, now);
             T.Check(heavy.Flow(cat, 0, 10).Net == 0, "인건비가 수익보다 커도 순수익은 0 아래로 내려가지 않음");
 
+            T.Section("수익 적립과 수령");
+            e = new Empire(); co = new Company { Money = 0 };
+            T.Eq(e.PendingIncome(cat, 1200, now), 0L, "받기 시작 전에는 0");
+            e.LastCollectAt = now;
+            T.Eq(e.PendingIncome(cat, 1200, now + 1800), 600L, "30분이면 절반");
+            T.Eq(e.PendingIncome(cat, 1200, now + 3600 * 50), 4800L, "기본 4시간까지만 쌓임");
+            T.Eq(e.PendingIncome(cat, 1200, now - 500), 0L, "시계를 뒤로 돌리면 0");
+            T.Eq(e.CollectIncome(cat, 1200, co, now + 1800), 600L, "받으면 자금에 더해짐");
+            T.Check(co.Money == 600 && e.PendingIncome(cat, 1200, now + 1800) == 0 && e.Stat("incomeCollected") == 600, "받은 뒤에는 다시 0 부터");
+            T.Eq(e.CollectIncome(cat, 1200, co, now + 1800 + 3600, 2), 2400L, "광고를 보면 두 배");
+            var truck = new Empire { LastCollectAt = now }; var tc0 = new Company { Money = 100000 };
+            truck.Upgrade(cat.Upgrade("equip.gentruck"), tc0, now);
+            T.Eq(truck.PendingIncome(cat, 1200, now + 3600 * 50), 6000L, "발전차 1단계: 5시간까지 쌓임");
+
             T.Section("공사 입찰");
             e = new Empire(); co = new Company { Money = 50000, Xp = Company.XpForLevel(6) };
             List<ContractDef> offers = e.Offers(cat, now, co.Level, seed);

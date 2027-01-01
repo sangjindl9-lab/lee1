@@ -23,7 +23,9 @@ with open(os.path.join(ROOT, "tools", "art", "models.json"), encoding="utf-8") a
     MODELS = json.load(f)
 
 rnd = random.Random(1202)
+CITY = "wonju"      # 다른 도시 생성기(hanseong.py)가 이 모듈을 가져다 쓰면서 이 값과 아래 도로·강·철도 값을 바꾼다
 INST = []           # 건물·시설 배치
+PLANT_SITES = []    # 발전소 부지
 DISTRICTS = []      # 스테이지 구역(사각형)
 LAMPS = []
 
@@ -57,6 +59,19 @@ ROADS = [
 RIVER_X = (236, 276)
 RAIL_Y = (186.0, 193.0)
 BOUNDS = (-270, -215, 420, 300)      # x0, y0, x1, y1
+
+
+def cross_x():
+    """남북 도로의 x 좌표(교차로 위치를 구할 때 쓴다)."""
+    return sorted(a[0] for (n, a, b, w) in ROADS if a[0] == b[0])
+
+
+def cross_y():
+    return sorted(a[1] for (n, a, b, w) in ROADS if a[1] == b[1])
+
+
+def avenue_y():
+    return next(a[1] for (n, a, b, w) in ROADS if n == "avenue")
 
 
 def build_city():
@@ -107,8 +122,12 @@ def build_city():
     # 전력 기반 시설
     place("substation", 322, 48, 180, "grid", "substation")
     place("tower", 350, 110, 20, "grid"); place("tower", 372, 190, 20, "grid"); place("tower", 394, 270, 20, "grid")
-    place("solar", 318, -52, 0, "grid"); place("solar", 318, -70, 0, "grid"); place("ess", 346, -60, 90, "grid")
-    place("wind", 330, 150, 200, "grid"); place("wind", 390, 90, 210, "grid"); place("wind", 300, 230, 190, "grid")
+    # 발전소 부지: 처음에는 비어 있고, 플레이어가 경영 화면에서 발전소를 지으면 그 자리에 모델이 놓인다
+    PLANT_SITES.extend([
+        {"id": "p1", "kind": "field", "x": 312, "z": -58, "rot": 0}, {"id": "p2", "kind": "field", "x": 344, "z": -58, "rot": 0},
+        {"id": "p3", "kind": "field", "x": 376, "z": -58, "rot": 0}, {"id": "p4", "kind": "field", "x": 312, "z": -92, "rot": 0},
+        {"id": "p5", "kind": "field", "x": 344, "z": -92, "rot": 0}, {"id": "r1", "kind": "river", "x": 256, "z": -160, "rot": 0},
+    ])
 
     DISTRICTS.extend([
         {"id": "d01", "stage": 1, "rect": [-258, -58, -157, -7]},
@@ -124,6 +143,11 @@ def build_city():
         {"id": "grid", "stage": 0, "rect": [285, -90, 420, 300]},
     ])
 
+    street_furniture()
+    place("bus_stop", -96, -9.8, 0, ""); place("bus_stop", 40, 9.8, 180, ""); place("bus_stop", 150, -9.8, 0, "")
+
+
+def street_furniture():
     # 가로등·신호등·가로수: 도로를 따라 놓는다
     for (name, a, b, w) in ROADS:
         length = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -149,11 +173,11 @@ def build_city():
             LAMPS.append((px, py, rot))
             if name in ("avenue", "north", "south") and i % 2 == 0:
                 place("tree_ginkgo" if name == "avenue" else "tree_a", px + dx * 9, py + dy * 9, 0, "")
-    for cx in (-150, -30, 90, 200):
-        for cy in (-120, 0, 120):
-            place("traffic_light", cx + 6.5, cy - 8.8 if cy == 0 else cy - 6.8, 90, "")
-            place("traffic_light", cx - 6.5, cy + 8.8 if cy == 0 else cy + 6.8, 270, "")
-    place("bus_stop", -96, -9.8, 0, ""); place("bus_stop", 40, 9.8, 180, ""); place("bus_stop", 150, -9.8, 0, "")
+    av = avenue_y()
+    for cx in cross_x():
+        for cy in cross_y():
+            place("traffic_light", cx + 6.5, cy - 8.8 if cy == av else cy - 6.8, 90, "")
+            place("traffic_light", cx - 6.5, cy + 8.8 if cy == av else cy + 6.8, 270, "")
 
 
 # 모델이 차지하는 땅(반폭, 반깊이). .bomesh 에서 읽어 온다.
@@ -206,12 +230,17 @@ def road_rects(pad):
     return out
 
 
+ZONES = None        # 다른 도시는 [(사각형, 건물 후보 목록)] 을 넣는다
+TREE_AREA = (-262, -210, 228, 180)
+
+
 def fill_city(stages):
     """스테이지와 상관없는 빈 땅을 건물·주차장·나무로 채운다.
     전선이 지나갈 수 있는 곳(스테이지 노드에서 34m 안쪽)에는 건물을 세우지 않고 나무만 심는다."""
     nodes = [(n["x"], n["z"]) for st in stages for n in st.o["nodes"]]
     taken = [inst_rect(i, 1.5) for i in INST if MODELS[i["model"]]["category"] in ("Buildings", "PowerSystems")]
     roads = road_rects(1.0)
+    taken.extend((ps["x"] - 15, ps["z"] - 12, ps["x"] + 15, ps["z"] + 12) for ps in PLANT_SITES)
     district_of = lambda x, y: next((d["id"] for d in DISTRICTS if d["rect"][0] <= x <= d["rect"][2] and d["rect"][1] <= y <= d["rect"][3]), "")
 
     # 플레이어가 그을 수 있는 모든 전선 후보(같은 스테이지 안에서 65m 이내인 두 노드)
@@ -255,7 +284,7 @@ def fill_city(stages):
     low = ["house_a", "house_b", "house_a", "country_house"]
     mid = ["villa", "villa_b", "house_b", "convenience", "villa"]
     high = ["apartment_b", "villa", "shop_row", "apartment", "villa_b", "office"]
-    zones = [((-258, -206, -157, 113), low), ((-143, -206, -37, -7), mid), ((-143, 7, -37, 113), mid), ((-23, -206, 83, 113), high), ((97, -206, 193, 113), high),
+    zones = ZONES or [((-258, -206, -157, 113), low), ((-143, -206, -37, -7), mid), ((-143, 7, -37, 113), mid), ((-23, -206, 83, 113), high), ((97, -206, 193, 113), high),
              ((-258, 127, 193, 178), high), ((207, -206, 228, 178), mid)]
     added = 0
     for (zone, pool) in zones:
@@ -279,7 +308,7 @@ def fill_city(stages):
             row += 1
     # 나무: 남은 풀밭 곳곳에 작은 숲을 만든다
     trees = 0
-    x0, y0, x1, y1 = -262, -210, 228, 180
+    x0, y0, x1, y1 = TREE_AREA
     for _ in range(2600):
         if trees >= 330:
             break
@@ -304,8 +333,8 @@ def fill_city(stages):
 
 
 def near_crossing(x, y, r):
-    for cx in (-150, -30, 90, 200):
-        for cy in (-120, 0, 120):
+    for cx in cross_x():
+        for cy in cross_y():
             if abs(x - cx) < r and abs(y - cy) < r:
                 return True
     return False
@@ -366,10 +395,11 @@ def road(p, a, b, w, z=0.02):
 
 def crosswalks(p):
     z = 0.035
-    for cx in (-150, -30, 90, 200):
-        for cy in (-120, 0, 120):
+    av = avenue_y()
+    for cx in cross_x():
+        for cy in cross_y():
             wv = 10
-            wh = 14 if cy == 0 else 10
+            wh = 14 if cy == av else 10
             p.quad((cx - wv / 2, cy - wh / 2, z - 0.005), (cx + wv / 2, cy - wh / 2, z - 0.005), (cx + wv / 2, cy + wh / 2, z - 0.005), (cx - wv / 2, cy + wh / 2, z - 0.005), "asphalt", ASPHALT)
             for s in (-1, 1):                                               # 남북 방향 횡단보도
                 yy = cy + s * (wh / 2 + 2.0)
@@ -408,8 +438,13 @@ def hill(p, cx, cy, r, h, tint, trees=0, seg=12, rings=4):
         p.cyl(x, y, z, z + 5.5 * s, 1.9 * s, (0.16 * g, 0.30 * g, 0.20 * g), r1=0.0, seg=5, cap=False)
 
 
-def build_ground():
+HILLS = ((470, 210, 150, 95, 70), (520, 40, 170, 120, 80), (440, -150, 130, 70, 50), (330, 330, 130, 80, 60), (120, 370, 170, 75, 70),
+         (-120, 390, 180, 90, 70), (-330, 300, 150, 70, 50), (-400, 60, 150, 85, 60), (-390, -170, 140, 60, 40), (-150, -330, 170, 70, 60), (140, -340, 170, 65, 60), (600, 300, 200, 150, 60))
+
+
+def build_ground(name="wonju_ground"):
     p = Part("ground")
+    av = avenue_y()
     x0, y0, x1, y1 = BOUNDS
     # 바탕: 시가지는 풀밭, 강 건너는 들판
     tiled(p, x0, y0, RIVER_X[0] - 8, y1 - 90, 0.0, "grass", GRASS, 16.0, 0.07)
@@ -435,18 +470,18 @@ def build_ground():
     # 도로
     for (name, a, b, w) in ROADS:
         if name == "avenue":
-            road(p, a, (RIVER_X[0] - 8, 0), w)
-            road(p, (RIVER_X[1] + 8, 0), b, w)
+            road(p, a, (RIVER_X[0] - 8, av), w)
+            road(p, (RIVER_X[1] + 8, av), b, w)
         else:
             road(p, a, b, w)
     crosswalks(p)
     # 다리
     bx0, bx1 = RIVER_X[0] - 8, RIVER_X[1] + 8
-    p.box(bx0, -9.8, -0.9, bx1, 9.8, 0.02, rgb("#B9BDC0"), "concrete", top=ASPHALT, top_band="asphalt", faces="nstb", lod=2)
-    for yy in (-9.8, 9.2):
+    p.box(bx0, av - 9.8, -0.9, bx1, av + 9.8, 0.02, rgb("#B9BDC0"), "concrete", top=ASPHALT, top_band="asphalt", faces="nstb", lod=2)
+    for yy in (av - 9.8, av + 9.2):
         p.box(bx0, yy, 0.02, bx1, yy + 0.6, 1.1, rgb("#C9CCCF"), "concrete", lod=2)
     for px in (RIVER_X[0] + 6, (RIVER_X[0] + RIVER_X[1]) / 2, RIVER_X[1] - 6):
-        p.box(px - 1.2, -7.5, zw, px + 1.2, 7.5, -0.9, rgb("#A9AEB3"), "concrete", faces="nsew", lod=2)
+        p.box(px - 1.2, av - 7.5, zw, px + 1.2, av + 7.5, -0.9, rgb("#A9AEB3"), "concrete", faces="nsew", lod=2)
     # 철도: 노반, 침목, 레일
     ry0, ry1 = RAIL_Y[0] - 3.2, RAIL_Y[1] + 3.2
     tiled(p, x0, ry0, x1, ry1, 0.25, "paver", SOIL, 32.0)
@@ -461,18 +496,17 @@ def build_ground():
     p.box(RIVER_X[0] - 8, ry0, -0.9, RIVER_X[1] + 8, ry1, 0.24, rgb("#7F868C"), "metal", faces="nsb", lod=2)       # 철교
     # 배경 산(치악산 쪽)과 언덕
     hills = Part("hills")
-    for (cx, cy, r, h, trees) in ((470, 210, 150, 95, 70), (520, 40, 170, 120, 80), (440, -150, 130, 70, 50), (330, 330, 130, 80, 60), (120, 370, 170, 75, 70),
-                                   (-120, 390, 180, 90, 70), (-330, 300, 150, 70, 50), (-400, 60, 150, 85, 60), (-390, -170, 140, 60, 40), (-150, -330, 170, 70, 60), (140, -340, 170, 65, 60), (600, 300, 200, 150, 60)):
+    for (cx, cy, r, h, trees) in HILLS:
         hill(hills, cx, cy, r, h, rgb("#5E7A52"), trees)
     tiled(hills, x0 - 500, y0 - 500, x1 + 500, y0, -0.45, "grass", rgb("#6F8C58"), 250.0)
     tiled(hills, x0 - 500, y1, x1 + 500, y1 + 500, -0.45, "grass", rgb("#6F8C58"), 250.0)
     tiled(hills, x0 - 500, y0, x0, y1, -0.45, "grass", rgb("#6F8C58"), 250.0)
     tiled(hills, x1, y0, x1 + 500, y1, -0.45, "grass", rgb("#6F8C58"), 250.0)
     kit.bake_ao([p, water, hills], ground=False, rays=8, reach=2.5, strength=0.5)
-    m = kit.Model("wonju_ground", "Environment")
+    m = kit.Model(name, "Environment")
     m.add_lod([p, water, hills])
     m.meta["waterLevel"] = zw + 0.5
-    path = os.path.join(ROOT, "Assets", "Art", "Environment", "Resources", "Models", "wonju_ground.bomesh")
+    path = os.path.join(ROOT, "Assets", "Art", "Environment", "Resources", "Models", name + ".bomesh")
     kit.write_bomesh(m, path)
     print("ground tris", kit.stats(m), "bytes", os.path.getsize(path))
     return m
@@ -485,7 +519,7 @@ EQUIP = {"pole": 150, "tx50": 600, "tx100": 1000, "tx300": 2400, "gen100": 1500}
 
 class Stage:
     def __init__(self, index, district, budget, reward, income, time_limit=0):
-        self.o = {"id": "wonju-%02d" % index, "city": "wonju", "index": index, "district": district, "budget": budget, "timeLimit": time_limit,
+        self.o = {"id": "%s-%02d" % (CITY, index), "city": CITY, "index": index, "district": district, "budget": budget, "timeLimit": time_limit,
                   "reward": {"money": reward, "xp": 30 + index * 10, "incomePerHour": income}, "nodes": [], "lines": [], "wires": [], "equips": [],
                   "stock": {}, "blocked": [], "hints": [], "solutions": [], "stars": {}}
         self.pos = {}
@@ -691,6 +725,10 @@ def build_stages():
     s.o["hints"] = ["hint.feeder"]
     out.append(s)
 
+    return write_stages(out)
+
+
+def write_stages(out):
     d = os.path.join(ROOT, "Assets", "Data", "Levels", "Resources", "Levels")
     os.makedirs(d, exist_ok=True)
     for s in out:
@@ -713,6 +751,7 @@ def main():
         "stages": [s.o["id"] for s in stages],
         "camera": {"x": -60, "z": -10, "distance": 520, "yaw": 38, "pitch": 40},
         "ground": "wonju_ground",
+        "plantSites": PLANT_SITES,
     }
     d = os.path.join(ROOT, "Assets", "Data", "Cities", "Resources", "Cities")
     os.makedirs(d, exist_ok=True)

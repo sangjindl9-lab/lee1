@@ -25,6 +25,8 @@ namespace Blackout
         public bool Finished { get; private set; }
         public bool Restoring { get; private set; }
         public StageOutcome LastOutcome { get; private set; }
+        /// <summary>제한 시간(초). 장비 효과로 스테이지 기본값보다 늘어날 수 있다. 0 이면 제한 없음.</summary>
+        public double TimeLimit;
         public bool SkipRequested;
 
         public event Action Changed;                       // 상태가 바뀌어 화면을 다시 그려야 할 때
@@ -50,7 +52,8 @@ namespace Blackout
             pc.cam = app.Cam;
             pc.city = app.City;
             pc.Level = level;
-            pc.Session = new PuzzleSession(level, app.Data.Catalog);
+            pc.Session = new PuzzleSession(level, app.Data.StageCatalog());
+            pc.TimeLimit = level.TimeLimit * (1 + app.Data.Empire.Mod(app.Data.Balance, "timeLimit"));
             pc.View = GridView.Create(pc.Session, app.City);
             pc.View.transform.SetParent(go.transform, false);
             if (level.AllowedWires.Count > 0) pc.Wire = level.AllowedWires[0];
@@ -108,6 +111,8 @@ namespace Blackout
         public void RemoveLine(string line) { Do(Session.RemoveLine(line), "switch"); }
         public void ToggleSwitch(string line) { Do(Session.ToggleSwitch(line), "switch"); }
         public void Repair(string line) { Do(Session.Repair(line), "connect"); }
+        /// <summary>자동 점검용: 경과 시간을 앞으로 돌린다(시간 초과 화면 확인).</summary>
+        public void DebugAdvance(double seconds) { Seconds += seconds; }
         public void Undo() { if (Session.Undo()) { Sfx.Play("click"); Invalidate(); Notify(); } }
 
         /// <summary>전력 공급 테스트: 결과를 화면에 표시하고 성공 여부를 돌려준다.</summary>
@@ -115,7 +120,7 @@ namespace Blackout
         {
             GridReport report = Session.Test();
             View.SetReport(report);
-            LastOutcome = Session.Evaluate(report, Seconds);
+            LastOutcome = Session.Evaluate(report, Seconds, TimeLimit);
             Sfx.Play(LastOutcome.Success ? "connect" : "error");
             if (Changed != null) Changed();
             return LastOutcome;
@@ -125,7 +130,7 @@ namespace Blackout
         {
             if (Finished || Restoring) return;
             Seconds += Time.deltaTime;
-            if (Level.TimeLimit > 0 && Seconds > Level.TimeLimit)
+            if (TimeLimit > 0 && Seconds > TimeLimit)
             {
                 Finished = true;
                 Sfx.Play("fail");
@@ -251,7 +256,7 @@ namespace Blackout
             View.HidePreview();
             GridReport report = Session.Test();
             View.SetReport(report);
-            StageOutcome outcome = Session.Evaluate(report, Seconds);
+            StageOutcome outcome = Session.Evaluate(report, Seconds, TimeLimit);
             LastOutcome = outcome;
 
             Rect rect = city.Power.DistrictRect(Level.District);

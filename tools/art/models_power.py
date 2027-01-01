@@ -424,6 +424,96 @@ def wind(m, lod):
     return [p, rotor]
 
 
+@model("plant_site", label="eq.site", lot=(26, 20), ground=False)
+def plant_site(m, lod):
+    """발전소를 지을 수 있는 빈 부지: 자갈 바닥, 모서리 말뚝과 띠, 안내판."""
+    p = Part()
+    pr.lot(p, -13, -10, 13, 10, "paver", GRAVEL, z=0.05)
+    if lod < 2:
+        for (x, y) in ((-12.4, -9.4), (12.4, -9.4), (12.4, 9.4), (-12.4, 9.4), (0, -9.4), (0, 9.4)):
+            p.cyl(x, y, 0.05, 1.1, 0.09, SAFETY, seg=6)
+            p.cyl(x, y, 0.75, 0.95, 0.1, rgb("#2A3038"), seg=6)
+        for (a, b) in (((-12.4, -9.4), (12.4, -9.4)), ((12.4, -9.4), (12.4, 9.4)), ((12.4, 9.4), (-12.4, 9.4)), ((-12.4, 9.4), (-12.4, -9.4))):
+            p.tube((a[0], a[1], 0.9), (b[0], b[1], 0.9), 0.03, SAFETY, 4)
+        p.tube((-9.5, -9.9, 0), (-9.5, -9.9, 2.4), 0.06, STEEL, 5, "metal")    # 안내판
+        p.tube((-6.5, -9.9, 0), (-6.5, -9.9, 2.4), 0.06, STEEL, 5, "metal")
+        p.box(-9.8, -10.0, 1.3, -6.2, -9.86, 2.5, rgb("#E9EDF0"), lod=2)
+        p.flat([(-9.6, -10.01, 1.45), (-6.4, -10.01, 1.45), (-6.4, -10.01, 1.75), (-9.6, -10.01, 1.75)], rgb("#28D7FF"), "white", (0.3, E_LIGHT), [(1.0, 1)] * 4)
+    m.anchor("top", (0, 0, 2.6)); m.meta["height"] = 2.6
+    return [p]
+
+
+@model("thermal", label="eq.thermal", lot=(26, 20), aoReach=4.0)
+def thermal(m, lod):
+    """가스 화력발전소: 터빈 건물, 배열회수 보일러, 굴뚝 2기, 연료 탱크, 냉각 설비, 변압기."""
+    p = Part()
+    pr.lot(p, -13, -10, 13, 10, "paver", rgb("#A9AEB3"), z=0.05)
+    hall, trim = rgb("#C9D1D8"), rgb("#3E6E9A")
+    p.box(-11, -3.5, 0.05, 1.5, 6.5, 8.0, hall, "corrugated", top=rgb("#AEB6BD"), lod=2)       # 터빈 건물
+    p.box(-11.02, -3.52, 6.8, 1.52, 6.52, 7.3, trim, faces="nsew", lod=2)
+    p.box(1.5, -1.5, 0.05, 7.0, 5.5, 11.0, rgb("#B4BCC3"), "corrugated", top=rgb("#9CA5AC"), lod=2)   # 보일러
+    for i, sx in enumerate((3.0, 5.6)):                                          # 굴뚝
+        p.cyl(sx, 2.0, 11.0, 22.0, 0.95, rgb("#D9DDE0"), r1=0.8, seg=12 if lod == 0 else 8, band="concrete")
+        p.cyl(sx, 2.0, 19.2, 20.4, 0.86, rgb("#C23B36"), r1=0.84, seg=12 if lod == 0 else 8, cap=False)
+        p.cyl(sx, 2.0, 16.6, 17.8, 0.9, rgb("#C23B36"), r1=0.88, seg=12 if lod == 0 else 8, cap=False)
+        if lod < 2:
+            pr.beacon(p, sx, 2.0, 22.0, lod, rgb("#FF4040"), 0.3 * i)
+    p.cyl(9.8, 6.0, 0.05, 5.5, 2.4, rgb("#E4E7EA"), seg=14 if lod == 0 else 8, band="metal")             # 연료 탱크
+    p.cyl(9.8, 0.2, 0.05, 4.2, 2.0, rgb("#E4E7EA"), seg=14 if lod == 0 else 8, band="metal")
+    if lod < 2:
+        for tz in (1.6, 3.4):
+            p.cyl(9.8, 6.0, tz, tz + 0.12, 2.43, rgb("#9AA3AB"), seg=14, cap=False, band="metal")
+        p.tube((7.0, 3.0, 2.0), (9.8, 3.0, 2.0), 0.18, rgb("#D8B23A"), 6, "metal")                       # 배관
+        p.tube((9.8, 3.0, 2.0), (9.8, 3.8, 2.0), 0.18, rgb("#D8B23A"), 6, "metal")
+        p.tube((-11, -5.0, 1.2), (1.0, -5.0, 1.2), 0.22, rgb("#D8B23A"), 6, "metal")
+        for i in range(4):                                                       # 냉각 팬
+            cx = -9.2 + i * 2.8
+            p.box(cx - 1.1, -8.6, 0.05, cx + 1.1, -6.4, 2.2, rgb("#AEB6BD"), "metal", lod=2)
+            p.cyl(cx, -7.5, 2.2, 2.5, 0.85, rgb("#5A636B"), seg=10)
+        for i in range(5):                                                       # 건물 창과 출입문
+            x = -9.6 + i * 2.2
+            p.flat([(x, -3.53, 4.4), (x + 1.4, -3.53, 4.4), (x + 1.4, -3.53, 5.6), (x, -3.53, 5.6)], rgb("#9FB4C8"), "white", (i / 5.0, E_LIGHT), [(0.9, 1)] * 4)
+        p.flat([(-5.5, -3.53, 0.1), (-2.5, -3.53, 0.1), (-2.5, -3.53, 3.4), (-5.5, -3.53, 3.4)], rgb("#5B6670"), "corrugated")
+        pr.fence(p, [(-13, -10), (13, -10), (13, 10), (-13, 10)], 1.6, lod, rgb("#AEB6BD"), "metal", True, 0.08)
+    big_transformer(p, lod, 9.6, -6.2)
+    m.anchor("mv0", (9.6, -6.2, 4.4)); m.anchor("top", (0, 0, 8.2)); m.anchor("smoke", (3.0, 2.0, 22.2)); m.meta["height"] = 22.0
+    return [p]
+
+
+@model("hydro", label="eq.hydro", aoReach=4.0)
+def hydro(m, lod):
+    """소수력발전소: 강을 가로지르는 보(둑)와 수문 4개, 관리교, 한쪽 끝의 발전실. 길이 방향이 x 축이다."""
+    p = Part()
+    conc, dark = rgb("#BFC4C8"), rgb("#8E979D")
+    half = 21.0
+    p.box(-half, -2.2, -3.2, half, 2.2, 0.6, conc, "concrete", top=rgb("#A9AEB3"), lod=2)       # 보 본체
+    piers = [-half + 8.4 * i for i in range(6)]
+    for x in piers:                                                              # 수문 기둥
+        p.box(x - 0.7, -2.8, -3.2, x + 0.7, 2.8, 4.2, conc, "concrete", lod=2)
+    for i in range(5):                                                           # 수문(강철)
+        x0, x1 = piers[i] + 0.7, piers[i + 1] - 0.7
+        p.box(x0, -0.25, 0.6, x1, 0.25, 2.6, rgb("#3E6E9A"), "metal", lod=2)
+        if lod < 2:
+            p.box(x0, -0.32, 1.4, x1, 0.32, 1.6, rgb("#2E5578"), "metal", faces="nsew", lod=2)
+    p.box(-half, -1.4, 4.2, half, 1.4, 4.6, rgb("#A9AEB3"), "concrete", lod=2)                   # 관리교
+    if lod < 2:
+        pr.railing(p, [(-half, -1.35), (half, -1.35)], 4.6, 1.0, lod)
+        pr.railing(p, [(-half, 1.35), (half, 1.35)], 4.6, 1.0, lod)
+        for i, x in enumerate(piers[1:-1]):
+            p.box(x - 0.5, -0.5, 4.6, x + 0.5, 0.5, 6.0, dark, "metal", lod=2)                     # 권양기
+            pr.beacon(p, x, 0, 6.0, lod, rgb("#FFB52E"), 0.2 * i)
+    # 발전실(동쪽 둑 위)
+    p.box(half, -5.0, 0.0, half + 9.0, 5.0, 6.0, rgb("#D9DDE0"), "concrete", top=rgb("#3E6E9A"), top_band="metal", lod=2)
+    if lod < 2:
+        for i in range(3):
+            y = -3.6 + i * 2.6
+            p.flat([(half - 0.02, y, 2.6), (half - 0.02, y + 1.6, 2.6), (half - 0.02, y + 1.6, 4.4), (half - 0.02, y, 4.4)], rgb("#9FB4C8"), "white", (i / 3.0, E_LIGHT), [(0.9, 1)] * 4)
+        p.flat([(half + 3.0, -5.02, 0.1), (half + 5.2, -5.02, 0.1), (half + 5.2, -5.02, 3.0), (half + 3.0, -5.02, 3.0)], rgb("#5B6670"), "corrugated")
+    big_transformer(p, lod, half + 4.5, 8.2)
+    m.anchor("mv0", (half + 4.5, 8.2, 4.4)); m.anchor("top", (0, 0, 6.2)); m.meta["height"] = 6.2
+    return [p]
+
+
 @model("bucket_truck", "Vehicles", label="eq.bucket")
 def bucket_truck(m, lod):
     """고소작업차: 붐대와 작업 바구니, 황색 경광등."""

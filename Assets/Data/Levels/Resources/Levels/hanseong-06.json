@@ -1,0 +1,394 @@
+{
+ "id": "hanseong-06",
+ "city": "hanseong",
+ "index": 6,
+ "district": "hd06",
+ "budget": 10686,
+ "timeLimit": 300,
+ "reward": {
+  "money": 12000,
+  "xp": 90,
+  "incomePerHour": 1500
+ },
+ "nodes": [
+  {
+   "id": "fa",
+   "kind": "source",
+   "x": 106.5,
+   "z": 50,
+   "cap": 550,
+   "level": "mv"
+  },
+  {
+   "id": "fb",
+   "kind": "source",
+   "x": 193.5,
+   "z": -50,
+   "cap": 450,
+   "level": "mv"
+  },
+  {
+   "id": "fc",
+   "kind": "source",
+   "x": 150,
+   "z": -103.5,
+   "cap": 350,
+   "level": "mv"
+  },
+  {
+   "id": "n1",
+   "kind": "pole",
+   "x": 116,
+   "z": 50
+  },
+  {
+   "id": "n2",
+   "kind": "pole",
+   "x": 150,
+   "z": 50
+  },
+  {
+   "id": "n3",
+   "kind": "pole",
+   "x": 186,
+   "z": 50
+  },
+  {
+   "id": "s1",
+   "kind": "pole",
+   "x": 186,
+   "z": -50
+  },
+  {
+   "id": "s2",
+   "kind": "pole",
+   "x": 150,
+   "z": -54
+  },
+  {
+   "id": "s3",
+   "kind": "pole",
+   "x": 116,
+   "z": -54
+  },
+  {
+   "id": "x1",
+   "kind": "slot",
+   "x": 190,
+   "z": -10
+  },
+  {
+   "id": "x2",
+   "kind": "slot",
+   "x": 170,
+   "z": -72
+  },
+  {
+   "id": "x3",
+   "kind": "slot",
+   "x": 110,
+   "z": 6.5
+  },
+  {
+   "id": "g1",
+   "kind": "load",
+   "x": 120.0,
+   "z": 20.5,
+   "demand": 320,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "g1"
+  },
+  {
+   "id": "g2",
+   "kind": "load",
+   "x": 183.0,
+   "z": 33.4,
+   "demand": 140,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "g2"
+  },
+  {
+   "id": "g3",
+   "kind": "load",
+   "x": 128.0,
+   "z": 60.0,
+   "demand": 220,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "g3"
+  },
+  {
+   "id": "g4",
+   "kind": "load",
+   "x": 132.5,
+   "z": -18.1,
+   "demand": 120,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "g4"
+  },
+  {
+   "id": "g5",
+   "kind": "load",
+   "x": 179.0,
+   "z": -18.6,
+   "demand": 140,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "g5"
+  },
+  {
+   "id": "g6",
+   "kind": "load",
+   "x": 152.0,
+   "z": -81.0,
+   "demand": 160,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "g6"
+  },
+  {
+   "id": "g7",
+   "kind": "load",
+   "x": 166.0,
+   "z": -94.5,
+   "demand": 45,
+   "required": false,
+   "priority": 0,
+   "level": "lv",
+   "building": "g7"
+  }
+ ],
+ "lines": [
+  {
+   "id": "a1",
+   "a": "fa",
+   "b": "n1",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "a2",
+   "a": "n1",
+   "b": "n2",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "a3",
+   "a": "n2",
+   "b": "n3",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "b1",
+   "a": "fb",
+   "b": "s1",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "bad",
+   "a": "s1",
+   "b": "s2",
+   "wire": "mv",
+   "state": "fault",
+   "switch": "closed"
+  },
+  {
+   "id": "b3",
+   "a": "s2",
+   "b": "s3",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "tie",
+   "a": "fc",
+   "b": "s2",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "open"
+  }
+ ],
+ "wires": [
+  "lv",
+  "lvh",
+  "mv"
+ ],
+ "equips": [
+  "pole",
+  "tx50",
+  "tx100"
+ ],
+ "stock": {},
+ "blocked": [],
+ "hints": [
+  "hint.feeder",
+  "hint.fault",
+  "hint.optional"
+ ],
+ "solutions": [
+  [
+   {
+    "op": "switch",
+    "line": "bad"
+   },
+   {
+    "op": "switch",
+    "line": "tie"
+   },
+   {
+    "op": "line",
+    "a": "n1",
+    "b": "g1",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "n1",
+    "b": "g3",
+    "wire": "mv"
+   },
+   {
+    "op": "equip",
+    "slot": "x1",
+    "equip": "pole"
+   },
+   {
+    "op": "line",
+    "a": "s1",
+    "b": "x1",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "x1",
+    "b": "g2",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "s1",
+    "b": "g5",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "s3",
+    "b": "g4",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "s2",
+    "b": "g6",
+    "wire": "mv"
+   },
+   {
+    "op": "equip",
+    "slot": "x2",
+    "equip": "tx50"
+   },
+   {
+    "op": "line",
+    "a": "s2",
+    "b": "x2",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "x2",
+    "b": "g7",
+    "wire": "lv"
+   }
+  ],
+  [
+   {
+    "op": "switch",
+    "line": "bad"
+   },
+   {
+    "op": "switch",
+    "line": "tie"
+   },
+   {
+    "op": "line",
+    "a": "n1",
+    "b": "g1",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "n2",
+    "b": "g3",
+    "wire": "mv"
+   },
+   {
+    "op": "equip",
+    "slot": "x1",
+    "equip": "pole"
+   },
+   {
+    "op": "line",
+    "a": "s1",
+    "b": "x1",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "x1",
+    "b": "g2",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "s1",
+    "b": "g5",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "s3",
+    "b": "g4",
+    "wire": "mv"
+   },
+   {
+    "op": "line",
+    "a": "s2",
+    "b": "g6",
+    "wire": "mv"
+   }
+  ]
+ ],
+ "stars": {
+  "saving": {
+   "type": "budget",
+   "max": 8936
+  },
+  "bonus": [
+   {
+    "type": "optional",
+    "max": 0
+   },
+   {
+    "type": "time",
+    "max": 220
+   }
+  ]
+ }
+}

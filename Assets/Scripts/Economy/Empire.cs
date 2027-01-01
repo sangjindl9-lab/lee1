@@ -62,6 +62,7 @@ namespace Blackout.Economy
         public readonly HashSet<string> Transactions = new HashSet<string>();                    // 이미 지급한 결제 건
         public long LastInterstitialAt;
         public int ClearsSinceInterstitial;
+        public long LastCollectAt;                                                                // 마지막으로 수익을 받은 시각
 
         // ── 효과 합산 ───────────────────────────────────────────────────────────
         public int Level(string id)
@@ -221,6 +222,26 @@ namespace Blackout.Economy
         }
 
         public double OfflineCapHours(EmpireCatalog cat) { return OfflineIncome.CapHours + Mod(cat, "offlineHours"); }
+
+        /// <summary>아직 받지 않은 수익. 게임을 켜 두든 꺼 두든 같은 규칙으로 쌓이고, 정해진 시간까지만 쌓인다.</summary>
+        public long PendingIncome(EmpireCatalog cat, long netPerHour, long now)
+        {
+            if (LastCollectAt <= 0 || now <= LastCollectAt || netPerHour <= 0) return 0;      // 시계를 뒤로 돌린 경우도 0
+            double hours = Math.Min(OfflineCapHours(cat), (now - LastCollectAt) / 3600.0);
+            return (long)Math.Floor(netPerHour * hours);
+        }
+
+        /// <summary>쌓인 수익을 받는다. multiplier 는 보상형 광고를 본 경우의 배수다.</summary>
+        public long CollectIncome(EmpireCatalog cat, long netPerHour, Company company, long now, double multiplier = 1)
+        {
+            long amount = (long)Math.Floor(PendingIncome(cat, netPerHour, now) * Math.Max(1, multiplier));
+            LastCollectAt = now;
+            if (amount <= 0) return 0;
+            company.Earn(amount, "ledger.offline", now);
+            Count("incomeCollected", amount);
+            Count("moneyEarned", amount);
+            return amount;
+        }
 
         // ── 공사 입찰 ───────────────────────────────────────────────────────────
         static uint Hash(long a, long b, string s)
@@ -552,7 +573,7 @@ namespace Blackout.Economy
                 { "achievements", Sorted(AchievementClaimed) }, { "seasonIndex", SeasonIndex }, { "seasonXp", SeasonXp },
                 { "seasonFree", Sorted(SeasonFreeClaimed) }, { "seasonPremium", Sorted(SeasonPremiumClaimed) },
                 { "lastDisasterAt", LastDisasterAt }, { "disasterSeq", DisasterSeq }, { "cities", Sorted(Cities) }, { "transactions", Sorted(Transactions) },
-                { "lastInterstitialAt", LastInterstitialAt }, { "clearsSinceInterstitial", ClearsSinceInterstitial },
+                { "lastInterstitialAt", LastInterstitialAt }, { "clearsSinceInterstitial", ClearsSinceInterstitial }, { "lastCollectAt", LastCollectAt },
             };
             if (Disaster != null)
                 o["disaster"] = new Dictionary<string, object> { { "type", Disaster.Type }, { "stage", Disaster.Stage }, { "startedAt", Disaster.StartedAt }, { "dispatchEndsAt", Disaster.DispatchEndsAt } };
@@ -599,6 +620,7 @@ namespace Blackout.Economy
             foreach (object s in o.Arr("transactions")) e.Transactions.Add((string)s);
             e.LastInterstitialAt = o.Long("lastInterstitialAt");
             e.ClearsSinceInterstitial = o.Int("clearsSinceInterstitial");
+            e.LastCollectAt = o.Long("lastCollectAt");
             return e;
         }
     }

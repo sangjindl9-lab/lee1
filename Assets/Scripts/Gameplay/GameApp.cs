@@ -16,7 +16,7 @@ using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 namespace Blackout
 {
     /// <summary>게임 전체를 조립하고 화면 흐름(로고 → 타이틀 → 도시 → 퍼즐 → 결과)을 맡는 최상위 객체.</summary>
-    public sealed class GameApp : MonoBehaviour
+    public sealed partial class GameApp : MonoBehaviour
     {
         public GameData Data { get; private set; }
         public RenderRig Rig { get; private set; }
@@ -46,14 +46,15 @@ namespace Blackout
             Cam = gameObject.AddComponent<CameraRig>();
             Cam.Cam = Rig.Cam;
             Cam.OverUi = OverUi;
+            Cam.Limits = Rect.MinMaxRect(City.Bounds.xMin + 10f, City.Bounds.yMin + 10f, City.Bounds.xMax - 10f, City.Bounds.yMax - 10f);
             OverviewSnap();
-            foreach (LevelDef level in Data.Levels)
-                if (Data.State.Progress.Cleared(level.Id)) City.Power.Set(level.District, 1f);
 
             Sfx.Create(transform);
             uiRoot = UiRoot.Create();
             Blackout.UI.Ui.ClickSound = () => Sfx.Play("click");
             Ui = new GameUi(this, uiRoot.Root);
+            InitServices();
+            SyncCity();
             ApplySettings();
             Debug.Log("[bo] 시작. 마우스=" + (Mouse.current != null) + ", 그래픽=" + SystemInfo.graphicsDeviceType + ", 저장=" + Data.LoadedFrom
                 + ", 언어=" + Data.Loc.Code + ", 건물=" + City.Buildings.Count);
@@ -85,8 +86,10 @@ namespace Blackout
         {
             Data.DeleteSave();
             Data.NewGame(true);
-            foreach (LevelDef level in Data.Levels) City.Power.Set(level.District, 0f);
+            RebuildCityIfNeeded();
+            SyncCity();
             Data.Save();
+            Services.Telemetry.Track("game_start");
             EnterCity(false);
         }
 
@@ -99,15 +102,10 @@ namespace Blackout
             BackToCity();
             if (resumed)
             {
-                // 자리를 비운 동안 쌓인 전력 판매 수익
-                double hours;
-                long income = OfflineIncome.Compute(Data.State.Progress.IncomePerHour(Data.Levels), Data.State.LastSeen, GameData.Now, out hours);
-                if (income > 0)
-                {
-                    Data.State.Company.Earn(income, "ledger.offline", GameData.Now);
+                // 자리를 비운 동안 쌓인 수익을 알려 준다. 받는 것은 메인 화면의 '수익 받기'로 한다(광고를 보면 두 배)
+                long income = Data.PendingIncome();
+                if (income > 0 && Data.State.TutorialDone)
                     Ui.ShowNotice(Data.Loc.T("offline.title"), "+" + Data.Loc.Number(income), "coin", Blackout.UI.Ui.Amber);
-                    Ui.RefreshMoney();
-                }
                 else if (Data.LoadedFrom == LoadSource.Backup)
                     Ui.ShowNotice(Data.Loc.T("settings.save"), Data.Loc.T("save.recovered"), "save", Blackout.UI.Ui.Amber);
             }
@@ -116,7 +114,9 @@ namespace Blackout
 
         public void BackToCity()
         {
-            if (Puzzle != null) { ResetDistrict(Puzzle.Level); Puzzle.End(); Puzzle = null; }
+            if (Puzzle != null) { Puzzle.End(); Puzzle = null; }
+            repairingDisaster = false;
+            SyncCity();
             Ui.UpdateLabels(null, Rig.Cam);
             Ui.ShowCityHud();
             LevelDef next = Data.NextLevel();
@@ -126,6 +126,15 @@ namespace Blackout
                 Cam.Focus(new Vector3(r.center.x, 0f, r.center.y), 330f, 38f, 40f, scripted ? 0.05f : 1.2f);
             }
             else OverviewCamera();
+        }
+
+        /// <summary>저장 상태의 도시와 화면의 도시가 다르면(새 게임·삭제 뒤) 3D 도시를 다시 만든다.</summary>
+        void RebuildCityIfNeeded()
+        {
+            if (City != null && City.CityId == Data.CurrentCity) return;
+            if (City != null) Destroy(City.gameObject);
+            City = CityView.Create(Data.City);
+            Cam.Limits = Rect.MinMaxRect(City.Bounds.xMin + 10f, City.Bounds.yMin + 10f, City.Bounds.xMax - 10f, City.Bounds.yMax - 10f);
         }
 
         void ResetDistrict(LevelDef level)
@@ -148,6 +157,8 @@ namespace Blackout
         public void StartStage(LevelDef level)
         {
             if (Puzzle != null) { ResetDistrict(Puzzle.Level); Puzzle.End(); }
+            repairingDisaster = false;
+            Services.Telemetry.Track("stage_start", "id", level.Id);
             City.Power.Set(level.District, 0f);
             Puzzle = PuzzleController.Begin(this, level);
             hintIndex = 0;
@@ -205,7 +216,16 @@ namespace Blackout
 
         void FinishStage(PuzzleController pc, StageOutcome outcome)
         {
-            StageReward reward = Data.State.Progress.Complete(pc.Level, outcome, Data.State.Company, GameData.Now);
+            int buildings = 0;
+            foreach (GridNode n in pc.Session.Nodes) if (n.Kind == NodeKind.Load) buildings++;
+            StageReward reward = Data.State.Progress.Complete(pc.Level, outcome, Data.State.Company, GameData.Now, Data.State.Empire, Data.Balance, outcome.WireUsed, buildings);
+            if (outcome.Success && Data.State.Empire.Disaster != null && Data.State.Empire.Disaster.Stage == pc.Level.Id)
+            {
+                Data.State.Empire.ResolveDisaster(GameData.Now);      // 재난 구역을 직접 복구했다
+                ApplyWeather();
+            }
+            repairingDisaster = false;
+            Services.Telemetry.Track(outcome.Success ? "stage_clear" : "stage_fail", "id", pc.Level.Id, "stars", outcome.Stars, "spent", outcome.Spent);
             Data.Save();
             LevelDef next = null;
             foreach (LevelDef l in Data.Levels) if (l.Index == pc.Level.Index + 1) next = l;
@@ -214,7 +234,11 @@ namespace Blackout
             Debug.Log("[bo] 스테이지 " + pc.Level.Id + " 결과: 성공=" + outcome.Success + ", 별=" + outcome.Stars + ", 지출=" + outcome.Spent + ", 보상=" + reward.Money);
         }
 
-        public void ExitStage() { BackToCity(); }
+        public void ExitStage()
+        {
+            if (Puzzle != null && Puzzle.Finished) MaybeInterstitial(BackToCity);
+            else BackToCity();
+        }
 
         public void RetryStage()
         {
@@ -228,8 +252,12 @@ namespace Blackout
             LevelDef next = null;
             foreach (LevelDef l in Data.Levels) if (l.Index == Puzzle.Level.Index + 1) next = l;
             if (next == null) { BackToCity(); return; }
-            Puzzle.End(); Puzzle = null;
-            StartStage(next);
+            MaybeInterstitial(() =>
+            {
+                if (Puzzle != null) { Puzzle.End(); Puzzle = null; }
+                SyncCity();
+                StartStage(next);
+            });
         }
 
         public void ClaimDaily()
@@ -249,7 +277,8 @@ namespace Blackout
             if (Puzzle != null) { Puzzle.End(); Puzzle = null; }
             Data.DeleteSave();
             Data.NewGame(true);
-            foreach (LevelDef level in Data.Levels) City.Power.Set(level.District, 0f);
+            RebuildCityIfNeeded();
+            SyncCity();
             Ui.CloseSheet();
             Ui.UpdateLabels(null, Rig.Cam);
             OverviewCamera();
@@ -259,7 +288,8 @@ namespace Blackout
         public void ApplySettings()
         {
             Settings s = Data.State.Settings;
-            if (Sfx.I != null) { Sfx.I.Volume = (float)s.Sfx; Sfx.I.AmbientVolume = (float)s.Ambient; Sfx.I.Haptics = s.Haptics; }
+            if (Sfx.I != null) { Sfx.I.Volume = (float)s.Sfx; Sfx.I.AmbientVolume = (float)s.Ambient; Sfx.I.MusicVolume = (float)s.Music; Sfx.I.Haptics = s.Haptics; }
+            Services.Telemetry.Consent = s.AnalyticsConsent == "granted";
             Cam.Rotate90 = s.Rotate90;
             Rig.SetQuality(s.Graphics);
             if (Data.State.Progress.Stages.Count > 0 || Data.State.LanguageChosen) Data.Save();
@@ -286,6 +316,9 @@ namespace Blackout
                 bool tap = (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || (Touch.activeTouches.Count > 0 && Touch.activeTouches[0].phase == UnityEngine.InputSystem.TouchPhase.Ended && !Cam.Dragged);
                 if (tap) Ui.SetHidden(false);
             }
+            EmpireUpdate();
+            TutorialUpdate();
+            CityTapUpdate();
             // 화면 비율에 따라 UI 배율 기준을 바꾼다(세로 폰은 폭, 태블릿·가로는 높이)
             float aspect = Screen.width / (float)Mathf.Max(1, Screen.height);
             if (uiRoot.Panel != null) uiRoot.Panel.match = aspect > 0.7f ? 1f : 0f;
@@ -294,6 +327,7 @@ namespace Blackout
         void LateUpdate()
         {
             Ui.Tick();
+            Ui.TickPerf(Data.State.Settings.ShowFps);
             if (Puzzle != null && !Puzzle.Restoring && !Puzzle.Finished)
             {
                 Ui.UpdatePuzzle(Puzzle);

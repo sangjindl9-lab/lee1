@@ -25,6 +25,8 @@ namespace Blackout.EditorTools
             });
             Make("BO_Wire", "Blackout/Wire", null);
             Make("BO_Glow", "Blackout/Glow", null);
+            Make("BO_Particle", "Blackout/Particle", null);
+            Make("BO_Sky", "Blackout/Sky", null);
             Make("BO_Lit", "Universal Render Pipeline/Lit", m =>
             {
                 m.SetColor("_BaseColor", Color.white);
@@ -66,6 +68,19 @@ namespace Blackout.EditorTools
             importer.maxTextureSize = 2048;
             importer.sRGBTexture = !assetPath.Contains("Mask");
             importer.alphaSource = assetPath.Contains("Mask") ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+        }
+
+        /// <summary>배경음악·환경음은 압축한 채로 메모리에 두고 재생한다(용량과 메모리 절약).</summary>
+        void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith("Assets/Audio/", StringComparison.Ordinal)) return;
+            var importer = (AudioImporter)assetImporter;
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.CompressedInMemory;
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.quality = 0.45f;
+            importer.defaultSampleSettings = settings;
+            importer.loadInBackground = true;
         }
     }
 }

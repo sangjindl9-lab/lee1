@@ -1,0 +1,211 @@
+{
+ "id": "hanseong-03",
+ "city": "hanseong",
+ "index": 3,
+ "district": "hd03",
+ "budget": 1500,
+ "timeLimit": 0,
+ "reward": {
+  "money": 6000,
+  "xp": 60,
+  "incomePerHour": 800
+ },
+ "nodes": [
+  {
+   "id": "fa",
+   "kind": "source",
+   "x": 6.5,
+   "z": 45,
+   "cap": 250,
+   "level": "mv"
+  },
+  {
+   "id": "fb",
+   "kind": "source",
+   "x": 93.5,
+   "z": 45,
+   "cap": 200,
+   "level": "mv"
+  },
+  {
+   "id": "r1",
+   "kind": "pole",
+   "x": 14,
+   "z": 45
+  },
+  {
+   "id": "r2",
+   "kind": "pole",
+   "x": 50,
+   "z": 45
+  },
+  {
+   "id": "r3",
+   "kind": "pole",
+   "x": 86,
+   "z": 45
+  },
+  {
+   "id": "txs",
+   "kind": "transformer",
+   "x": 38,
+   "z": 47,
+   "equip": "tx100",
+   "cap": 100
+  },
+  {
+   "id": "c1",
+   "kind": "load",
+   "x": 39.0,
+   "z": 35.4,
+   "demand": 140,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "c1"
+  },
+  {
+   "id": "c2",
+   "kind": "load",
+   "x": 78.5,
+   "z": 33.9,
+   "demand": 120,
+   "required": true,
+   "priority": 0,
+   "level": "mv",
+   "building": "c2"
+  },
+  {
+   "id": "c3",
+   "kind": "load",
+   "x": 26.0,
+   "z": 55.8,
+   "demand": 90,
+   "required": true,
+   "priority": 2,
+   "level": "lv",
+   "building": "c3"
+  }
+ ],
+ "lines": [
+  {
+   "id": "f1",
+   "a": "fa",
+   "b": "r1",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "bad",
+   "a": "r1",
+   "b": "r2",
+   "wire": "mv",
+   "state": "fault",
+   "switch": "closed"
+  },
+  {
+   "id": "l2",
+   "a": "r2",
+   "b": "r3",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "closed"
+  },
+  {
+   "id": "tie",
+   "a": "fb",
+   "b": "r3",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "open"
+  },
+  {
+   "id": "f5",
+   "a": "r2",
+   "b": "txs",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "sv1",
+   "a": "r1",
+   "b": "c1",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "sv2",
+   "a": "r3",
+   "b": "c2",
+   "wire": "mv",
+   "state": "ok",
+   "switch": "none"
+  },
+  {
+   "id": "sv3",
+   "a": "txs",
+   "b": "c3",
+   "wire": "lvh",
+   "state": "ok",
+   "switch": "none"
+  }
+ ],
+ "wires": [
+  "mv"
+ ],
+ "equips": [],
+ "stock": {},
+ "blocked": [],
+ "hints": [
+  "hint.fault",
+  "hint.switch",
+  "hint.feeder"
+ ],
+ "solutions": [
+  [
+   {
+    "op": "switch",
+    "line": "bad"
+   },
+   {
+    "op": "switch",
+    "line": "tie"
+   },
+   {
+    "op": "switch",
+    "line": "l2"
+   },
+   {
+    "op": "line",
+    "a": "r1",
+    "b": "txs",
+    "wire": "mv"
+   }
+  ],
+  [
+   {
+    "op": "repair",
+    "line": "bad"
+   },
+   {
+    "op": "switch",
+    "line": "tie"
+   }
+  ]
+ ],
+ "stars": {
+  "saving": {
+   "type": "budget",
+   "max": 783
+  },
+  "bonus": [
+   {
+    "type": "noRepair",
+    "max": 0
+   }
+  ]
+ }
+}

@@ -14,7 +14,7 @@ namespace Blackout
     /// 자동 촬영. "-boshots 폴더" 인자로 실행하면 게임을 처음부터 스스로 진행하면서 장면마다 화면을 저장하고 끝낸다.
     /// 빌드가 실제로 실행되는지, 화면이 어떻게 보이는지, 20개 언어가 제대로 나오는지 서버에서 확인하는 용도다.
     /// </summary>
-    public sealed class ShotDirector : MonoBehaviour
+    public sealed partial class ShotDirector : MonoBehaviour
     {
         GameApp app;
         string dir;
@@ -88,6 +88,15 @@ namespace Blackout
         {
             if (touchDevice == null) touchDevice = InputSystem.AddDevice<Touchscreen>();
             InputSystem.QueueStateEvent(touchDevice, new TouchState { touchId = 5, phase = phase, position = screen });
+            yield return null;
+        }
+
+        /// <summary>손가락 두 개를 같은 프레임에 움직인다(벌리기·오므리기 확인용).</summary>
+        IEnumerator TwoTouches(Vector2 a, Vector2 b, UnityEngine.InputSystem.TouchPhase phase)
+        {
+            if (touchDevice == null) touchDevice = InputSystem.AddDevice<Touchscreen>();
+            InputSystem.QueueStateEvent(touchDevice, new TouchState { touchId = 6, phase = phase, position = a });
+            InputSystem.QueueStateEvent(touchDevice, new TouchState { touchId = 7, phase = phase, position = b });
             yield return null;
         }
 
@@ -180,6 +189,7 @@ namespace Blackout
 
             // 1 스테이지: 빈 상태 → 잘못된 테스트 → 해답 → 테스트 성공 → 복구 연출 → 결과
             LevelDef first = app.Data.Levels[0];
+            app.TutorialInShots = true;            // 첫 스테이지는 튜토리얼 안내가 보이는 상태로 찍는다
             app.StartStage(first);
             yield return Frames(10);
             yield return Shot("stage1_start");
@@ -227,6 +237,8 @@ namespace Blackout
             while (app.Puzzle != null && !app.Puzzle.Finished && guard++ < 400) yield return null;
             yield return Frames(6);
             yield return Shot("stage1_result");
+            app.TutorialInShots = false;
+            app.Data.State.TutorialDone = true;
 
             // 나머지 스테이지는 기준 해답으로 풀어 도시를 밝힌다. 몇 곳은 화면을 남긴다
             for (int i = 1; i < app.Data.Levels.Count; i++)
@@ -281,6 +293,7 @@ namespace Blackout
             app.Ui.ShowDaily();
             yield return Shot("daily");
             app.Ui.CloseSheet();
+            yield return EmpireShots();
 
             // 20개 언어: 메인 화면과 스테이지 목록
             foreach (string code in Localizer.Supported)
@@ -289,6 +302,8 @@ namespace Blackout
                 app.Ui.ShowCityHud();
                 app.Ui.ShowStageSelect();
                 yield return Shot("lang_" + code);
+                app.Ui.ShowManage(4);
+                yield return Shot("lang_" + code + "_bids");
                 app.Ui.CloseSheet();
             }
             app.Data.SetLanguage("ar", true);
@@ -303,7 +318,7 @@ namespace Blackout
 
             // 화면 비율: 태블릿 세로, 가로 화면
             app.Data.SetLanguage("ko", true);
-            foreach (int[] size in new[] { new[] { 1200, 1600 }, new[] { 1600, 900 }, new[] { 900, 1640 } })
+            foreach (int[] size in new[] { new[] { 1200, 1600 }, new[] { 1600, 900 }, new[] { 900, 1640 }, new[] { 1768, 2208 } })
             {
                 Screen.SetResolution(size[0], size[1], false);
                 yield return Frames(12);

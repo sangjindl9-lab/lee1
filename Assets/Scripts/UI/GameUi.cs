@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 namespace Blackout.UI
 {
     /// <summary>게임의 모든 화면. 3D 도시가 주인공이 되도록 가장자리에만 얇게 얹고, 자세한 내용은 아래에서 올라오는 판으로 보여 준다.</summary>
-    public sealed class GameUi
+    public sealed partial class GameUi
     {
         readonly GameApp app;
         readonly VisualElement root, labels, hud, sheet, modal, toast;
@@ -244,16 +244,8 @@ namespace Blackout.UI
             {
                 VisualElement row = Ui.Row();
                 row.style.position = Position.Absolute; row.style.left = 0; row.style.top = 102;
-                double gen = 0, use = 0;
-                foreach (LevelDef level in app.Data.Levels)
-                {
-                    bool cleared = app.Data.State.Progress.Cleared(level.Id);
-                    foreach (GridNode n in level.Nodes)
-                    {
-                        if (n.Kind == NodeKind.Source) gen += n.Capacity;
-                        if (n.Kind == NodeKind.Load && cleared) use += n.Demand;
-                    }
-                }
+                PowerFlow flow = app.Data.Flow();
+                double gen = flow.Generation, use = flow.Demand;
                 row.Add(Ui.Chip("bolt", T("hud.generation") + " " + Ui.Ltr(L.Number((long)gen) + " kW"), Ui.Cyan, 28)); row.Add(Ui.Gap(10));
                 row.Add(Ui.Chip("home", T("hud.demand") + " " + Ui.Ltr(L.Number((long)use) + " kW"), Ui.Green, 28));
                 safe.Add(row);
@@ -299,15 +291,15 @@ namespace Blackout.UI
             tools.Add(Ui.Btn("", "camera", app.PhotoMode, Ui.Dim, 92)); tools.Add(Ui.Gap(14));
             if (progress.CanClaimDaily(GameData.Today)) tools.Add(Ui.Btn("", "gift", ShowDaily, Ui.Amber, 92));
             safe.Add(tools);
+            CityExtras(safe, 384);
 
-            // 아래: 주 메뉴
-            VisualElement bottom = Ui.Row();
+            // 아래: 복구 출동 + 메뉴 한 줄(경영·전력·임무·상점·세계지도)
+            VisualElement bottom = Ui.Col();
             bottom.style.position = Position.Absolute; bottom.style.left = 0; bottom.style.right = 0; bottom.style.bottom = 0;
-            Button company = Ui.Btn(T("tab.company"), "company", ShowCompany, Ui.Dim, 124, false, 220);
-            company.style.width = 330;
-            Button restore = Ui.Btn(next != null ? T("tab.restore") : T("stage.select"), "restore", ShowStageSelect, Ui.Cyan, 124, true, 420);
-            restore.style.flexGrow = 1;
-            bottom.Add(company); bottom.Add(Ui.Gap(18)); bottom.Add(restore);
+            Button restore = Ui.Btn(next != null ? T("tab.restore") : T("stage.select"), "restore", ShowStageSelect, Ui.Cyan, 120, true, 700);
+            restore.name = "restore";
+            bottom.Add(restore);
+            bottom.Add(MenuRow());
             safe.Add(bottom);
         }
 
@@ -418,7 +410,7 @@ namespace Blackout.UI
             budgetLabel = Ui.Text("", 30, Ui.White);
             budgetLabel.style.whiteSpace = WhiteSpace.NoWrap;
             budgetRow.Add(budgetLabel);
-            if (level.TimeLimit > 0)
+            if (pc.TimeLimit > 0)
             {
                 budgetRow.Add(Ui.Gap(20)); budgetRow.Add(Ui.Icon("clock", 30, Ui.Cyan)); budgetRow.Add(Ui.Gap(6));
                 timerLabel = Ui.Text("", 30, Ui.White);
@@ -534,7 +526,7 @@ namespace Blackout.UI
             }
             if (timerLabel != null)
             {
-                double left = Math.Max(0, pc.Level.TimeLimit - pc.Seconds);
+                double left = Math.Max(0, pc.TimeLimit - pc.Seconds);
                 timerLabel.text = ((int)left / 60) + ":" + ((int)left % 60).ToString("00");
                 timerLabel.style.color = left < 20 ? Ui.Red : Ui.White;
             }
@@ -554,7 +546,7 @@ namespace Blackout.UI
             foreach (string id in options)
             {
                 string equip = id;
-                EquipType type = app.Data.Catalog.Equips[id];
+                EquipType type = pc.Session.Catalog.Equips[id];
                 string icon = type.Kind == NodeKind.Pole ? "pole" : type.Kind == NodeKind.Source ? "generator" : "transformer";
                 string cap = type.Capacity > 0 ? "  " + Ui.Ltr(type.Capacity.ToString("0") + " kW") : "";
                 Button b = Ui.Btn(T("eq." + id) + cap + "  ·  " + Money(type.Cost), icon, () => { sheet.Clear(); pc.Equip(slotId, equip); }, Ui.Cyan, 112, false, 780);
@@ -569,7 +561,7 @@ namespace Blackout.UI
             if (line == null) return;
             var actions = new List<Button>();
             if (line.State == LineState.Fault)
-                actions.Add(Ui.Btn(L.T("line.repair", Money(app.Data.Catalog.RepairCost(line.Length))), "wrench", () => { sheet.Clear(); pc.Repair(lineId); }, Ui.Amber, 112, false, 760));
+                actions.Add(Ui.Btn(L.T("line.repair", Money(pc.Session.Catalog.RepairCost(line.Length))), "wrench", () => { sheet.Clear(); pc.Repair(lineId); }, Ui.Amber, 112, false, 760));
             if (line.Switch != SwitchState.None)
                 actions.Add(Ui.Btn(T(line.Switch == SwitchState.Closed ? "line.open" : "line.close"), "switch", () => { sheet.Clear(); pc.ToggleSwitch(lineId); }, Ui.Cyan, 112, false, 760));
             if (!line.Fixed)
@@ -607,6 +599,14 @@ namespace Blackout.UI
                 row.Add(Ui.Chip("star", "XP +" + reward.Xp, Ui.Cyan, 30));
                 panel.Add(row);
                 if (reward.FirstClear) panel.Add(Ui.Text(T("result.first"), 30, Ui.Amber));
+                if (app.Ads.Available && reward.Money > 0)
+                {
+                    Button bonus = null;
+                    bonus = Ui.Btn(T("result.ad_bonus") + "  +" + Money(reward.Money / 2), "test", () => app.BonusRewardWithAd(reward.Money, () => bonus.RemoveFromHierarchy()), Ui.Green, 96, false, 700);
+                    bonus.name = "result-ad";
+                    bonus.style.marginTop = 14; bonus.style.alignSelf = Align.Stretch;
+                    panel.Add(bonus);
+                }
             }
             else
             {
@@ -616,7 +616,7 @@ namespace Blackout.UI
             }
             VisualElement buttons = Ui.Row();
             buttons.style.marginTop = 28; buttons.style.alignSelf = Align.Stretch;
-            Button city = Ui.Btn(T("result.city"), "city", app.BackToCity, Ui.Dim, 120, false, 300);
+            Button city = Ui.Btn(T("result.city"), "city", app.ExitStage, Ui.Dim, 120, false, 300);
             city.style.flexGrow = 1; city.style.flexBasis = 0;
             buttons.Add(city); buttons.Add(Ui.Gap(16));
             Button second = !outcome.Success ? Ui.Btn(T("result.retry"), "retry", app.RetryStage, Ui.Cyan, 120, true, 340)
@@ -675,6 +675,7 @@ namespace Blackout.UI
             Button lang = Ui.Btn(L.Current != null ? L.Current.NativeName : "-", null, () => { sheet.Clear(); ShowLanguageSelect(false); }, Ui.Cyan, 84, false, 260);
             lang.style.width = 320;
             list.Add(SettingRow("globe", T("settings.language"), lang));
+            list.Add(SettingRow("sound", T("settings.music"), Stepper(s.Music, v => s.Music = v)));
             list.Add(SettingRow("sound", T("settings.sfx"), Stepper(s.Sfx, v => s.Sfx = v)));
             list.Add(SettingRow("sound", T("settings.ambient"), Stepper(s.Ambient, v => s.Ambient = v)));
             list.Add(SettingRow("vibrate", T("settings.haptics"), Toggle(s.Haptics, v => s.Haptics = v)));
@@ -684,8 +685,9 @@ namespace Blackout.UI
             list.Add(SettingRow("chart", T("settings.graphics"), g));
             list.Add(SettingRow("info", T("settings.reduce_motion"), Toggle(s.ReduceMotion, v => s.ReduceMotion = v)));
             list.Add(SettingRow("camera", T("settings.rotate90"), Toggle(s.Rotate90, v => s.Rotate90 = v)));
-            Button del = Ui.Btn(T("settings.delete"), "trash", () => Confirm(T("settings.delete_confirm"), app.DeleteSaveAndRestart), Ui.Red, 84, false, 300);
-            list.Add(SettingRow("save", T("settings.save"), del));
+            list.Add(SettingRow("chart", T("settings.fps"), Toggle(s.ShowFps, v => s.ShowFps = v)));
+            list.Add(SettingRow("info", T("settings.analytics"), Toggle(s.AnalyticsConsent == "granted", v => s.AnalyticsConsent = v ? "granted" : "denied")));
+            list.Add(SettingRow("save", T("settings.save"), Ui.Btn("", "next", ShowSaveData, Ui.Dim, 84)));
             list.Add(SettingRow("info", T("settings.privacy"), Ui.Btn("", "next", () => ShowText(T("settings.privacy"), T("privacy.body")), Ui.Dim, 84)));
             list.Add(SettingRow("info", T("settings.support"), Ui.Btn("", "next", () => ShowText(T("settings.support"), L.T("support.body", BuildInfo.SupportEmail)), Ui.Dim, 84)));
             Label ver = Ui.Text(BuildInfo.Title + "  ·  " + L.T("settings.version", BuildInfo.Version), 26, Ui.Dim);
@@ -699,38 +701,7 @@ namespace Blackout.UI
             list.Add(Ui.Text(body, 32, Ui.White));
         }
 
-        public void ShowCompany()
-        {
-            VisualElement list = Sheet(T("company.title"), "company", 72f);
-            Company co = app.Data.State.Company;
-            GameProgress progress = app.Data.State.Progress;
-            Label tier = Ui.Text(T("company.tier" + co.Tier), 44, Ui.Cyan);
-            list.Add(tier);
-            VisualElement row = Ui.Row();
-            row.style.marginTop = 14; row.style.flexWrap = Wrap.Wrap;
-            row.Add(Ui.Chip("bolt", L.T("hud.level", co.Level), Ui.Cyan, 32)); row.Add(Ui.Gap(10));
-            row.Add(Ui.Chip("coin", Money(co.Money), Ui.Amber, 32)); row.Add(Ui.Gap(10));
-            row.Add(Ui.Chip("star", Ui.Ltr(progress.TotalStars() + " / " + app.Data.Levels.Count * 3), Ui.Amber, 32));
-            list.Add(row);
-            Label income = Ui.Text(T("company.income") + "  " + Money(progress.IncomePerHour(app.Data.Levels)), 34, Ui.White);
-            income.style.marginTop = 22;
-            list.Add(income);
-            Label ledger = Ui.Text(T("company.ledger"), 30, Ui.Dim);
-            ledger.style.marginTop = 24; ledger.style.marginBottom = 8;
-            list.Add(ledger);
-            if (co.Ledger.Count == 0) list.Add(Ui.Text(T("company.empty"), 30, Ui.Dim));
-            for (int i = co.Ledger.Count - 1; i >= 0 && i >= co.Ledger.Count - 12; i--)
-            {
-                LedgerEntry e = co.Ledger[i];
-                VisualElement item = Ui.Row();
-                item.style.marginBottom = 6;
-                Label reason = Ui.Text(T(e.Reason), 30, Ui.White);
-                reason.style.flexGrow = 1;
-                item.Add(reason);
-                item.Add(Ui.Text((e.Amount >= 0 ? "+" : "−") + Money(Math.Abs(e.Amount)), 30, e.Amount >= 0 ? Ui.Green : Ui.Red));
-                list.Add(item);
-            }
-        }
+        public void ShowCompany() { ShowManage(0); }
 
         public void ShowDaily()
         {

@@ -14,6 +14,7 @@ namespace Blackout.SaveSystem
         public bool ReduceMotion;
         public bool Rotate90;                // 카메라를 90도 단위로만 회전
         public bool BatterySaver;
+        public bool ShowFps;                 // 화면 구석에 초당 프레임 수를 표시
         public string AnalyticsConsent = "unknown";   // unknown, granted, denied
         public string AdsConsent = "unknown";
     }
@@ -53,7 +54,7 @@ namespace Blackout.SaveSystem
                     {
                         { "language", Settings.Language }, { "music", Settings.Music }, { "sfx", Settings.Sfx }, { "ambient", Settings.Ambient },
                         { "haptics", Settings.Haptics }, { "graphics", Settings.Graphics }, { "reduceMotion", Settings.ReduceMotion },
-                        { "rotate90", Settings.Rotate90 }, { "batterySaver", Settings.BatterySaver },
+                        { "rotate90", Settings.Rotate90 }, { "batterySaver", Settings.BatterySaver }, { "showFps", Settings.ShowFps },
                         { "analyticsConsent", Settings.AnalyticsConsent }, { "adsConsent", Settings.AdsConsent },
                     } },
                 { "company", new Dictionary<string, object> { { "money", Company.Money }, { "gems", Company.Gems }, { "xp", Company.Xp }, { "ledger", ledger } } },
@@ -86,6 +87,7 @@ namespace Blackout.SaveSystem
                 s.Settings.ReduceMotion = set.Bool("reduceMotion");
                 s.Settings.Rotate90 = set.Bool("rotate90");
                 s.Settings.BatterySaver = set.Bool("batterySaver");
+                s.Settings.ShowFps = set.Bool("showFps");
                 s.Settings.AnalyticsConsent = set.Str("analyticsConsent", "unknown");
                 s.Settings.AdsConsent = set.Str("adsConsent", "unknown");
             }

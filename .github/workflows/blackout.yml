@@ -85,7 +85,7 @@ jobs:
     name: 실행 검증과 스크린샷
     needs: build-linux
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     permissions:
       contents: write
     steps:
@@ -102,7 +102,7 @@ jobs:
           chmod +x linux/Blackout
           mkdir -p out
           printf 'pcm.!default { type null }\nctl.!default { type null }\n' > ~/.asoundrc
-          Xvfb :99 -screen 0 1700x1700x24 -nolisten tcp > /dev/null 2>&1 &
+          Xvfb :99 -screen 0 2300x2300x24 -nolisten tcp > /dev/null 2>&1 &
           export DISPLAY=:99
           sleep 3
           ./linux/Blackout \
@@ -114,11 +114,11 @@ jobs:
           # 첫 화면이 4분 안에 안 찍히면 멈춘 것으로 보고 끝낸다. 찍히면 최대 25분까지 기다린다.
           for i in $(seq 1 48); do sleep 5; ls out/*.png > /dev/null 2>&1 && break; kill -0 $PID 2> /dev/null || break; done
           if ls out/*.png > /dev/null 2>&1; then
-            for i in $(seq 1 300); do kill -0 $PID 2> /dev/null || break; sleep 5; done
+            for i in $(seq 1 540); do kill -0 $PID 2> /dev/null || break; sleep 5; done
           fi
           pkill -f linux/Blackout || true
           ls -la out
-          grep -E "\[shots\]|\[bo\]|\[font\]|\[ui\]|\[input\]|Exception|Error|error" out/player.log | head -120 || true
+          grep -E "\[shots\]|\[bo\]|\[font\]|\[ui\]|\[input\]|\[check\]|\[perf\]|\[memory\]|\[ads\]|Exception|Error|error" out/player.log | head -200 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -168,6 +168,81 @@ jobs:
           name: Blackout-Android
           retention-days: 3
           path: build/Android
+
+  # 스토어 제출용 구성(AAB, iOS Xcode 프로젝트). 시간이 오래 걸려 커밋 메시지에 [store-builds] 가 있을 때만 돈다.
+  build-aab:
+    name: Unity 빌드 (Android AAB, 출시 구성)
+    needs: license
+    if: needs.license.outputs.ready == 'true' && contains(github.event.head_commit.message, '[store-builds]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: 디스크 공간 확보
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-blackout-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-blackout-Android-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildMethod: Blackout.EditorTools.BuildScript.BuildAndroidAab
+          buildName: Blackout
+          versioning: None
+          allowDirtyBuild: true
+          # 업로드 키를 저장소 비밀값에 넣으면 그 키로 서명한다. 없으면 디버그 키(구성 확인용).
+          androidKeystoreName: upload.keystore
+          androidKeystoreBase64: ${{ secrets.BLACKOUT_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.BLACKOUT_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.BLACKOUT_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.BLACKOUT_KEYALIAS_PASS }}
+      - name: 결과 확인
+        run: ls -la build/AndroidAab && unzip -l build/AndroidAab/*.aab | tail -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blackout-AAB
+          retention-days: 7
+          path: build/AndroidAab
+
+  build-ios:
+    name: Unity 빌드 (iOS Xcode 프로젝트)
+    needs: license
+    if: needs.license.outputs.ready == 'true' && contains(github.event.head_commit.message, '[store-builds]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: 디스크 공간 확보
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-blackout-iOS-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-blackout-iOS-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: iOS
+          buildMethod: Blackout.EditorTools.BuildScript.BuildIos
+          buildName: Blackout
+          versioning: None
+          allowDirtyBuild: true
+      - name: 결과 확인
+        run: ls build/iOS/Blackout | head -20 && du -sh build/iOS/Blackout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blackout-iOS-Xcode
+          retention-days: 7
+          path: build/iOS
 
   release:
     name: APK 내려받기 링크 갱신

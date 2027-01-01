@@ -11,6 +11,14 @@ namespace Blackout.City
         public readonly Dictionary<string, BoModel> Buildings = new Dictionary<string, BoModel>();
         public Rect Bounds { get; private set; }
         public Vector3 SubstationExit { get; private set; }
+        public string CityId { get; private set; }
+
+        /// <summary>배치된 물체의 정보(건물을 눌렀을 때 보여 줄 내용).</summary>
+        public sealed class Placed { public string Id, Model, District; public Vector3 Position; public BoModel View; }
+        public readonly Dictionary<string, Placed> Info = new Dictionary<string, Placed>();
+        /// <summary>발전소 부지.</summary>
+        public sealed class Site { public string Id, Kind; public Vector3 Position; public float Yaw; public BoModel View; public string Shown; }
+        public readonly List<Site> Sites = new List<Site>();
 
         sealed class Mover { public Transform T; public Vector3 A, B; public float Pos, Speed, Length, Bob; public bool PingPong; }
         readonly List<Mover> movers = new List<Mover>();
@@ -28,6 +36,7 @@ namespace Blackout.City
 
         void Build(Dictionary<string, object> city)
         {
+            CityId = city.Str("id", "");
             List<object> b = city.Arr("bounds");
             Bounds = Rect.MinMaxRect((float)(double)b[0], (float)(double)b[1], (float)(double)b[2], (float)(double)b[3]);
             Power = new PowerMap(Bounds.xMin - 40f, Bounds.yMin - 40f, Bounds.xMax + 40f, Bounds.yMax + 40f);
@@ -51,23 +60,94 @@ namespace Blackout.City
                 BoModel model = ModelLibrary.Spawn(modelName, pos, (float)inst.Num("rot"), transform);
                 if (model == null) continue;
                 Buildings[inst.Str("id")] = model;
+                Info[inst.Str("id")] = new Placed { Id = inst.Str("id"), Model = modelName, District = inst.Str("district", ""), Position = pos, View = model };
                 if (modelName == "street_lamp")
                     ModelLibrary.GlowQuad(model.Anchor("glow") + Vector3.up * 0.22f, 15f, warm, 0.55f, true, false, model.transform);
                 if (modelName == "wind") { Transform rotor = model.Part("rotor"); if (rotor != null) rotors.Add(rotor); }
                 if (modelName == "substation") SubstationExit = model.Anchor("feeder1", 11f);
             }
-            BuildFeeder();
+            foreach (object item in city.Arr("plantSites"))
+            {
+                var site = (Dictionary<string, object>)item;
+                Sites.Add(new Site { Id = site.Str("id"), Kind = site.Str("kind", "field"), Position = new Vector3((float)site.Num("x"), 0f, (float)site.Num("z")), Yaw = (float)site.Num("rot") });
+            }
+            foreach (Site site in Sites) SetPlant(site.Id, null);
+            BuildFeeder(city.Obj("feeder"));
             BuildTraffic(city);
         }
 
-        /// <summary>변전소에서 큰길을 따라 이어지는 간선(장식). 정전 구역 앞까지는 전기가 흐른다.</summary>
-        void BuildFeeder()
+        /// <summary>부지에 발전소 모델을 놓는다. modelName 이 비어 있으면 빈 부지 표시를 놓는다(강 부지는 비워 둔다).</summary>
+        public void SetPlant(string siteId, string modelName)
         {
-            var poles = new List<BoModel>();
-            for (float x = 226f; x >= -250f; x -= 42f)
+            Site site = Sites.Find(x => x.Id == siteId);
+            if (site == null) return;
+            string want = string.IsNullOrEmpty(modelName) ? (site.Kind == "river" ? "" : "plant_site") : modelName;
+            if (site.Shown == want) return;
+            if (site.View != null)
             {
-                if (Mathf.Abs(x + 150f) < 9f || Mathf.Abs(x + 30f) < 9f || Mathf.Abs(x - 90f) < 9f || Mathf.Abs(x - 200f) < 9f) x -= 8f;
-                poles.Add(ModelLibrary.Spawn("pole", new Vector3(x, 0f, 9.4f), 90f, transform));
+                Transform old = site.View.Part("rotor");
+                if (old != null) rotors.Remove(old);
+                Destroy(site.View.gameObject);
+                site.View = null;
+            }
+            site.Shown = want;
+            if (want.Length == 0) return;
+            site.View = ModelLibrary.Spawn(want, site.Position, site.Yaw, transform);
+            if (site.View == null) return;
+            Transform rotor = site.View.Part("rotor");
+            if (rotor != null) rotors.Add(rotor);
+        }
+
+        /// <summary>화면의 한 점에서 가장 가까운 건물의 id. 없으면 null.</summary>
+        public string PickBuilding(Camera cam, Vector2 screen, float maxPixels)
+        {
+            string best = null;
+            float bestDist = maxPixels;
+            foreach (Placed p in Info.Values)
+            {
+                if (p.View == null || p.View.Category != "Buildings") continue;
+                for (int k = 0; k < 2; k++)
+                {
+                    Vector3 sp = cam.WorldToScreenPoint(p.Position + Vector3.up * (k * 6f));
+                    if (sp.z <= 0f) continue;
+                    float d = Vector2.Distance(screen, new Vector2(sp.x, sp.y));
+                    if (d < bestDist) { bestDist = d; best = p.Id; }
+                }
+            }
+            return best;
+        }
+
+        public Site PickSite(Camera cam, Vector2 screen, float maxPixels)
+        {
+            Site best = null;
+            float bestDist = maxPixels;
+            foreach (Site s in Sites)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(s.Position + Vector3.up * 2f);
+                if (sp.z <= 0f) continue;
+                float d = Vector2.Distance(screen, new Vector2(sp.x, sp.y));
+                if (d < bestDist) { bestDist = d; best = s; }
+            }
+            return best;
+        }
+
+        /// <summary>변전소에서 큰길을 따라 이어지는 간선(장식). 정전 구역 앞까지는 전기가 흐른다.</summary>
+        void BuildFeeder(Dictionary<string, object> feeder)
+        {
+            // 도시 데이터에 간선 경로가 없으면 첫 도시의 값(큰길 북쪽 인도)을 쓴다
+            float from = feeder != null ? (float)feeder.Num("from", 226) : 226f, to = feeder != null ? (float)feeder.Num("to", -250) : -250f;
+            float lane = feeder != null ? (float)feeder.Num("z", 9.4) : 9.4f;
+            var crossings = new List<float> { -150f, -30f, 90f, 200f };
+            if (feeder != null && feeder.Arr("skip").Count > 0)
+            {
+                crossings.Clear();
+                foreach (object v in feeder.Arr("skip")) crossings.Add((float)(double)v);
+            }
+            var poles = new List<BoModel>();
+            for (float x = from; x >= to; x -= 42f)
+            {
+                foreach (float c in crossings) if (Mathf.Abs(x - c) < 9f) { x -= 8f; break; }
+                poles.Add(ModelLibrary.Spawn("pole", new Vector3(x, 0f, lane), 90f, transform));
             }
             BoModel sub;
             Vector3[] start = null;

@@ -656,6 +656,38 @@
    143
   ]
  },
+ "hydro": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     25.5,
+     4.4,
+     8.2
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     6.2,
+     0
+    ]
+   }
+  ],
+  "bytes": 438306,
+  "category": "PowerSystems",
+  "meta": {
+   "aoReach": 4.0,
+   "height": 6.2,
+   "label": "eq.hydro"
+  },
+  "tris": [
+   2494,
+   936,
+   424
+  ]
+ },
  "mart": {
   "anchors": [
    {
@@ -810,6 +842,34 @@
    175,
    157,
    59
+  ]
+ },
+ "plant_site": {
+  "anchors": [
+   {
+    "name": "top",
+    "pos": [
+     0,
+     2.6,
+     0
+    ]
+   }
+  ],
+  "bytes": 65946,
+  "category": "PowerSystems",
+  "meta": {
+   "ground": false,
+   "height": 2.6,
+   "label": "eq.site",
+   "lot": [
+    26,
+    20
+   ]
+  },
+  "tris": [
+   284,
+   284,
+   18
   ]
  },
  "pole": {
@@ -1525,6 +1585,50 @@
    140,
    108,
    52
+  ]
+ },
+ "thermal": {
+  "anchors": [
+   {
+    "name": "mv0",
+    "pos": [
+     9.6,
+     4.4,
+     -6.2
+    ]
+   },
+   {
+    "name": "top",
+    "pos": [
+     0,
+     8.2,
+     0
+    ]
+   },
+   {
+    "name": "smoke",
+    "pos": [
+     3.0,
+     22.2,
+     2.0
+    ]
+   }
+  ],
+  "bytes": 386587,
+  "category": "PowerSystems",
+  "meta": {
+   "aoReach": 4.0,
+   "height": 22.0,
+   "label": "eq.thermal",
+   "lot": [
+    26,
+    20
+   ]
+  },
+  "tris": [
+   2100,
+   1054,
+   302
   ]
  },
  "tower": {

@@ -212,7 +212,7 @@ namespace Blackout.EditorTools
         {
             PlayerSettings.companyName = "EumSoft";
             PlayerSettings.productName = "BLACKOUT Power Empire";
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = BuildInfo.Version;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.runInBackground = true;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
@@ -225,16 +225,44 @@ namespace Blackout.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.Android.bundleVersionCode = BuildInfo.VersionCode;
+            PlayerSettings.iOS.buildNumber = BuildInfo.VersionCode.ToString();
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
         }
 
         // ── 빌드 진입점 ──────────────────────────────────────────────────────────
-        public static void BuildAndroid() { Build(BuildTarget.Android, "build/Android/Blackout.apk"); }
+        public static void BuildAndroid() { EditorUserBuildSettings.buildAppBundle = false; Build(BuildTarget.Android, "build/Android/Blackout.apk"); }
+
+        /// <summary>
+        /// 스토어 제출용 AAB. 테스트 광고·테스트 결제가 빠진 출시 구성(BLACKOUT_RELEASE)으로 만든다.
+        /// 업로드 키 인자(-androidKeystoreName/-androidKeystorePass/-androidKeyaliasName/-androidKeyaliasPass)가 있으면 그 키로,
+        /// 없으면 디버그 키로 서명한다. 디버그 키로 서명한 AAB 는 Play Console 에 올릴 수 없다(구성 확인용).
+        /// </summary>
+        public static void BuildAndroidAab()
+        {
+            EditorUserBuildSettings.buildAppBundle = true;
+            string keystore = Arg("-androidKeystoreName"), storePass = Arg("-androidKeystorePass"), alias = Arg("-androidKeyaliasName"), aliasPass = Arg("-androidKeyaliasPass");
+            bool signed = !string.IsNullOrEmpty(keystore) && File.Exists(keystore) && !string.IsNullOrEmpty(storePass) && !string.IsNullOrEmpty(alias);
+            PlayerSettings.Android.useCustomKeystore = signed;
+            if (signed)
+            {
+                PlayerSettings.Android.keystoreName = Path.GetFullPath(keystore);
+                PlayerSettings.Android.keystorePass = storePass;
+                PlayerSettings.Android.keyaliasName = alias;
+                PlayerSettings.Android.keyaliasPass = string.IsNullOrEmpty(aliasPass) ? storePass : aliasPass;
+            }
+            Debug.Log("AAB 서명: " + (signed ? "업로드 키(" + alias + ")" : "디버그 키 — Play Console 업로드 불가, 구성 확인용"));
+            Build(BuildTarget.Android, "build/AndroidAab/Blackout.aab", new[] { "BLACKOUT_RELEASE" });
+        }
+
+        /// <summary>iOS: Xcode 프로젝트를 내보낸다. 기기용 앱(.ipa)은 맥의 Xcode 와 Apple 배포 인증서로 이 프로젝트를 빌드해야 만들어진다.</summary>
+        public static void BuildIos() { Build(BuildTarget.iOS, "build/iOS/Blackout", new[] { "BLACKOUT_RELEASE" }); }
         public static void BuildLinux() { Build(BuildTarget.StandaloneLinux64, "build/StandaloneLinux64/Blackout"); }
         public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "build/StandaloneWindows64/Blackout.exe"); }
 
-        static void Build(BuildTarget target, string defaultPath)
+        static void Build(BuildTarget target, string defaultPath, string[] defines = null)
         {
             Prepare();
             string path = Arg("-customBuildPath") ?? defaultPath;
@@ -246,7 +274,8 @@ namespace Blackout.EditorTools
                 scenes = new[] { ScenePath },
                 locationPathName = path,
                 target = target,
-                options = BuildOptions.None
+                options = BuildOptions.None,
+                extraScriptingDefines = defines ?? new string[0]
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
