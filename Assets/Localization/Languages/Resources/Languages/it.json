@@ -4,7 +4,7 @@
   "name": "Italiano",
   "english": "Italian",
   "rtl": false,
-  "review": "machine"
+  "review": "terms"
  },
  "strings": {
   "app.subtitle": "Riporta la luce in una città al buio",
@@ -41,7 +41,7 @@
   "status.disconnected": "Non collegato",
   "wire.lv": "Linea a bassa tensione",
   "wire.lvh": "Linea rinforzata a bassa tensione",
-  "wire.mv": "Linea ad alta tensione",
+  "wire.mv": "Linea a media tensione",
   "eq.install": "Installa impianto",
   "eq.remove": "Rimuovi",
   "eq.pole": "Palo",
@@ -121,7 +121,7 @@
   "hint.slot": "Tocca un punto giallo per piantare un palo",
   "hint.capacity": "Ogni trasformatore ha una capacità. Dividi il carico",
   "hint.wire": "Il cavo è limitato. Trova il percorso più breve",
-  "hint.mv": "Porta una linea ad alta tensione dalla dorsale. I grandi edifici la ricevono direttamente",
+  "hint.mv": "Porta una linea a media tensione dalla dorsale. I grandi edifici la ricevono direttamente",
   "hint.transformer": "Metti un trasformatore su un punto giallo per far partire la bassa tensione",
   "hint.fault": "Una linea guasta fa scattare tutto il tratto a cui è collegata",
   "hint.switch": "Tocca l'interruttore di una linea per aprirlo o chiuderlo",
@@ -142,7 +142,7 @@
   "stage.wonju-05.title": "Borgo a sud",
   "stage.wonju-05.brief": "Collega tutto il borgo con poco cavo",
   "stage.wonju-06.title": "Nuovo complesso residenziale",
-  "stage.wonju-06.brief": "Porta l'alta tensione e installa nuovi trasformatori",
+  "stage.wonju-06.brief": "Porta la media tensione e installa nuovi trasformatori",
   "stage.wonju-07.title": "Guasto davanti alla scuola",
   "stage.wonju-07.brief": "Isola il tratto guasto e devia sulla linea di riserva",
   "stage.wonju-08.title": "Via dei servizi pubblici",

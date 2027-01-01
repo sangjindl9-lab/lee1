@@ -71,14 +71,14 @@ namespace Blackout.UI
             }
         }
 
-        /// <summary>세로 화면은 1080x1920, 가로 화면은 1920x1080 을 기준으로 맞춰 글자와 버튼의 실제 크기를 비슷하게 유지한다.</summary>
+        /// <summary>세로 화면은 폭 1080, 가로 화면은 높이 1440 을 기준으로 맞춘다. 가로에서는 위아래가 좁아 UI 를 조금 작게 그린다.</summary>
         void ApplyOrientation(bool force)
         {
             bool wide = Screen.width > Screen.height;
             if (!force && wide == landscape) return;
             landscape = wide;
             if (Panel == null) return;
-            Panel.referenceResolution = wide ? new Vector2Int(1920, 1080) : new Vector2Int(1080, 1920);
+            Panel.referenceResolution = wide ? new Vector2Int(2560, 1440) : new Vector2Int(1080, 1920);
             Panel.match = wide ? 1f : 0f;
         }
 

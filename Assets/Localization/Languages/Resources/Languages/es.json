@@ -4,7 +4,7 @@
   "name": "Español",
   "english": "Spanish",
   "rtl": false,
-  "review": "machine"
+  "review": "terms"
  },
  "strings": {
   "app.subtitle": "Devuelve la luz a una ciudad a oscuras",
@@ -41,7 +41,7 @@
   "status.disconnected": "Sin conexión",
   "wire.lv": "Línea de baja tensión",
   "wire.lvh": "Línea gruesa de baja tensión",
-  "wire.mv": "Línea de alta tensión",
+  "wire.mv": "Línea de media tensión",
   "eq.install": "Instalar equipo",
   "eq.remove": "Retirar",
   "eq.pole": "Poste",
@@ -121,7 +121,7 @@
   "hint.slot": "Pulsa un punto amarillo para levantar un poste",
   "hint.capacity": "Cada transformador tiene una capacidad. Reparte la carga",
   "hint.wire": "El cable es limitado. Busca la ruta más corta",
-  "hint.mv": "Trae una línea de alta tensión desde el alimentador. Los edificios grandes la reciben directamente",
+  "hint.mv": "Trae una línea de media tensión desde el alimentador. Los edificios grandes la reciben directamente",
   "hint.transformer": "Coloca un transformador en un punto amarillo para sacar líneas de baja tensión",
   "hint.fault": "Una línea averiada desconecta todo el tramo al que está unida",
   "hint.switch": "Pulsa el interruptor de una línea para abrirlo o cerrarlo",
@@ -142,7 +142,7 @@
   "stage.wonju-05.title": "Pueblo del sur",
   "stage.wonju-05.brief": "Conecta todo el pueblo con el cable disponible",
   "stage.wonju-06.title": "Urbanización nueva",
-  "stage.wonju-06.brief": "Trae alta tensión e instala transformadores nuevos",
+  "stage.wonju-06.brief": "Trae media tensión e instala transformadores nuevos",
   "stage.wonju-07.title": "Avería junto a la escuela",
   "stage.wonju-07.brief": "Aísla el tramo averiado y desvía por la línea de reserva",
   "stage.wonju-08.title": "Calle de servicios públicos",

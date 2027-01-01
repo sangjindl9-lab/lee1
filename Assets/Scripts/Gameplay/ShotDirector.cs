@@ -82,6 +82,33 @@ namespace Blackout
             yield return null;
         }
 
+        Touchscreen touchDevice;
+
+        IEnumerator TouchAt(Vector2 screen, UnityEngine.InputSystem.TouchPhase phase)
+        {
+            if (touchDevice == null) touchDevice = InputSystem.AddDevice<Touchscreen>();
+            InputSystem.QueueStateEvent(touchDevice, new TouchState { touchId = 5, phase = phase, position = screen });
+            yield return null;
+        }
+
+        IEnumerator TouchDrag(Vector2 from, Vector2 to)
+        {
+            yield return TouchAt(from, UnityEngine.InputSystem.TouchPhase.Began);
+            for (int i = 1; i <= 10; i++) yield return TouchAt(Vector2.Lerp(from, to, i / 10f), UnityEngine.InputSystem.TouchPhase.Moved);
+            yield return TouchAt(to, UnityEngine.InputSystem.TouchPhase.Ended);
+            yield return null;
+            yield return null;
+        }
+
+        IEnumerator TouchTap(Vector2 screen)
+        {
+            yield return TouchAt(screen, UnityEngine.InputSystem.TouchPhase.Began);
+            yield return null;
+            yield return TouchAt(screen, UnityEngine.InputSystem.TouchPhase.Ended);
+            yield return null;
+            yield return null;
+        }
+
         /// <summary>글자가 text 인 버튼의 화면 좌표(왼쪽 아래 원점). 없으면 null.</summary>
         Vector2? ButtonCenter(string text)
         {
@@ -175,9 +202,20 @@ namespace Blackout
             if (!tested) app.Puzzle.Test();
             yield return Frames(4);
             yield return Shot("stage1_test_fail");
-            app.Puzzle.Connect("tx", "h2");
+            // 같은 조작을 터치(손가락)로도 해 본다: 끌어서 잇기, 버튼 누르기
+            linesBefore = app.Puzzle.Session.Lines.Count;
+            yield return TouchDrag(NodeScreen("tx"), NodeScreen("h2"));
+            bool touchDragged = app.Puzzle.Session.Lines.Count > linesBefore;
+            Debug.Log("[input] 터치로 전선 끌기(변압기→집) → " + (touchDragged ? "연결됨" : "연결 안 됨"));
+            if (!touchDragged) app.Puzzle.Connect("tx", "h2");
             app.Puzzle.Connect("tx", "h3");
-            app.Puzzle.Test();
+            yield return Frames(3);
+            var previous = app.Puzzle.LastOutcome;
+            Vector2? touchTest = ButtonCenter(app.Data.Loc.T("puzzle.test"));
+            if (touchTest.HasValue) yield return TouchTap(touchTest.Value);
+            bool touchTested = app.Puzzle.LastOutcome != previous;
+            Debug.Log("[input] 터치로 '공급 테스트' 버튼 누르기(" + touchTest + ") → " + (touchTested ? "반응함" : "반응 없음"));
+            if (!touchTested) app.Puzzle.Test();
             yield return Frames(4);
             yield return Shot("stage1_test_ok");
             app.RestoreStage(false);

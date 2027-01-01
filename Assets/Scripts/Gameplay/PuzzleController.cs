@@ -144,8 +144,10 @@ namespace Blackout
             if (touches.Count == 1)
             {
                 pos = touches[0].screenPosition;
-                down = touches[0].phase == UnityEngine.InputSystem.TouchPhase.Began;
-                held = true;
+                UnityEngine.InputSystem.TouchPhase phase = touches[0].phase;
+                down = phase == UnityEngine.InputSystem.TouchPhase.Began;
+                // 손가락을 뗀 프레임에는 '뗐다'로 처리해야 그 자리에서 전선이 이어진다(다음 프레임에는 터치 정보가 사라진다)
+                held = phase != UnityEngine.InputSystem.TouchPhase.Ended && phase != UnityEngine.InputSystem.TouchPhase.Canceled;
             }
             else if (touches.Count == 0 && Mouse.current != null)
             {

@@ -12,7 +12,7 @@ namespace Blackout.Localization
         public string NativeName;
         public string EnglishName;
         public bool Rtl;
-        public string Review = "machine";   // native: 원어민 검수 완료, machine: 기계번역 초안(검수 필요)
+        public string Review = "machine";   // native: 원어민 검수 완료, terms: 초안 + 핵심 용어 현지 자료 대조, machine: 기계번역 초안(검수 필요)
         public readonly Dictionary<string, string> Strings = new Dictionary<string, string>();
         public readonly Dictionary<string, Dictionary<string, string>> Plurals = new Dictionary<string, Dictionary<string, string>>();
 

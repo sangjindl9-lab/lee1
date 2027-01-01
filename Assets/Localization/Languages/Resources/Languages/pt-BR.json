@@ -4,7 +4,7 @@
   "name": "Português (Brasil)",
   "english": "Portuguese (Brazil)",
   "rtl": false,
-  "review": "machine"
+  "review": "terms"
  },
  "strings": {
   "app.subtitle": "Devolva a luz a uma cidade às escuras",
@@ -41,7 +41,7 @@
   "status.disconnected": "Sem conexão",
   "wire.lv": "Linha de baixa tensão",
   "wire.lvh": "Linha reforçada de baixa tensão",
-  "wire.mv": "Linha de alta tensão",
+  "wire.mv": "Linha de média tensão",
   "eq.install": "Instalar equipamento",
   "eq.remove": "Remover",
   "eq.pole": "Poste",
@@ -121,7 +121,7 @@
   "hint.slot": "Toque em um ponto amarelo para erguer um poste",
   "hint.capacity": "Cada transformador tem uma capacidade. Divida a carga",
   "hint.wire": "O cabo é limitado. Encontre o caminho mais curto",
-  "hint.mv": "Puxe uma linha de alta tensão do alimentador. Prédios grandes recebem alta tensão direto",
+  "hint.mv": "Puxe uma linha de média tensão do alimentador. Prédios grandes recebem média tensão direto",
   "hint.transformer": "Coloque um transformador em um ponto amarelo para sair com baixa tensão",
   "hint.fault": "Uma linha com defeito desliga todo o trecho em que está ligada",
   "hint.switch": "Toque na chave de uma linha para abrir ou fechar",
@@ -142,7 +142,7 @@
   "stage.wonju-05.title": "Vila do sul",
   "stage.wonju-05.brief": "Conecte a vila inteira com pouco cabo",
   "stage.wonju-06.title": "Condomínio novo",
-  "stage.wonju-06.brief": "Traga alta tensão e instale novos transformadores",
+  "stage.wonju-06.brief": "Traga média tensão e instale novos transformadores",
   "stage.wonju-07.title": "Defeito em frente à escola",
   "stage.wonju-07.brief": "Isole o trecho com defeito e desvie pela linha reserva",
   "stage.wonju-08.title": "Rua dos serviços públicos",

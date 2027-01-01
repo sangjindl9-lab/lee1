@@ -176,7 +176,8 @@ namespace Blackout
                 points.Add(new Vector3(n.X, 0f, n.Z));
                 points.Add(new Vector3(n.X, n.Kind == NodeKind.Load ? 9f : 13f, n.Z));
             }
-            Cam.Frame(points, 38f, 48f, new Vector4(0.07f, 0.07f, 0.17f, 0.22f), duration);
+            bool wide = Screen.width > Screen.height;       // 가로 화면은 아래쪽 UI 가 화면을 더 많이 가린다
+            Cam.Frame(points, 38f, 48f, wide ? new Vector4(0.06f, 0.06f, 0.16f, 0.36f) : new Vector4(0.07f, 0.07f, 0.17f, 0.22f), duration);
         }
 
         string CurrentHint()

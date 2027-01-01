@@ -4,7 +4,8 @@
 Assets/Localization/Languages/Resources/Languages/<코드>.json 이 만들어진다.
 `dotnet run --project DomainTests` 가 누락·변수 불일치·복수형·잘림 위험을 검사한다.
 
-review 값: author = 작성 언어(한국어), machine = 기계번역 초안(원어민 검수 필요), native = 원어민 검수 완료
+review 값: author = 작성 언어(한국어), machine = 기계번역 초안(원어민 검수 필요),
+           terms = 기계번역 초안 + 핵심 전력 용어를 현지 자료와 대조함(원어민 검수는 아직 필요), native = 원어민 검수 완료
 """
 import json
 import os
@@ -186,7 +187,7 @@ Lv.{0}
 간선 두 개에 큰 건물을 나눠 맡기세요
 """)
 
-lang("en", "English", "English", "machine", {"one": "{n} building has power again", "other": "{n} buildings have power again"}, """
+lang("en", "English", "English", "terms", {"one": "{n} building has power again", "other": "{n} buildings have power again"}, """
 Bring the lights back to a city gone dark
 Continue
 New Game
@@ -333,7 +334,7 @@ Downtown
 Share the large buildings between two feeders
 """)
 
-lang("ja", "日本語", "Japanese", "machine", {"other": "{n}棟の建物に明かりが戻りました"}, """
+lang("ja", "日本語", "Japanese", "terms", {"other": "{n}棟の建物に明かりが戻りました"}, """
 停電した街に、もう一度明かりを
 つづきから
 はじめから
@@ -480,7 +481,7 @@ OK
 2本の幹線に大きな建物を振り分けましょう
 """)
 
-lang("zh-Hans", "简体中文", "Chinese (Simplified)", "machine", {"other": "{n} 栋建筑恢复了供电"}, """
+lang("zh-Hans", "简体中文", "Chinese (Simplified)", "terms", {"other": "{n} 栋建筑恢复了供电"}, """
 让停电的城市重新亮起来
 继续游戏
 新游戏
@@ -774,7 +775,7 @@ Lv.{0}
 把大型建築分給兩條幹線
 """)
 
-lang("es", "Español", "Spanish", "machine", {"one": "{n} edificio vuelve a tener luz", "other": "{n} edificios vuelven a tener luz"}, """
+lang("es", "Español", "Spanish", "terms", {"one": "{n} edificio vuelve a tener luz", "other": "{n} edificios vuelven a tener luz"}, """
 Devuelve la luz a una ciudad a oscuras
 Continuar
 Nueva partida
@@ -809,7 +810,7 @@ Suministro insuficiente
 Sin conexión
 Línea de baja tensión
 Línea gruesa de baja tensión
-Línea de alta tensión
+Línea de media tensión
 Instalar equipo
 Retirar
 Poste
@@ -889,7 +890,7 @@ Une primero los postes y luego baja las líneas a las casas
 Pulsa un punto amarillo para levantar un poste
 Cada transformador tiene una capacidad. Reparte la carga
 El cable es limitado. Busca la ruta más corta
-Trae una línea de alta tensión desde el alimentador. Los edificios grandes la reciben directamente
+Trae una línea de media tensión desde el alimentador. Los edificios grandes la reciben directamente
 Coloca un transformador en un punto amarillo para sacar líneas de baja tensión
 Una línea averiada desconecta todo el tramo al que está unida
 Pulsa el interruptor de una línea para abrirlo o cerrarlo
@@ -910,7 +911,7 @@ Reparte la carga entre dos transformadores
 Pueblo del sur
 Conecta todo el pueblo con el cable disponible
 Urbanización nueva
-Trae alta tensión e instala transformadores nuevos
+Trae media tensión e instala transformadores nuevos
 Avería junto a la escuela
 Aísla el tramo averiado y desvía por la línea de reserva
 Calle de servicios públicos
@@ -921,7 +922,7 @@ Centro urbano
 Reparte los grandes edificios entre dos alimentadores
 """)
 
-lang("fr", "Français", "French", "machine", {"one": "{n} bâtiment a retrouvé le courant", "other": "{n} bâtiments ont retrouvé le courant"}, """
+lang("fr", "Français", "French", "terms", {"one": "{n} bâtiment a retrouvé le courant", "other": "{n} bâtiments ont retrouvé le courant"}, """
 Rallumez une ville plongée dans le noir
 Continuer
 Nouvelle partie
@@ -1068,7 +1069,7 @@ Centre-ville
 Répartissez les grands bâtiments entre deux départs
 """)
 
-lang("de", "Deutsch", "German", "machine", {"one": "{n} Gebäude hat wieder Strom", "other": "{n} Gebäude haben wieder Strom"}, """
+lang("de", "Deutsch", "German", "terms", {"one": "{n} Gebäude hat wieder Strom", "other": "{n} Gebäude haben wieder Strom"}, """
 Bring das Licht in eine dunkle Stadt zurück
 Fortsetzen
 Neues Spiel
@@ -1215,7 +1216,7 @@ Innenstadt
 Verteile die großen Gebäude auf zwei Abgänge
 """)
 
-lang("pt-BR", "Português (Brasil)", "Portuguese (Brazil)", "machine", {"one": "{n} prédio voltou a ter energia", "other": "{n} prédios voltaram a ter energia"}, """
+lang("pt-BR", "Português (Brasil)", "Portuguese (Brazil)", "terms", {"one": "{n} prédio voltou a ter energia", "other": "{n} prédios voltaram a ter energia"}, """
 Devolva a luz a uma cidade às escuras
 Continuar
 Novo jogo
@@ -1250,7 +1251,7 @@ Energia insuficiente
 Sem conexão
 Linha de baixa tensão
 Linha reforçada de baixa tensão
-Linha de alta tensão
+Linha de média tensão
 Instalar equipamento
 Remover
 Poste
@@ -1330,7 +1331,7 @@ Ligue primeiro os postes e depois desça para as casas
 Toque em um ponto amarelo para erguer um poste
 Cada transformador tem uma capacidade. Divida a carga
 O cabo é limitado. Encontre o caminho mais curto
-Puxe uma linha de alta tensão do alimentador. Prédios grandes recebem alta tensão direto
+Puxe uma linha de média tensão do alimentador. Prédios grandes recebem média tensão direto
 Coloque um transformador em um ponto amarelo para sair com baixa tensão
 Uma linha com defeito desliga todo o trecho em que está ligada
 Toque na chave de uma linha para abrir ou fechar
@@ -1351,7 +1352,7 @@ Divida a carga entre dois transformadores
 Vila do sul
 Conecte a vila inteira com pouco cabo
 Condomínio novo
-Traga alta tensão e instale novos transformadores
+Traga média tensão e instale novos transformadores
 Defeito em frente à escola
 Isole o trecho com defeito e desvie pela linha reserva
 Rua dos serviços públicos
@@ -1362,7 +1363,7 @@ Centro da cidade
 Divida os prédios grandes entre dois alimentadores
 """)
 
-lang("it", "Italiano", "Italian", "machine", {"one": "{n} edificio ha di nuovo la corrente", "other": "{n} edifici hanno di nuovo la corrente"}, """
+lang("it", "Italiano", "Italian", "terms", {"one": "{n} edificio ha di nuovo la corrente", "other": "{n} edifici hanno di nuovo la corrente"}, """
 Riporta la luce in una città al buio
 Continua
 Nuova partita
@@ -1397,7 +1398,7 @@ Fornitura insufficiente
 Non collegato
 Linea a bassa tensione
 Linea rinforzata a bassa tensione
-Linea ad alta tensione
+Linea a media tensione
 Installa impianto
 Rimuovi
 Palo
@@ -1477,7 +1478,7 @@ Collega prima i pali, poi scendi verso le case
 Tocca un punto giallo per piantare un palo
 Ogni trasformatore ha una capacità. Dividi il carico
 Il cavo è limitato. Trova il percorso più breve
-Porta una linea ad alta tensione dalla dorsale. I grandi edifici la ricevono direttamente
+Porta una linea a media tensione dalla dorsale. I grandi edifici la ricevono direttamente
 Metti un trasformatore su un punto giallo per far partire la bassa tensione
 Una linea guasta fa scattare tutto il tratto a cui è collegata
 Tocca l'interruttore di una linea per aprirlo o chiuderlo
@@ -1498,7 +1499,7 @@ Dividi il carico tra due trasformatori
 Borgo a sud
 Collega tutto il borgo con poco cavo
 Nuovo complesso residenziale
-Porta l'alta tensione e installa nuovi trasformatori
+Porta la media tensione e installa nuovi trasformatori
 Guasto davanti alla scuola
 Isola il tratto guasto e devia sulla linea di riserva
 Via dei servizi pubblici
@@ -1656,7 +1657,7 @@ lang("ru", "Русский", "Russian", "machine", {"one": "Свет верну�
 Распределите крупные здания между двумя фидерами
 """)
 
-lang("ar", "العربية", "Arabic", "machine", {"zero": "لم تعد الكهرباء إلى أي مبنى", "one": "عادت الكهرباء إلى مبنى واحد", "two": "عادت الكهرباء إلى مبنيين", "few": "عادت الكهرباء إلى {n} مبانٍ", "many": "عادت الكهرباء إلى {n} مبنى", "other": "عادت الكهرباء إلى {n} مبنى"}, """
+lang("ar", "العربية", "Arabic", "terms", {"zero": "لم تعد الكهرباء إلى أي مبنى", "one": "عادت الكهرباء إلى مبنى واحد", "two": "عادت الكهرباء إلى مبنيين", "few": "عادت الكهرباء إلى {n} مبانٍ", "many": "عادت الكهرباء إلى {n} مبنى", "other": "عادت الكهرباء إلى {n} مبنى"}, """
 أعد النور إلى مدينة غرقت في الظلام
 متابعة
 لعبة جديدة
@@ -1950,7 +1951,7 @@ Lv.{0}
 बड़ी इमारतों को दो फ़ीडरों में बाँटें
 """)
 
-lang("id", "Bahasa Indonesia", "Indonesian", "machine", {"other": "{n} bangunan kembali berlistrik"}, """
+lang("id", "Bahasa Indonesia", "Indonesian", "terms", {"other": "{n} bangunan kembali berlistrik"}, """
 Nyalakan kembali kota yang gelap gulita
 Lanjutkan
 Permainan Baru
@@ -2244,7 +2245,7 @@ Trung tâm thành phố
 Chia các tòa nhà lớn cho hai xuất tuyến
 """)
 
-lang("th", "ไทย", "Thai", "machine", {"other": "อาคาร {n} หลังกลับมามีไฟฟ้าใช้แล้ว"}, """
+lang("th", "ไทย", "Thai", "terms", {"other": "อาคาร {n} หลังกลับมามีไฟฟ้าใช้แล้ว"}, """
 คืนแสงสว่างให้เมืองที่จมอยู่ในความมืด
 เล่นต่อ
 เกมใหม่

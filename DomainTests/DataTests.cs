@@ -101,7 +101,7 @@ namespace Blackout.Tests
                 T.Check(plural == 0, code + ": 복수형 갈래 완비 (" + plural + ")");
                 T.Check(extra == 0, code + ": 남는 키 없음 (" + extra + ")");
                 sb.AppendLine("| " + p.NativeName + " | " + code + " | " + (p.Strings.Count + p.Plurals.Count) + " | " + missing + " | " + empty + " | " + ph + " | " + plural + " | " + extra + " | " + overflow
-                    + " | " + (p.Review == "native" ? "원어민 검수" : p.Review == "author" ? "작성 언어" : "기계번역 초안(검수 필요)") + " |");
+                    + " | " + (p.Review == "native" ? "원어민 검수" : p.Review == "author" ? "작성 언어" : p.Review == "terms" ? "초안 + 핵심 용어 현지 자료 대조(원어민 검수 필요)" : "기계번역 초안(검수 필요)") + " |");
             }
             sb.AppendLine();
             bool any = false;
