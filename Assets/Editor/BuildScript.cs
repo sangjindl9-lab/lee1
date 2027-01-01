@@ -109,7 +109,9 @@ namespace Blackout.EditorTools
             // URP 전역 설정 에셋이 없으면 빌드 검증에서 실패할 수 있어 미리 만든다(내부 메서드라 리플렉션으로 호출).
             try
             {
-                MethodInfo ensure = typeof(UniversalRenderPipelineGlobalSettings).GetMethod(
+                Type settingsType = typeof(UniversalRenderPipelineAsset).Assembly.GetType(
+                    "UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings");
+                MethodInfo ensure = settingsType == null ? null : settingsType.GetMethod(
                     "Ensure", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
                 if (ensure != null)
                 {
