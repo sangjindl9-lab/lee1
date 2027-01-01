@@ -80,16 +80,16 @@ namespace Blackout.City
             float n = Night;
             Sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(52f, 38f, n), Mathf.Lerp(-40f, 145f, n), 0f);
             Sun.color = Color.Lerp(new Color(1f, 0.95f, 0.86f), new Color(0.52f, 0.66f, 1f), n);
-            Sun.intensity = Mathf.Lerp(1.35f, 0.55f, n);
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.62f, 0.72f, 0.86f), new Color(0.12f, 0.17f, 0.28f), n);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.48f, 0.50f, 0.52f), new Color(0.08f, 0.11f, 0.18f), n);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.30f, 0.29f, 0.27f), new Color(0.035f, 0.045f, 0.07f), n);
-            Color sky = Color.Lerp(new Color(0.56f, 0.72f, 0.90f), new Color(0.022f, 0.045f, 0.085f), n);
+            Sun.intensity = Mathf.Lerp(1.35f, 1.05f, n);
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.62f, 0.72f, 0.86f), new Color(0.22f, 0.30f, 0.48f), n);
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.48f, 0.50f, 0.52f), new Color(0.15f, 0.20f, 0.32f), n);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.30f, 0.29f, 0.27f), new Color(0.07f, 0.09f, 0.14f), n);
+            Color sky = Color.Lerp(new Color(0.56f, 0.72f, 0.90f), new Color(0.03f, 0.06f, 0.11f), n);
             Cam.backgroundColor = sky;
             RenderSettings.fogColor = sky;
             RenderSettings.fogStartDistance = Mathf.Lerp(500f, 380f, n);
             RenderSettings.fogEndDistance = Mathf.Lerp(2400f, 1500f, n);
-            Grade.postExposure.Override(Mathf.Lerp(0f, 0.55f, n));
+            Grade.postExposure.Override(Mathf.Lerp(0f, 0.75f, n));
             Shader.SetGlobalFloat("_BO_Night", Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, n)));
         }
 

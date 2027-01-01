@@ -55,6 +55,53 @@ namespace Blackout.CameraControl
 
         public bool Focusing { get { return focusDuration > 0f; } }
 
+        /// <summary>
+        /// 주어진 지점들이 화면의 안전 영역(위·아래 UI 를 뺀 부분)에 모두 들어오도록 목표 지점과 거리를 구해 옮겨 간다.
+        /// margins: 왼쪽, 오른쪽, 위, 아래 여백(화면 비율 0~1).
+        /// </summary>
+        public void Frame(System.Collections.Generic.IList<Vector3> points, float yaw, float pitch, Vector4 margins, float duration)
+        {
+            if (points == null || points.Count == 0) return;
+            Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+            Quaternion inv = Quaternion.Inverse(rot);
+            float tanV = Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float tanH = tanV * Mathf.Max(0.2f, Cam.aspect);
+            // 안전 영역의 중심과 반폭(정규화 좌표 -1~1)
+            float cx = margins.x - margins.y, cy = margins.w - margins.z;
+            float hx = Mathf.Max(0.1f, 1f - margins.x - margins.y), hy = Mathf.Max(0.1f, 1f - margins.z - margins.w);
+            Vector3 right = rot * Vector3.right;
+            Vector3 ahead = new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0f, Mathf.Cos(yaw * Mathf.Deg2Rad));
+            float sinP = Mathf.Max(0.2f, Mathf.Sin(pitch * Mathf.Deg2Rad));
+
+            Vector3 target = Vector3.zero;
+            foreach (Vector3 q in points) target += q;
+            target /= points.Count; target.y = 0f;
+            float distance = MinDistance;
+            for (int pass = 0; pass < 6; pass++)
+            {
+                float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue, need = MinDistance;
+                foreach (Vector3 q in points)
+                {
+                    Vector3 c = inv * (q - target);
+                    minX = Mathf.Min(minX, c.x); maxX = Mathf.Max(maxX, c.x);
+                    minY = Mathf.Min(minY, c.y); maxY = Mathf.Max(maxY, c.y);
+                }
+                float midX = (minX + maxX) * 0.5f, midY = (minY + maxY) * 0.5f;
+                foreach (Vector3 q in points)
+                {
+                    Vector3 c = inv * (q - target);
+                    // 가까이 있는 점일수록 화면에서 크게 벌어지므로 점마다 필요한 거리를 따로 구한다
+                    need = Mathf.Max(need, Mathf.Abs(c.x - midX) / (hx * tanH) - c.z);
+                    need = Mathf.Max(need, Mathf.Abs(c.y - midY) / (hy * tanV) - c.z);
+                }
+                distance = need;
+                // 묶음의 가운데가 안전 영역의 가운데에 오도록 목표 지점을 옮긴다
+                target += right * (midX - cx * distance * tanH);
+                target += ahead * ((midY - cy * distance * tanV) / sinP);
+            }
+            Focus(target, Mathf.Clamp(distance * 1.04f, MinDistance, MaxDistance), yaw, pitch, duration);
+        }
+
         public bool GroundPoint(Vector2 screen, out Vector3 point)
         {
             Ray ray = Cam.ScreenPointToRay(screen);

@@ -136,10 +136,10 @@ namespace Blackout
             app.Cam.Snap(new Vector3(120f, 0f, 30f), 260f, 52f, 30f);
             yield return Frames(4);
             yield return Shot("city_night_downtown");
-            app.Cam.Snap(new Vector3(-200f, 0f, -60f), 150f, 30f, 34f);
+            app.Cam.Snap(new Vector3(-205f, 0f, -62f), 210f, 24f, 36f);
             yield return Frames(4);
             yield return Shot("city_night_village");
-            app.Cam.Snap(new Vector3(300f, 0f, 40f), 240f, -40f, 30f);
+            app.Cam.Snap(new Vector3(326f, 0f, 30f), 330f, -32f, 36f);
             yield return Frames(4);
             yield return Shot("city_substation");
             app.CycleTime(); app.CycleTime();
@@ -175,8 +175,76 @@ namespace Blackout
             app.StartStage(app.Data.Levels[5]);
             yield return Frames(6);
             yield return Shot("lang_ar_puzzle_rtl");
-            app.Data.SetLanguage("ko", true);
             app.BackToCity();
+            app.Ui.ShowSettings();
+            yield return Shot("lang_ar_settings");
+            app.Ui.CloseSheet();
+            yield return TextLab();
+
+            // 화면 비율: 태블릿 세로, 가로 화면
+            app.Data.SetLanguage("ko", true);
+            foreach (int[] size in new[] { new[] { 1200, 1600 }, new[] { 1600, 900 }, new[] { 900, 1640 } })
+            {
+                Screen.SetResolution(size[0], size[1], false);
+                yield return Frames(12);
+                app.Ui.ShowCityHud();
+                app.OverviewCamera();
+                yield return Frames(6);
+                yield return Shot("screen_" + size[0] + "x" + size[1] + "_city");
+                app.StartStage(app.Data.Levels[3]);
+                yield return Frames(6);
+                yield return Shot("screen_" + size[0] + "x" + size[1] + "_puzzle");
+                app.BackToCity();
+            }
+        }
+
+        /// <summary>
+        /// 글자 방향 시험판. 같은 아랍어 문장을 여러 방식으로 그려, 이 유니티 버전에서 어떤 방식이 올바른지 눈으로 확인한다.
+        /// A 그대로 · B 앞에 RLM · C RLE…PDF 로 감싸기 · D RLI…PDI 로 감싸기 · E languageDirection=RTL
+        /// </summary>
+        IEnumerator TextLab()
+        {
+            app.Ui.SetHidden(true);
+            var panel = new UnityEngine.UIElements.VisualElement();
+            panel.style.position = UnityEngine.UIElements.Position.Absolute;
+            panel.style.left = 0; panel.style.right = 0; panel.style.top = 0; panel.style.bottom = 0;
+            panel.style.backgroundColor = new Color(0.03f, 0.08f, 0.13f, 1f);
+            panel.style.paddingLeft = 40; panel.style.paddingRight = 40; panel.style.paddingTop = 40;
+            string[] samples =
+            {
+                "6. \u0645\u062c\u0645\u0639 \u0633\u0643\u0646\u064a \u062c\u062f\u064a\u062f",
+                "\u0623\u0646\u0641\u0642 6,750 \u0623\u0648 \u0623\u0642\u0644.",
+                "\u0623\u0639\u062f \u0627\u0644\u062a\u064a\u0627\u0631 \u0625\u0644\u0649 \u062c\u0645\u064a\u0639 \u0627\u0644\u0623\u062d\u064a\u0627\u0621 100%",
+                "2,010 kW",
+            };
+            string[] tags = { "A", "B", "C", "D", "E" };
+            for (int v = 0; v < tags.Length; v++)
+            {
+                foreach (string sample in samples)
+                {
+                    string text = sample;
+                    if (v == 1) text = "\u200f" + sample;
+                    if (v == 2) text = "\u202b" + sample + "\u202c";
+                    if (v == 3) text = "\u2067" + sample + "\u2069";
+                    var row = new UnityEngine.UIElements.VisualElement();
+                    row.style.flexDirection = UnityEngine.UIElements.FlexDirection.Row;
+                    row.style.marginBottom = 6;
+                    var tag = new UnityEngine.UIElements.Label(tags[v]);
+                    tag.style.width = 60; tag.style.fontSize = 40; tag.style.color = new Color(1f, 0.71f, 0.18f);
+                    var label = new UnityEngine.UIElements.Label(text);
+                    label.style.flexGrow = 1; label.style.fontSize = 44; label.style.color = Color.white;
+                    label.style.unityTextAlign = TextAnchor.UpperRight;
+                    label.style.borderBottomWidth = 1; label.style.borderBottomColor = new Color(1f, 1f, 1f, 0.15f);
+                    if (v == 4) label.languageDirection = UnityEngine.UIElements.LanguageDirection.RTL;
+                    row.Add(tag); row.Add(label);
+                    panel.Add(row);
+                }
+            }
+            app.UiRootElement.Add(panel);
+            yield return Frames(6);
+            yield return Shot("text_lab_arabic");
+            panel.RemoveFromHierarchy();
+            app.Ui.SetHidden(false);
         }
     }
 }

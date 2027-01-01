@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Collections;
 using Blackout.CameraControl;
@@ -24,6 +25,7 @@ namespace Blackout
         public GameUi Ui { get; private set; }
         public PuzzleController Puzzle { get; private set; }
         UiRoot uiRoot;
+        public UnityEngine.UIElements.VisualElement UiRootElement { get { return uiRoot.Root; } }
         int hintIndex;
         bool titleOrbit;
         float timeGoal = 1f;
@@ -159,10 +161,21 @@ namespace Blackout
             pc.LineTapped += line => Ui.ShowLineMenu(pc, line);
             pc.Completed += outcome => FinishStage(pc, outcome);
             pc.TimedOut += () => FinishStage(pc, new StageOutcome { Success = false, TimedOut = true, Spent = pc.Session.Spent, Seconds = pc.Seconds });
-            Rect r = City.Power.DistrictRect(level.District);
-            float size = Mathf.Max(r.width, r.height);
-            Cam.Focus(new Vector3(r.center.x, 0f, r.center.y), Mathf.Clamp(size * 2.3f, 150f, 420f), 38f, 46f, scripted ? 0.05f : 1.0f);
+            FramePuzzle(scripted ? 0.05f : 1.0f);
             Ui.ShowPuzzleHud(pc, CurrentHint());
+        }
+
+        /// <summary>스테이지의 전원·전주·건물이 위아래 UI 에 가리지 않고 한 화면에 들어오게 카메라를 맞춘다.</summary>
+        public void FramePuzzle(float duration)
+        {
+            if (Puzzle == null) return;
+            var points = new List<Vector3>();
+            foreach (GridNode n in Puzzle.Session.Nodes)
+            {
+                points.Add(new Vector3(n.X, 0f, n.Z));
+                points.Add(new Vector3(n.X, n.Kind == NodeKind.Load ? 9f : 13f, n.Z));
+            }
+            Cam.Frame(points, 38f, 48f, new Vector4(0.07f, 0.07f, 0.17f, 0.22f), duration);
         }
 
         string CurrentHint()

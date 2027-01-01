@@ -156,6 +156,153 @@ def build_city():
     place("bus_stop", -96, -9.8, 0, ""); place("bus_stop", 40, 9.8, 180, ""); place("bus_stop", 150, -9.8, 0, "")
 
 
+# 모델이 차지하는 땅(반폭, 반깊이). .bomesh 에서 읽어 온다.
+_FOOT = {}
+
+
+def footprint(model):
+    if model in _FOOT:
+        return _FOOT[model]
+    import struct
+    import numpy as np
+    cat = MODELS[model]["category"]
+    path = os.path.join(ROOT, "Assets", "Art", cat, "Resources", "Models", model + ".bomesh")
+    with open(path, "rb") as f:
+        data = f.read()
+    n = struct.unpack("<I", data[4:8])[0]
+    head = json.loads(data[8:8 + n].decode("utf-8"))
+    base = 8 + n
+    hx = hz = 0.5
+    for part in head["parts"]:
+        lod = next((l for l in part["lods"] if l), None)
+        if not lod:
+            continue
+        pos = np.frombuffer(data, np.float32, lod["verts"] * 3, base + lod["offset"]).reshape(-1, 3)
+        hx = max(hx, float(np.abs(pos[:, 0] + part["pivot"][0]).max()))
+        hz = max(hz, float(np.abs(pos[:, 2] + part["pivot"][2]).max()))
+    _FOOT[model] = (hx, hz)
+    return _FOOT[model]
+
+
+def inst_rect(inst, pad=0.0):
+    hx, hz = footprint(inst["model"])
+    if abs(inst["rot"]) % 180 == 90:
+        hx, hz = hz, hx
+    return (inst["x"] - hx - pad, inst["z"] - hz - pad, inst["x"] + hx + pad, inst["z"] + hz + pad)
+
+
+def rects_overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def road_rects(pad):
+    out = []
+    for (name, a, b, w) in ROADS:
+        h = w / 2 + 2.6 + pad
+        out.append((min(a[0], b[0]) - (h if a[0] == b[0] else 0), min(a[1], b[1]) - (h if a[1] == b[1] else 0),
+                    max(a[0], b[0]) + (h if a[0] == b[0] else 0), max(a[1], b[1]) + (h if a[1] == b[1] else 0)))
+    out.append((RIVER_X[0] - 14 - pad, BOUNDS[1], RIVER_X[1] + 14 + pad, BOUNDS[3]))
+    out.append((BOUNDS[0], RAIL_Y[0] - 7 - pad, BOUNDS[2], RAIL_Y[1] + 7 + pad))
+    return out
+
+
+def fill_city(stages):
+    """스테이지와 상관없는 빈 땅을 건물·주차장·나무로 채운다.
+    전선이 지나갈 수 있는 곳(스테이지 노드에서 34m 안쪽)에는 건물을 세우지 않고 나무만 심는다."""
+    nodes = [(n["x"], n["z"]) for st in stages for n in st.o["nodes"]]
+    taken = [inst_rect(i, 1.5) for i in INST if MODELS[i["model"]]["category"] in ("Buildings", "PowerSystems")]
+    roads = road_rects(1.0)
+    district_of = lambda x, y: next((d["id"] for d in DISTRICTS if d["rect"][0] <= x <= d["rect"][2] and d["rect"][1] <= y <= d["rect"][3]), "")
+
+    # 플레이어가 그을 수 있는 모든 전선 후보(같은 스테이지 안에서 65m 이내인 두 노드)
+    spans = []
+    for st in stages:
+        ns = [(n["x"], n["z"]) for n in st.o["nodes"]]
+        for i in range(len(ns)):
+            for j in range(i + 1, len(ns)):
+                if math.hypot(ns[i][0] - ns[j][0], ns[i][1] - ns[j][1]) <= 65.5:
+                    spans.append((ns[i], ns[j]))
+
+    def seg_hits(rect, a, b):
+        # 선분과 사각형의 교차(Liang–Barsky)
+        t0, t1 = 0.0, 1.0
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        for (pp, q) in ((-dx, a[0] - rect[0]), (dx, rect[2] - a[0]), (-dy, a[1] - rect[1]), (dy, rect[3] - a[1])):
+            if pp == 0:
+                if q < 0:
+                    return False
+            else:
+                r = q / pp
+                if pp < 0:
+                    if r > t1:
+                        return False
+                    t0 = max(t0, r)
+                else:
+                    if r < t0:
+                        return False
+                    t1 = min(t1, r)
+        return True
+
+    def free(rect, clearance):
+        if any(rects_overlap(rect, r) for r in roads) or any(rects_overlap(rect, t) for t in taken):
+            return False
+        grown = (rect[0] - 2.5, rect[1] - 2.5, rect[2] + 2.5, rect[3] + 2.5)
+        if any(grown[0] < nx < grown[2] and grown[1] < ny < grown[3] for (nx, ny) in nodes):
+            return False
+        return not any(seg_hits(grown, a, b) for (a, b) in spans)
+
+    # (구역 사각형, 그 구역에 어울리는 건물 후보)
+    low = ["house_a", "house_b", "house_a", "country_house"]
+    mid = ["villa", "villa_b", "house_b", "convenience", "villa"]
+    high = ["apartment_b", "villa", "shop_row", "apartment", "villa_b", "office"]
+    zones = [((-258, -206, -157, 113), low), ((-143, -206, -37, -7), mid), ((-143, 7, -37, 113), mid), ((-23, -206, 83, 113), high), ((97, -206, 193, 113), high),
+             ((-258, 127, 193, 178), high), ((207, -206, 228, 178), mid)]
+    added = 0
+    for (zone, pool) in zones:
+        y = zone[1] + 14
+        row = 0
+        while y < zone[3] - 10:
+            x = zone[0] + 14 + (row % 2) * 7
+            while x < zone[2] - 10:
+                model = pool[rnd.randrange(len(pool))]
+                rot = rnd.choice((0, 180, 90, 270)) if model in low else rnd.choice((0, 180))
+                inst = {"model": model, "x": x, "z": y, "rot": -rot}
+                rect = inst_rect(inst, 2.0)
+                if free(rect, 34.0):
+                    place(model, x, y, rot, district_of(x, y))
+                    taken.append(rect)
+                    added += 1
+                    x += (rect[2] - rect[0]) + rnd.uniform(3, 9)
+                else:
+                    x += 6
+            y += 24 + rnd.uniform(0, 6)
+            row += 1
+    # 나무: 남은 풀밭 곳곳에 작은 숲을 만든다
+    trees = 0
+    x0, y0, x1, y1 = -262, -210, 228, 180
+    for _ in range(2600):
+        if trees >= 330:
+            break
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        rect = (x - 2.2, y - 2.2, x + 2.2, y + 2.2)
+        if any(rects_overlap(rect, r) for r in roads) or any(rects_overlap(rect, t) for t in taken):
+            continue
+        if any(math.hypot(x - nx, y - ny) < 6.5 for (nx, ny) in nodes):
+            continue
+        place(rnd.choice(("tree_a", "tree_a", "tree_ginkgo", "tree_pine")), x, y, rnd.choice((0, 90, 180, 270)), "")
+        taken.append((x - 1.2, y - 1.2, x + 1.2, y + 1.2))
+        trees += 1
+        for _ in range(rnd.randrange(0, 3)):                                 # 두세 그루씩 모아 심는다
+            tx, ty = x + rnd.uniform(-7, 7), y + rnd.uniform(-7, 7)
+            r2 = (tx - 2.2, ty - 2.2, tx + 2.2, ty + 2.2)
+            if any(rects_overlap(r2, r) for r in roads) or any(rects_overlap(r2, t) for t in taken) or any(math.hypot(tx - nx, ty - ny) < 6.5 for (nx, ny) in nodes):
+                continue
+            place(rnd.choice(("tree_a", "tree_ginkgo", "tree_pine")), tx, ty, 0, "")
+            taken.append((tx - 1.2, ty - 1.2, tx + 1.2, ty + 1.2))
+            trees += 1
+    print("fill: buildings", added, "trees", trees)
+
+
 def near_crossing(x, y, r):
     for cx in (-150, -30, 90, 200):
         for cy in (-120, 0, 120):
@@ -169,7 +316,7 @@ ASPHALT, PAVER, GRASS, SOIL = rgb("#C4C8CC"), rgb("#B9BDC0"), rgb("#86A064"), rg
 WATER, BANK = rgb("#20364C"), rgb("#8E9489")
 
 
-def tiled(p, x0, y0, x1, y1, z, band, tint, cell=8.0):
+def tiled(p, x0, y0, x1, y1, z, band, tint, cell=8.0, vary=0.0):
     """넓은 수평면을 칸으로 나눠 무늬가 늘어나지 않게 깐다."""
     xs = [x0 + cell * i for i in range(int(math.ceil((x1 - x0) / cell)))] + [x1]
     ys = [y0 + cell * i for i in range(int(math.ceil((y1 - y0) / cell)))] + [y1]
@@ -179,7 +326,11 @@ def tiled(p, x0, y0, x1, y1, z, band, tint, cell=8.0):
             ya = ys[j]
             while ya < ys[j + 1] - 1e-6:
                 yb = min(ys[j + 1], ya + step)
-                p.quad((xs[i], ya, z), (xs[i + 1], ya, z), (xs[i + 1], yb, z), (xs[i], yb, z), band, tint, xs[i] % 64, 0)
+                k = 1.0
+                if vary:
+                    h = math.sin(xs[i] * 12.9898 + ya * 78.233) * 43758.5453
+                    k = 1.0 + vary * ((h - math.floor(h)) - 0.5) * 2 + vary * 0.8 * math.sin(xs[i] * 0.021 + ya * 0.017)
+                p.quad((xs[i], ya, z), (xs[i + 1], ya, z), (xs[i + 1], yb, z), (xs[i], yb, z), band, tuple(min(1.0, c * k) for c in tint), xs[i] % 64, 0)
                 ya = yb
 
 
@@ -261,9 +412,9 @@ def build_ground():
     p = Part("ground")
     x0, y0, x1, y1 = BOUNDS
     # 바탕: 시가지는 풀밭, 강 건너는 들판
-    tiled(p, x0, y0, RIVER_X[0] - 8, y1 - 90, 0.0, "grass", GRASS, 32.0)
-    tiled(p, RIVER_X[1] + 8, y0, x1, y1, 0.0, "grass", rgb("#7E9A60"), 32.0)
-    tiled(p, x0, y1 - 90, RIVER_X[0] - 8, y1, 0.0, "grass", rgb("#7E9A60"), 32.0)
+    tiled(p, x0, y0, RIVER_X[0] - 8, y1 - 90, 0.0, "grass", GRASS, 16.0, 0.07)
+    tiled(p, RIVER_X[1] + 8, y0, x1, y1, 0.0, "grass", rgb("#7E9A60"), 16.0, 0.07)
+    tiled(p, x0, y1 - 90, RIVER_X[0] - 8, y1, 0.0, "grass", rgb("#7E9A60"), 16.0, 0.07)
     # 강: 둑 비탈과 수면
     zw = -2.2
     for (xa, xb, flip) in ((RIVER_X[0] - 8, RIVER_X[0], False), (RIVER_X[1], RIVER_X[1] + 8, True)):
@@ -553,6 +704,7 @@ def build_stages():
 def main():
     build_city()
     stages = build_stages()
+    fill_city(stages)
     build_ground()
     city = {
         "id": "wonju", "name": "city.wonju", "country": "kr", "bounds": list(BOUNDS), "instances": INST, "districts": DISTRICTS,

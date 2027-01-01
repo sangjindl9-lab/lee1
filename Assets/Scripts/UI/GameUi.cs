@@ -45,7 +45,9 @@ namespace Blackout.UI
         void OnLanguage()
         {
             Ui.Rtl = L.Rtl;
-            root.languageDirection = L.Rtl ? LanguageDirection.RTL : LanguageDirection.LTR;
+            // languageDirection 을 RTL 로 두면 숫자·영문까지 뒤집혀 보였다(6000.3.26f1 실측). 방향 판단은 고급 텍스트 엔진의 양방향 처리에 맡기고
+            // 줄 정렬과 배치 순서만 직접 뒤집는다.
+            root.languageDirection = LanguageDirection.LTR;
             root.style.unityFontDefinition = new StyleFontDefinition(FontLibrary.Body(L.Code));
             if (rebuild != null) rebuild();
         }
@@ -128,8 +130,8 @@ namespace Blackout.UI
         {
             VisualElement col = Ui.Col();
             col.style.alignItems = Align.Center;
-            Label a = Ui.Text("BLACKOUT", 190 * scale, Ui.White, true);
-            a.style.letterSpacing = 10 * scale; a.style.unityTextAlign = TextAnchor.MiddleCenter;
+            Label a = Ui.Text("BLACKOUT", 168 * scale, Ui.White, true);
+            a.style.letterSpacing = 6 * scale; a.style.unityTextAlign = TextAnchor.MiddleCenter; a.style.whiteSpace = WhiteSpace.NoWrap;
             VisualElement bar = Ui.Row();
             var lineL = new VisualElement(); lineL.style.width = 120 * scale; lineL.style.height = 4; lineL.style.backgroundColor = Ui.Cyan;
             var lineR = new VisualElement(); lineR.style.width = 120 * scale; lineR.style.height = 4; lineR.style.backgroundColor = Ui.Cyan;
