@@ -10,6 +10,7 @@ namespace Blackout.Tests
             string root = args.Length > 0 ? args[0] : Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..");
             root = Path.GetFullPath(root);
             CoreTests.Run();
+            EmpireTests.Run(root);
             DataTests.Run(root);
             T.Flush();
             Console.WriteLine();

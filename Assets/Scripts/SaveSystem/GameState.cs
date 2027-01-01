@@ -21,7 +21,7 @@ namespace Blackout.SaveSystem
     /// <summary>저장되는 게임 상태 전체.</summary>
     public sealed class GameState
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         public int Version = CurrentVersion;
         public long CreatedAt;
         public long LastSeen;                // 마지막으로 게임을 본 시각(유닉스 초) — 오프라인 수익 계산용
@@ -31,6 +31,7 @@ namespace Blackout.SaveSystem
         public readonly Settings Settings = new Settings();
         public readonly Company Company = new Company();
         public readonly GameProgress Progress = new GameProgress();
+        public Empire Empire = new Empire();
 
         public Dictionary<string, object> ToJson()
         {
@@ -57,6 +58,7 @@ namespace Blackout.SaveSystem
                     } },
                 { "company", new Dictionary<string, object> { { "money", Company.Money }, { "gems", Company.Gems }, { "xp", Company.Xp }, { "ledger", ledger } } },
                 { "progress", new Dictionary<string, object> { { "stages", stages }, { "dailyDay", Progress.DailyDay }, { "lastDaily", Progress.LastDailyDate } } },
+                { "empire", Empire.ToJson() },
             };
         }
 
@@ -117,6 +119,7 @@ namespace Blackout.SaveSystem
                         };
                     }
             }
+            s.Empire = Empire.FromJson(o.Obj("empire"));
             return s;
         }
 
@@ -140,6 +143,23 @@ namespace Blackout.SaveSystem
                     o["settings"] = new Dictionary<string, object> { { "language", o.Str("language", "") } };
                 o.Remove("language");
                 version = 2;
+            }
+            if (version < 3)
+            {
+                // v2: 경영(직원·연구·발전소·통계)이 없었다. 이미 딴 별과 복구 횟수를 통계로 옮겨 업적·순위가 0 에서 시작하지 않게 한다.
+                long stars = 0, cleared = 0;
+                Dictionary<string, object> progress = o.Obj("progress");
+                Dictionary<string, object> stages = progress != null ? progress.Obj("stages") : null;
+                if (stages != null)
+                    foreach (KeyValuePair<string, object> kv in stages)
+                    {
+                        var r = kv.Value as Dictionary<string, object>;
+                        int st = r.Int("stars");
+                        if (st > 0) { stars += st; cleared++; }
+                    }
+                if (o.Obj("empire") == null)
+                    o["empire"] = new Dictionary<string, object> { { "stats", new Dictionary<string, object> { { "starsEarned", (double)stars }, { "stagesCleared", (double)cleared } } } };
+                version = 3;
             }
             o["version"] = version;
             return o;

@@ -98,6 +98,17 @@ namespace Blackout.PowerGrid
             Equips[id] = new EquipType { Id = id, Kind = kind, Capacity = capacity, Cost = cost, Level = level };
         }
 
+        /// <summary>회사의 직원·장비·연구 효과로 단가를 낮춘 사본을 만든다. 용량과 길이 제한은 그대로다.</summary>
+        public GridCatalog Scaled(double wire, double mv, double equip, double repair)
+        {
+            var c = new GridCatalog { RepairBase = (int)Math.Ceiling(RepairBase * repair), RepairPerMeter = RepairPerMeter * repair };
+            foreach (WireType w in Wires.Values)
+                c.Wires[w.Id] = new WireType { Id = w.Id, Level = w.Level, Capacity = w.Capacity, CostPerMeter = w.CostPerMeter * wire * (w.Level == VoltageLevel.MV ? mv : 1), MaxSpan = w.MaxSpan };
+            foreach (EquipType e in Equips.Values)
+                c.Equips[e.Id] = new EquipType { Id = e.Id, Kind = e.Kind, Capacity = e.Capacity, Cost = (int)Math.Ceiling(e.Cost * equip), Level = e.Level };
+            return c;
+        }
+
         public int LineCost(string wire, float length)
         {
             return (int)Math.Ceiling(Wires[wire].CostPerMeter * length);

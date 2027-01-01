@@ -1,0 +1,115 @@
+{
+  "importPrice": 0.25,
+  "exportPrice": 0.08,
+  "exportLimitKw": 1500,
+  "essBoost": 0.25,
+  "offerPeriodMinutes": 240,
+  "jobCostShare": 0.6,
+  "jobSlotsByTier": [1, 1, 2, 2, 3, 3],
+  "bidPercents": [85, 95, 105, 115],
+  "disasterCooldownMinutes": 45,
+  "seasonDays": 28,
+  "seasonTierXp": 100,
+  "upgrades": [
+    { "id": "staff.lineman", "kind": "staff", "max": 10, "cost": 800, "growth": 1.35, "effect": "wireCost", "per": -0.02, "salary": 6 },
+    { "id": "staff.engineer", "kind": "staff", "max": 10, "cost": 1000, "growth": 1.35, "effect": "equipCost", "per": -0.02, "salary": 8 },
+    { "id": "staff.manager", "kind": "staff", "max": 10, "cost": 1200, "growth": 1.4, "effect": "reward", "per": 0.03, "salary": 9 },
+    { "id": "staff.operator", "kind": "staff", "max": 10, "cost": 1500, "growth": 1.4, "effect": "income", "per": 0.03, "salary": 10 },
+    { "id": "equip.bucket", "kind": "equip", "max": 3, "cost": 2500, "growth": 2.2, "effect": "repairCost", "per": -0.15, "salary": 0 },
+    { "id": "equip.cable", "kind": "equip", "max": 3, "cost": 3000, "growth": 2.2, "effect": "timeLimit", "per": 0.10, "salary": 0 },
+    { "id": "equip.drone", "kind": "equip", "max": 3, "cost": 4000, "growth": 2.2, "effect": "dispatchTime", "per": -0.15, "salary": 0 },
+    { "id": "equip.thermal", "kind": "equip", "max": 3, "cost": 3500, "growth": 2.2, "effect": "xp", "per": 0.10, "salary": 0 },
+    { "id": "equip.gentruck", "kind": "equip", "max": 3, "cost": 5000, "growth": 2.2, "effect": "offlineHours", "per": 1, "salary": 0 }
+  ],
+  "research": [
+    { "id": "research.wire", "cost": 1500, "minutes": 10, "requires": "", "effect": "wireCost", "value": -0.05, "level": 2 },
+    { "id": "research.equip", "cost": 2500, "minutes": 20, "requires": "research.wire", "effect": "equipCost", "value": -0.05, "level": 3 },
+    { "id": "research.meter", "cost": 4000, "minutes": 30, "requires": "", "effect": "income", "value": 0.10, "level": 3 },
+    { "id": "research.solar", "cost": 3000, "minutes": 30, "requires": "", "effect": "solarOutput", "value": 0.20, "level": 4 },
+    { "id": "research.wind", "cost": 5000, "minutes": 45, "requires": "research.solar", "effect": "windOutput", "value": 0.20, "level": 5 },
+    { "id": "research.ess", "cost": 6000, "minutes": 60, "requires": "research.solar", "effect": "unlock.ess", "value": 1, "level": 5 },
+    { "id": "research.auto", "cost": 7000, "minutes": 60, "requires": "research.meter", "effect": "dispatchTime", "value": -0.25, "level": 6 },
+    { "id": "research.hv", "cost": 8000, "minutes": 90, "requires": "research.equip", "effect": "mvCost", "value": -0.10, "level": 6 }
+  ],
+  "plants": [
+    { "id": "plant.solar", "cost": 3000, "kw": 150, "factor": 0.35, "fuel": 0, "site": "field", "requires": "", "renewable": true, "boost": "solarOutput", "model": "solar" },
+    { "id": "plant.wind", "cost": 5000, "kw": 250, "factor": 0.40, "fuel": 0, "site": "field", "requires": "", "renewable": true, "boost": "windOutput", "model": "wind" },
+    { "id": "plant.thermal", "cost": 12000, "kw": 800, "factor": 0.90, "fuel": 0.10, "site": "field", "requires": "", "renewable": false, "boost": "", "model": "thermal" },
+    { "id": "plant.hydro", "cost": 18000, "kw": 600, "factor": 0.70, "fuel": 0, "site": "river", "requires": "", "renewable": true, "boost": "", "model": "hydro" },
+    { "id": "plant.ess", "cost": 6000, "kw": 0, "factor": 0, "fuel": 0, "site": "field", "requires": "research.ess", "renewable": true, "boost": "", "model": "ess" }
+  ],
+  "contracts": [
+    { "id": "contract.maintenance", "estimate": 1200, "minutes": 10, "level": 1 },
+    { "id": "contract.streetlight", "estimate": 2000, "minutes": 20, "level": 2 },
+    { "id": "contract.school", "estimate": 3500, "minutes": 30, "level": 3 },
+    { "id": "contract.underground", "estimate": 6000, "minutes": 60, "level": 4 },
+    { "id": "contract.factory", "estimate": 9000, "minutes": 90, "level": 5 },
+    { "id": "contract.substation", "estimate": 15000, "minutes": 120, "level": 7 }
+  ],
+  "missions": [
+    { "id": "mission.clear", "stat": "stagesCleared", "target": 2, "money": 600, "xp": 30 },
+    { "id": "mission.stars", "stat": "starsEarned", "target": 3, "money": 800, "xp": 30 },
+    { "id": "mission.wire", "stat": "wireMeters", "target": 300, "money": 500, "xp": 30 },
+    { "id": "mission.bid", "stat": "bidsWon", "target": 1, "money": 700, "xp": 30 },
+    { "id": "mission.collect", "stat": "incomeCollected", "target": 1000, "money": 500, "xp": 30 },
+    { "id": "mission.upgrade", "stat": "upgrades", "target": 1, "money": 500, "xp": 30 }
+  ],
+  "achievements": [
+    { "id": "ach.first", "stat": "stagesCleared", "target": 1, "gems": 5 },
+    { "id": "ach.stars10", "stat": "starsEarned", "target": 10, "gems": 10 },
+    { "id": "ach.stars30", "stat": "starsEarned", "target": 30, "gems": 30 },
+    { "id": "ach.wire1", "stat": "wireMeters", "target": 1000, "gems": 10 },
+    { "id": "ach.wire10", "stat": "wireMeters", "target": 10000, "gems": 30 },
+    { "id": "ach.plants", "stat": "plantsBuilt", "target": 3, "gems": 20 },
+    { "id": "ach.research", "stat": "researchDone", "target": 5, "gems": 20 },
+    { "id": "ach.bids", "stat": "bidsWon", "target": 10, "gems": 20 },
+    { "id": "ach.disaster", "stat": "disastersResolved", "target": 5, "gems": 20 },
+    { "id": "ach.money", "stat": "moneyEarned", "target": 100000, "gems": 30 },
+    { "id": "ach.city", "stat": "citiesUnlocked", "target": 2, "gems": 30 },
+    { "id": "ach.staff", "stat": "upgrades", "target": 20, "gems": 20 }
+  ],
+  "seasonFree": [
+    { "money": 1000 }, { "gems": 5 }, { "money": 2000 }, { "gems": 5 }, { "money": 3000 },
+    { "gems": 10 }, { "money": 4000 }, { "gems": 10 }, { "money": 6000 }, { "gems": 20 }
+  ],
+  "seasonPremium": [
+    { "gems": 15 }, { "money": 3000 }, { "gems": 15 }, { "money": 5000 }, { "gems": 20 },
+    { "money": 8000 }, { "gems": 20 }, { "money": 10000 }, { "gems": 30 }, { "gems": 50 }
+  ],
+  "disasters": [
+    { "id": "disaster.typhoon", "weather": "rain", "minutes": 15, "cost": 0.5 },
+    { "id": "disaster.snow", "weather": "snow", "minutes": 20, "cost": 0.5 },
+    { "id": "disaster.flood", "weather": "rain", "minutes": 25, "cost": 0.6 },
+    { "id": "disaster.quake", "weather": "none", "minutes": 30, "cost": 0.8 },
+    { "id": "disaster.wildfire", "weather": "none", "minutes": 20, "cost": 0.6 },
+    { "id": "disaster.heatwave", "weather": "none", "minutes": 10, "cost": 0.3 }
+  ],
+  "shop": [
+    { "id": "shop.cash_s", "gems": 10, "kind": "money", "value": 2000 },
+    { "id": "shop.cash_l", "gems": 40, "kind": "money", "value": 10000 },
+    { "id": "shop.research", "gems": 15, "kind": "finishResearch", "value": 0 },
+    { "id": "shop.jobs", "gems": 10, "kind": "finishJobs", "value": 0 },
+    { "id": "shop.dispatch", "gems": 10, "kind": "finishDispatch", "value": 0 }
+  ],
+  "iap": [
+    { "id": "iap.gems_s", "kind": "gems", "value": 100 },
+    { "id": "iap.gems_m", "kind": "gems", "value": 550 },
+    { "id": "iap.gems_l", "kind": "gems", "value": 1200 },
+    { "id": "iap.noads", "kind": "noads", "value": 0 },
+    { "id": "iap.season", "kind": "season", "value": 0 }
+  ],
+  "cities": [
+    { "id": "wonju", "requires": "", "stars": 0, "cost": 0, "level": 1 },
+    { "id": "hanseong", "requires": "wonju", "stars": 20, "cost": 15000, "level": 5 }
+  ],
+  "rivals": [
+    { "name": "Voltrix Energy", "base": 2000, "perDay": 2600 },
+    { "name": "Nordhaven Grid", "base": 6000, "perDay": 3400 },
+    { "name": "Saebyeok Electric", "base": 12000, "perDay": 4200 },
+    { "name": "Kairo Power Works", "base": 20000, "perDay": 5200 },
+    { "name": "Pampa Luz", "base": 32000, "perDay": 6400 },
+    { "name": "Sahel Volt", "base": 48000, "perDay": 8000 },
+    { "name": "Bluefjord Energi", "base": 70000, "perDay": 10000 },
+    { "name": "Lumen Pacific", "base": 100000, "perDay": 13000 }
+  ]
+}

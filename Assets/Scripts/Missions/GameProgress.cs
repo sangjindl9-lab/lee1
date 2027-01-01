@@ -55,6 +55,12 @@ namespace Blackout.Missions
         /// </summary>
         public StageReward Complete(LevelDef level, StageOutcome outcome, Company company, long now)
         {
+            return Complete(level, outcome, company, now, null, null, 0, 0);
+        }
+
+        /// <summary>경영 효과(공사대금·경험치 보너스)를 반영하고 통계·시즌 점수를 함께 올린다.</summary>
+        public StageReward Complete(LevelDef level, StageOutcome outcome, Company company, long now, Empire empire, EmpireCatalog cat, double wireMeters, int buildings)
+        {
             var reward = new StageReward();
             if (!outcome.Success) return reward;
             StageRecord record = Record(level.Id);
@@ -75,6 +81,18 @@ namespace Blackout.Missions
                 reward.Xp = level.RewardXp / 4 * reward.NewStars;
             }
 
+            if (empire != null && cat != null)
+            {
+                reward.Money = (long)Math.Round(reward.Money * (1 + empire.Mod(cat, "reward")));
+                reward.Xp = (int)Math.Round(reward.Xp * (1 + empire.Mod(cat, "xp")));
+                empire.Count("stagesCleared");
+                empire.Count("starsEarned", reward.NewStars);
+                empire.Count("moneyEarned", reward.Money);
+                empire.Count("wireMeters", (long)Math.Round(wireMeters));
+                if (reward.FirstClear) empire.Count("buildingsRestored", buildings);
+                empire.AddSeasonXp(reward.FirstClear ? 20 : 5);
+                empire.ClearsSinceInterstitial++;
+            }
             record.Clears++;
             if (outcome.Stars > record.Stars) record.Stars = outcome.Stars;
             if (record.BestSpent < 0 || outcome.Spent < record.BestSpent) record.BestSpent = outcome.Spent;
@@ -84,11 +102,12 @@ namespace Blackout.Missions
         }
 
         /// <summary>복구한 구역이 벌어 주는 시간당 전력 판매 수익. 별이 많을수록 조금 더 번다.</summary>
-        public long IncomePerHour(IEnumerable<LevelDef> levels)
+        public long IncomePerHour(IEnumerable<LevelDef> levels, string except = null)
         {
             double total = 0;
             foreach (LevelDef level in levels)
             {
+                if (level.Id == except) continue;
                 int stars = Stars(level.Id);
                 if (stars > 0) total += level.IncomePerHour * (1 + 0.1 * (stars - 1));
             }
