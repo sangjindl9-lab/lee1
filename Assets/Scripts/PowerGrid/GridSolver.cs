@@ -130,6 +130,33 @@ namespace Blackout.PowerGrid
 
         static bool Active(GridNode n) { return n.Kind != NodeKind.Slot; }
 
+        /// <summary>고장 선로까지 멀쩡하다고 쳤을 때 어떤 전원에서든 target 에 닿는가.</summary>
+        static bool ReachableIgnoringFaults(IList<GridNode> nodes, IList<GridLine> lines, GridCatalog catalog, Dictionary<string, int> index, int target)
+        {
+            int n = nodes.Count;
+            var seen = new bool[2 * n];
+            var queue = new Queue<int>();
+            for (int i = 0; i < n; i++)
+                if (nodes[i].Kind == NodeKind.Source) { int s = 2 * i + (int)nodes[i].Level; seen[s] = true; queue.Enqueue(s); }
+            while (queue.Count > 0)
+            {
+                int u = queue.Dequeue();
+                if (u == target) return true;
+                int node = u / 2, level = u % 2;
+                if (level == 0 && nodes[node].Kind == NodeKind.Transformer && !seen[u + 1]) { seen[u + 1] = true; queue.Enqueue(u + 1); }
+                foreach (GridLine l in lines)
+                {
+                    if (!l.InService || (int)catalog.Wires[l.Wire].Level != level) continue;
+                    int a = index[l.A], b = index[l.B];
+                    int other = a == node ? b : b == node ? a : -1;
+                    if (other < 0) continue;
+                    int w = 2 * other + level;
+                    if (!seen[w]) { seen[w] = true; queue.Enqueue(w); }
+                }
+            }
+            return false;
+        }
+
         public static GridReport Solve(IList<GridNode> nodes, IList<GridLine> lines, GridCatalog catalog)
         {
             var report = new GridReport();
@@ -285,7 +312,12 @@ namespace Blackout.PowerGrid
             {
                 GridNode load = nodes[i];
                 int v = 2 * i + (int)load.Level;
-                if (double.IsInfinity(dist[v])) { report.Loads[load.Id] = LoadStatus.Disconnected; continue; }
+                if (double.IsInfinity(dist[v]))
+                {
+                    // 길은 있는데 중간 구간이 고장으로 끊겼다면 '고장', 길 자체가 없으면 '미연결'
+                    report.Loads[load.Id] = ReachableIgnoringFaults(nodes, lines, catalog, index, v) ? LoadStatus.Fault : LoadStatus.Disconnected;
+                    continue;
+                }
 
                 // 이 부하로 이어지는 전원들의 남은 용량
                 double spare = 0;

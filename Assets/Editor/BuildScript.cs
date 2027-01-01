@@ -44,18 +44,15 @@ namespace Blackout.EditorTools
         }
 
         // ── 입력: 새 Input System만 사용 ──────────────────────────────────────────
+        // 이 값은 ProjectSettings/ProjectSettings.asset 에 미리 적어 둔다. 에디터가 켜진 뒤에 바꾸면
+        // 에디터와 플레이어의 스크립트 구조가 달라져 빌드가 실패한다. 여기서는 확인만 한다.
         static void SetupInput()
         {
             UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
             if (assets == null || assets.Length == 0) { Debug.LogWarning("[bootstrap] ProjectSettings를 찾지 못했습니다."); return; }
-            var so = new SerializedObject(assets[0]);
-            SerializedProperty handler = so.FindProperty("activeInputHandler");
-            if (handler == null) { Debug.LogWarning("[bootstrap] activeInputHandler 속성이 없습니다."); return; }
-            if (handler.intValue != 1)
-            {
-                handler.intValue = 1; // 0 구형, 1 Input System, 2 둘 다
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
+            SerializedProperty handler = new SerializedObject(assets[0]).FindProperty("activeInputHandler");
+            if (handler == null || handler.intValue != 1)
+                throw new Exception("activeInputHandler 가 1(Input System)이 아닙니다. ProjectSettings.asset 을 확인하세요.");
         }
 
         // ── URP 파이프라인 에셋 ──────────────────────────────────────────────────

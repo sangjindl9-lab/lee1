@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unity 없이 게임 핵심 로직을 검증한다. Unity 6과 같은 C# 9 문법만 허용한다. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <UseAppHost>false</UseAppHost>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../Assets/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../Assets/Scripts/PowerGrid/**/*.cs" LinkBase="PowerGrid" />
+    <Compile Include="../Assets/Scripts/Economy/**/*.cs" LinkBase="Economy" />
+    <Compile Include="../Assets/Scripts/Missions/**/*.cs" LinkBase="Missions" />
+    <Compile Include="../Assets/Scripts/Localization/**/*.cs" LinkBase="Localization" />
+    <Compile Include="../Assets/Scripts/SaveSystem/**/*.cs" LinkBase="SaveSystem" />
+    <Compile Include="../Assets/Scripts/Events/**/*.cs" LinkBase="Events" />
+  </ItemGroup>
+</Project>
