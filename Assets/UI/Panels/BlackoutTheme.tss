@@ -1,0 +1,4 @@
+/* BLACKOUT 전용 테마. Unity 기본 테마를 쓰지 않고 모든 모양을 직접 정한다. */
+.unity-panel-container {
+    color: #EDF4FA;
+}

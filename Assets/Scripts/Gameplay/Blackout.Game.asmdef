@@ -1,0 +1,11 @@
+{
+    "name": "Blackout.Game",
+    "rootNamespace": "Blackout",
+    "references": [
+        "Blackout.Core",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

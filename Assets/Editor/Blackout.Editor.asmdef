@@ -1,0 +1,12 @@
+{
+    "name": "Blackout.Editor",
+    "rootNamespace": "Blackout.EditorTools",
+    "references": [
+        "Blackout.Core",
+        "Blackout.Game",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

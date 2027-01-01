@@ -1,0 +1,7 @@
+{
+    "name": "Blackout.Core",
+    "rootNamespace": "Blackout",
+    "references": [],
+    "noEngineReferences": true,
+    "autoReferenced": true
+}
