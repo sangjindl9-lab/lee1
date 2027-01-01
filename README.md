@@ -2,7 +2,7 @@
 
 정전된 도시에 전기를 다시 넣는 전력 복구 퍼즐 + 도시 경영 게임. Unity 6.3 LTS, Android 우선.
 
-지금은 **첫 플레이 가능 빌드(0.1.0)** 다. 도시 1개, 스테이지 10개, 20개 언어.
+지금은 **0.2.0** 이다. 도시 2개(원주·한성), 스테이지 16개, 경영·발전소·재난·임무·상점, 20개 언어. 실제 휴대폰에서는 아직 확인하지 못했고, 광고·결제는 테스트 흐름만 있다.
 
 | 문서 | 내용 |
 |---|---|
@@ -14,6 +14,7 @@
 | [Docs/TEST_REPORT.md](Docs/TEST_REPORT.md) | 테스트 결과 |
 | [Docs/BUILD_GUIDE.md](Docs/BUILD_GUIDE.md) | 빌드 방법 |
 | [Docs/CONTENT_GUIDE.md](Docs/CONTENT_GUIDE.md) | 도시·스테이지·문구 추가 방법 |
+| [Docs/MONETIZATION_GUIDE.md](Docs/MONETIZATION_GUIDE.md) | 광고·결제 연동 방법과 지금 상태 |
 | [Docs/LICENSES.md](Docs/LICENSES.md) | 글꼴·에셋 사용 조건 |
 
 - 테스트용 APK: 저장소 릴리스 `blackout-latest`
