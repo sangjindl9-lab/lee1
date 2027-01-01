@@ -174,7 +174,7 @@ namespace Blackout.EditorTools
             PlayerSettings.productName = "BLACKOUT Power Empire";
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.colorSpace = ColorSpace.Linear;
-            PlayerSettings.runInBackground = false;
+            PlayerSettings.runInBackground = true;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = true;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;

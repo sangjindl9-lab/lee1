@@ -10,7 +10,7 @@ namespace Blackout.City
         public Camera Cam { get; private set; }
         public Light Sun { get; private set; }
         public Bloom Bloom { get; private set; }
-        public ColorAdjustments Color { get; private set; }
+        public ColorAdjustments Grade { get; private set; }
         public Vignette Vignette { get; private set; }
         public DepthOfField Dof { get; private set; }
 
@@ -75,10 +75,10 @@ namespace Blackout.City
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.ACES);
 
-            Color = profile.Add<ColorAdjustments>(true);
-            Color.postExposure.Override(0.15f);
-            Color.contrast.Override(12f);
-            Color.saturation.Override(6f);
+            Grade = profile.Add<ColorAdjustments>(true);
+            Grade.postExposure.Override(0.15f);
+            Grade.contrast.Override(12f);
+            Grade.saturation.Override(6f);
 
             Vignette = profile.Add<Vignette>(true);
             Vignette.intensity.Override(0.28f);
