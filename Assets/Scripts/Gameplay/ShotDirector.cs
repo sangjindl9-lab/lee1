@@ -117,6 +117,8 @@ namespace Blackout
 
         IEnumerator Run()
         {
+            // 서버의 가상 화면에는 창 초점이 없을 수 있다. 입력 시스템이 초점과 상관없이 이벤트를 받도록 한다(자동 촬영 때만).
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             app.Data.NewGame(false);
             app.Data.SetLanguage("ko", true);
             yield return Frames(10);
@@ -132,10 +134,12 @@ namespace Blackout
             // 정전된 도시. '새 게임' 버튼을 마우스 이벤트로 눌러 본다
             if (UnityEngine.InputSystem.Mouse.current != null)
             {
+                float waitStart = Time.realtimeSinceStartup;
+                while (!Application.isFocused && Time.realtimeSinceStartup - waitStart < 10f) yield return null;
                 Vector2? pos = ButtonCenter(app.Data.Loc.T("title.new"));
                 if (pos.HasValue) yield return Click(pos.Value);
                 yield return Frames(4);
-                Debug.Log("[input] 타이틀 '새 게임' 버튼 클릭(" + pos + ") → " + (app.OnTitle ? "반응 없음" : "반응함"));
+                Debug.Log("[input] 창 초점=" + Application.isFocused + ", 타이틀 '새 게임' 버튼 클릭(" + pos + ") → " + (app.OnTitle ? "반응 없음" : "반응함"));
             }
             if (app.OnTitle) app.NewGame();
             yield return Frames(8);
@@ -159,6 +163,7 @@ namespace Blackout
             Debug.Log("[input] 전선 끌기(변압기→집) → " + (dragged ? "연결됨" : "연결 안 됨"));
             if (!dragged) app.Puzzle.Connect("tx", "h1");
             // '공급 테스트' 버튼도 마우스로 누른다
+            yield return Frames(3);
             Vector2? testPos = ButtonCenter(app.Data.Loc.T("puzzle.test"));
             bool tested = false;
             if (testPos.HasValue && UnityEngine.InputSystem.Mouse.current != null)

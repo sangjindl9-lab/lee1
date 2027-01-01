@@ -254,8 +254,8 @@ namespace Blackout.UI
                         if (n.Kind == NodeKind.Load && cleared) use += n.Demand;
                     }
                 }
-                row.Add(Ui.Chip("bolt", T("hud.generation") + " " + L.Number((long)gen) + " kW", Ui.Cyan, 28)); row.Add(Ui.Gap(10));
-                row.Add(Ui.Chip("home", T("hud.demand") + " " + L.Number((long)use) + " kW", Ui.Green, 28));
+                row.Add(Ui.Chip("bolt", T("hud.generation") + " " + Ui.Ltr(L.Number((long)gen) + " kW"), Ui.Cyan, 28)); row.Add(Ui.Gap(10));
+                row.Add(Ui.Chip("home", T("hud.demand") + " " + Ui.Ltr(L.Number((long)use) + " kW"), Ui.Green, 28));
                 safe.Add(row);
             }
             return bar;
@@ -529,7 +529,7 @@ namespace Blackout.UI
         {
             if (budgetLabel != null)
             {
-                budgetLabel.text = Money(pc.Session.Spent) + " / " + Money(pc.Level.Budget);
+                budgetLabel.text = Ui.Ltr(Money(pc.Session.Spent) + " / " + Money(pc.Level.Budget));
                 budgetLabel.style.color = pc.Session.Remaining < pc.Level.Budget * 0.1f ? Ui.Red : Ui.White;
             }
             if (timerLabel != null)
@@ -556,7 +556,7 @@ namespace Blackout.UI
                 string equip = id;
                 EquipType type = app.Data.Catalog.Equips[id];
                 string icon = type.Kind == NodeKind.Pole ? "pole" : type.Kind == NodeKind.Source ? "generator" : "transformer";
-                string cap = type.Capacity > 0 ? "  " + type.Capacity.ToString("0") + " kW" : "";
+                string cap = type.Capacity > 0 ? "  " + Ui.Ltr(type.Capacity.ToString("0") + " kW") : "";
                 Button b = Ui.Btn(T("eq." + id) + cap + "  ·  " + Money(type.Cost), icon, () => { sheet.Clear(); pc.Equip(slotId, equip); }, Ui.Cyan, 112, false, 780);
                 b.style.marginBottom = 14;
                 list.Add(b);
@@ -710,7 +710,7 @@ namespace Blackout.UI
             row.style.marginTop = 14; row.style.flexWrap = Wrap.Wrap;
             row.Add(Ui.Chip("bolt", L.T("hud.level", co.Level), Ui.Cyan, 32)); row.Add(Ui.Gap(10));
             row.Add(Ui.Chip("coin", Money(co.Money), Ui.Amber, 32)); row.Add(Ui.Gap(10));
-            row.Add(Ui.Chip("star", progress.TotalStars() + " / " + app.Data.Levels.Count * 3, Ui.Amber, 32));
+            row.Add(Ui.Chip("star", Ui.Ltr(progress.TotalStars() + " / " + app.Data.Levels.Count * 3), Ui.Amber, 32));
             list.Add(row);
             Label income = Ui.Text(T("company.income") + "  " + Money(progress.IncomePerHour(app.Data.Levels)), 34, Ui.White);
             income.style.marginTop = 22;

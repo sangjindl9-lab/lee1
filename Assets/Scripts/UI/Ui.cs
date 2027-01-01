@@ -15,6 +15,15 @@ namespace Blackout.UI
         public static bool Rtl;
         public static Action ClickSound;
 
+        /// <summary>
+        /// 숫자와 단위("2,010 kW", "0 / 9,000")처럼 항상 왼쪽→오른쪽으로 읽어야 하는 조각을 감싼다.
+        /// 아랍어 같은 오른쪽→왼쪽 문장 안에서 순서가 뒤바뀌지 않게 방향 격리 문자(LRI…PDI)를 쓴다.
+        /// </summary>
+        public static string Ltr(string text)
+        {
+            return Rtl && UiRoot.AdvancedText ? "\u2066" + text + "\u2069" : text;
+        }
+
         public static Color Hex(string hex)
         {
             Color c;

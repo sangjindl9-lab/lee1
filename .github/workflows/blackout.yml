@@ -94,7 +94,7 @@ jobs:
           name: Blackout-StandaloneLinux64
           path: linux
       - name: 가상 화면 준비
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libasound2t64 > /dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool libgl1-mesa-dri libglx-mesa0 libegl1 libasound2t64 > /dev/null
       - name: 게임을 실행해 자동 진행하며 화면 저장
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -102,10 +102,15 @@ jobs:
           chmod +x linux/Blackout
           mkdir -p out
           printf 'pcm.!default { type null }\nctl.!default { type null }\n' > ~/.asoundrc
-          xvfb-run -a -s "-screen 0 1700x1700x24" ./linux/Blackout \
+          Xvfb :99 -screen 0 1700x1700x24 -nolisten tcp > /dev/null 2>&1 &
+          export DISPLAY=:99
+          sleep 3
+          ./linux/Blackout \
             -screen-fullscreen 0 -screen-width 720 -screen-height 1600 -force-glcore \
             -logFile "$PWD/out/player.log" -boshots "$PWD/out" &
           PID=$!
+          # 창 관리자가 없으므로 게임 창에 입력 초점을 직접 준다. 초점이 없으면 UI 가 마우스 입력을 받지 않아 입력 점검을 할 수 없다.
+          ( for i in $(seq 1 40); do sleep 1; WID=$(xdotool search --name "BLACKOUT" 2> /dev/null | head -1); if [ -n "$WID" ]; then xdotool windowfocus "$WID" 2> /dev/null && echo "focus $WID" && break; fi; done ) &
           # 첫 화면이 4분 안에 안 찍히면 멈춘 것으로 보고 끝낸다. 찍히면 최대 25분까지 기다린다.
           for i in $(seq 1 48); do sleep 5; ls out/*.png > /dev/null 2>&1 && break; kill -0 $PID 2> /dev/null || break; done
           if ls out/*.png > /dev/null 2>&1; then
@@ -113,7 +118,7 @@ jobs:
           fi
           pkill -f linux/Blackout || true
           ls -la out
-          grep -E "\[shots\]|\[bo\]|\[font\]|\[ui\]|Exception|Error|error" out/player.log | head -120 || true
+          grep -E "\[shots\]|\[bo\]|\[font\]|\[ui\]|\[input\]|Exception|Error|error" out/player.log | head -120 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

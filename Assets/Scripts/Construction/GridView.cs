@@ -234,7 +234,7 @@ namespace Blackout.Construction
                     BoModel building;
                     if (city.Buildings.TryGetValue(n.Building ?? "", out building)) label.World = new Vector3(n.X, building.Anchor("service", 3f).y + 2.5f, n.Z);
                     LoadStatus s = report != null ? report.StatusOf(n.Id) : LoadStatus.Disconnected;
-                    label.Text = n.Demand.ToString("0") + " kW";
+                    label.Text = Blackout.UI.Ui.Ltr(n.Demand.ToString("0") + " kW");
                     label.Icon = report == null ? (n.Level == VoltageLevel.MV ? "mv" : "home") : s == LoadStatus.Powered ? "check" : "warning";
                     label.Color = report == null ? (n.Required ? Amber : new Color(0.7f, 0.75f, 0.8f)) : s == LoadStatus.Powered ? Green : Red;
                 }
@@ -242,7 +242,7 @@ namespace Blackout.Construction
                 {
                     double flow = 0;
                     if (report != null) report.NodeFlow.TryGetValue(n.Id, out flow);
-                    label.Text = report != null ? flow.ToString("0") + " / " + n.Capacity.ToString("0") + " kW" : n.Capacity.ToString("0") + " kW";
+                    label.Text = Blackout.UI.Ui.Ltr(report != null ? flow.ToString("0") + " / " + n.Capacity.ToString("0") + " kW" : n.Capacity.ToString("0") + " kW");
                     label.Icon = "transformer";
                     label.Color = report != null && report.Bottlenecks.Contains(n.Id) ? Red : new Color(0.75f, 0.85f, 0.95f);
                 }
@@ -250,7 +250,7 @@ namespace Blackout.Construction
                 {
                     double flow = 0;
                     if (report != null) report.NodeFlow.TryGetValue(n.Id, out flow);
-                    label.Text = report != null ? flow.ToString("0") + " / " + n.Capacity.ToString("0") + " kW" : n.Capacity.ToString("0") + " kW";
+                    label.Text = Blackout.UI.Ui.Ltr(report != null ? flow.ToString("0") + " / " + n.Capacity.ToString("0") + " kW" : n.Capacity.ToString("0") + " kW");
                     label.Icon = "bolt";
                     label.Color = report != null && report.ExhaustedSources.Contains(n.Id) ? Red : Cyan;
                 }
