@@ -1,0 +1,273 @@
+Processor: AMD EPYC 7763 64-Core Processor, 4 core(s) @ 3242 MHz 
+Available Memory: 15983 MB 
+Linux Kernel and distribution: Linux 7.0 Ubuntu 26.04 64bit
+System Language: C
+Keyboard Layout: us
+Selected window backend: x11 
+Mono path[0] = '/home/runner/work/lee1/lee1/linux/Blackout_Data/Managed'
+Mono config path = '/home/runner/work/lee1/lee1/linux/Blackout_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 2300x2300 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 2300 x 2300 @ 0 Hz
+Initialize engine version: 6000.3.26f1 (de8167e7440c)
+[Subsystems] Discovering subsystems at path /home/runner/work/lee1/lee1/linux/Blackout_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 852430528
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.085 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 1
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+requesting resize 720 x 1600
+resizing window to 720 x 1600
+Desktop is 2300 x 2300 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Disable old input system
+UnloadTime: 0.908544 ms
+[data] 언어 20개, 도시 2개, 스테이지 16개
+[ui] 고급 텍스트 엔진: ICU=382176바이트, 엔진 스위치=비어 있음, 직접 켬=True, 결과=사용
+[bo] 시작. 마우스=True, 그래픽=OpenGLCore, 저장=None, 언어=en, 건물=559
+[shots] /home/runner/work/lee1/lee1/out/00_logo.png (11초)
+[shots] /home/runner/work/lee1/lee1/out/01_language_select.png (13초)
+[shots] /home/runner/work/lee1/lee1/out/02_title.png (18초)
+[input] 창 초점=True, 타이틀 '새 게임' 버튼 클릭((360.00, 225.50)) → 반응함
+[shots] /home/runner/work/lee1/lee1/out/03_city_blackout.png (29초)
+[shots] /home/runner/work/lee1/lee1/out/04_city_blackout_overview.png (34초)
+[shots] /home/runner/work/lee1/lee1/out/05_stage_select.png (36초)
+[shots] /home/runner/work/lee1/lee1/out/06_stage1_start.png (42초)
+[input] 전선 끌기(변압기→집) → 연결됨
+[input] '공급 테스트' 버튼 클릭((440.00, 54.50)) → 반응함
+[shots] /home/runner/work/lee1/lee1/out/07_stage1_test_fail.png (56초)
+[input] 터치로 전선 끌기(변압기→집) → 연결됨
+[input] 터치로 '공급 테스트' 버튼 누르기((440.00, 54.50)) → 반응함
+[shots] /home/runner/work/lee1/lee1/out/08_stage1_test_ok.png (69초)
+[shots] /home/runner/work/lee1/lee1/out/09_stage1_restore_a.png (88초)
+[shots] /home/runner/work/lee1/lee1/out/10_stage1_restore_b.png (106초)
+[bo] 스테이지 wonju-01 결과: 성공=True, 별=3, 지출=789, 보상=900
+[shots] /home/runner/work/lee1/lee1/out/11_stage1_result.png (133초)
+[bo] 스테이지 wonju-02 결과: 성공=True, 별=3, 지출=1747, 보상=1200
+[bo] 스테이지 wonju-03 결과: 성공=True, 별=3, 지출=1807, 보상=1500
+[shots] /home/runner/work/lee1/lee1/out/12_stage4_start.png (148초)
+[shots] /home/runner/work/lee1/lee1/out/13_stage4_solved.png (152초)
+[bo] 스테이지 wonju-04 결과: 성공=True, 별=3, 지출=2252, 보상=1950
+[bo] 스테이지 wonju-05 결과: 성공=True, 별=3, 지출=4096, 보상=2400
+[shots] /home/runner/work/lee1/lee1/out/14_stage6_solved.png (166초)
+[bo] 스테이지 wonju-06 결과: 성공=True, 별=3, 지출=6550, 보상=3600
+[shots] /home/runner/work/lee1/lee1/out/15_stage7_start.png (172초)
+[shots] /home/runner/work/lee1/lee1/out/16_stage7_solved.png (176초)
+[bo] 스테이지 wonju-07 결과: 성공=True, 별=3, 지출=0, 보상=3900
+[bo] 스테이지 wonju-08 결과: 성공=True, 별=3, 지출=7873, 보상=4500
+[shots] /home/runner/work/lee1/lee1/out/17_stage9_start.png (188초)
+[shots] /home/runner/work/lee1/lee1/out/18_stage9_solved.png (191초)
+[bo] 스테이지 wonju-09 결과: 성공=True, 별=3, 지출=3811, 보상=5400
+[shots] /home/runner/work/lee1/lee1/out/19_stage10_solved.png (199초)
+[bo] 스테이지 wonju-10 결과: 성공=True, 별=3, 지출=5054, 보상=7500
+[shots] /home/runner/work/lee1/lee1/out/20_stage10_result.png (202초)
+[shots] /home/runner/work/lee1/lee1/out/21_city_restored_district.png (208초)
+[shots] /home/runner/work/lee1/lee1/out/22_city_restored_overview.png (214초)
+[shots] /home/runner/work/lee1/lee1/out/23_city_night_downtown.png (218초)
+[shots] /home/runner/work/lee1/lee1/out/24_city_night_village.png (222초)
+[shots] /home/runner/work/lee1/lee1/out/25_city_substation.png (225초)
+[shots] /home/runner/work/lee1/lee1/out/26_city_day_overview.png (229초)
+[shots] /home/runner/work/lee1/lee1/out/27_city_day_hospital.png (233초)
+[shots] /home/runner/work/lee1/lee1/out/28_company.png (237초)
+[shots] /home/runner/work/lee1/lee1/out/29_settings.png (239초)
+[shots] /home/runner/work/lee1/lee1/out/30_daily.png (241초)
+[shots] /home/runner/work/lee1/lee1/out/31_hud_income.png (245초)
+[check] 수익 받기 버튼(마우스) → 통과 (받은 금액 4782, 누르기 전 표시 4780)
+[ads] 테스트 광고 실패: income
+[check] 광고 실패 시 보상 없음 → 통과 (실패 1회)
+[shots] /home/runner/work/lee1/lee1/out/32_ad_failed_toast.png (254초)
+[shots] /home/runner/work/lee1/lee1/out/33_test_ad.png (257초)
+[check] 광고를 끝까지 보면 수익 두 배 → 통과 (받은 금액 4784, 광고 전 표시 2389)
+[check] 직원 교육 버튼(마우스) → 통과 (단계 1)
+[shots] /home/runner/work/lee1/lee1/out/34_manage_staff.png (266초)
+[shots] /home/runner/work/lee1/lee1/out/35_manage_equip.png (268초)
+[shots] /home/runner/work/lee1/lee1/out/36_manage_research.png (272초)
+[check] 연구 시작 → 통과 (research.wire)
+[check] 연구 완료 처리 → 통과
+[shots] /home/runner/work/lee1/lee1/out/37_manage_bids.png (276초)
+[check] 공사 입찰 → 통과 (공고 3건, 낙찰 1건)
+[shots] /home/runner/work/lee1/lee1/out/38_manage_bids_done.png (279초)
+[check] 공사 대금 받기 → 통과 (+2975)
+[shots] /home/runner/work/lee1/lee1/out/39_manage_company.png (287초)
+[check] 발전소 건설과 자체 발전 → 통과 (발전 1345 kW, 수요 2010 kW, 순수익 2706/h)
+[shots] /home/runner/work/lee1/lee1/out/40_power_grid.png (289초)
+[shots] /home/runner/work/lee1/lee1/out/41_power_plants.png (291초)
+[shots] /home/runner/work/lee1/lee1/out/42_site_build.png (292초)
+[shots] /home/runner/work/lee1/lee1/out/43_building_info.png (294초)
+[shots] /home/runner/work/lee1/lee1/out/44_city_plants_day.png (297초)
+[shots] /home/runner/work/lee1/lee1/out/45_city_hydro_day.png (299초)
+[check] 건물을 눌러 상세 정보 열기(마우스) → 통과
+[shots] /home/runner/work/lee1/lee1/out/46_disaster_rain.png (331초)
+[check] 재난 발생 시 해당 구역 정전 → 통과 (공급 중 수요 1876 kW)
+[shots] /home/runner/work/lee1/lee1/out/47_disaster_sheet.png (333초)
+[check] 긴급 출동 버튼(마우스) → 통과
+[shots] /home/runner/work/lee1/lee1/out/48_disaster_dispatch.png (340초)
+[check] 출동 완료 후 재공급 → 통과
+[shots] /home/runner/work/lee1/lee1/out/49_disaster_snow.png (369초)
+[bo] 스테이지 wonju-02 결과: 성공=True, 별=3, 지출=1521, 보상=80
+[check] 재난 구역 직접 복구 → 통과 (해결 2건)
+[shots] /home/runner/work/lee1/lee1/out/50_goals_daily.png (379초)
+[shots] /home/runner/work/lee1/lee1/out/51_goals_achievements.png (382초)
+[shots] /home/runner/work/lee1/lee1/out/52_goals_season.png (385초)
+[shots] /home/runner/work/lee1/lee1/out/53_goals_stats.png (388초)
+[shots] /home/runner/work/lee1/lee1/out/54_goals_rank.png (391초)
+[check] 업적 보상 수령 → 통과 (보석 +75)
+[check] 업적 보상 중복 수령 방지 → 통과
+[check] 일일 임무 보상 → 통과 (3건)
+[shots] /home/runner/work/lee1/lee1/out/55_goals_season_claimed.png (393초)
+[shots] /home/runner/work/lee1/lee1/out/56_shop.png (395초)
+[check] 보석으로 자금 구매 → 통과
+[shots] /home/runner/work/lee1/lee1/out/57_test_purchase.png (399초)
+[check] 결제 취소 시 지급 없음 → 통과
+[check] 결제 실패 시 지급 없음 → 통과
+[check] 테스트 결제 성공 시 보석 지급 → 통과 (+100)
+[check] 광고 제거 보유 처리 → 통과
+[check] 구매 복원(다시 실행한 상점에서 보유 목록 확인) → 통과 (복원 1건)
+[shots] /home/runner/work/lee1/lee1/out/58_shop_owned.png (425초)
+[check] 저장 후 다시 불러오기(재실행 상황) → 통과 (자금 73761, 별 30)
+[check] 저장 코드 가져오기 → 통과
+[check] 잘못된 저장 코드 거부 → 통과
+[shots] /home/runner/work/lee1/lee1/out/59_save_data.png (427초)
+[shots] /home/runner/work/lee1/lee1/out/60_world_locked.png (429초)
+[check] 새 도시 개방 조건(별·단계·자금) → 통과 (별 30/20, 회사 단계 5/5)
+[shots] /home/runner/work/lee1/lee1/out/61_world_open.png (437초)
+[check] 도시 이동 → 통과
+[shots] /home/runner/work/lee1/lee1/out/62_hanseong_blackout.png (444초)
+[shots] /home/runner/work/lee1/lee1/out/63_hanseong_stages.png (446초)
+[shots] /home/runner/work/lee1/lee1/out/64_hanseong1_start.png (452초)
+[shots] /home/runner/work/lee1/lee1/out/65_hanseong1_solved.png (457초)
+[bo] 스테이지 hanseong-01 결과: 성공=True, 별=3, 지출=7537, 보상=6000
+[shots] /home/runner/work/lee1/lee1/out/66_hanseong2_start.png (465초)
+[shots] /home/runner/work/lee1/lee1/out/67_hanseong2_solved.png (470초)
+[bo] 스테이지 hanseong-02 결과: 성공=True, 별=3, 지출=5093, 보상=7500
+[shots] /home/runner/work/lee1/lee1/out/68_hanseong3_start.png (478초)
+[shots] /home/runner/work/lee1/lee1/out/69_hanseong3_solved.png (483초)
+[bo] 스테이지 hanseong-03 결과: 성공=True, 별=3, 지출=629, 보상=9000
+[shots] /home/runner/work/lee1/lee1/out/70_hanseong4_start.png (491초)
+[shots] /home/runner/work/lee1/lee1/out/71_hanseong4_solved.png (496초)
+[bo] 스테이지 hanseong-04 결과: 성공=True, 별=3, 지출=3967, 보상=10500
+[shots] /home/runner/work/lee1/lee1/out/72_hanseong5_start.png (503초)
+[shots] /home/runner/work/lee1/lee1/out/73_hanseong5_solved.png (507초)
+[bo] 스테이지 hanseong-05 결과: 성공=True, 별=3, 지출=9505, 보상=12750
+[shots] /home/runner/work/lee1/lee1/out/74_hanseong6_start.png (513초)
+[shots] /home/runner/work/lee1/lee1/out/75_hanseong6_solved.png (517초)
+[bo] 스테이지 hanseong-06 결과: 성공=True, 별=3, 지출=7654, 보상=18000
+[shots] /home/runner/work/lee1/lee1/out/76_hanseong_restored.png (530초)
+[shots] /home/runner/work/lee1/lee1/out/77_hanseong_night_downtown.png (535초)
+[shots] /home/runner/work/lee1/lee1/out/78_hanseong_day_overview.png (540초)
+[check] 첫 도시로 돌아오기 → 통과
+[check] 빈 자리를 눌러 전주 세우기(마우스) → 통과 (메뉴 버튼 찾음)
+[check] 되돌리기 → 통과
+[check] 선로를 눌러 개폐기 열기(마우스) → 통과 (메뉴 버튼 찾음)
+[bo] 스테이지 wonju-09 결과: 성공=False, 별=0, 지출=0, 보상=0
+[shots] /home/runner/work/lee1/lee1/out/79_stage9_timeout.png (578초)
+[check] 제한 시간 초과 시 실패 처리 → 통과
+[check] 한 손가락으로 끌어 화면 이동(터치) → 통과 (이동 20 m)
+[check] 두 손가락을 벌려 확대(터치) → 통과 (400 → 100 m)
+[shots] /home/runner/work/lee1/lee1/out/80_perf_overlay.png (628초)
+[perf] 이 서버(그래픽 카드 없는 소프트웨어 렌더러)에서의 값: 1.1 fps, 720x1600 — 실제 휴대폰 성능이 아님
+[memory] 스테이지 40회·화면 240회·도시 이동 4회 반복: 관리 메모리 17 → 18 MB, 전체 할당 149 → 154 MB
+[check] 반복 플레이 뒤 메모리 증가 40MB 이내 → 통과 (+5 MB)
+[shots] /home/runner/work/lee1/lee1/out/81_lang_ko.png (706초)
+[shots] /home/runner/work/lee1/lee1/out/82_lang_ko_bids.png (708초)
+[shots] /home/runner/work/lee1/lee1/out/83_lang_en.png (710초)
+[shots] /home/runner/work/lee1/lee1/out/84_lang_en_bids.png (712초)
+[shots] /home/runner/work/lee1/lee1/out/85_lang_ja.png (714초)
+[shots] /home/runner/work/lee1/lee1/out/86_lang_ja_bids.png (716초)
+[shots] /home/runner/work/lee1/lee1/out/87_lang_zh-Hans.png (718초)
+[shots] /home/runner/work/lee1/lee1/out/88_lang_zh-Hans_bids.png (721초)
+[shots] /home/runner/work/lee1/lee1/out/89_lang_zh-Hant.png (723초)
+[shots] /home/runner/work/lee1/lee1/out/90_lang_zh-Hant_bids.png (725초)
+[shots] /home/runner/work/lee1/lee1/out/91_lang_es.png (727초)
+[shots] /home/runner/work/lee1/lee1/out/92_lang_es_bids.png (729초)
+[shots] /home/runner/work/lee1/lee1/out/93_lang_fr.png (731초)
+[shots] /home/runner/work/lee1/lee1/out/94_lang_fr_bids.png (733초)
+[shots] /home/runner/work/lee1/lee1/out/95_lang_de.png (735초)
+[shots] /home/runner/work/lee1/lee1/out/96_lang_de_bids.png (737초)
+[shots] /home/runner/work/lee1/lee1/out/97_lang_pt-BR.png (739초)
+[shots] /home/runner/work/lee1/lee1/out/98_lang_pt-BR_bids.png (741초)
+[shots] /home/runner/work/lee1/lee1/out/99_lang_it.png (743초)
+[shots] /home/runner/work/lee1/lee1/out/100_lang_it_bids.png (745초)
+[shots] /home/runner/work/lee1/lee1/out/101_lang_ru.png (747초)
+[shots] /home/runner/work/lee1/lee1/out/102_lang_ru_bids.png (749초)
+[shots] /home/runner/work/lee1/lee1/out/103_lang_ar.png (751초)
+[shots] /home/runner/work/lee1/lee1/out/104_lang_ar_bids.png (753초)
+[shots] /home/runner/work/lee1/lee1/out/105_lang_hi.png (755초)
+[shots] /home/runner/work/lee1/lee1/out/106_lang_hi_bids.png (757초)
+[shots] /home/runner/work/lee1/lee1/out/107_lang_id.png (759초)
+[shots] /home/runner/work/lee1/lee1/out/108_lang_id_bids.png (761초)
+[shots] /home/runner/work/lee1/lee1/out/109_lang_vi.png (763초)
+[shots] /home/runner/work/lee1/lee1/out/110_lang_vi_bids.png (765초)
+[shots] /home/runner/work/lee1/lee1/out/111_lang_th.png (767초)
+[shots] /home/runner/work/lee1/lee1/out/112_lang_th_bids.png (769초)
+[shots] /home/runner/work/lee1/lee1/out/113_lang_tr.png (771초)
+[shots] /home/runner/work/lee1/lee1/out/114_lang_tr_bids.png (773초)
+[shots] /home/runner/work/lee1/lee1/out/115_lang_pl.png (775초)
+[shots] /home/runner/work/lee1/lee1/out/116_lang_pl_bids.png (777초)
+[shots] /home/runner/work/lee1/lee1/out/117_lang_ms.png (779초)
+[shots] /home/runner/work/lee1/lee1/out/118_lang_ms_bids.png (781초)
+[shots] /home/runner/work/lee1/lee1/out/119_lang_fil.png (783초)
+[shots] /home/runner/work/lee1/lee1/out/120_lang_fil_bids.png (785초)
+[shots] /home/runner/work/lee1/lee1/out/121_lang_ar_puzzle_rtl.png (790초)
+[shots] /home/runner/work/lee1/lee1/out/122_lang_ar_settings.png (792초)
+[shots] /home/runner/work/lee1/lee1/out/123_text_lab_arabic.png (797초)
+requesting resize 1200 x 1600
+resizing window to 1200 x 1600
+Desktop is 2300 x 2300 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+[shots] /home/runner/work/lee1/lee1/out/124_screen_1200x1600_city.png (813초)
+[shots] /home/runner/work/lee1/lee1/out/125_screen_1200x1600_puzzle.png (820초)
+requesting resize 1600 x 900
+resizing window to 1600 x 900
+Desktop is 2300 x 2300 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+[shots] /home/runner/work/lee1/lee1/out/126_screen_1600x900_city.png (835초)
+[shots] /home/runner/work/lee1/lee1/out/127_screen_1600x900_puzzle.png (841초)
+requesting resize 900 x 1640
+resizing window to 900 x 1640
+Desktop is 2300 x 2300 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+[shots] /home/runner/work/lee1/lee1/out/128_screen_900x1640_city.png (854초)
+[shots] /home/runner/work/lee1/lee1/out/129_screen_900x1640_puzzle.png (860초)
+requesting resize 1768 x 2208
+resizing window to 1768 x 2208
+Desktop is 2300 x 2300 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+[shots] /home/runner/work/lee1/lee1/out/130_screen_1768x2208_city.png (888초)
+[shots] /home/runner/work/lee1/lee1/out/131_screen_1768x2208_puzzle.png (902초)
+[shots] 완료: 132장, 번역 누락 0건
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
